@@ -1,0 +1,9 @@
+.next
+out
+build
+coverage
+storybook-static
+node_modules
+pnpm-lock.yaml
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,10 @@
+# Discrepancy Register
+
+| Spec                      | V8 source                                    | V8 value                        | Production                                 | Discrepancy          | Resolution                            | Approval    | Verification      |
+| ------------------------- | -------------------------------------------- | ------------------------------- | ------------------------------------------ | -------------------- | ------------------------------------- | ----------- | ----------------- |
+| Frosted search            | `.glass-search` vs ListSearchInput           | Divergent blur/tint vs wrapper  | `.surface-search` = ListSearch             | Duplicate treatments | Alias `.glass-search` → canonical     | D1 approved | CSS review        |
+| Font CSS vars             | `--font-geist-*`                             | Geist names, DM/JetBrains files | `--font-dm-sans` / `--font-jetbrains-mono` | Rename               | Meaningful names + Tailwind map       | D3 approved | App + Storybook   |
+| Partial status            | workflow local orange; statusToneFor→warning | Two behaviours                  | Dedicated `partial` tone                   | Split                | Centralize orange; map partial labels | D2 approved | Foundations story |
+| Asset paths               | `/light-bg-spotlight.png`                    | public root                     | `/backgrounds/...`                         | Path change          | Documented relocate                   | D5 approved | Story render      |
+| Spotlight unused variants | multiple light-bg-*                          | Present in V8 public            | Not migrated                               | Omitted              | Intentional                           | D5 approved | N/A               |
+| Inter fonts               | src/fonts/inter                              | Present unused                  | Not migrated                               | Omitted              | Intentional                           | D6 approved | N/A               |

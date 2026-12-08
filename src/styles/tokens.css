@@ -1,0 +1,139 @@
+/*
+  Canonical design tokens derived from V8.
+  Theme-semantic remaps live in themes.css.
+  Do not duplicate values elsewhere.
+*/
+
+:root {
+  /* Radius — V8 base */
+  --radius: 0.625rem;
+
+  /* Border widths used in V8 chrome */
+  --border-width-hairline: 1px;
+  --border-width-default: 1px;
+
+  /* Opacity — common V8 overlays */
+  --opacity-disabled: 0.5;
+  --opacity-muted-icon: 0.6;
+  --opacity-overlay-light: 0.48;
+  --opacity-overlay-dark: 0.1;
+
+  /* Z-index — observed stacking in V8 shell / overlays */
+  --z-base: 0;
+  --z-header: 20;
+  --z-sidebar: 20;
+  --z-dropdown: 50;
+  --z-sticky: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+
+  /* Motion — V8 usages */
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --easing-standard: ease;
+  --easing-emphasized: ease-out;
+
+  /* Shadows — V8 frosted card / search (light) */
+  --shadow-frost-card:
+    0 8px 30px rgba(15, 23, 42, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  --shadow-frost-search:
+    0 8px 30px rgba(15, 23, 42, 0.06), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  --shadow-frost-inset-dark: inset 0 1px 1px rgba(255, 255, 255, 0.06);
+  --shadow-wordmark-light: 0 2px 8px rgba(99, 102, 241, 0.12);
+  --shadow-wordmark-dark: 0 2px 12px rgba(0, 0, 0, 0.9);
+
+  /* Blur */
+  --blur-frost: 14px;
+
+  /*
+    Status colours — exact V8 hex values from status-styles.ts
+    and Workflow Partial override (orange-200 / orange-950 / orange-500 / orange-300).
+  */
+  --status-danger-bg: #fee2e2;
+  --status-danger-fg: #b91c1c;
+  --status-danger-border-dark: #e24c4c;
+  --status-danger-bg-dark: color-mix(in oklab, #e24c4c 15%, transparent);
+  --status-danger-fg-dark: #e24c4c;
+
+  --status-info-bg: #dbeafe;
+  --status-info-fg: #1d4ed8;
+  --status-info-border-dark: #3b82f6;
+  --status-info-bg-dark: color-mix(in oklab, #3b82f6 15%, transparent);
+  --status-info-fg-dark: #60a5fa;
+
+  --status-purple-bg: #f3e8ff;
+  --status-purple-fg: #7e22ce;
+  --status-purple-border-dark: #a855f7;
+  --status-purple-bg-dark: color-mix(in oklab, #a855f7 15%, transparent);
+  --status-purple-fg-dark: #c084fc;
+
+  --status-success-bg: #ecfdf3;
+  --status-success-fg: #027a48;
+  --status-success-border-dark: #2f9e44;
+  --status-success-bg-dark: color-mix(in oklab, #2f9e44 20%, transparent);
+  --status-success-fg-dark: #40c057;
+
+  --status-success-alt-bg: #dcfce7;
+  --status-success-alt-fg: #15803d;
+  --status-success-alt-border-dark: #2f9e44;
+  --status-success-alt-bg-dark: color-mix(in oklab, #2f9e44 20%, transparent);
+  --status-success-alt-fg-dark: #40c057;
+
+  --status-warning-bg: #fff4e5;
+  --status-warning-fg: #b54708;
+  --status-warning-border-dark: #f59e0b;
+  --status-warning-bg-dark: color-mix(in oklab, #f59e0b 15%, transparent);
+  --status-warning-fg-dark: #fbbf24;
+
+  --status-muted-bg: #f3f4f6;
+  --status-muted-fg: #4b5563;
+  --status-muted-bg-dark: color-mix(in oklab, white 10%, transparent);
+  --status-muted-fg-dark: #a1a1aa; /* zinc-400 */
+
+  --status-indigo-bg: #e0e7ff;
+  --status-indigo-fg: #3730a3;
+  --status-indigo-border-dark: #6366f1;
+  --status-indigo-bg-dark: color-mix(in oklab, #6366f1 15%, transparent);
+  --status-indigo-fg-dark: #818cf8;
+
+  /* Partial — Workflow orange override (Tailwind orange-200/950/500/300) */
+  --status-partial-bg: #ffedd5; /* orange-200 */
+  --status-partial-fg: #431407; /* orange-950 */
+  --status-partial-bg-dark: color-mix(
+    in oklab,
+    #f97316 20%,
+    transparent
+  ); /* orange-500/20 */
+  --status-partial-fg-dark: #fdba74; /* orange-300 */
+
+  /* Add-row action — exact V8 ADD_ROW_ICON_BUTTON_CLASS colours */
+  --action-add-bg: #e0f2fe;
+  --action-add-fg: #0369a1;
+  --action-add-bg-hover: #bae6fd;
+  --action-add-bg-dark: color-mix(in oklab, #0ea5e9 20%, transparent);
+  --action-add-fg-dark: #38bdf8;
+  --action-add-bg-hover-dark: color-mix(in oklab, #0ea5e9 30%, transparent);
+
+  /* Brand decorative (LightRays default in V8 dark shell) */
+  --brand-ray-color: #ffd39a;
+
+  /*
+    Portal overlay surfaces — exact V8 hardcoded values used on Select,
+    Combobox, Popover, DropdownMenu, SearchableSelect, ItemCombobox, and
+    QueueQtyBreakdownCell popovers: bg-white / dark:bg-zinc-950.
+    Distinct from theme --popover (dark is oklch(0.205), not zinc-950).
+  */
+  --surface-portal: #ffffff;
+  --surface-portal-dark: #09090b; /* Tailwind zinc-950 */
+
+  /*
+    Queue quantity breakdown — exact V8 buying queue cell colours
+    (text-amber-700/400, text-blue-700/400).
+  */
+  --qty-pending-fg: #b45309; /* amber-700 */
+  --qty-pending-fg-dark: #fbbf24; /* amber-400 */
+  --qty-allocated-fg: #1d4ed8; /* blue-700 */
+  --qty-allocated-fg-dark: #60a5fa; /* blue-400 */
+}

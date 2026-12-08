@@ -1,0 +1,123 @@
+/**
+ * Shared status badge tones — colours come from CSS tokens in styles/tokens.css.
+ * Visual values match V8 exactly. Business engines are not included.
+ */
+
+export const STATUS_TONE = {
+  danger:
+    "rounded-full border-0 bg-[var(--status-danger-bg)] px-2.5 py-0.5 font-medium text-[var(--status-danger-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-danger-border-dark)_30%,transparent)] dark:bg-[var(--status-danger-bg-dark)] dark:text-[var(--status-danger-fg-dark)]",
+  info: "rounded-full border-0 bg-[var(--status-info-bg)] px-2.5 py-0.5 font-medium text-[var(--status-info-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-info-border-dark)_30%,transparent)] dark:bg-[var(--status-info-bg-dark)] dark:text-[var(--status-info-fg-dark)]",
+  purple:
+    "rounded-full border-0 bg-[var(--status-purple-bg)] px-2.5 py-0.5 font-medium text-[var(--status-purple-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-purple-border-dark)_30%,transparent)] dark:bg-[var(--status-purple-bg-dark)] dark:text-[var(--status-purple-fg-dark)]",
+  success:
+    "rounded-full border-0 bg-[var(--status-success-bg)] px-2.5 py-0.5 font-medium text-[var(--status-success-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-success-border-dark)_30%,transparent)] dark:bg-[var(--status-success-bg-dark)] dark:text-[var(--status-success-fg-dark)]",
+  successAlt:
+    "rounded-full border-0 bg-[var(--status-success-alt-bg)] px-2.5 py-0.5 font-medium text-[var(--status-success-alt-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-success-alt-border-dark)_30%,transparent)] dark:bg-[var(--status-success-alt-bg-dark)] dark:text-[var(--status-success-alt-fg-dark)]",
+  warning:
+    "rounded-full border-0 bg-[var(--status-warning-bg)] px-2.5 py-0.5 font-medium text-[var(--status-warning-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-warning-border-dark)_30%,transparent)] dark:bg-[var(--status-warning-bg-dark)] dark:text-[var(--status-warning-fg-dark)]",
+  muted:
+    "rounded-full border-0 bg-[var(--status-muted-bg)] px-2.5 py-0.5 font-medium text-[var(--status-muted-fg)] dark:bg-[var(--status-muted-bg-dark)] dark:text-[var(--status-muted-fg-dark)]",
+  indigo:
+    "rounded-full border-0 bg-[var(--status-indigo-bg)] px-2.5 py-0.5 font-medium text-[var(--status-indigo-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-indigo-border-dark)_30%,transparent)] dark:bg-[var(--status-indigo-bg-dark)] dark:text-[var(--status-indigo-fg-dark)]",
+  /** Workflow Partial override — approved D2 */
+  partial:
+    "rounded-full border-0 bg-[var(--status-partial-bg)] px-2.5 py-0.5 font-medium text-[var(--status-partial-fg)] dark:bg-[var(--status-partial-bg-dark)] dark:text-[var(--status-partial-fg-dark)]",
+} as const;
+
+export type StatusTone = keyof typeof STATUS_TONE;
+
+/** Map a status label to a visual tone (presentation only). */
+export function statusToneFor(status: string): StatusTone {
+  const s = status.trim().toLowerCase();
+
+  if (
+    s === "draft" ||
+    s === "lost" ||
+    s === "inactive" ||
+    s === "over budget" ||
+    s === "unpaid" ||
+    s === "failure"
+  ) {
+    return "danger";
+  }
+
+  if (s === "confirmed") {
+    return "purple";
+  }
+
+  if (
+    s === "submitted" ||
+    s === "open" ||
+    s === "issued" ||
+    s === "in progress" ||
+    s === "pending" ||
+    s === "active enquiry" ||
+    s === "partially allocated"
+  ) {
+    return "info";
+  }
+
+  if (
+    s === "completed" ||
+    s === "paid" ||
+    s === "fully allocated" ||
+    s === "active" ||
+    s === "success" ||
+    s === "matched" ||
+    s === "within budget" ||
+    s === "available" ||
+    s === "saved" ||
+    s === "converted"
+  ) {
+    return "success";
+  }
+
+  if (s === "partial" || s === "partially paid") {
+    return "partial";
+  }
+
+  if (
+    s === "warning" ||
+    s === "low stock" ||
+    s === "unmatched" ||
+    s === "not saved" ||
+    s === "unallocated"
+  ) {
+    return "warning";
+  }
+
+  if (s === "queued" || s === "purchase queue" || s === "under allocated") {
+    return "indigo";
+  }
+
+  if (s === "cancelled" || s === "canceled") {
+    return "muted";
+  }
+
+  return "muted";
+}
+
+export function statusBadgeClass(
+  status: string,
+  options?: { tone?: StatusTone; compact?: boolean }
+): string {
+  const tone = options?.tone ?? statusToneFor(status);
+  const base = STATUS_TONE[tone];
+  if (!options?.compact) return base;
+  return base
+    .replace("px-2.5", "px-2")
+    .replace("py-0.5", "py-0")
+    .replace("font-medium", "text-[11px] font-medium");
+}
+
+/** @deprecated Prefer ListSearchInput / .surface-search */
+export const LIST_SEARCH_INPUT_CLASS =
+  "border-border/60 !bg-white/50 pl-9 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-xl dark:!bg-white/10";
+
+export const EMPTY_TABLE_CELL_CLASS =
+  "h-24 text-center text-sm text-muted-foreground";
+
+export const GLASS_TABLE_SHELL_CLASS = "surface-table-glass";
+
+export const ADD_ROW_ICON_BUTTON_CLASS =
+  "h-7 w-7 shrink-0 rounded-md bg-[var(--action-add-bg)] text-[var(--action-add-fg)] hover:bg-[var(--action-add-bg-hover)] dark:bg-[var(--action-add-bg-dark)] dark:text-[var(--action-add-fg-dark)] dark:hover:bg-[var(--action-add-bg-hover-dark)]";

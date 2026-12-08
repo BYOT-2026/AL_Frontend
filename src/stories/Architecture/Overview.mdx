@@ -1,0 +1,24 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Architecture/Overview" />
+
+# Arkah Lighting — Architecture
+
+Stage 01 established the production frontend foundation. Stage 02 delivers the Design System Foundations catalogue.
+
+## Catalogue structure
+
+1. **Foundations** — tokens, typography, surfaces, themes (Stage 02)
+2. **Primitives** — shared UI primitives (Stage 03)
+3. **Composites** — composed interactive patterns (Stage 03)
+4. **Data Display** — tables, status, empty/error/loading (Stage 03)
+5. **ERP Components** — presentation-only extracts (Stage 03)
+6. **Layouts** — generic shell primitives (Stage 03)
+
+## Rules
+
+- Stories must import **production** components, fonts, and CSS tokens.
+- Do not create parallel demo implementations that can drift from production.
+- No business routes, auth, APIs, or transactional logic in this foundation.
+
+See `docs/architecture/` and `docs/design-system/`.
