@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { PageContentSkeleton } from "@/components/layouts/page-content-skeleton";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { changePassword } from "@/features/auth/api/change-password";
 import type { AuthUser } from "@/features/auth/types/auth-user.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
@@ -20,26 +21,17 @@ import {
 } from "@/features/profile/providers/profile-session-provider";
 import { updateUserById } from "@/features/users/api/update-user";
 import { useUserProfile } from "@/features/users/hooks/use-user-profile";
+import { isLegacyPasswordChangeGateError } from "@/features/profile/lib/legacy-password-change-gate";
+import { resolveProfileImageUrl } from "@/features/profile/lib/profile-image";
 import {
   joinPersonName,
   splitPersonName,
   type UserProfile,
+  type UserProfileUpdateRequest,
 } from "@/features/users/types/user-profile.types";
 import { isApiError } from "@/lib/api/errors";
+import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { getAuthUser, setAuthUser } from "@/lib/auth/session";
-
-const MUST_CHANGE_PASSWORD_HINT =
-  "Change the temporary password before continuing.";
-
-function isMustChangePasswordBlock(error: unknown): boolean {
-  if (!isApiError(error)) return false;
-  const message = error.message.toLowerCase();
-  return (
-    error.code === "PASSWORD_CHANGE_REQUIRED" ||
-    message.includes("temporary password") ||
-    message.includes("must change password")
-  );
-}
 
 function applyUserProfileToSession(
   profile: ProfileSessionValue,
@@ -64,14 +56,11 @@ function applyUserProfileToSession(
     profileUrl: user.profileUrl,
     role: user.role,
     status: user.status,
-    mustChangePassword: user.mustChangePassword,
   });
 }
 
 /**
  * My Profile — loads GET /api/v1/users/{user_id}; Save → PATCH same path.
- * When must_change_password blocks the GET, seed from the login session and
- * force change-password via POST /api/v1/auth/change-password.
  */
 export default function ProfilePage() {
   const profile = useProfileSession();
@@ -85,17 +74,30 @@ export default function ProfilePage() {
   }, []);
 
   const userId = authUser?.id ?? null;
-  const userQuery = useUserProfile(
-    !sessionReady || authUser?.mustChangePassword ? null : userId
-  );
+  const userQuery = useUserProfile(sessionReady ? userId : null);
   const [saveDisabled, setSaveDisabled] = React.useState(false);
-  const [passwordFormError, setPasswordFormError] = React.useState<
-    string | undefined
-  >();
+  const [isDirty, setIsDirty] = React.useState(false);
 
-  const requirePasswordChange =
-    Boolean(authUser?.mustChangePassword) ||
-    isMustChangePasswordBlock(userQuery.error);
+  const sessionProfileFallback =
+    Boolean(authUser) &&
+    userQuery.isFetched &&
+    !userQuery.data &&
+    userQuery.isError &&
+    isLegacyPasswordChangeGateError(userQuery.error);
+
+  const headerTitle = React.useMemo(
+    () => (
+      <span className="inline-flex items-center gap-2">
+        <span>Profile</span>
+        {isDirty ? (
+          <StatusBadge status="Not saved" tone="warning" compact />
+        ) : (
+          <StatusBadge status="Saved" tone="success" compact />
+        )}
+      </span>
+    ),
+    [isDirty]
+  );
 
   const headerActions = React.useMemo(
     () => (
@@ -105,19 +107,22 @@ export default function ProfilePage() {
         variant="saveSubmit"
         size="sm"
         disabled={
+          !isDirty ||
           saveDisabled ||
           !sessionReady ||
-          (!requirePasswordChange &&
-            (userQuery.isPending || userQuery.isError))
+          (userQuery.isPending && !userQuery.data) ||
+          (userQuery.isError && !sessionProfileFallback)
         }
       >
         Save
       </Button>
     ),
     [
-      requirePasswordChange,
+      isDirty,
       saveDisabled,
+      sessionProfileFallback,
       sessionReady,
+      userQuery.data,
       userQuery.isError,
       userQuery.isPending,
     ]
@@ -128,9 +133,20 @@ export default function ProfilePage() {
     applyUserProfileToSession(profile, userQuery.data);
   }, [profile, userQuery.data]);
 
+  React.useEffect(() => {
+    if (!authUser || userQuery.data || !sessionProfileFallback) return;
+    const { firstName, lastName } = splitPersonName(authUser.name);
+    profile.hydrateFromProfile({
+      username: authUser.login,
+      firstName,
+      lastName,
+      mobile: authUser.phone ?? "",
+      avatarUrl: authUser.profileUrl,
+    });
+  }, [authUser, profile, sessionProfileFallback, userQuery.data]);
+
   const handleResetPassword = React.useCallback(
     async (newPassword: string) => {
-      setPasswordFormError(undefined);
       try {
         const updated = await changePassword(newPassword);
         setAuthUserState(updated);
@@ -148,7 +164,6 @@ export default function ProfilePage() {
         const message = isApiError(error)
           ? error.message
           : "Unable to change password. Try again.";
-        setPasswordFormError(message);
         toast.error("Could not change password", { description: message });
         throw error;
       }
@@ -160,19 +175,21 @@ export default function ProfilePage() {
     async (values: ProfileFormValues) => {
       if (!userId) return;
       try {
-        const updated = await updateUserById(userId, {
+        const patch: UserProfileUpdateRequest = {
           name: joinPersonName(values.firstName, values.lastName),
           phone: values.mobile.trim() === "" ? null : values.mobile.trim(),
-        });
+        };
+        const pendingAvatar = profile.getPendingAvatarFile();
+        const updated = await updateUserById(userId, patch, pendingAvatar);
+        profile.clearPendingAvatarFile();
         applyUserProfileToSession(profile, updated);
         setAuthUserState(getAuthUser());
         await userQuery.refetch();
         toast.success("Profile saved");
       } catch (error) {
-        const message = isApiError(error)
-          ? error.message
-          : "Unable to save profile. Try again.";
-        toast.error("Could not save profile", { description: message });
+        toast.error("Could not save profile", {
+          description: userFacingApiMessage(error),
+        });
         throw error;
       }
     },
@@ -182,7 +199,7 @@ export default function ProfilePage() {
   if (!sessionReady) {
     return (
       <>
-        <DashboardChrome title="Profile" actions={headerActions} />
+        <DashboardChrome title={headerTitle} actions={headerActions} />
         <PageContentSkeleton variant="form" />
       </>
     );
@@ -191,7 +208,7 @@ export default function ProfilePage() {
   if (!userId || !authUser) {
     return (
       <>
-        <DashboardChrome title="Profile" actions={headerActions} />
+        <DashboardChrome title={headerTitle} actions={headerActions} />
         <ErrorState
           title="Not signed in"
           description="Sign in again to load your profile."
@@ -200,47 +217,22 @@ export default function ProfilePage() {
     );
   }
 
-  if (requirePasswordChange) {
-    const { firstName, lastName } = splitPersonName(authUser.name);
+  if (userQuery.isPending && !userQuery.data && !sessionProfileFallback) {
     return (
       <>
-        <DashboardChrome title="Profile" actions={headerActions} />
-        <ProfileScreen
-          username={authUser.login}
-          defaultFirstName={firstName}
-          defaultLastName={lastName}
-          defaultMobile={authUser.phone ?? ""}
-          avatarUrl={profile.avatarUrl ?? authUser.profileUrl}
-          requirePasswordChange
-          passwordChangeNotice={
-            passwordFormError ?? MUST_CHANGE_PASSWORD_HINT
-          }
-          onSaveDisabledChange={setSaveDisabled}
-          onResetPassword={handleResetPassword}
-          onAvatarChange={(file) => {
-            profile.setAvatarFromFile(file);
-          }}
-        />
-      </>
-    );
-  }
-
-  if (userQuery.isPending) {
-    return (
-      <>
-        <DashboardChrome title="Profile" actions={headerActions} />
+        <DashboardChrome title={headerTitle} actions={headerActions} />
         <PageContentSkeleton variant="form" />
       </>
     );
   }
 
-  if (userQuery.isError || !userQuery.data) {
-    const description = isApiError(userQuery.error)
-      ? userQuery.error.message
-      : "Could not load your profile. Try again.";
+  const profileSource = userQuery.data ?? (sessionProfileFallback ? authUser : null);
+
+  if (!profileSource) {
+    const description = userFacingApiMessage(userQuery.error);
     return (
       <>
-        <DashboardChrome title="Profile" actions={headerActions} />
+        <DashboardChrome title={headerTitle} actions={headerActions} />
         <ErrorState title="Profile unavailable" description={description}>
           <Button
             type="button"
@@ -255,18 +247,21 @@ export default function ProfilePage() {
     );
   }
 
-  const { firstName, lastName } = splitPersonName(userQuery.data.name);
+  const { firstName, lastName } = splitPersonName(profileSource.name);
 
   return (
     <>
-      <DashboardChrome title="Profile" actions={headerActions} />
+      <DashboardChrome title={headerTitle} actions={headerActions} />
       <ProfileScreen
-        username={userQuery.data.login}
+        username={profileSource.login}
         defaultFirstName={firstName}
         defaultLastName={lastName}
-        defaultMobile={userQuery.data.phone ?? ""}
-        avatarUrl={profile.avatarUrl ?? userQuery.data.profileUrl}
+        defaultMobile={profileSource.phone ?? ""}
+        avatarUrl={resolveProfileImageUrl(
+          profile.avatarUrl ?? profileSource.profileUrl
+        )}
         onSaveDisabledChange={setSaveDisabled}
+        onDirtyChange={setIsDirty}
         onSaveProfile={handleSaveProfile}
         onResetPassword={handleResetPassword}
         onAvatarChange={(file) => {

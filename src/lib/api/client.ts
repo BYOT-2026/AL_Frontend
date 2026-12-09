@@ -13,6 +13,7 @@ import type {
   ApiResult,
   QueryParams,
 } from "@/lib/api/types";
+import { runAuthFailureHandler } from "@/lib/auth/auth-failure";
 import { getCsrfHeaders } from "@/lib/auth/csrf";
 import { redactHeaders, safeDevLog } from "@/lib/errors/logging";
 

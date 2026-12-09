@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+
+import { PageContentSkeleton } from "@/components/layouts/page-content-skeleton";
+import { RequireAuth } from "@/features/auth/components/require-auth";
 import { DashboardAppLayout } from "@/features/dashboard/components/dashboard-app-layout";
 
 /**
@@ -8,5 +12,11 @@ export default function AppSectionLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardAppLayout>{children}</DashboardAppLayout>;
+  return (
+    <Suspense fallback={<PageContentSkeleton variant="table" />}>
+      <RequireAuth>
+        <DashboardAppLayout>{children}</DashboardAppLayout>
+      </RequireAuth>
+    </Suspense>
+  );
 }

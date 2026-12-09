@@ -6,17 +6,39 @@ import { AppHeader, AppWordmark } from "@/components/layouts/app-header";
 import { Button } from "@/components/ui/button";
 import { CreateRoleDialog } from "@/features/roles/components/create-role-dialog";
 import { RolesScreen } from "@/features/roles/components/roles-screen";
+import type { RoleApiItem } from "@/features/roles/types/role-api.types";
 import type { RoleListItem } from "@/features/roles/types/role-list-item";
 
 const onNewRole = fn();
 
+const onEditRole = fn();
+
+const SAMPLE_API_ROLES: RoleApiItem[] = [
+  {
+    id: "01a25a24-2195-7e2b-9b79-ed8461cc7728",
+    code: "owner",
+    name: "Owner",
+    isSystem: true,
+    permissions: ["users.manage", "roles.manage"],
+    superiorRoles: [],
+  },
+  {
+    id: "01a25a24-2195-7e2b-9b79-ed8461cc7729",
+    code: "sales_rep",
+    name: "Sales rep",
+    isSystem: false,
+    permissions: ["quotation.create"],
+    superiorRoles: ["owner"],
+  },
+];
+
 function RolesScreenHarness({
   initialRoles = [],
 }: {
-  initialRoles?: RoleListItem[];
+  initialRoles?: RoleApiItem[];
 }) {
   const [createOpen, setCreateOpen] = React.useState(false);
-  const [roles, setRoles] = React.useState<RoleListItem[]>(initialRoles);
+  const [roles, setRoles] = React.useState<RoleApiItem[]>(initialRoles);
 
   return (
     <div className="dark bg-background text-foreground min-h-dvh">
@@ -38,11 +60,18 @@ function RolesScreenHarness({
         }
         className="pt-4 sm:pt-5"
       />
-      <RolesScreen roles={roles} />
+      <RolesScreen
+        roles={roles}
+        onEditRole={(role) => {
+          onEditRole(role);
+        }}
+      />
       <CreateRoleDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
-        onCreateRole={(role) => setRoles((current) => [...current, role])}
+        onCreateRole={(_role: RoleListItem) => {
+          setRoles(SAMPLE_API_ROLES);
+        }}
       />
     </div>
   );
@@ -66,7 +95,10 @@ export const Empty: Story = {
       canvas.getByRole("columnheader", { name: /^role$/i })
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("columnheader", { name: /^categories$/i })
+      canvas.getByRole("columnheader", { name: /^code$/i })
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("columnheader", { name: /^permissions$/i })
     ).toBeInTheDocument();
     await expect(canvas.getByText(/no roles to display/i)).toBeInTheDocument();
     await expect(
@@ -76,33 +108,22 @@ export const Empty: Story = {
 };
 
 export const WithRoles: Story = {
-  render: () => (
-    <RolesScreenHarness
-      initialRoles={[
-        {
-          id: "role-1",
-          name: "Buyer",
-          moduleIds: ["configuration"],
-          categoryPaths: ["configuration/roles", "configuration/user"],
-          subcategoryIds: [],
-        },
-      ]}
-    />
-  ),
+  render: () => <RolesScreenHarness initialRoles={SAMPLE_API_ROLES} />,
   play: async ({ canvas }) => {
-    await expect(canvas.getByText(/^buyer$/i)).toBeInTheDocument();
-    await expect(canvas.getByText(/roles, user/i)).toBeInTheDocument();
+    expect(canvas.getAllByRole("cell", { name: /^owner$/i })).toHaveLength(2);
+    await expect(canvas.getByRole("cell", { name: /^2$/ })).toBeInTheDocument();
+    expect(canvas.getAllByRole("button", { name: /^edit$/i })).toHaveLength(2);
   },
 };
 
 export const NewRoleOpensDialog: Story = {
   play: async ({ canvas }) => {
     onNewRole.mockClear();
-    await userEvent.click(canvas.getByRole("button", { name: /\+ new role/i }));
-    await expect(onNewRole).toHaveBeenCalled();
+    await userEvent.click(
+      canvas.getByRole("button", { name: /\+ new role/i })
+    );
     await expect(
-      await canvas.findByRole("heading", { name: /^new role$/i })
+      await canvas.findByRole("heading", { name: /^create role$/i })
     ).toBeInTheDocument();
-    await expect(canvas.getByLabelText(/^role name$/i)).toBeInTheDocument();
   },
 };

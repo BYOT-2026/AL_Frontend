@@ -319,7 +319,11 @@ A feature is considered excellent when it is:
 ## Login
 
 - **Endpoint:** `POST /api/v1/auth/login`
-- **Request body:** `{ "login": string, "password": string }` — UI may label the field "Username", but the JSON key must be `login`.
+- **Request body:** `{ "login": string, "password": string, ...geo }` — UI may label the field "Username", but the JSON key must be `login`. Optional login-audit geolocation from the browser:
+  - `geo_lat`, `geo_lng`, `geo_accuracy_m` — string decimals from `navigator.geolocation` when allowed.
+  - `geo_place` — human-readable locality (reverse geocode) when coordinates are available; empty string if lookup fails.
+  - `geo_source` — `"browser"` when coordinates were read, else `"denied"`.
+  - Source: `getLoginGeoFields()` → `loginWithPassword`.
 - **Session:** Cookie-based. Use `credentials: "include"` on the shared API client. Do not invent Bearer tokens unless the backend adds them.
 - **CSRF (double-submit):** Cookie `lt_csrf` (readable) + header `X-CSRF-Token` with the same value on state-changing `/api` requests (`POST` / `PUT` / `PATCH` / `DELETE`). `POST /api/v1/auth/login` is exempt (it sets the cookie). Source: `src/lib/auth/csrf.ts`, wired via `createAppApiClient` → `getCsrfHeaders`. Mismatch → `403` `CSRF_FAILED`.
 - **Success response (auth user):** Treat the 200 JSON body as the authenticated user. Persist it via `setAuthUser` / `AuthUser`. Do not invent fields.
@@ -334,22 +338,78 @@ A feature is considered excellent when it is:
   "profile_url": null,
   "role": "owner",
   "status": "active",
-  "must_change_password": true,
+  "must_change_password": false,
   "permissions": ["users.manage", "roles.manage"]
 }
 ```
 
 - **Field types:** `id` and `company_id` are **string ULIDs/UUIDs**, not numbers. `phone` and `profile_url` are `string | null`. `permissions` is `string[]`.
-- **Client mapping (`AuthUser`):** snake_case API → camelCase app model (`company_id` → `companyId`, `profile_url` → `profileUrl`, `must_change_password` → `mustChangePassword`).
+- **`must_change_password`:** Always `false` in Phase 1. The field may appear on the wire for forward compatibility; the client maps it to `mustChangePassword: false` and does not gate navigation or profile UI on it.
+- **Client mapping (`AuthUser`):** snake_case API → camelCase app model (`company_id` → `companyId`, `profile_url` → `profileUrl`). Ignore `must_change_password` for behavior; keep `mustChangePassword: false` in `normalizeAuthUser`.
 - **Source of truth in code:** `src/features/auth/types/auth-user.types.ts` (`authUserDtoSchema`, `AuthUser`, `normalizeAuthUser`). Session storage imports that type — it does not redefine it. Update the types file when the backend contract changes; keep a strict field-for-field compare with this JSON.
 - **Errors:** Prefer the backend envelope `{ "error": { "code", "message", "details", "request_id" } }` via `extractBackendErrorHints`.
+
+## Logout
+
+- **Endpoint:** `POST /api/v1/auth/logout` — CSRF recommended; empty body.
+- **Success response:** `204` (empty); server clears `lt_access`, `lt_refresh`, and related auth cookies.
+- **Client:** Call via `logout()` then `signOut(queryClient)` — clears `sessionStorage` auth snapshot and TanStack Query cache, even if the network call fails.
+- **Source of truth in code:** `src/features/auth/api/logout.ts`, `src/lib/auth/sign-out.ts`.
 
 ## Change Password
 
 - **Endpoint:** `POST /api/v1/auth/change-password`
 - **Request body:** `{ "new_password": string }`
 - **Success response:** Same shape as login `MeResponse` / `AuthUserDto`. Persist via `setAuthUser`.
-- **When `must_change_password` is true:** Backend may block other APIs (including GET user) with a message like “Change the temporary password before continuing.” Profile must still render from the login session and force the reset-password UI until change-password succeeds.
+- **Profile:** Optional **Reset password** only; no forced-change flow or temporary-password copy.
+
+## List Roles
+
+- **Endpoint:** `GET /api/v1/roles`
+- **Success response (`200`):**
+
+```json
+{
+  "items": [
+    {
+      "id": "01a25a24-2195-7e2b-9b79-ed8461cc7728",
+      "code": "owner",
+      "name": "Owner",
+      "is_system": true,
+      "permissions": ["users.manage", "roles.manage"],
+      "superior_roles": []
+    }
+  ]
+}
+```
+
+- **Field types:** `id` is a **string UUID**. `permissions` and `superior_roles` are `string[]` (`superior_roles` holds role **codes**). `code` is the wire value for create-user `role` and PATCH role paths.
+- **Source of truth in code:** `src/features/roles/types/role-api.types.ts` (`roleResponseDtoSchema`, `roleListResponseDtoSchema`, `RoleApiItem`, `parseRoleListResponse`). API: `src/features/roles/api/list-roles.ts`.
+
+## Update Role
+
+- **Permissions:** `PUT /api/v1/roles/{role_id}/permissions` with CSRF. Body: `{ "permissions": string[] }`. Response: `RoleResponse`. UI: Roles table **Edit** → save permission keys via `updateRolePermissionsById`.
+- **Name / superior roles:** `PATCH /api/v1/roles/{role_id}` with `{ "name"?: string, "superior_roles"?: string[] }` (do not send `permissions` on patch when using the PUT permissions route). Response: `RoleResponse`.
+- **Source of truth in code:** `src/features/roles/api/update-role-permissions.ts`, `src/features/roles/api/update-role.ts`, `rolePermissionsUpdateSchema` / `updateRoleRequestSchema` in `role-mutation.types.ts`.
+
+## Create User
+
+- **Endpoint:** `POST /api/v1/users` — CSRF required.
+- **Request body:**
+
+```json
+{
+  "login": "priya",
+  "name": "Priya Nair",
+  "phone": "9845012345",
+  "role": "sales_rep",
+  "password": "Temp-password-99"
+}
+```
+
+- **UI mapping:** Username → `login`; first + last name → `name`; mobile → `phone` (`null` when empty); role selector → `role` (role **code** from GET `/api/v1/roles`, not UUID); password → `password`.
+- **Success response:** `201` with OpenAPI `UserResponse` (same fields as GET user).
+- **Source of truth in code:** `src/features/users/types/create-user.types.ts` (`createUserRequestSchema`, `toCreateUserRequest`). API: `src/features/users/api/create-user.ts`.
 
 ## User Profile
 
@@ -374,5 +434,5 @@ A feature is considered excellent when it is:
 
 - **Field types:** `id` / `company_id` are string UUIDs. `phone` and `profile_url` are `string | null`. No `password` or `permissions` on this payload.
 - **Profile UI mapping:** Username ← `login`; First name / Last name ← split `name` (first token / remainder); Mobile number ← `phone` (empty string when null); avatar ← `profile_url`. Reset password uses Change Password above — do not display any password value from the API.
-- **Update (Profile Save):** `PATCH /api/v1/users/{user_id}` with CSRF. Self-service body: `{ "name": string, "phone": string | null }` — join first/last into `name`; empty mobile → `null`. Response is `UserResponse`. Do not send `role` / `status` from My Profile. Password changes use Change Password, not this patch (unless a later admin flow needs `password`).
+- **Update (Profile Save):** `PATCH /api/v1/users/{user_id}` with CSRF. Self-service body: `{ "name": string, "phone": string | null, "profile"?: string }` — join first/last into `name`; empty mobile → `null`; optional `profile` is a data-URL image payload for avatar upload. Response is `UserResponse` with updated `profile_url`. Do not send `role` / `status` from My Profile. Password changes use Change Password, not this patch (unless a later admin flow needs `password`).
 - **Source of truth in code:** `src/features/users/types/user-profile.types.ts` (`userProfileDtoSchema`, `UserProfile`, `userProfileUpdateRequestSchema`, `normalizeUserProfile`, `splitPersonName`, `joinPersonName`). API: `src/features/users/api/update-user.ts`.

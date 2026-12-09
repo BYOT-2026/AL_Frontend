@@ -1,0 +1,20 @@
+import type { QueryClient } from "@tanstack/react-query";
+
+import { logout } from "@/features/auth/api/logout";
+import { clearAuthSession } from "@/lib/auth/session";
+import { clearAuthenticatedQueryCache } from "@/lib/query/query-client";
+
+/**
+ * End the client session: server logout (best effort), local snapshot, query cache.
+ */
+export async function signOut(queryClient?: QueryClient): Promise<void> {
+  try {
+    await logout();
+  } catch {
+    // Clear local state even when cookies are already gone or the network fails.
+  }
+  clearAuthSession();
+  if (queryClient) {
+    clearAuthenticatedQueryCache(queryClient);
+  }
+}

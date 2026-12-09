@@ -13,7 +13,8 @@ export const authUserDtoSchema = z.object({
   login: z.string(),
   name: z.string(),
   phone: z.string().nullable(),
-  profile_url: z.string().nullable(),
+  /** Omitted on some login responses; always present on `/auth/me` when set. */
+  profile_url: z.string().nullable().optional(),
   role: z.string(),
   status: z.string(),
   must_change_password: z.boolean(),
@@ -47,7 +48,8 @@ export function normalizeAuthUser(dto: AuthUserDto): AuthUser {
     profileUrl: dto.profile_url,
     role: dto.role,
     status: dto.status,
-    mustChangePassword: dto.must_change_password,
+    // Phase 1: backend keeps this field false; never gate the UI on it.
+    mustChangePassword: false,
     permissions: dto.permissions,
   };
 }
@@ -60,20 +62,38 @@ export const loginFormCredentialsSchema = z.object({
 
 export type LoginFormCredentials = z.infer<typeof loginFormCredentialsSchema>;
 
+/** Optional login audit fields from the browser (RULES.md → Login). */
+export const loginGeoFieldsSchema = z.object({
+  geo_lat: z.string().optional(),
+  geo_lng: z.string().optional(),
+  geo_accuracy_m: z.string().optional(),
+  geo_place: z.string().optional(),
+  geo_source: z.enum(["browser", "denied"]),
+});
+
+export type LoginGeoFields = z.infer<typeof loginGeoFieldsSchema>;
+
 /** Body for POST /api/v1/auth/login */
 export const loginRequestSchema = z.object({
   login: z.string().trim().min(1),
   password: z.string().min(1),
+  geo_lat: z.string().optional(),
+  geo_lng: z.string().optional(),
+  geo_accuracy_m: z.string().optional(),
+  geo_place: z.string().optional(),
+  geo_source: z.enum(["browser", "denied"]).optional(),
 });
 
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
 
 export function toLoginRequestBody(
-  credentials: LoginFormCredentials
+  credentials: LoginFormCredentials,
+  geo?: LoginGeoFields
 ): LoginRequest {
   return loginRequestSchema.parse({
     login: credentials.username,
     password: credentials.password,
+    ...geo,
   });
 }
 

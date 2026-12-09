@@ -20,7 +20,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { CanSee } from "@/components/shared/can-see";
 import {
+  CONFIGURATION_OPTION_PERMISSIONS,
   CONFIGURATION_OPTIONS,
   type ConfigurationOptionId,
 } from "@/features/dashboard/lib/configuration-options";
@@ -90,15 +92,27 @@ export function ConfigurationMenu({
         className={glassMenuContentClass}
       >
         <DropdownMenuGroup className="flex flex-col items-start gap-0.5">
-          {CONFIGURATION_OPTIONS.map((option) => (
-            <DropdownMenuItem
-              key={option.id}
-              className={glassMenuPillClass}
-              onClick={() => onSelectOption?.(option.id)}
-            >
-              {option.label}
-            </DropdownMenuItem>
-          ))}
+          {CONFIGURATION_OPTIONS.map((option) => {
+            const permission = CONFIGURATION_OPTION_PERMISSIONS[option.id];
+            const item = (
+              <DropdownMenuItem
+                className={glassMenuPillClass}
+                onClick={() => onSelectOption?.(option.id)}
+              >
+                {option.label}
+              </DropdownMenuItem>
+            );
+
+            if (!permission) {
+              return <React.Fragment key={option.id}>{item}</React.Fragment>;
+            }
+
+            return (
+              <CanSee key={option.id} permission={permission}>
+                {item}
+              </CanSee>
+            );
+          })}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

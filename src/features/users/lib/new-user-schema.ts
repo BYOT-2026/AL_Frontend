@@ -8,9 +8,7 @@ import {
   requiredString,
 } from "@/lib/forms/validation";
 
-/**
- * New User create form — presentation validation until IAM create-user API lands.
- */
+/** New User create form — maps to POST /api/v1/users via `toCreateUserRequest`. */
 export const newUserSchema = z.object({
   username: requiredString("Username is required"),
   password: requiredString("Password is required").refine(
@@ -22,7 +20,8 @@ export const newUserSchema = z.object({
   firstName: requiredPersonName("First name is required"),
   lastName: optionalPersonName(),
   mobile: optionalMobileDigits(),
-  roleId: requiredString("Select a role"),
+  /** Role wire code for POST /api/v1/users `role` (e.g. sales_rep). */
+  role: requiredString("Select a role"),
 });
 
 export type NewUserFormValues = z.infer<typeof newUserSchema>;
@@ -33,5 +32,5 @@ export const NEW_USER_DEFAULT_VALUES: NewUserFormValues = {
   firstName: "",
   lastName: "",
   mobile: "",
-  roleId: "",
+  role: "",
 };

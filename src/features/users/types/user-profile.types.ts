@@ -46,7 +46,7 @@ export function normalizeUserProfile(dto: UserProfileDto): UserProfile {
     profileUrl: dto.profile_url,
     role: dto.role,
     status: dto.status,
-    mustChangePassword: dto.must_change_password,
+    mustChangePassword: false,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
   };
@@ -60,6 +60,8 @@ export const userProfileUpdateRequestSchema = z
   .object({
     name: z.string().trim().min(1).max(200).optional(),
     phone: z.string().max(32).nullable().optional(),
+    /** JSON data-URL avatar — prefer multipart `profile` file when uploading. */
+    profile: z.string().min(1).optional(),
     role: z.string().optional(),
     status: z.enum(["active", "disabled"]).optional(),
     password: z.string().min(1).max(200).optional(),

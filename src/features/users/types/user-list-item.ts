@@ -1,14 +1,12 @@
 /**
- * Presentation row for the Users table until the IAM users-list API is contracted.
- *
- * Assumptions (aligned with existing profile fields only):
- * - `id` — stable row key from the future API
- * - `username` — account login name
- * - `firstName` / `lastName` — optional display names
+ * Users table row — mapped from GET /api/v1/users items.
  */
 export type UserListItem = {
   id: string;
   username: string;
   firstName: string;
   lastName: string;
+  role: string;
+  status: string;
+  phone: string | null;
 };

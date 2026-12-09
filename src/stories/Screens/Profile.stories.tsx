@@ -4,6 +4,7 @@ import { expect, fn, userEvent } from "storybook/test";
 
 import { AppHeader, AppWordmark } from "@/components/layouts/app-header";
 import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   PROFILE_FORM_ID,
   ProfileScreen,
@@ -12,26 +13,40 @@ import {
 
 function ProfileStoryShell(props: ProfileScreenProps) {
   const [saveDisabled, setSaveDisabled] = React.useState(false);
+  const [isDirty, setIsDirty] = React.useState(false);
 
   return (
     <div className="dark bg-background text-foreground min-h-dvh">
       <AppHeader
         brand={<AppWordmark className="leading-none" />}
-        title="Profile"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <span>Profile</span>
+            {isDirty ? (
+              <StatusBadge status="Not saved" tone="warning" compact />
+            ) : (
+              <StatusBadge status="Saved" tone="success" compact />
+            )}
+          </span>
+        }
         actions={
           <Button
             type="submit"
             form={PROFILE_FORM_ID}
             variant="saveSubmit"
             size="sm"
-            disabled={saveDisabled}
+            disabled={saveDisabled || !isDirty}
           >
             Save
           </Button>
         }
         className="pt-4 sm:pt-5"
       />
-      <ProfileScreen {...props} onSaveDisabledChange={setSaveDisabled} />
+      <ProfileScreen
+        {...props}
+        onSaveDisabledChange={setSaveDisabled}
+        onDirtyChange={setIsDirty}
+      />
     </div>
   );
 }
@@ -68,7 +83,8 @@ export const Default: Story = {
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole("button", { name: /^save$/i })
-    ).toBeEnabled();
+    ).toBeDisabled();
+    await expect(canvas.getByText(/^saved$/i)).toBeInTheDocument();
     await expect(
       canvas.getByRole("button", { name: /reset password/i })
     ).toBeInTheDocument();
@@ -94,31 +110,17 @@ export const UsernameAvatarTooltip: Story = {
 
 export const RequiredFirstName: Story = {
   args: {
-    defaultFirstName: "",
+    defaultFirstName: "Dana",
     defaultLastName: "",
     defaultMobile: "",
   },
   play: async ({ canvas, args }) => {
+    await expect(canvas.getByRole("button", { name: /^save$/i })).toBeDisabled();
+    await userEvent.clear(canvas.getByLabelText(/^first name/i));
+    await expect(canvas.getByRole("button", { name: /^save$/i })).toBeEnabled();
     await userEvent.click(canvas.getByRole("button", { name: /^save$/i }));
     await expect(args.onSaveProfile).not.toHaveBeenCalled();
     await expect(canvas.getByText(/first name is required/i)).toBeInTheDocument();
-  },
-};
-
-export const MustChangePassword: Story = {
-  args: {
-    requirePasswordChange: true,
-    passwordChangeNotice: "Change the temporary password before continuing.",
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      canvas.getByRole("button", { name: /change temporary password/i })
-    ).toBeDisabled();
-    await expect(canvas.getByLabelText(/^new password/i)).toBeInTheDocument();
-    await expect(
-      canvas.getByText(/change the temporary password before continuing/i)
-    ).toBeInTheDocument();
-    await expect(canvas.getByRole("button", { name: /^save$/i })).toBeDisabled();
   },
 };
 
@@ -173,11 +175,26 @@ export const SaveProfile: Story = {
     await userEvent.type(canvas.getByLabelText(/^last name/i), "Lovelace");
     await userEvent.clear(canvas.getByLabelText(/^mobile number$/i));
     await userEvent.type(canvas.getByLabelText(/^mobile number$/i), "9876543210");
+    await expect(canvas.getByText(/^not saved$/i)).toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: /^save$/i }));
     await expect(args.onSaveProfile).toHaveBeenCalledWith({
       firstName: "Ada",
       lastName: "Lovelace",
       mobile: "9876543210",
     });
+    await expect(canvas.queryByText(/^not saved$/i)).toBeNull();
+    await expect(canvas.getByText(/^saved$/i)).toBeInTheDocument();
+  },
+};
+
+export const UnsavedBadge: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^saved$/i)).toBeInTheDocument();
+    await expect(canvas.queryByText(/^not saved$/i)).toBeNull();
+    await expect(canvas.getByRole("button", { name: /^save$/i })).toBeDisabled();
+    await userEvent.type(canvas.getByLabelText(/^first name/i), "x");
+    await expect(canvas.getByText(/^not saved$/i)).toBeInTheDocument();
+    await expect(canvas.queryByText(/^saved$/i)).toBeNull();
+    await expect(canvas.getByRole("button", { name: /^save$/i })).toBeEnabled();
   },
 };

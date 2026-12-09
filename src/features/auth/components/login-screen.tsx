@@ -14,12 +14,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-} from "@/components/ui/input-group";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
@@ -40,7 +34,7 @@ export type LoginScreenProps = {
 
 /**
  * Login presentation matching the approved Arkah Lighting dark entry screen.
- * Uses registry FormField, Input, InputGroup, Button, Label, Separator.
+ * Uses registry FormField, Input, Button, Separator.
  */
 export function LoginScreen({
   className,
@@ -165,34 +159,35 @@ export function LoginScreen({
                 required
                 error={errors.password?.message}
               >
-                <InputGroup
-                  className={cn(
-                    errors.password && "border-destructive ring-destructive/20"
-                  )}
-                >
-                  <InputGroupInput
+                <div className="relative">
+                  <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Enter your password"
                     aria-invalid={Boolean(errors.password) || undefined}
                     disabled={isSubmitting}
+                    className="pr-9"
                     {...register("password")}
                   />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      type="button"
-                      size="icon-xs"
-                      aria-label={
-                        showPassword ? "Hide password" : "Show password"
-                      }
-                      onClick={() => setShowPassword((value) => !value)}
-                      disabled={isSubmitting}
-                    >
-                      {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                    className="text-muted-foreground absolute top-1/2 right-1 size-6 -translate-y-1/2"
+                    onClick={() => setShowPassword((value) => !value)}
+                    disabled={isSubmitting}
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon aria-hidden />
+                    ) : (
+                      <EyeIcon aria-hidden />
+                    )}
+                  </Button>
+                </div>
               </FormField>
 
               <Button

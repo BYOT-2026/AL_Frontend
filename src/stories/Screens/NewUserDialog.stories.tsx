@@ -11,9 +11,9 @@ const onNewRole = fn();
 const onOpenChange = fn();
 
 const SAMPLE_ROLES: RoleOption[] = [
-  { id: "role-admin", name: "Admin" },
-  { id: "role-editor", name: "Editor" },
-  { id: "role-viewer", name: "Viewer" },
+  { code: "admin", name: "Admin" },
+  { code: "editor", name: "Editor" },
+  { code: "viewer", name: "Viewer" },
 ];
 
 function NewUserDialogHarness({

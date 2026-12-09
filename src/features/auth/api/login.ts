@@ -11,13 +11,14 @@ import { createApiError } from "@/lib/api/errors";
 import { setAuthUser } from "@/lib/auth/session";
 
 /**
- * POST /api/v1/auth/login with `{ login, password }`.
+ * POST /api/v1/auth/login with credentials and optional `geo_*` audit fields.
  * Persists the returned user snapshot; API auth is cookie-based.
  */
 export async function loginWithPassword(
-  credentials: LoginFormCredentials
+  credentials: LoginFormCredentials,
+  geo?: Parameters<typeof toLoginRequestBody>[1]
 ): Promise<AuthUser> {
-  const body = toLoginRequestBody(credentials);
+  const body = toLoginRequestBody(credentials, geo);
   const api = createAppApiClient();
   const { data } = await api.post<unknown>(AUTH_ENDPOINTS.login, body);
 

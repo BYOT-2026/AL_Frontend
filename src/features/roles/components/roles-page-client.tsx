@@ -1,0 +1,105 @@
+"use client";
+
+import * as React from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { useRequirePermission } from "@/features/auth/hooks/use-require-permission";
+import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import { createRole } from "@/features/roles/api/create-role";
+import { updateRoleById } from "@/features/roles/api/update-role";
+import { updateRolePermissionsById } from "@/features/roles/api/update-role-permissions";
+import { RoleApiDialog } from "@/features/roles/components/role-api-dialog";
+import { RolesScreen } from "@/features/roles/components/roles-screen";
+import { usePermissionsList } from "@/features/roles/hooks/use-permissions-list";
+import { useRolesList } from "@/features/roles/hooks/use-roles-list";
+import type { RoleApiItem } from "@/features/roles/types/role-api.types";
+import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { createQueryKey } from "@/lib/query/query-keys";
+
+export function RolesPageClient() {
+  const canManage = useRequirePermission("roles.manage");
+  const queryClient = useQueryClient();
+  const rolesQuery = useRolesList({ enabled: canManage });
+  const permissionsQuery = usePermissionsList({ enabled: canManage });
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [dialogMode, setDialogMode] = React.useState<"create" | "edit">("create");
+  const [editingRole, setEditingRole] = React.useState<RoleApiItem | null>(null);
+  const roleCodes = React.useMemo(
+    () => (rolesQuery.data ?? []).map((role) => role.code),
+    [rolesQuery.data]
+  );
+
+  const openCreate = React.useCallback(() => {
+    setDialogMode("create");
+    setEditingRole(null);
+    setDialogOpen(true);
+  }, []);
+
+  const openEdit = React.useCallback((role: RoleApiItem) => {
+    setDialogMode("edit");
+    setEditingRole(role);
+    setDialogOpen(true);
+  }, []);
+
+  const headerActions = canManage ? (
+    <Button type="button" size="sm" variant="saveSubmit" onClick={openCreate}>
+      + New Role
+    </Button>
+  ) : null;
+
+  if (!canManage) {
+    return null;
+  }
+
+  return (
+    <>
+      <DashboardChrome title="Roles" actions={headerActions} />
+      <RolesScreen
+        roles={rolesQuery.data ?? []}
+        isLoading={rolesQuery.isPending}
+        onEditRole={canManage ? openEdit : undefined}
+      />
+      <RoleApiDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        mode={dialogMode}
+        role={editingRole}
+        permissions={permissionsQuery.data ?? []}
+        roleCodes={roleCodes}
+        onSubmitRole={async (values) => {
+          try {
+            if (dialogMode === "create") {
+              await createRole({
+                code: values.code,
+                name: values.name,
+                permissions: values.permissions,
+                superior_roles: values.superiorRoles,
+              });
+              toast.success("Role created");
+            } else if (editingRole) {
+              await updateRolePermissionsById(
+                editingRole.id,
+                values.permissions
+              );
+              await updateRoleById(editingRole.id, {
+                name: values.name,
+                superior_roles: values.superiorRoles,
+              });
+              toast.success("Role updated");
+            }
+            await queryClient.invalidateQueries({
+              queryKey: createQueryKey("roles", "list"),
+            });
+          } catch (error) {
+            toast.error("Could not save role", {
+              description: userFacingApiMessage(error),
+            });
+            throw error;
+          }
+        }}
+      />
+    </>
+  );
+}

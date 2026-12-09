@@ -1,11 +1,9 @@
 /**
- * Role option for the New User role selector.
- *
- * Assumptions until IAM roles API is contracted:
- * - `id` — stable key from the future API (client may mint a UUID when creating locally)
- * - `name` — display label shown in the selector
+ * Role option for the New User role selector — from GET /api/v1/roles.
  */
 export type RoleOption = {
-  id: string;
+  /** Wire value for POST /api/v1/users `role` (e.g. sales_rep). */
+  code: string;
+  /** Display label shown in the selector. */
   name: string;
 };

@@ -70,13 +70,8 @@ export type ProfileScreenProps = {
   onResetPassword?: (newPassword: string) => void | Promise<void>;
   /** Header Save should disable while reset password is open and not Strong. */
   onSaveDisabledChange?: (disabled: boolean) => void;
-  /**
-   * Force the reset-password panel open (temporary password / must_change_password).
-   * Toggle cannot dismiss it until the prop clears after a successful change.
-   */
-  requirePasswordChange?: boolean;
-  /** Banner above the password field when a temporary password must be changed. */
-  passwordChangeNotice?: string;
+  /** True when profile fields, password draft, or avatar preview differ from saved. */
+  onDirtyChange?: (dirty: boolean) => void;
 };
 
 /**
@@ -95,16 +90,13 @@ export function ProfileScreen({
   onAvatarChange,
   onResetPassword,
   onSaveDisabledChange,
-  requirePasswordChange = false,
-  passwordChangeNotice,
+  onDirtyChange,
 }: ProfileScreenProps) {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [localPreview, setLocalPreview] = React.useState<string | null>(null);
   const [cropSrc, setCropSrc] = React.useState<string | null>(null);
   const [cropOpen, setCropOpen] = React.useState(false);
-  const [resetPasswordOpen, setResetPasswordOpen] = React.useState(
-    requirePasswordChange
-  );
+  const [resetPasswordOpen, setResetPasswordOpen] = React.useState(false);
   const [newPassword, setNewPassword] = React.useState("");
   const [showNewPassword, setShowNewPassword] = React.useState(false);
   const [passwordError, setPasswordError] = React.useState<string | undefined>();
@@ -124,7 +116,7 @@ export function ProfileScreen({
     handleSubmit,
     watch,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = form;
 
   const firstNameField = register("firstName");
@@ -136,6 +128,9 @@ export function ProfileScreen({
   const hoverLabel = avatarHoverLabel(username, firstName, lastName);
   const displayUrl = avatarUrl ?? localPreview;
   const passwordIsStrong = evaluatePasswordStrength(newPassword).isStrong;
+  const passwordDirty = resetPasswordOpen && newPassword.length > 0;
+  const avatarDirty = Boolean(localPreview);
+  const dirty = isDirty || passwordDirty || avatarDirty;
   const saveDisabled =
     isSubmitting || (resetPasswordOpen && !passwordIsStrong);
 
@@ -144,18 +139,16 @@ export function ProfileScreen({
   }, [onSaveDisabledChange, saveDisabled]);
 
   React.useEffect(() => {
+    onDirtyChange?.(dirty);
+  }, [dirty, onDirtyChange]);
+
+  React.useEffect(() => {
     reset({
       firstName: defaultFirstName,
       lastName: defaultLastName,
       mobile: defaultMobile,
     });
   }, [defaultFirstName, defaultLastName, defaultMobile, reset]);
-
-  React.useEffect(() => {
-    if (requirePasswordChange) {
-      setResetPasswordOpen(true);
-    }
-  }, [requirePasswordChange]);
 
   React.useEffect(() => {
     if (avatarUrl && localPreview && avatarUrl !== localPreview) {
@@ -172,7 +165,7 @@ export function ProfileScreen({
   }, [localPreview, cropSrc]);
 
   const onSubmit = handleSubmit(async (values) => {
-    if (resetPasswordOpen || requirePasswordChange) {
+    if (resetPasswordOpen) {
       const strength = evaluatePasswordStrength(newPassword);
       if (!strength.isStrong) {
         setPasswordError(PASSWORD_STRENGTH_HINT);
@@ -186,17 +179,21 @@ export function ProfileScreen({
       }
       setNewPassword("");
       setShowNewPassword(false);
-      if (!requirePasswordChange) {
-        setResetPasswordOpen(false);
-      }
+      setResetPasswordOpen(false);
     }
-    if (!requirePasswordChange) {
+    try {
       await onSaveProfile?.(values);
+    } catch {
+      return;
     }
+    reset(values);
+    if (localPreview?.startsWith("blob:")) {
+      URL.revokeObjectURL(localPreview);
+    }
+    setLocalPreview(null);
   });
 
   const handleToggleResetPassword = () => {
-    if (requirePasswordChange) return;
     setResetPasswordOpen((open) => {
       if (open) {
         setNewPassword("");
@@ -390,22 +387,16 @@ export function ProfileScreen({
             <Button
               type="button"
               variant="outline"
-              className="w-fit"
+              className="w-fit dark:border-transparent dark:bg-white dark:text-primary-foreground dark:hover:bg-white/90"
               onClick={handleToggleResetPassword}
-              disabled={isSubmitting || requirePasswordChange}
+              disabled={isSubmitting}
               aria-expanded={resetPasswordOpen}
             >
-              {requirePasswordChange ? "Change temporary password" : "Reset password"}
+              Reset password
             </Button>
 
             {resetPasswordOpen ? (
               <div className="flex flex-col gap-3">
-                {passwordChangeNotice || requirePasswordChange ? (
-                  <p className="text-muted-foreground text-sm" role="status">
-                    {passwordChangeNotice ??
-                      "Change the temporary password before continuing."}
-                  </p>
-                ) : null}
                 <FormField
                   label="New password"
                   htmlFor="profile-new-password"

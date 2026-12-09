@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { LoginScreen } from "@/features/auth/components/login-screen";
 import { loginWithPassword } from "@/features/auth/api/login";
+import { getLoginGeoFields } from "@/features/auth/lib/geo-login";
 import { isApiError } from "@/lib/api/errors";
 
 /**
@@ -20,10 +21,9 @@ export default function LoginPage() {
       onSubmitCredentials={async (values) => {
         setFormError(undefined);
         try {
-          const user = await loginWithPassword(values);
-          router.push(
-            user.mustChangePassword ? "/profile" : "/dashboard"
-          );
+          const geo = await getLoginGeoFields();
+          await loginWithPassword(values, geo);
+          router.push("/dashboard");
         } catch (error) {
           setFormError(
             isApiError(error)
