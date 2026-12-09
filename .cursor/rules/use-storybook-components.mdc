@@ -1,0 +1,15 @@
+---
+description: Always reuse Storybook Component Registry UI — never invent duplicates
+alwaysApply: true
+---
+
+# Use Storybook / Component Registry first
+
+Before creating or restyling any UI control, layout chrome, or interaction pattern:
+
+1. Run `npx storybook skills component-docs`, then `npx storybook tools docs list`.
+2. Run `npx storybook tools docs show --id <id>` for every registry component you will use (Button, DropdownMenu, Avatar, AppSidebar, etc.).
+3. Compose only documented props and Storybook usage examples. Do not invent APIs from other libraries or training memory.
+4. Prefer existing Primitives / Composites / Layouts / ERP Components over new wrappers.
+5. New presentational UI belongs in a feature folder only when it composes registry parts — do not add parallel form controls, menus, or shell chrome.
+6. After visible UI changes, follow Storybook skills (`/write-stories`) and remind about `/ui-review`.

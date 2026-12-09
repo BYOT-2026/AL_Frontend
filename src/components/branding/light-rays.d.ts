@@ -18,7 +18,9 @@ export type LightRaysProps = {
   saturation?: number;
   followMouse?: boolean;
   mouseInfluence?: number;
+  /** @default false */
   cursorShadow?: boolean;
+  /** @default false */
   clickPulse?: boolean;
   noiseAmount?: number;
   distortion?: number;

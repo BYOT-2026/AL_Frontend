@@ -235,7 +235,7 @@ const smoother = (t) => {
 
 const LightRays = ({
   raysOrigin = "top-center",
-  raysColor = "#ffffff",
+  raysColor = "#ffd39a",
   raysSpeed = 1,
   lightSpread = 0.5,
   rayLength = 3,
@@ -251,8 +251,8 @@ const LightRays = ({
   saturation = 1,
   followMouse = true,
   mouseInfluence = 0.1,
-  cursorShadow = true,
-  clickPulse = true,
+  cursorShadow = false,
+  clickPulse = false,
   noiseAmount = 0,
   distortion = 0,
   intro = true,

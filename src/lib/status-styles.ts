@@ -119,5 +119,14 @@ export const EMPTY_TABLE_CELL_CLASS =
 
 export const GLASS_TABLE_SHELL_CLASS = "surface-table-glass";
 
+/**
+ * Glass dialog panel — same frost language as tables (light + dark).
+ * Uses Tailwind bg/blur utilities (raw backdrop-filter in surfaces.css is
+ * stripped by the CSS pipeline). Inset-centered — no translate.
+ * Shared size for app glass modals (New User, New Role, etc.).
+ */
+export const GLASS_DIALOG_SHELL_CLASS =
+  "border-border/60 bg-background/35 text-foreground top-0 right-0 bottom-0 left-0 mx-auto my-auto grid h-fit max-h-[min(90vh,44rem)] w-full translate-x-0 translate-y-0 gap-4 overflow-x-hidden overflow-y-auto rounded-lg border p-4 shadow-none ring-0 backdrop-blur-md sm:max-w-3xl";
+
 export const ADD_ROW_ICON_BUTTON_CLASS =
   "h-7 w-7 shrink-0 rounded-md bg-[var(--action-add-bg)] text-[var(--action-add-fg)] hover:bg-[var(--action-add-bg-hover)] dark:bg-[var(--action-add-bg-dark)] dark:text-[var(--action-add-fg-dark)] dark:hover:bg-[var(--action-add-bg-hover-dark)]";

@@ -45,10 +45,15 @@ createApiClient({
 });
 ```
 
+`createAppApiClient` wires cookie credentials and CSRF:
+
+- Reads readable cookie `lt_csrf`
+- Sends matching `X-CSRF-Token` on every request when the cookie exists
+- Login remains CSRF-exempt on the backend; the cookie is issued there
+
 Explicitly **not** implemented:
 
 - JWT create/verify/store/refresh
-- Hard-coded auth endpoints
 - Assumed response envelope
 - Supabase Auth
 - Automatic login redirect on every 401

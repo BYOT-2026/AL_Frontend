@@ -31,7 +31,7 @@ Dependency decisions, documentation, Storybook Infrastructure demonstrations, an
 - Backend error response contract is not finalized.
 - JWT transport is not finalized.
 - Authentication session management is deferred to IAM.
-- Refresh and CSRF policies are deferred to IAM.
+- Refresh coordination is deferred to IAM. CSRF (`lt_csrf` → `X-CSRF-Token`) is implemented.
 - Authentication and authorization guards are not implemented.
 - Infrastructure demonstrations use generic mocked data.
 - Existing visual parity and accessibility certification limitations remain as documented for `frontend-foundation-v1.0.0`.

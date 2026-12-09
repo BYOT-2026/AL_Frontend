@@ -6,11 +6,22 @@
 
 /* Frosted cards + dialogs (light only) — V8 globals.css */
 :root:not(.dark) [data-slot="card"],
-:root:not(.dark) [data-slot="dialog-content"] {
+:root:not(.dark) [data-slot="dialog-content"]:not(.surface-table-glass) {
   backdrop-filter: blur(var(--blur-frost)) saturate(200%) brightness(1.05);
   -webkit-backdrop-filter: blur(var(--blur-frost)) saturate(200%)
     brightness(1.05);
   box-shadow: var(--shadow-frost-card);
+}
+
+/*
+  Glass dialogs — table frost on the popup itself (inset-centered, no
+  translate) so backdrop-filter is not cancelled by transforms.
+*/
+[data-slot="dialog-content"].surface-table-glass {
+  background-color: color-mix(in oklab, var(--background) 35%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: none;
 }
 
 /*

@@ -79,12 +79,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         jetbrainsMono.variable
       )}
     >
-      <body className={cn(dmSans.className, "flex min-h-full flex-col")}>
+      <body
+        className={cn(
+          dmSans.className,
+          "bg-background text-foreground flex min-h-full flex-col"
+        )}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem={false}
-          disableTransitionOnChange
+          storageKey="arkah-ui-theme"
         >
           <AppProviders>{children}</AppProviders>
         </ThemeProvider>

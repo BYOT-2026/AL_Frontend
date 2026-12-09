@@ -826,9 +826,10 @@ Canonical entries for **54 approved** production components. Paths are relative 
 - **Import:** `import { AppSidebar, SidebarCluster } from "@/components/layouts/app-sidebar";`
 - **Dependencies:** `@/lib/utils`
 - **Supported variants:** none
-- **Supported sizes:** `w-16` rail, `pt-6`, safe-area bottom padding
+- **Supported sizes:** `w-16` rail, `h-full`, `pt-6`, safe-area bottom padding
 - **Supported states:** n/a
-- **Storybook title / ID prefix:** `Layouts/AppShell` (composed) · `Layouts/AppShell--*`
+- **Props:** optional `footer` slot pinned to the bottom of the rail (e.g. Avatar)
+- **Storybook title / ID prefix:** `Layouts/AppSidebar` · `Layouts/AppShell` (composed)
 - **Automated test coverage:** Storybook play / none
 - **Accessibility verification status:** Pending corrective sweep
 - **Visual parity status:** Token/source parity — not pixel-certified

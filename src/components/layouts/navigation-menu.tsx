@@ -9,7 +9,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { SidebarCluster } from "@/components/layouts/app-sidebar";
+import {
+  SidebarCluster,
+  sidebarRailIconActiveClass,
+  sidebarRailIconClass,
+} from "@/components/layouts/app-sidebar";
 import { cn } from "@/lib/utils";
 
 export type NavItem = {
@@ -23,11 +27,14 @@ export function NavigationMenu({
   items,
   activeId,
   onSelect,
+  trailing,
   className,
 }: {
   items: NavItem[];
   activeId?: string;
   onSelect?: (id: string) => void;
+  /** Optional control after nav icons (e.g. Configuration menu). */
+  trailing?: React.ReactNode;
   className?: string;
 }) {
   return (
@@ -47,10 +54,8 @@ export function NavigationMenu({
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => onSelect?.(item.id)}
                   className={cn(
-                    "rounded-full",
-                    isActive
-                      ? "bg-foreground/10 text-foreground dark:bg-white/15 dark:text-white"
-                      : "text-foreground/90 dark:text-white/90"
+                    sidebarRailIconClass,
+                    isActive && sidebarRailIconActiveClass
                   )}
                 >
                   <Icon className="h-5 w-5" aria-hidden />
@@ -61,6 +66,7 @@ export function NavigationMenu({
           </Tooltip>
         );
       })}
+      {trailing}
     </SidebarCluster>
   );
 }

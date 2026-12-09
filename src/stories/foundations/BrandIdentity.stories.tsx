@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 
-import LightRays from "@/components/branding/light-rays";
+import { ThemeBackground } from "@/components/branding/theme-background";
 
 import { Guideline, Section, ThemePanel } from "./_helpers";
 
@@ -71,16 +71,9 @@ function BrandIdentityDemo() {
           </ThemePanel>
           <ThemePanel mode="dark">
             <div className="relative h-40 overflow-hidden rounded-lg bg-black">
-              <LightRays
-                raysOrigin="top-left"
-                raysColor="#FFD39A"
-                raysSpeed={1}
-                lightSpread={1}
-                rayLength={3}
-                followMouse={false}
-              />
+              <ThemeBackground forceTheme="dark" />
               <span className="absolute bottom-2 left-2 z-10 rounded bg-black/50 px-2 py-0.5 font-mono text-[10px] text-white">
-                LightRays · --brand-ray-color
+                ThemeBackground · LightRays · #ffd39a
               </span>
             </div>
           </ThemePanel>

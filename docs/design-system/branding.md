@@ -2,11 +2,12 @@
 
 ## Assets migrated
 
-| Asset     | Path                                     | Usage                             |
-| --------- | ---------------------------------------- | --------------------------------- |
-| Logo      | `/branding/arkah-logo.png`               | Brand foundations / future chrome |
-| Spotlight | `/backgrounds/light-bg-spotlight.png`    | Light theme page background       |
-| LightRays | `src/components/branding/light-rays.jsx` | Dark ambient treatment            |
+| Asset           | Path                                           | Usage                                                             |
+| --------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
+| Logo            | `/branding/arkah-logo.png`                     | Brand foundations / future chrome                                 |
+| Spotlight       | `/backgrounds/light-bg-spotlight.png`          | Light theme page background                                       |
+| LightRays       | `src/components/branding/light-rays.jsx`       | Dark ambient WebGL treatment                                      |
+| ThemeBackground | `src/components/branding/theme-background.tsx` | Dark: LightRays via `--brand-ray-color`; light spotlight deferred |
 
 ## Wordmark
 

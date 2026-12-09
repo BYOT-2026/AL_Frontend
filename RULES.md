@@ -16,6 +16,7 @@ Adapt to the project's actual stack. If something above is not in `package.json`
 
 - **TypeScript everywhere.** No `any` without a comment explaining exactly why it cannot be avoided.
 - **Zod for all external data boundaries** — API responses, form inputs, route params, search params, environment variables.
+- **Strict types files.** Backend/API contracts and app models live in dedicated `*.types.ts` (or feature `types/`) files — not in components, session helpers, or page files. Compare types strictly to the contracted JSON: every field present, correct nullability, correct primitive kinds (e.g. string ULID vs number). When the backend payload changes, update the types file and RULES contract first, then consumers. Do not invent, omit, or loosely widen fields.
 - **No logic in Server Components beyond data fetching and layout.** Extract logic into hooks, utils, or server actions.
 - **DRY strictly enforced.** If a pattern appears twice, extract it. Name the abstraction after what it does, not where it's used.
 - **Single responsibility per file.** One component, one hook, one utility per file. Index files for re-exports only.
@@ -211,7 +212,7 @@ features/
 - Services communicate with APIs.
 - Utils contain pure functions.
 - Constants store static values only.
-- Types define interfaces, types, and enums.
+- Types define interfaces, types, and enums — **and own API DTO ↔ app model mapping**. Prefer `features/<feature>/types/*.types.ts`.
 - Config stores validated configuration.
 - Lib wraps third-party integrations.
 
@@ -240,6 +241,7 @@ features/
 
 ## Component Standards
 
+- **Always reuse Storybook Component Registry first.** Before any UI work, look up components via `npx storybook tools docs list` / `docs show --id <id>` and compose documented primitives, composites, and layouts. Do not invent duplicate controls or shell chrome.
 - One responsibility per component.
 - Prefer composition over inheritance.
 - Keep components under ~300 lines.
@@ -309,3 +311,68 @@ A feature is considered excellent when it is:
 - Fully typed
 - Reusable
 - Documented
+
+---
+
+# Auth Contracts
+
+## Login
+
+- **Endpoint:** `POST /api/v1/auth/login`
+- **Request body:** `{ "login": string, "password": string }` — UI may label the field "Username", but the JSON key must be `login`.
+- **Session:** Cookie-based. Use `credentials: "include"` on the shared API client. Do not invent Bearer tokens unless the backend adds them.
+- **CSRF (double-submit):** Cookie `lt_csrf` (readable) + header `X-CSRF-Token` with the same value on state-changing `/api` requests (`POST` / `PUT` / `PATCH` / `DELETE`). `POST /api/v1/auth/login` is exempt (it sets the cookie). Source: `src/lib/auth/csrf.ts`, wired via `createAppApiClient` → `getCsrfHeaders`. Mismatch → `403` `CSRF_FAILED`.
+- **Success response (auth user):** Treat the 200 JSON body as the authenticated user. Persist it via `setAuthUser` / `AuthUser`. Do not invent fields.
+
+```json
+{
+  "id": "01a25a24-219c-7c2e-970f-c4a92d189ed9",
+  "company_id": "01a25a24-219a-7d46-8e56-2ce3d64b773d",
+  "login": "owner",
+  "name": "Owner",
+  "phone": null,
+  "profile_url": null,
+  "role": "owner",
+  "status": "active",
+  "must_change_password": true,
+  "permissions": ["users.manage", "roles.manage"]
+}
+```
+
+- **Field types:** `id` and `company_id` are **string ULIDs/UUIDs**, not numbers. `phone` and `profile_url` are `string | null`. `permissions` is `string[]`.
+- **Client mapping (`AuthUser`):** snake_case API → camelCase app model (`company_id` → `companyId`, `profile_url` → `profileUrl`, `must_change_password` → `mustChangePassword`).
+- **Source of truth in code:** `src/features/auth/types/auth-user.types.ts` (`authUserDtoSchema`, `AuthUser`, `normalizeAuthUser`). Session storage imports that type — it does not redefine it. Update the types file when the backend contract changes; keep a strict field-for-field compare with this JSON.
+- **Errors:** Prefer the backend envelope `{ "error": { "code", "message", "details", "request_id" } }` via `extractBackendErrorHints`.
+
+## Change Password
+
+- **Endpoint:** `POST /api/v1/auth/change-password`
+- **Request body:** `{ "new_password": string }`
+- **Success response:** Same shape as login `MeResponse` / `AuthUserDto`. Persist via `setAuthUser`.
+- **When `must_change_password` is true:** Backend may block other APIs (including GET user) with a message like “Change the temporary password before continuing.” Profile must still render from the login session and force the reset-password UI until change-password succeeds.
+
+## User Profile
+
+- **Endpoint:** `GET /api/v1/users/{user_id}` — `{user_id}` is the authenticated user's `id` from login.
+- **Success response (OpenAPI `UserResponse`):**
+
+```json
+{
+  "id": "01a25a24-219c-7c2e-970f-c4a92d189ed9",
+  "company_id": "01a25a24-219a-7d46-8e56-2ce3d64b773d",
+  "login": "priya",
+  "name": "Priya Nair",
+  "phone": "9845012345",
+  "profile_url": null,
+  "role": "sales_rep",
+  "status": "active",
+  "must_change_password": false,
+  "created_at": "2026-03-09T10:00:00Z",
+  "updated_at": "2026-03-09T10:00:00Z"
+}
+```
+
+- **Field types:** `id` / `company_id` are string UUIDs. `phone` and `profile_url` are `string | null`. No `password` or `permissions` on this payload.
+- **Profile UI mapping:** Username ← `login`; First name / Last name ← split `name` (first token / remainder); Mobile number ← `phone` (empty string when null); avatar ← `profile_url`. Reset password uses Change Password above — do not display any password value from the API.
+- **Update (Profile Save):** `PATCH /api/v1/users/{user_id}` with CSRF. Self-service body: `{ "name": string, "phone": string | null }` — join first/last into `name`; empty mobile → `null`. Response is `UserResponse`. Do not send `role` / `status` from My Profile. Password changes use Change Password, not this patch (unless a later admin flow needs `password`).
+- **Source of truth in code:** `src/features/users/types/user-profile.types.ts` (`userProfileDtoSchema`, `UserProfile`, `userProfileUpdateRequestSchema`, `normalizeUserProfile`, `splitPersonName`, `joinPersonName`). API: `src/features/users/api/update-user.ts`.

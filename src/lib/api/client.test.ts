@@ -220,6 +220,27 @@ describe("createApiClient", () => {
     expect(init.body).toBe(formData);
   });
 
+  it("attaches CSRF headers from getCsrfHeaders", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ ok: true }));
+    const client = createApiClient({
+      baseUrl: "https://api.example.com",
+      fetch: fetchMock,
+      auth: {
+        credentials: "include",
+        getCsrfHeaders: () => ({ "X-CSRF-Token": "csrf-test" }),
+      },
+    });
+
+    await client.post("/api/v1/auth/change-password", {
+      new_password: "Correct-horse-battery1",
+    });
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    const headers = new Headers(init.headers);
+    expect(headers.get("X-CSRF-Token")).toBe("csrf-test");
+    expect(init.credentials).toBe("include");
+  });
+
   it("invokes onUnauthorized for 401 without throwing a different category", async () => {
     const onUnauthorized = vi.fn();
     const fetchMock = vi

@@ -69,4 +69,16 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  /*
+    Smooth light ↔ dark handoff via the View Transitions API
+    (see applyDocumentTheme). Respect reduced-motion.
+  */
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: var(--duration-slow);
+      animation-timing-function: var(--easing-standard);
+    }
+  }
 }

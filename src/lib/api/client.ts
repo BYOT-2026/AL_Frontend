@@ -13,6 +13,7 @@ import type {
   ApiResult,
   QueryParams,
 } from "@/lib/api/types";
+import { getCsrfHeaders } from "@/lib/auth/csrf";
 import { redactHeaders, safeDevLog } from "@/lib/errors/logging";
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -268,7 +269,8 @@ export function createApiClient(config: ApiClientConfig) {
 export type ApiClient = ReturnType<typeof createApiClient>;
 
 /**
- * Default app client factory. Auth hooks are injected later by IAM.
+ * Default app client factory.
+ * Cookie session (`lt_access`) + double-submit CSRF (`lt_csrf` → `X-CSRF-Token`).
  */
 export function createAppApiClient(
   overrides?: Partial<ApiClientConfig> & { baseUrl?: string }
@@ -278,7 +280,11 @@ export function createAppApiClient(
     baseUrl: overrides?.baseUrl ?? env.apiBaseUrl,
     timeoutMs: overrides?.timeoutMs,
     defaultHeaders: overrides?.defaultHeaders,
-    auth: overrides?.auth,
+    auth: {
+      credentials: "include",
+      getCsrfHeaders,
+      ...overrides?.auth,
+    },
     fetch: overrides?.fetch,
   });
 }

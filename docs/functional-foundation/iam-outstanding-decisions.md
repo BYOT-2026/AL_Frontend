@@ -7,7 +7,7 @@ These items are accepted as open and must be resolved with the backend developer
 | IAM-01 | JWT transport                      | Bearer header vs cookie (or hybrid); impacts `auth.getHeaders` / `credentials` |
 | IAM-02 | Access / refresh token lifecycle   | Where tokens live, rotation, expiry signalling                                 |
 | IAM-03 | Refresh coordination               | Single-flight refresh, failure behaviour, queueing in-flight requests          |
-| IAM-04 | CSRF policy                        | Required or not for the chosen transport; header name and source               |
+| IAM-04 | CSRF policy                        | **Resolved:** double-submit `lt_csrf` cookie + `X-CSRF-Token` header (`src/lib/auth/csrf.ts`). Login exempt. |
 | IAM-05 | Backend error response contract    | Canonical envelope for `message`, `code`, `fieldErrors`, `requestId`           |
 | IAM-06 | HTTP 401 / 403 handling            | Soft sign-out vs refresh attempt vs redirect; no auto-redirect yet             |
 | IAM-07 | Session initialization on app load | Bootstrap endpoint / claims shape / anonymous vs authenticated shell           |

@@ -1,11 +1,9 @@
+import { PageContentSkeleton } from "@/components/layouts/page-content-skeleton";
+
 export default function Loading() {
   return (
-    <div
-      className="text-muted-foreground flex min-h-dvh items-center justify-center text-sm"
-      role="status"
-      aria-live="polite"
-    >
-      Loading…
+    <div className="bg-background text-foreground min-h-dvh">
+      <PageContentSkeleton />
     </div>
   );
 }

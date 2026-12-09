@@ -160,8 +160,47 @@ function normalizeFieldErrors(value: unknown): FieldErrors | undefined {
   return Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined;
 }
 
+type NestedErrorEnvelope = {
+  code?: unknown;
+  message?: unknown;
+  details?: unknown;
+  request_id?: unknown;
+  requestId?: unknown;
+};
+
+function fieldErrorsFromDetails(details: unknown): FieldErrors | undefined {
+  if (!Array.isArray(details)) return undefined;
+  const fieldErrors: FieldErrors = {};
+
+  for (const item of details) {
+    if (!item || typeof item !== "object") continue;
+    const entry = item as { loc?: unknown; msg?: unknown };
+    const msg = asString(entry.msg);
+    if (!msg) continue;
+
+    const loc = Array.isArray(entry.loc)
+      ? entry.loc.filter((part): part is string => typeof part === "string")
+      : [];
+    // Prefer the leaf field name: ["body", "login"] → "login"
+    const field =
+      loc.filter((part) => part !== "body" && part !== "query" && part !== "path").at(-1) ??
+      "form";
+    const existing = fieldErrors[field];
+    if (!existing) {
+      fieldErrors[field] = msg;
+    } else if (Array.isArray(existing)) {
+      existing.push(msg);
+    } else {
+      fieldErrors[field] = [existing, msg];
+    }
+  }
+
+  return Object.keys(fieldErrors).length > 0 ? fieldErrors : undefined;
+}
+
 /**
  * Adaptable body parser — tolerates common backend shapes without assuming a contract.
+ * Supports `{ error: { code, message, details, request_id } }` from /api/v1.
  */
 export function extractBackendErrorHints(
   body: unknown
@@ -176,18 +215,41 @@ export function extractBackendErrorHints(
   if (typeof body !== "object") return {};
 
   const record = body as LooseBackendErrorBody;
+  const nested =
+    record.error && typeof record.error === "object"
+      ? (record.error as NestedErrorEnvelope)
+      : null;
+
   const message =
     asString(record.message) ??
+    asString(nested?.message) ??
     (typeof record.error === "string" ? asString(record.error) : undefined);
 
+  const detailFieldErrors = fieldErrorsFromDetails(nested?.details);
+  const firstDetailMessage = detailFieldErrors
+    ? Object.values(detailFieldErrors).flatMap((value) =>
+        Array.isArray(value) ? value : [value]
+      )[0]
+    : undefined;
+
   return {
-    message,
-    code: asString(record.code) ?? asString(record.errorCode),
+    message: firstDetailMessage
+      ? `${message ?? defaultMessageForCategory("validation")} (${firstDetailMessage})`
+      : message,
+    code:
+      asString(record.code) ??
+      asString(record.errorCode) ??
+      asString(nested?.code),
     fieldErrors:
+      detailFieldErrors ??
       normalizeFieldErrors(record.fieldErrors) ??
       normalizeFieldErrors(record.errors) ??
       normalizeFieldErrors(record.fields),
-    requestId: asString(record.requestId) ?? asString(record.correlationId),
+    requestId:
+      asString(record.requestId) ??
+      asString(record.correlationId) ??
+      asString(nested?.request_id) ??
+      asString(nested?.requestId),
     retryable:
       typeof record.retryable === "boolean" ? record.retryable : undefined,
   };

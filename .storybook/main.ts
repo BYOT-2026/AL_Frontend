@@ -30,6 +30,7 @@ const CATEGORY_RANK: Record<string, number> = {
   "Data Display": 800,
   "ERP Components": 900,
   Layouts: 1000,
+  Screens: 1100,
 };
 
 function storyRank(title: string): number {

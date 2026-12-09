@@ -140,7 +140,9 @@ export function getPublicEnv(): PublicEnv {
   cachedEnv = parsePublicEnv({
     NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
     NEXT_PUBLIC_APP_ENV: process.env.NEXT_PUBLIC_APP_ENV,
-    NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
+    // Prefer the documented public var; accept NEXT_PUBLIC_API_URL as alias.
+    NEXT_PUBLIC_API_BASE_URL:
+      process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL,
   });
   return cachedEnv;
 }

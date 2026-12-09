@@ -14,6 +14,46 @@ export const optionalString = z.string().trim().optional();
 export const emailString = (message = "Enter a valid email address") =>
   z.email({ error: message });
 
+/** Letters (any language) and spaces only — no digits or special characters. */
+const PERSON_NAME_PATTERN = /^[\p{L}\s]*$/u;
+
+export function sanitizePersonNameInput(value: string): string {
+  return value.replace(/[^\p{L}\s]/gu, "");
+}
+
+export const requiredPersonName = (
+  requiredMessage = "This field is required",
+  invalidMessage = "Only letters and spaces are allowed"
+) =>
+  requiredString(requiredMessage).refine(
+    (value) => PERSON_NAME_PATTERN.test(value),
+    invalidMessage
+  );
+
+export const optionalPersonName = (
+  invalidMessage = "Only letters and spaces are allowed"
+) =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || PERSON_NAME_PATTERN.test(value),
+      invalidMessage
+    );
+
+/** Optional mobile — empty or up to 10 digits. */
+export const optionalMobileDigits = (
+  invalidMessage = "Mobile number must be up to 10 digits"
+) =>
+  z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^\d{1,10}$/.test(value), invalidMessage);
+
+export function sanitizeMobileDigitsInput(value: string): string {
+  return value.replace(/\D/g, "").slice(0, 10);
+}
+
 /**
  * Example generic demo schema used by Storybook / tests only.
  * Not an application domain schema.

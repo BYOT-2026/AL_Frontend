@@ -12,11 +12,30 @@ import "../src/app/globals.css";
  */
 function ThemeToolbar({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = React.useState<"light" | "dark">("dark");
+  const isFirstThemePaint = React.useRef(true);
 
   React.useLayoutEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle("dark", theme === "dark");
-    root.style.colorScheme = theme;
+    const apply = () => {
+      root.classList.toggle("dark", theme === "dark");
+      root.style.colorScheme = theme;
+    };
+    if (isFirstThemePaint.current) {
+      isFirstThemePaint.current = false;
+      apply();
+      return;
+    }
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (
+      !reduceMotion &&
+      typeof document.startViewTransition === "function"
+    ) {
+      document.startViewTransition(apply);
+      return;
+    }
+    apply();
   }, [theme]);
 
   return (

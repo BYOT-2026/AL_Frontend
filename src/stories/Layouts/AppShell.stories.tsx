@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { Boxes, LayoutDashboard, ShoppingCart } from "lucide-react";
 
+import { ThemeBackground } from "@/components/branding/theme-background";
 import { AppHeader, AppWordmark } from "@/components/layouts/app-header";
 import { AppShell } from "@/components/layouts/app-shell";
 import { AppSidebar } from "@/components/layouts/app-sidebar";
@@ -131,4 +132,52 @@ export const SelectedNav: Story = {
 export const NarrowViewport: Story = {
   name: "Responsive",
   render: () => <Demo narrow />,
+};
+
+export const WithDarkAtmosphere: Story = {
+  name: "Dark LightRays",
+  render: () => {
+    function AtmosphereDemo() {
+      const [activeId, setActiveId] = React.useState("crm");
+      return (
+        <div className="dark h-[520px] overflow-hidden rounded-xl border">
+          <AppShell
+            background={<ThemeBackground forceTheme="dark" />}
+            header={
+              <AppHeader
+                brand={<AppWordmark />}
+                title="CRM / Leads"
+                actions={<Button size="sm">New</Button>}
+              />
+            }
+            sidebar={
+              <AppSidebar>
+                <NavigationMenu
+                  items={items}
+                  activeId={activeId}
+                  onSelect={setActiveId}
+                />
+              </AppSidebar>
+            }
+          >
+            <PageContainer>
+              <PageHeader
+                title="Leads"
+                description="AppShell background slot with ThemeBackground (dark LightRays)."
+              />
+              <ContentArea>
+                <p className="text-muted-foreground text-sm">
+                  Rays use{" "}
+                  <code className="font-mono text-xs">#ffd39a</code> (
+                  <code className="font-mono text-xs">--brand-ray-color</code>
+                  ).
+                </p>
+              </ContentArea>
+            </PageContainer>
+          </AppShell>
+        </div>
+      );
+    }
+    return <AtmosphereDemo />;
+  },
 };
