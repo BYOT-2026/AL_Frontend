@@ -24,6 +24,7 @@ const FOUNDATIONS_TITLE_ORDER = [
 const CATEGORY_RANK: Record<string, number> = {
   Architecture: 0,
   Foundations: 100,
+  Infrastructure: 500,
   Primitives: 600,
   Composites: 700,
   "Data Display": 800,

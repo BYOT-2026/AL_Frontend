@@ -62,7 +62,9 @@
 
 - pnpm only; lockfile committed; `packageManager` field pinned.
 - Do not add overlapping libraries (second icon set, second toast, Radix alongside Base UI, etc.).
-- Do not add state/API/form frameworks unless explicitly approved.
+- Approved Functional Foundation packages: `@tanstack/react-query`, `react-hook-form`, `zod`, `@hookform/resolvers`.
+- Do not add Zustand, Redux, Axios, extra form/validation libraries, auth SDKs, or Supabase Auth without explicit approval.
+- Follow [Functional Foundation](../functional-foundation/README.md) for state/API/form/error/env conventions.
 
 ## Git
 

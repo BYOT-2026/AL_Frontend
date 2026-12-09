@@ -1,6 +1,7 @@
 # Application Architecture
 
-**Foundation status:** Completed and accepted (`frontend-foundation-v1.0.0`). See [foundation-acceptance.md](../foundation-acceptance.md).
+**Visual & structural foundation:** Completed and accepted (`frontend-foundation-v1.0.0`). See [foundation-acceptance.md](../foundation-acceptance.md).  
+**Functional foundation:** Completed and accepted (`functional-foundation-v1.0.0`). See [functional-foundation/acceptance.md](../functional-foundation/acceptance.md).
 
 ## Purpose
 
@@ -10,7 +11,7 @@ Production frontend foundation for Arkah Lighting. Scope is limited to:
 2. Design System
 3. Component Registry
 
-Business screens, auth, APIs, and transactional logic are out of scope for this foundation.
+Business screens, auth workflows, and transactional modules remain out of scope for the visual foundation. Application-wide technical foundations (state, API, forms, errors, env) are documented in [Functional Foundation](../functional-foundation/README.md).
 
 ## Technology baseline
 
@@ -24,6 +25,9 @@ Business screens, auth, APIs, and transactional logic are out of scope for this 
 | Class merge       | `cn`                                                        |
 | Icons             | lucide-react (Hugeicons only if approved extracts need it)  |
 | Theme             | next-themes (`defaultTheme="dark"`, `enableSystem={false}`) |
+| Server state      | TanStack Query                                              |
+| Forms             | React Hook Form + Zod + `@hookform/resolvers`               |
+| HTTP              | Native Fetch (`src/lib/api`)                                |
 | Docs              | Storybook                                                   |
 | Unit / a11y tests | Vitest + Testing Library + axe                              |
 | Package manager   | pnpm (pinned via `packageManager`)                          |
@@ -35,18 +39,21 @@ Playwright is intentionally excluded.
 ```text
 src/
   app/                 # App Router entry, boundaries, globals
-  providers/           # Theme (and future UI-only providers)
-  lib/                 # Shared utilities (cn, later format/status)
-  stories/             # Storybook docs (Foundations → Layouts)
+  providers/           # Theme + AppProviders (QueryClient)
+  config/              # Typed public environment configuration
+  lib/                 # Shared utilities, api, query, forms, errors, url
+  components/          # Approved component registry
+  stories/             # Storybook docs (Foundations → Infrastructure → Layouts)
 docs/
   architecture/        # This document set
   design-system/       # Stage 02 docs
   component-registry/  # Stage 03 docs
+  functional-foundation/ # State, API, forms, errors, env
 .storybook/
-public/                # Branding/backgrounds arrive in Stage 02
+public/
 ```
 
-Folders for `components/ui`, `composite`, `data-display`, `erp`, `layout`, `styles`, `fonts`, `hooks`, `config`, and `types` are created when the first real file is added (Stage 02/03). Empty speculative directories are avoided.
+Empty speculative directories are avoided. Feature modules (IAM, CRM, …) are added when implemented.
 
 ## Dependency direction
 
@@ -62,7 +69,7 @@ No circular imports between registry layers. Feature business logic stays outsid
 
 ## Environment
 
-See `.env.example`. Only public app identity variables are defined. No secrets.
+See `.env.example` and [environment.md](../functional-foundation/environment.md). Public app identity + API base URL only. No secrets.
 
 ## Verification scripts
 

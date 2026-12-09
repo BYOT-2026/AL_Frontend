@@ -12,3 +12,8 @@
 | AD-08 | V8 OKLCH values in `globals.css`          | Avoid unapproved visual drift until Stage 02 split |
 | AD-09 | Dark default, `enableSystem={false}`      | Match V8 theme behaviour                           |
 | AD-10 | Feature-based route segments (documented) | Explicit future module organization                |
+| AD-11 | TanStack Query for server state           | Cache/refetch without inventing a global store     |
+| AD-12 | Native Fetch API client                   | Adequate for typed JSON/FormData; Axios deferred   |
+| AD-13 | RHF + Zod for forms                       | Aligns with registry FormField; no duplicate forms |
+| AD-14 | No Zustand until justified                | Prefer Context for simple shared client state      |
+| AD-15 | Auth deferred to IAM                      | Custom JWT contract not finalized; hooks only      |

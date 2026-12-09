@@ -9,13 +9,17 @@ Production frontend foundation for Arkah Lighting.
 | Application Architecture | 01    | Completed and accepted |
 | Design System            | 02    | Completed and accepted |
 | Component Registry       | 03    | Completed and accepted |
+| Functional Foundation    | 04    | Completed and accepted |
 
-**Baseline tag:** `frontend-foundation-v1.0.0`  
+**Visual baseline:** `frontend-foundation-v1.0.0`  
+**Functional baseline:** `functional-foundation-v1.0.0`  
 **Approved components:** 54 (see [inventory](docs/component-registry/inventory.md))
 
-Formal closure: [docs/foundation-acceptance.md](docs/foundation-acceptance.md)
+Visual & structural closure: [docs/foundation-acceptance.md](docs/foundation-acceptance.md)  
+Functional Foundation acceptance: [docs/functional-foundation/acceptance.md](docs/functional-foundation/acceptance.md)  
+Functional Foundation docs: [docs/functional-foundation/README.md](docs/functional-foundation/README.md)
 
-Application screens, authentication, APIs, and business modules remain out of scope until a later stage.
+IAM and other business modules remain out of scope until a later stage.
 
 ## Stack
 
@@ -36,7 +40,7 @@ Requires Node.js compatible with Next.js 16 and pnpm (`packageManager` is pinned
 pnpm storybook
 ```
 
-Open http://localhost:6006 — Foundations, Primitives, Composites, Data Display, ERP Components, and Layouts. Use the Docs tab for Autodocs usage guidance.
+Open http://localhost:6006 — Foundations, Infrastructure, Primitives, Composites, Data Display, ERP Components, and Layouts. Use the Docs tab for Autodocs usage guidance.
 
 ```bash
 pnpm build-storybook
@@ -60,6 +64,8 @@ pnpm build-storybook
 | Area                            | Link                                                                                                                                                                                     |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Foundation acceptance           | [docs/foundation-acceptance.md](docs/foundation-acceptance.md)                                                                                                                           |
+| Functional Foundation           | [docs/functional-foundation/README.md](docs/functional-foundation/README.md) · [acceptance](docs/functional-foundation/acceptance.md)                                                    |
+| IAM outstanding decisions       | [docs/functional-foundation/iam-outstanding-decisions.md](docs/functional-foundation/iam-outstanding-decisions.md)                                                                       |
 | Architecture                    | [docs/architecture/overview.md](docs/architecture/overview.md)                                                                                                                           |
 | Design system                   | [docs/design-system/README.md](docs/design-system/README.md)                                                                                                                             |
 | Component registry              | [docs/component-registry/README.md](docs/component-registry/README.md)                                                                                                                   |

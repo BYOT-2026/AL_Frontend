@@ -29,6 +29,10 @@ Corrective pass (a11y, behavioural tests, docs, portal tokens, layout docs) acce
 - Full accessibility certification (manual SR matrices, global fail-on-error) is not claimed.
 - Deferred ERP engines remain presentation shells (ActivityTimeline, PriceListDrawer, and related business coupling).
 
-## Out of scope (unchanged)
+## Related: Functional Foundation
 
-Application screens, authentication, RBAC, APIs, backend integration, and transactional business logic.
+Application-wide technical foundations (state, API, forms, errors, env, providers) are separately accepted under baseline tag `functional-foundation-v1.0.0`. See [functional-foundation/acceptance.md](./functional-foundation/acceptance.md).
+
+## Out of scope (unchanged for this document)
+
+Application screens, authentication workflows, RBAC enforcement, and transactional business modules.

@@ -7,24 +7,25 @@
 
 ## 1. Corrective action completion matrix
 
-| # | Action | Status |
-| --- | --- | --- |
-| 1 | Accessibility corrections (DatePicker + interactive audit) | **Done** |
-| 2 | Automated behavioural testing (Vitest + Storybook plays) | **Done** |
-| 3 | Component registry documentation (54 entries + Autodocs) | **Done** |
-| 4 | Storybook Controls / story coverage | **Done** (prior expansion retained; Controls + docs enriched) |
-| 5 | Dedicated layout documentation | **Done** |
-| 6 | Design token consistency (portal + qty colours) | **Done** |
-| 7 | Accessibility testing baseline | **Done** (documented; partial fail-on-error) |
-| 8 | Visual parity / discrepancy register | **Done** (token/source parity; not pixel-certified) |
-| 9 | Final verification commands | **Done** — all passed |
-| 10 | Scope restrictions | **Respected** |
+| #   | Action                                                     | Status                                                        |
+| --- | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| 1   | Accessibility corrections (DatePicker + interactive audit) | **Done**                                                      |
+| 2   | Automated behavioural testing (Vitest + Storybook plays)   | **Done**                                                      |
+| 3   | Component registry documentation (54 entries + Autodocs)   | **Done**                                                      |
+| 4   | Storybook Controls / story coverage                        | **Done** (prior expansion retained; Controls + docs enriched) |
+| 5   | Dedicated layout documentation                             | **Done**                                                      |
+| 6   | Design token consistency (portal + qty colours)            | **Done**                                                      |
+| 7   | Accessibility testing baseline                             | **Done** (documented; partial fail-on-error)                  |
+| 8   | Visual parity / discrepancy register                       | **Done** (token/source parity; not pixel-certified)           |
+| 9   | Final verification commands                                | **Done** — all passed                                         |
+| 10  | Scope restrictions                                         | **Respected**                                                 |
 
 ---
 
 ## 2. Files modified (primary)
 
 ### Production
+
 - `src/components/ui/date-picker.tsx` — dialog naming, trigger a11y, `defaultMonth`
 - `src/components/ui/searchable-select.tsx` — trigger children/Base UI pattern, aria-label, PopoverTitle, portal surface
 - `src/components/erp/queue-qty-breakdown-cell.tsx` — tokens, PopoverTitle, aria-label
@@ -33,6 +34,7 @@
 - `src/styles/tokens.css`, `src/styles/surfaces.css` — portal + qty tokens
 
 ### Tests
+
 - `src/components/ui/date-picker.test.tsx` (new)
 - `src/components/ui/searchable-select.test.tsx` (new)
 - `src/components/ui/select.test.tsx` (new)
@@ -42,6 +44,7 @@
 - `vitest.setup.ts`, `vitest-axe.d.ts`, `package.json` scripts
 
 ### Storybook / docs
+
 - DatePicker + layout stories; AppHeader/AppSidebar/NavigationMenu/Page* /Stack/Grid stories
 - `.storybook/main.ts` (react-docgen), `.storybook/preview.tsx` (a11y + autodocs)
 - `docs/component-registry/inventory.md` (54 entries), README, a11y-baseline, discrepancy-register
@@ -58,12 +61,12 @@
 
 ## 4. Documentation completeness
 
-| Layer | Status |
-| --- | --- |
-| Canonical inventory | Complete for 54 |
-| Storybook Autodocs | Enabled globally + component docs descriptions on key metas |
+| Layer                 | Status                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| Canonical inventory   | Complete for 54                                                                             |
+| Storybook Autodocs    | Enabled globally + component docs descriptions on key metas                                 |
 | Dedicated layout Docs | AppShell, AppHeader, AppSidebar, NavigationMenu, Breadcrumb, Page*, Stack, Grid, ScrollArea |
-| Token docs | Portal + qty tokens documented with V8 hex sources |
+| Token docs            | Portal + qty tokens documented with V8 hex sources                                          |
 
 ---
 
@@ -92,14 +95,14 @@ Note: Full browser Storybook Test Runner / `@storybook/addon-vitest` was **not**
 
 ## 8. Accessibility scan results
 
-| Metric | Result |
-| --- | --- |
+| Metric                             | Result                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
 | Stories/suites scanned (automated) | DatePicker, SearchableSelect, Select, Dialog, Tabs, Switch, Pagination open/default states |
-| Violations (after fixes) | **0** in executed axe suites |
-| Passed checks | Named DatePicker dialog; SearchableSelect button-name; baseline composites |
-| Inconclusive | Full open-state axe for every portal composite in Storybook CI |
-| Unverified | Screen-reader scripted runs, full contrast measurement |
-| Fail-on-error | Per-story `a11y.test: "error"` on DatePicker + layout chrome; global remains `todo` |
+| Violations (after fixes)           | **0** in executed axe suites                                                               |
+| Passed checks                      | Named DatePicker dialog; SearchableSelect button-name; baseline composites                 |
+| Inconclusive                       | Full open-state axe for every portal composite in Storybook CI                             |
+| Unverified                         | Screen-reader scripted runs, full contrast measurement                                     |
+| Fail-on-error                      | Per-story `a11y.test: "error"` on DatePicker + layout chrome; global remains `todo`        |
 
 Details: `docs/component-registry/a11y-baseline.md`
 
@@ -107,11 +110,11 @@ Details: `docs/component-registry/a11y-baseline.md`
 
 ## 9. Design token consistency findings
 
-| Hardcode | Resolution |
-| --- | --- |
+| Hardcode                               | Resolution                                                       |
+| -------------------------------------- | ---------------------------------------------------------------- |
 | Portal `bg-white` / `dark:bg-zinc-950` | `--surface-portal` / `--surface-portal-dark` + `.surface-portal` |
-| Queue amber/blue utilities | `--qty-pending-fg*`, `--qty-allocated-fg*` |
-| Theme `--popover` dark | **Not substituted** — resolved value differs from zinc-950 |
+| Queue amber/blue utilities             | `--qty-pending-fg*`, `--qty-allocated-fg*`                       |
+| Theme `--popover` dark                 | **Not substituted** — resolved value differs from zinc-950       |
 
 Button `dark:bg-white` primary and nav chrome `bg-white/15` left as intentional V8 accents (not portal panels).
 
@@ -119,29 +122,29 @@ Button `dark:bg-white` primary and nav chrome `bg-white/15` left as intentional 
 
 ## 10. V8 visual parity findings
 
-| Spec | Status |
-| --- | --- |
-| Typography / button / input / table density | Unchanged production specs |
-| Calendar / DatePicker trigger | Preserved; `defaultMonth` aligns open view to selected date |
-| Status colours / frost search | Unchanged |
-| Portal surfaces | Same resolved colours via tokens |
-| AppShell proportions | Unchanged |
-| Pixel-certified audit | **Not claimed** — discrepancy register remains Partial |
+| Spec                                        | Status                                                      |
+| ------------------------------------------- | ----------------------------------------------------------- |
+| Typography / button / input / table density | Unchanged production specs                                  |
+| Calendar / DatePicker trigger               | Preserved; `defaultMonth` aligns open view to selected date |
+| Status colours / frost search               | Unchanged                                                   |
+| Portal surfaces                             | Same resolved colours via tokens                            |
+| AppShell proportions                        | Unchanged                                                   |
+| Pixel-certified audit                       | **Not claimed** — discrepancy register remains Partial      |
 
 ---
 
 ## 11. Build and verification results
 
-| Command | Result |
-| --- | --- |
-| `pnpm typecheck` | Passed |
-| `pnpm lint` | Passed (0 errors; Brand Identity img warning resolved via documented eslint disable) |
-| `pnpm format:check` | Passed |
-| `pnpm test` | Passed (32) |
-| `pnpm test:interactions` | Passed (18) |
-| `pnpm test:a11y` | Passed (10) |
-| `pnpm build` | Passed |
-| `pnpm build-storybook` | Passed |
+| Command                  | Result                                                                               |
+| ------------------------ | ------------------------------------------------------------------------------------ |
+| `pnpm typecheck`         | Passed                                                                               |
+| `pnpm lint`              | Passed (0 errors; Brand Identity img warning resolved via documented eslint disable) |
+| `pnpm format:check`      | Passed                                                                               |
+| `pnpm test`              | Passed (32)                                                                          |
+| `pnpm test:interactions` | Passed (18)                                                                          |
+| `pnpm test:a11y`         | Passed (10)                                                                          |
+| `pnpm build`             | Passed                                                                               |
+| `pnpm build-storybook`   | Passed                                                                               |
 
 Canvas `getContext` jsdom notices during axe remain environmental noise (not failures).
 
