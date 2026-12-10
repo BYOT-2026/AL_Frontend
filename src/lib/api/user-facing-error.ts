@@ -1,12 +1,23 @@
-import { isApiError, type ApiError } from "@/lib/api/errors";
+import {
+  defaultMessageForCategory,
+  isApiError,
+  type ApiError,
+} from "@/lib/api/errors";
+
+/** Backend often sends these; prefer clearer code copy on login. */
+const VAGUE_SIGN_IN_MESSAGES = new Set([
+  "sign-in failed.",
+  "sign in failed.",
+  "sign-in failed",
+  "sign in failed",
+]);
 
 const CODE_MESSAGES: Record<string, string> = {
-  SIGN_IN_FAILED: "Sign-in failed.",
+  SIGN_IN_FAILED: "Invalid credentials.",
   RATE_LIMITED: "Too many attempts. Try again later.",
   NOT_AUTHENTICATED: "Sign in required.",
   SESSION_REUSED: "This session was already used. Sign in again.",
   NIGHTLY_LOGOUT: "Sign in again for today.",
-  PASSWORD_CHANGE_REQUIRED: "Update your password to continue.",
   CSRF_FAILED: "The security token is missing or does not match.",
   PERMISSION_DENIED: "You do not have permission to perform this action.",
   LOGIN_TAKEN: "That login is already in use.",
@@ -28,16 +39,44 @@ const CODE_MESSAGES: Record<string, string> = {
   STORAGE_UPLOAD_FAILED: "Could not upload the profile image.",
 };
 
-/** Prefer backend `error.message`; fall back to stable `error.code` labels. */
+function messageForCode(code: string | undefined): string | undefined {
+  if (!code) return undefined;
+  return CODE_MESSAGES[code];
+}
+
+/** True when the client filled `message` from HTTP category, not the API body. */
+function isGenericCategoryMessage(error: ApiError): boolean {
+  const trimmed = error.message.trim();
+  if (!trimmed) return true;
+  return trimmed === defaultMessageForCategory(error.category);
+}
+
+/**
+ * User-facing copy: backend `error.message` when specific; else stable `error.code`
+ * labels (e.g. lockout / rate limit) instead of generic 401/429 defaults.
+ */
 export function userFacingApiMessage(error: unknown): string {
   if (!isApiError(error)) {
     return "Something went wrong. Try again.";
   }
-  if (error.message.trim()) return error.message;
-  if (error.code && CODE_MESSAGES[error.code]) {
-    return CODE_MESSAGES[error.code];
+
+  const codeMessage = messageForCode(error.code);
+  const trimmed = error.message.trim();
+
+  if (error.code === "SIGN_IN_FAILED") {
+    const vague =
+      !trimmed || VAGUE_SIGN_IN_MESSAGES.has(trimmed.toLowerCase());
+    if (vague && codeMessage) return codeMessage;
+    if (trimmed && !isGenericCategoryMessage(error)) return trimmed;
+    return codeMessage ?? "Invalid credentials.";
   }
-  return error.message || "Something went wrong. Try again.";
+
+  if (trimmed && !isGenericCategoryMessage(error)) {
+    return trimmed;
+  }
+  if (codeMessage) return codeMessage;
+  if (trimmed) return trimmed;
+  return "Something went wrong. Try again.";
 }
 
 export function userFacingApiDescription(error: ApiError): string | undefined {

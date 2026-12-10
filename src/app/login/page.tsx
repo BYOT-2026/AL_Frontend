@@ -5,8 +5,12 @@ import { useRouter } from "next/navigation";
 
 import { LoginScreen } from "@/features/auth/components/login-screen";
 import { loginWithPassword } from "@/features/auth/api/login";
-import { getLoginGeoFields } from "@/features/auth/lib/geo-login";
+import {
+  getLoginGeoFields,
+  warmLoginGeoFromBrowser,
+} from "@/features/auth/lib/geo-login";
 import { isApiError } from "@/lib/api/errors";
+import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 
 /**
  * Login — POST /api/v1/auth/login, then enter the dashboard shell.
@@ -14,6 +18,10 @@ import { isApiError } from "@/lib/api/errors";
 export default function LoginPage() {
   const router = useRouter();
   const [formError, setFormError] = React.useState<string | undefined>();
+
+  React.useEffect(() => {
+    warmLoginGeoFromBrowser();
+  }, []);
 
   return (
     <LoginScreen
@@ -27,7 +35,7 @@ export default function LoginPage() {
         } catch (error) {
           setFormError(
             isApiError(error)
-              ? error.message
+              ? userFacingApiMessage(error)
               : "Unable to sign in. Check your credentials and try again."
           );
         }

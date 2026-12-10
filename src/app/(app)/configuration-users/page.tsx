@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -17,9 +18,11 @@ import { deleteUserById } from "@/features/users/api/delete-user";
 import { resetUserPassword } from "@/features/users/api/reset-user-password";
 import { updateUserById } from "@/features/users/api/update-user";
 import {
-  EditUserDialog,
-  type AdminUserFormValues,
-} from "@/features/users/components/edit-user-dialog";
+  parseUsersListUrl,
+  usersListOffset,
+  usersListUrlPatch,
+} from "@/features/users/model/users-list-url";
+import { EditUserDialog } from "@/features/users/components/edit-user-dialog";
 import { NewUserDialog } from "@/features/users/components/new-user-dialog";
 import { UsersScreen } from "@/features/users/components/users-screen";
 import { useUsersList } from "@/features/users/hooks/use-users-list";
@@ -36,10 +39,28 @@ export default function UsersPage() {
   const auth = useAuth();
   const canManage = useRequirePermission("users.manage");
   const canManageRoles = auth.hasPermission("roles.manage");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const rolesQuery = useRolesList();
   const permissionsQuery = usePermissionsList();
-  const [offset, setOffset] = React.useState(0);
+  const urlState = React.useMemo(
+    () => parseUsersListUrl(searchParams),
+    [searchParams]
+  );
+  const offset = usersListOffset(urlState.page, PAGE_SIZE);
+  const replaceListUrl = React.useCallback(
+    (page: number) => {
+      const href =
+        pathname +
+        usersListUrlPatch({
+          page,
+        });
+      router.replace(href);
+    },
+    [pathname, router]
+  );
   const [newUserOpen, setNewUserOpen] = React.useState(false);
   const [createRoleOpen, setCreateRoleOpen] = React.useState(false);
   const [roleToSelect, setRoleToSelect] = React.useState<string | null>(null);
@@ -69,6 +90,16 @@ export default function UsersPage() {
     setEditOpen(true);
   }, []);
 
+  const openCreateRole = React.useCallback(() => {
+    if (!canManageRoles) {
+      toast.error("Cannot create role", {
+        description: "You need roles.manage to add a role here.",
+      });
+      return;
+    }
+    setCreateRoleOpen(true);
+  }, [canManageRoles]);
+
   const invalidateUsers = React.useCallback(async () => {
     await queryClient.invalidateQueries({
       queryKey: createQueryKey("users", "list"),
@@ -95,11 +126,17 @@ export default function UsersPage() {
       <DashboardChrome title="Users" actions={headerActions} />
       <UsersScreen
         users={listQuery.data?.users ?? []}
-        isLoading={listQuery.isPending}
+        roles={roles}
+        isLoading={listQuery.isLoading}
+        isError={listQuery.isError}
+        errorMessage={userFacingApiMessage(listQuery.error)}
+        onRetry={() => void listQuery.refetch()}
         total={listQuery.data?.total ?? 0}
         offset={listQuery.data?.offset ?? offset}
         limit={listQuery.data?.limit ?? PAGE_SIZE}
-        onPageChange={setOffset}
+        onPageChange={(nextOffset) =>
+          replaceListUrl(Math.floor(nextOffset / PAGE_SIZE) + 1)
+        }
         onEditUser={canManage ? openEdit : undefined}
       />
       <NewUserDialog
@@ -107,18 +144,10 @@ export default function UsersPage() {
         onOpenChange={setNewUserOpen}
         roles={roles}
         roleToSelect={roleToSelect}
-        onNewRole={() => {
-          if (!canManageRoles) {
-            toast.error("Cannot create role", {
-              description: "You need roles.manage to add a role here.",
-            });
-            return;
-          }
-          setCreateRoleOpen(true);
-        }}
-        onCreateUser={async (values, profileFile) => {
+        onNewRole={openCreateRole}
+        onCreateUser={async (values) => {
           try {
-            await createUser(toCreateUserRequest(values), profileFile);
+            await createUser(toCreateUserRequest(values));
             await invalidateUsers();
             toast.success("User created");
           } catch (error) {
@@ -129,45 +158,53 @@ export default function UsersPage() {
           }
         }}
       />
-      <EditUserDialog
-        open={editOpen}
-        user={editUser}
-        roles={roles}
-        onOpenChange={setEditOpen}
-        onSave={async (values: AdminUserFormValues) => {
-          if (!editUser) return;
-          try {
-            await updateUserById(editUser.id, {
-              name: joinPersonName(values.firstName, values.lastName),
-              phone: values.mobile.trim() === "" ? null : values.mobile.trim(),
-              role: values.role,
-              status: values.status,
-            });
-            if (values.resetPassword?.trim()) {
-              await resetUserPassword(editUser.id, values.resetPassword.trim());
+      {editOpen && editUser ? (
+        <EditUserDialog
+          open={editOpen}
+          user={editUser}
+          roles={roles}
+          roleToSelect={roleToSelect}
+          onNewRole={openCreateRole}
+          onOpenChange={setEditOpen}
+          onSave={async (values) => {
+            try {
+              await updateUserById(editUser.id, {
+                name: joinPersonName(values.firstName, values.lastName),
+                phone:
+                  values.mobile.trim() === "" ? null : values.mobile.trim(),
+                role: values.role,
+                status: values.status,
+              });
+              if (values.resetPassword?.trim()) {
+                await resetUserPassword(
+                  editUser.id,
+                  values.resetPassword.trim()
+                );
+              }
+              await invalidateUsers();
+              toast.success("User updated");
+            } catch (error) {
+              await invalidateUsers();
+              toast.error("Could not update user", {
+                description: userFacingApiMessage(error),
+              });
+              throw error;
             }
-            await invalidateUsers();
-            toast.success("User updated");
-          } catch (error) {
-            toast.error("Could not update user", {
-              description: userFacingApiMessage(error),
-            });
-            throw error;
-          }
-        }}
-        onDelete={async (userId) => {
-          try {
-            await deleteUserById(userId, true);
-            await invalidateUsers();
-            toast.success("User deleted");
-            setEditOpen(false);
-          } catch (error) {
-            toast.error("Could not delete user", {
-              description: userFacingApiMessage(error),
-            });
-          }
-        }}
-      />
+          }}
+          onDelete={async (userId) => {
+            try {
+              await deleteUserById(userId, true);
+              await invalidateUsers();
+              toast.success("User deleted");
+              setEditOpen(false);
+            } catch (error) {
+              toast.error("Could not delete user", {
+                description: userFacingApiMessage(error),
+              });
+            }
+          }}
+        />
+      ) : null}
       {canManageRoles ? (
         <RoleApiDialog
           open={createRoleOpen}

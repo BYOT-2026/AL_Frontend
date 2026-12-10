@@ -1,11 +1,9 @@
 import { AUTH_ENDPOINTS } from "@/features/auth/api/endpoints";
-import {
-  authUserDtoSchema,
-  normalizeAuthUser,
-  type AuthUser,
-} from "@/features/auth/types/auth-user.types";
-import { createAppApiClient } from "@/lib/api/client";
+import { parseAuthUserFromWire } from "@/features/auth/lib/auth-user-from-wire";
+import type { AuthUser } from "@/features/auth/types/auth-user.types";
+import { createAuthTransportApiClient } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
+import { syncCsrfFromDocumentCookie } from "@/lib/auth/csrf";
 import { setAuthUser } from "@/lib/auth/session";
 
 /**
@@ -13,14 +11,17 @@ import { setAuthUser } from "@/lib/auth/session";
  */
 export async function refreshSession(): Promise<AuthUser | null> {
   try {
-    const api = createAppApiClient();
+    const api = createAuthTransportApiClient();
     const { data } = await api.post<unknown>(AUTH_ENDPOINTS.refresh);
 
-    const parsed = authUserDtoSchema.safeParse(data);
-    if (!parsed.success) return null;
-
-    const user = normalizeAuthUser(parsed.data);
+    let user: AuthUser;
+    try {
+      user = parseAuthUserFromWire(data);
+    } catch {
+      return null;
+    }
     setAuthUser(user);
+    syncCsrfFromDocumentCookie();
     return user;
   } catch (error) {
     if (isApiError(error) && error.category === "authentication") {

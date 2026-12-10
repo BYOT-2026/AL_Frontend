@@ -18,8 +18,7 @@ import {
   wireRoleCodeFromRoleName,
 } from "@/features/roles/model/wire-role-code";
 import { requiredString } from "@/lib/forms/validation";
-import { GLASS_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
-import { cn } from "@/lib/utils";
+import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
 
 const roleApiFormSchema = z.object({
   name: requiredString("Role name is required").refine(
@@ -92,17 +91,29 @@ export function RoleApiDialog({
     (code) => mode !== "edit" || code !== role?.code
   );
 
+  const systemRoleReadOnly = Boolean(role?.isSystem && mode === "edit");
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={cn(
-          GLASS_DIALOG_SHELL_CLASS,
-          "flex max-h-[min(90dvh,52rem)] flex-col overflow-hidden sm:max-w-3xl"
-        )}
+        className={GLASS_IAM_DIALOG_SHELL_CLASS}
         showCloseButton
       >
         <DialogHeader className="shrink-0">
-          <DialogTitle>{mode === "create" ? "New role" : "Edit role"}</DialogTitle>
+          <DialogTitle>
+            {mode === "create"
+              ? "New role"
+              : systemRoleReadOnly
+                ? "View role"
+                : "Edit role"}
+            {mode === "edit" && role ? ` — ${role.name}` : ""}
+          </DialogTitle>
+          {systemRoleReadOnly ? (
+            <p className="text-muted-foreground text-sm">
+              Built-in system roles cannot be modified. You can review permissions
+              here; pick another role to edit or create a custom role.
+            </p>
+          ) : null}
         </DialogHeader>
         <form
           className="flex min-h-0 flex-1 flex-col gap-4"
@@ -123,7 +134,11 @@ export function RoleApiDialog({
             required
             error={errors.name?.message}
           >
-            <Input id="role-name" disabled={isSubmitting} {...register("name")} />
+            <Input
+              id="role-name"
+              disabled={isSubmitting || systemRoleReadOnly}
+              {...register("name")}
+            />
           </FormField>
 
           <Controller
@@ -134,7 +149,8 @@ export function RoleApiDialog({
                 permissions={permissions}
                 value={field.value}
                 onChange={field.onChange}
-                disabled={isSubmitting || Boolean(role?.isSystem && mode === "edit")}
+                permissionsReadOnly={systemRoleReadOnly}
+                disabled={isSubmitting}
                 error={errors.permissions?.message}
               />
             )}
@@ -155,7 +171,7 @@ export function RoleApiDialog({
                         <Checkbox
                           id={id}
                           checked={checked}
-                          disabled={isSubmitting || Boolean(role?.isSystem && mode === "edit")}
+                          disabled={isSubmitting || systemRoleReadOnly}
                           onCheckedChange={(next) => {
                             field.onChange(
                               next === true
@@ -180,7 +196,7 @@ export function RoleApiDialog({
             <Button
               type="submit"
               variant="saveSubmit"
-              disabled={isSubmitting || (role?.isSystem && mode === "edit")}
+              disabled={isSubmitting || systemRoleReadOnly}
             >
               {isSubmitting ? "Saving…" : mode === "create" ? "Create role" : "Save role"}
             </Button>

@@ -67,9 +67,5 @@ export function DashboardChrome({ title, actions }: DashboardChrome) {
     setChrome({ title, actions });
   }, [title, actions, setChrome]);
 
-  React.useEffect(() => {
-    return () => setChrome({});
-  }, [setChrome]);
-
   return null;
 }

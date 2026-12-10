@@ -1,8 +1,12 @@
 "use client";
 
+import * as React from "react";
+
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageContentSkeleton } from "@/components/layouts/page-content-skeleton";
+import { ErrorState } from "@/components/ui/error-state";
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import { ListSearchInput } from "@/components/ui/list-search-input";
 import {
   Table,
   TableBody,
@@ -11,65 +15,145 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { filterRolesBySearch } from "@/features/roles/model/filter-roles-by-search";
 import type { RoleApiItem } from "@/features/roles/types/role-api.types";
 import {
   EMPTY_TABLE_CELL_CLASS,
+  ERP_DATA_TABLE_CLASS,
   GLASS_TABLE_SHELL_CLASS,
+  TABLE_ROW_ACTION_BUTTON_CLASS,
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 const ROLE_TABLE_COLUMNS = 4;
+/** Matches users list page size; roles API returns all items — paginate client-side. */
+const ROLES_PAGE_SIZE = 50;
 
 export type RolesScreenProps = {
   className?: string;
   /** Roles from GET /api/v1/roles. */
   roles?: RoleApiItem[];
   isLoading?: boolean;
+  isError?: boolean;
+  errorMessage?: string;
+  onRetry?: () => void;
   onEditRole?: (role: RoleApiItem) => void;
 };
 
 /**
- * Roles list — glass table of role name, code, and permission count.
+ * Roles list — glass table of role name, type, and permission count.
  */
 export function RolesScreen({
   className,
   roles = [],
   isLoading = false,
+  isError = false,
+  errorMessage,
+  onRetry,
   onEditRole,
 }: RolesScreenProps) {
-  if (isLoading) {
-    return <PageContentSkeleton variant="table" className={className} />;
-  }
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [offset, setOffset] = React.useState(0);
+
+  const visibleRoles = React.useMemo(
+    () => filterRolesBySearch(roles, searchQuery),
+    [roles, searchQuery]
+  );
+
+  React.useEffect(() => {
+    setOffset(0);
+  }, [searchQuery, roles]);
+
+  React.useEffect(() => {
+    if (offset > 0 && offset >= visibleRoles.length) {
+      setOffset(Math.max(0, visibleRoles.length - ROLES_PAGE_SIZE));
+    }
+  }, [offset, visibleRoles.length]);
+
+  const paginatedRoles = React.useMemo(
+    () => visibleRoles.slice(offset, offset + ROLES_PAGE_SIZE),
+    [visibleRoles, offset]
+  );
+
+  const canPrev = offset > 0;
+  const canNext = offset + ROLES_PAGE_SIZE < visibleRoles.length;
+
+  const searchActive = searchQuery.trim().length > 0;
 
   return (
     <PageContainer className={cn(className)}>
       <ContentArea className="gap-6">
-        <div className={cn(GLASS_TABLE_SHELL_CLASS, "w-full")}>
-          <Table>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+          <ListSearchInput
+            className="max-w-none min-w-0 w-full sm:max-w-md sm:flex-1"
+            placeholder="Search roles, permissions…"
+            aria-label="Search roles"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+          <p className="text-muted-foreground ml-auto text-sm">
+            {searchActive
+              ? `${visibleRoles.length} matching role${visibleRoles.length === 1 ? "" : "s"}`
+              : isLoading && roles.length === 0
+                ? "Loading roles…"
+                : `${roles.length} roles`}
+          </p>
+        </div>
+
+        {isError ? (
+          <ErrorState
+            title="Could not load roles"
+            description={
+              errorMessage ??
+              "Check that the API is running and you are signed in, then try again."
+            }
+          >
+            {onRetry ? (
+              <Button type="button" size="sm" variant="outline" onClick={onRetry}>
+                Retry
+              </Button>
+            ) : null}
+          </ErrorState>
+        ) : (
+          <div className={cn(GLASS_TABLE_SHELL_CLASS, "w-full")}>
+            <Table className={ERP_DATA_TABLE_CLASS}>
             <TableHeader>
               <TableRow>
                 <TableHead>Role</TableHead>
-                <TableHead>Code</TableHead>
+                <TableHead>Type</TableHead>
                 <TableHead>Permissions</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {roles.length === 0 ? (
+              {isLoading && roles.length === 0 ? (
                 <TableRow>
                   <TableCell
                     colSpan={ROLE_TABLE_COLUMNS}
                     className={EMPTY_TABLE_CELL_CLASS}
                   >
-                    No roles to display
+                    Loading roles…
+                  </TableCell>
+                </TableRow>
+              ) : visibleRoles.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={ROLE_TABLE_COLUMNS}
+                    className={EMPTY_TABLE_CELL_CLASS}
+                  >
+                    {searchActive
+                      ? "No roles match your search"
+                      : "No roles to display"}
                   </TableCell>
                 </TableRow>
               ) : (
-                roles.map((role) => (
+                paginatedRoles.map((role) => (
                   <TableRow key={role.id}>
                     <TableCell>{role.name}</TableCell>
-                    <TableCell className="font-mono text-xs">
-                      {role.code}
+                    <TableCell>
+                      <Badge variant="secondary">
+                        {role.isSystem ? "System" : "Custom"}
+                      </Badge>
                     </TableCell>
                     <TableCell>{role.permissions.length}</TableCell>
                     <TableCell className="text-right">
@@ -78,10 +162,10 @@ export function RolesScreen({
                           type="button"
                           size="sm"
                           variant="outline"
-                          className="dark:border-transparent dark:bg-white dark:text-primary-foreground dark:hover:bg-white/90"
+                          className={TABLE_ROW_ACTION_BUTTON_CLASS}
                           onClick={() => onEditRole(role)}
                         >
-                          Edit
+                          {role.isSystem ? "View" : "Edit"}
                         </Button>
                       ) : (
                         "—"
@@ -91,7 +175,31 @@ export function RolesScreen({
                 ))
               )}
             </TableBody>
-          </Table>
+            </Table>
+          </div>
+        )}
+
+        <div className="flex items-center justify-end gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={isLoading || !canPrev}
+            onClick={() =>
+              setOffset(Math.max(0, offset - ROLES_PAGE_SIZE))
+            }
+          >
+            Previous
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            disabled={isLoading || !canNext}
+            onClick={() => setOffset(offset + ROLES_PAGE_SIZE)}
+          >
+            Next
+          </Button>
         </div>
       </ContentArea>
     </PageContainer>

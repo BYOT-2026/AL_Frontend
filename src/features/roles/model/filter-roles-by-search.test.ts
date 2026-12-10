@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+
+import type { RoleApiItem } from "@/features/roles/types/role-api.types";
+import { filterRolesBySearch } from "@/features/roles/model/filter-roles-by-search";
+
+const roles: RoleApiItem[] = [
+  {
+    id: "1",
+    code: "owner",
+    name: "Owner",
+    isSystem: true,
+    permissions: ["users.manage", "roles.manage"],
+    superiorRoles: [],
+  },
+  {
+    id: "2",
+    code: "sales_rep",
+    name: "Sales rep",
+    isSystem: false,
+    permissions: ["quotation.create"],
+    superiorRoles: ["owner"],
+  },
+];
+
+describe("filterRolesBySearch", () => {
+  it("returns all roles when query is empty", () => {
+    expect(filterRolesBySearch(roles, "")).toHaveLength(2);
+    expect(filterRolesBySearch(roles, "   ")).toHaveLength(2);
+  });
+
+  it("matches role name and type", () => {
+    expect(filterRolesBySearch(roles, "sales")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "system owner")).toHaveLength(1);
+  });
+
+  it("matches permission keys", () => {
+    expect(filterRolesBySearch(roles, "quotation.create")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "roles.manage")).toHaveLength(1);
+  });
+
+  it('matches "edit" / "view" by row action, not permission substrings', () => {
+    expect(filterRolesBySearch(roles, "edit")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "edit")[0]?.code).toBe("sales_rep");
+    expect(filterRolesBySearch(roles, "view")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "view")[0]?.code).toBe("owner");
+  });
+
+  it("does not match permission segments inside unrelated words", () => {
+    const withCredit: RoleApiItem[] = [
+      {
+        id: "3",
+        code: "billing",
+        name: "Billing",
+        isSystem: true,
+        permissions: ["invoice.credit_note"],
+        superiorRoles: [],
+      },
+    ];
+    expect(filterRolesBySearch(withCredit, "edit")).toHaveLength(0);
+  });
+
+  it("requires every token to match", () => {
+    expect(filterRolesBySearch(roles, "sales quotation")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "system quotation")).toHaveLength(0);
+  });
+});

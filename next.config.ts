@@ -1,7 +1,83 @@
+import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
+
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(
+  /\/+$/,
+  ""
+);
 
 const nextConfig: NextConfig = {
   /* config options here */
+  async rewrites() {
+    if (process.env.NODE_ENV !== "development" || !apiBaseUrl) {
+      return [];
+    }
+    try {
+      const { hostname } = new URL(apiBaseUrl);
+      const isLocal =
+        hostname === "localhost" ||
+        hostname === "127.0.0.1" ||
+        hostname === "::1";
+      if (!isLocal) return [];
+    } catch {
+      return [];
+    }
+    return [
+      {
+        source: "/api/:path*",
+        destination: `${apiBaseUrl}/api/:path*`,
+      },
+    ];
+  },
+  async redirects() {
+    return [
+      {
+        source: "/users",
+        destination: "/configuration-users",
+        permanent: false,
+      },
+      {
+        source: "/roles",
+        destination: "/configuration-roles",
+        permanent: false,
+      },
+      {
+        source: "/settings",
+        destination: "/configuration-settings",
+        permanent: false,
+      },
+      {
+        source: "/stock/items",
+        destination: "/stock-items",
+        permanent: false,
+      },
+      {
+        source: "/stock/facilities",
+        destination: "/stock-facilities",
+        permanent: false,
+      },
+      {
+        source: "/crm/mocks",
+        destination: "/crm-mocks",
+        permanent: false,
+      },
+      {
+        source: "/crm/leads",
+        destination: "/crm-leads",
+        permanent: false,
+      },
+      {
+        source: "/selling/customers",
+        destination: "/selling-customers",
+        permanent: false,
+      },
+      {
+        source: "/buying/suppliers",
+        destination: "/buying-suppliers",
+        permanent: false,
+      },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -14,4 +90,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);

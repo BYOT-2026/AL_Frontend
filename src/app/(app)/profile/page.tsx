@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/ui/error-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { changePassword } from "@/features/auth/api/change-password";
 import type { AuthUser } from "@/features/auth/types/auth-user.types";
+import { useAuth } from "@/features/auth/providers/auth-provider";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import {
   PROFILE_FORM_ID,
@@ -21,7 +22,6 @@ import {
 } from "@/features/profile/providers/profile-session-provider";
 import { updateUserById } from "@/features/users/api/update-user";
 import { useUserProfile } from "@/features/users/hooks/use-user-profile";
-import { isLegacyPasswordChangeGateError } from "@/features/profile/lib/legacy-password-change-gate";
 import { resolveProfileImageUrl } from "@/features/profile/lib/profile-image";
 import {
   joinPersonName,
@@ -29,16 +29,15 @@ import {
   type UserProfile,
   type UserProfileUpdateRequest,
 } from "@/features/users/types/user-profile.types";
-import { isApiError } from "@/lib/api/errors";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { getAuthUser, setAuthUser } from "@/lib/auth/session";
 
 function applyUserProfileToSession(
-  profile: ProfileSessionValue,
+  hydrateFromProfile: ProfileSessionValue["hydrateFromProfile"],
   user: UserProfile
 ) {
   const { firstName, lastName } = splitPersonName(user.name);
-  profile.hydrateFromProfile({
+  hydrateFromProfile({
     username: user.login,
     firstName,
     lastName,
@@ -64,26 +63,20 @@ function applyUserProfileToSession(
  */
 export default function ProfilePage() {
   const profile = useProfileSession();
-  /** Null until mount — reading sessionStorage in render breaks SSR hydration. */
-  const [authUser, setAuthUserState] = React.useState<AuthUser | null>(null);
-  const [sessionReady, setSessionReady] = React.useState(false);
+  const { user: authUser, isBootstrapping } = useAuth();
+  const [authUserState, setAuthUserState] = React.useState<AuthUser | null>(null);
 
   React.useEffect(() => {
-    setAuthUserState(getAuthUser());
-    setSessionReady(true);
-  }, []);
+    if (authUser) setAuthUserState(authUser);
+  }, [authUser]);
 
-  const userId = authUser?.id ?? null;
-  const userQuery = useUserProfile(sessionReady ? userId : null);
+  const activeUser = authUserState ?? authUser;
+  const userId = activeUser?.id ?? null;
+  const userQuery = useUserProfile(
+    !isBootstrapping && userId ? userId : null
+  );
   const [saveDisabled, setSaveDisabled] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
-
-  const sessionProfileFallback =
-    Boolean(authUser) &&
-    userQuery.isFetched &&
-    !userQuery.data &&
-    userQuery.isError &&
-    isLegacyPasswordChangeGateError(userQuery.error);
 
   const headerTitle = React.useMemo(
     () => (
@@ -109,9 +102,9 @@ export default function ProfilePage() {
         disabled={
           !isDirty ||
           saveDisabled ||
-          !sessionReady ||
-          (userQuery.isPending && !userQuery.data) ||
-          (userQuery.isError && !sessionProfileFallback)
+          isBootstrapping ||
+          (userQuery.isLoading && !userQuery.data && !activeUser) ||
+          (userQuery.isError && !activeUser)
         }
       >
         Save
@@ -120,30 +113,20 @@ export default function ProfilePage() {
     [
       isDirty,
       saveDisabled,
-      sessionProfileFallback,
-      sessionReady,
+      activeUser,
+      isBootstrapping,
       userQuery.data,
       userQuery.isError,
-      userQuery.isPending,
+      userQuery.isLoading,
     ]
   );
 
-  React.useEffect(() => {
-    if (!userQuery.data) return;
-    applyUserProfileToSession(profile, userQuery.data);
-  }, [profile, userQuery.data]);
+  const hydrateFromProfile = profile.hydrateFromProfile;
 
   React.useEffect(() => {
-    if (!authUser || userQuery.data || !sessionProfileFallback) return;
-    const { firstName, lastName } = splitPersonName(authUser.name);
-    profile.hydrateFromProfile({
-      username: authUser.login,
-      firstName,
-      lastName,
-      mobile: authUser.phone ?? "",
-      avatarUrl: authUser.profileUrl,
-    });
-  }, [authUser, profile, sessionProfileFallback, userQuery.data]);
+    if (!userQuery.data) return;
+    applyUserProfileToSession(hydrateFromProfile, userQuery.data);
+  }, [hydrateFromProfile, userQuery.data]);
 
   const handleResetPassword = React.useCallback(
     async (newPassword: string) => {
@@ -161,10 +144,9 @@ export default function ProfilePage() {
         await userQuery.refetch();
         toast.success("Password updated");
       } catch (error) {
-        const message = isApiError(error)
-          ? error.message
-          : "Unable to change password. Try again.";
-        toast.error("Could not change password", { description: message });
+        toast.error("Could not change password", {
+          description: userFacingApiMessage(error),
+        });
         throw error;
       }
     },
@@ -180,9 +162,13 @@ export default function ProfilePage() {
           phone: values.mobile.trim() === "" ? null : values.mobile.trim(),
         };
         const pendingAvatar = profile.getPendingAvatarFile();
-        const updated = await updateUserById(userId, patch, pendingAvatar);
+        const updated = await updateUserById(
+          userId,
+          patch,
+          pendingAvatar ?? undefined
+        );
         profile.clearPendingAvatarFile();
-        applyUserProfileToSession(profile, updated);
+        applyUserProfileToSession(profile.hydrateFromProfile, updated);
         setAuthUserState(getAuthUser());
         await userQuery.refetch();
         toast.success("Profile saved");
@@ -196,7 +182,7 @@ export default function ProfilePage() {
     [profile, userId, userQuery]
   );
 
-  if (!sessionReady) {
+  if (isBootstrapping) {
     return (
       <>
         <DashboardChrome title={headerTitle} actions={headerActions} />
@@ -205,7 +191,7 @@ export default function ProfilePage() {
     );
   }
 
-  if (!userId || !authUser) {
+  if (!userId || !activeUser) {
     return (
       <>
         <DashboardChrome title={headerTitle} actions={headerActions} />
@@ -217,16 +203,8 @@ export default function ProfilePage() {
     );
   }
 
-  if (userQuery.isPending && !userQuery.data && !sessionProfileFallback) {
-    return (
-      <>
-        <DashboardChrome title={headerTitle} actions={headerActions} />
-        <PageContentSkeleton variant="form" />
-      </>
-    );
-  }
-
-  const profileSource = userQuery.data ?? (sessionProfileFallback ? authUser : null);
+  const profileSource =
+    userQuery.data ?? (userQuery.isLoading ? activeUser : null);
 
   if (!profileSource) {
     const description = userFacingApiMessage(userQuery.error);

@@ -1,4 +1,4 @@
-import { getPublicEnv } from "@/config/env";
+import { resolveApiBaseUrl } from "@/lib/api/resolve-api-base-url";
 
 /** Read a cropped avatar file for PATCH `profile` (data URL). */
 export function readFileAsProfilePayload(file: File): Promise<string> {
@@ -35,7 +35,7 @@ export function resolveProfileImageUrl(
     return profileUrl;
   }
 
-  const base = getPublicEnv().apiBaseUrl.replace(/\/+$/, "");
+  const base = resolveApiBaseUrl().replace(/\/+$/, "");
   const path = profileUrl.startsWith("/") ? profileUrl : `/${profileUrl}`;
-  return `${base}${path}`;
+  return base ? `${base}${path}` : path;
 }

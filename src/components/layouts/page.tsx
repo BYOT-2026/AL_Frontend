@@ -1,5 +1,6 @@
 import * as React from "react";
 
+import { MOBILE_BOTTOM_NAV_SCROLL_PADDING_CLASS } from "@/components/layouts/mobile-dashboard-nav";
 import { cn } from "@/lib/utils";
 
 export function PageContainer({
@@ -12,7 +13,8 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-6 overflow-auto px-6 py-4 sm:px-8",
+        "flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 py-4 sm:gap-6 sm:px-6 md:px-8",
+        MOBILE_BOTTOM_NAV_SCROLL_PADDING_CLASS,
         className
       )}
     >

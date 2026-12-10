@@ -1,0 +1,1 @@
+export { CustomersPageClient } from "@/features/customer/components/customers-page-client";

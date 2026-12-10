@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { PageContentSkeleton } from "@/components/layouts/page-content-skeleton";
 import { RequireAuth } from "@/features/auth/components/require-auth";
 import { DashboardAppLayout } from "@/features/dashboard/components/dashboard-app-layout";
+import { PWA_NAME } from "@/lib/pwa/constants";
+
+export const metadata: Metadata = {
+  title: PWA_NAME,
+};
 
 /**
  * Authenticated app chrome — shell persists across dashboard / profile / users.
@@ -13,7 +18,7 @@ export default function AppSectionLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<PageContentSkeleton variant="table" />}>
+    <Suspense fallback={null}>
       <RequireAuth>
         <DashboardAppLayout>{children}</DashboardAppLayout>
       </RequireAuth>

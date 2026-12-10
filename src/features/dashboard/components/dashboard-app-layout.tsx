@@ -4,7 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 
-import { PageContentSkeleton } from "@/components/layouts/page-content-skeleton";
+import { useAuth } from "@/features/auth/providers/auth-provider";
 import { DashboardScreen } from "@/features/dashboard/components/dashboard-screen";
 import {
   DashboardChromeProvider,
@@ -13,12 +13,17 @@ import {
 import { resolveAvatarInitials } from "@/features/profile/lib/avatar-display";
 import { resolveProfileImageUrl } from "@/features/profile/lib/profile-image";
 import { useProfileSession } from "@/features/profile/providers/profile-session-provider";
+import { useUserProfile } from "@/features/users/hooks/use-user-profile";
+import { splitPersonName } from "@/features/users/types/user-profile.types";
+import { setAuthUser } from "@/lib/auth/session";
+import { hrefForConfigurationOption } from "@/features/dashboard/lib/configuration-options";
 import { signOut } from "@/lib/auth/sign-out";
-import { cn } from "@/lib/utils";
+import { isConfigurationAppRoute } from "@/lib/routes/configuration-routes";
+import { masterModuleNavIdForPath } from "@/lib/routes/master-routes";
 
 /**
  * Persistent post-login shell — keeps ThemeBackground / rail / header mounted
- * while only the content segment swaps (skeleton until the page is ready).
+ * while only the content segment swaps.
  */
 export function DashboardAppLayout({
   children,
@@ -32,13 +37,6 @@ export function DashboardAppLayout({
   );
 }
 
-function skeletonVariantForPath(
-  path: string | null
-): "table" | "form" {
-  if (path?.startsWith("/profile")) return "form";
-  return "table";
-}
-
 function DashboardAppLayoutInner({
   children,
 }: {
@@ -47,28 +45,45 @@ function DashboardAppLayoutInner({
   const pathname = usePathname();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { user: authUser } = useAuth();
   const profile = useProfileSession();
   const chrome = useDashboardChromeState();
-  const [isNavigating, startNavigation] = React.useTransition();
-  const [pendingHref, setPendingHref] = React.useState<string | null>(null);
+  const userDetailQuery = useUserProfile(authUser?.id);
 
-  const activeNavId =
-    pathname.startsWith("/users") || pathname.startsWith("/roles")
-      ? "configuration"
-      : undefined;
-
+  /** Login/`/me` often omit `profile_url`; GET user detail has the persisted path. */
   React.useEffect(() => {
-    if (!isNavigating) {
-      setPendingHref(null);
-    }
-  }, [isNavigating]);
+    const detail = userDetailQuery.data;
+    if (!detail || !authUser || !detail.profileUrl) return;
+    if (authUser.profileUrl === detail.profileUrl) return;
+
+    setAuthUser({
+      ...authUser,
+      login: detail.login,
+      name: detail.name,
+      phone: detail.phone,
+      profileUrl: detail.profileUrl,
+    });
+
+    const { firstName, lastName } = splitPersonName(detail.name);
+    profile.hydrateFromProfile({
+      username: detail.login,
+      firstName,
+      lastName,
+      mobile: detail.phone ?? "",
+      avatarUrl: detail.profileUrl,
+    });
+  }, [authUser, profile.hydrateFromProfile, userDetailQuery.data]);
+
+  const activeNavId = isConfigurationAppRoute(pathname)
+    ? "configuration"
+    : (masterModuleNavIdForPath(pathname) ??
+      (pathname === "/dashboard" || pathname.startsWith("/dashboard/")
+        ? "overview"
+        : undefined));
 
   const navigate = React.useCallback(
     (href: string) => {
-      setPendingHref(href);
-      startNavigation(() => {
-        router.push(href);
-      });
+      router.push(href);
     },
     [router]
   );
@@ -100,39 +115,17 @@ function DashboardAppLayoutInner({
         navigate("/profile");
       }}
       onConfigurationSelect={(optionId) => {
-        if (optionId === "users") {
-          navigate("/users");
-        }
-        if (optionId === "roles") {
-          navigate("/roles");
-        }
+        const href = hrefForConfigurationOption(optionId);
+        if (href) navigate(href);
       }}
+      onNavigate={navigate}
       onSignOut={() => {
         void signOut(queryClient).then(() => {
           navigate("/login");
         });
       }}
     >
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        {isNavigating ? (
-          <div className="bg-background absolute inset-0 z-10 flex flex-col">
-            <PageContentSkeleton
-              variant={skeletonVariantForPath(pendingHref ?? pathname)}
-            />
-          </div>
-        ) : null}
-        <div
-          key={pathname}
-          className={cn(
-            "flex min-h-0 flex-1 flex-col",
-            "animate-in fade-in-0 duration-200",
-            isNavigating && "pointer-events-none invisible"
-          )}
-          aria-hidden={isNavigating}
-        >
-          {children}
-        </div>
-      </div>
+      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
     </DashboardScreen>
   );
 }

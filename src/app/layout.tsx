@@ -1,7 +1,15 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
+import { StableDocumentTitle } from "@/components/layouts/stable-document-title";
+import {
+  PWA_DESCRIPTION,
+  PWA_NAME,
+  PWA_SHORT_NAME,
+  PWA_THEME_COLOR,
+} from "@/lib/pwa/constants";
 import { AppProviders } from "@/providers/app-providers";
+import { PwaProvider } from "@/providers/pwa-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { cn } from "@/lib/utils";
 
@@ -64,8 +72,37 @@ const jetbrainsMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Arkah Lighting",
-  description: "Arkah Lighting production frontend foundation",
+  applicationName: PWA_NAME,
+  /**
+   * Fixed tab title. Do not set `metadataBase` here — during soft navigations Next
+   * can briefly surface the base URL host (e.g. localhost:3000) in `<title>`.
+   */
+  title: PWA_NAME,
+  description: PWA_DESCRIPTION,
+  appleWebApp: {
+    capable: true,
+    title: PWA_SHORT_NAME,
+    statusBarStyle: "black-translucent",
+  },
+  formatDetection: {
+    telephone: false,
+  },
+  icons: {
+    icon: [{ url: "/brand/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/brand/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/brand/icon.svg"],
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: PWA_THEME_COLOR },
+  ],
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -79,20 +116,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         jetbrainsMono.variable
       )}
     >
+      <head>
+        <link rel="icon" href="/brand/icon.svg" type="image/svg+xml" />
+      </head>
       <body
         className={cn(
           dmSans.className,
-          "bg-background text-foreground flex min-h-full flex-col"
+          "bg-background text-foreground flex min-h-dvh flex-col"
         )}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem={false}
-          storageKey="arkah-ui-theme"
-        >
-          <AppProviders>{children}</AppProviders>
-        </ThemeProvider>
+        <StableDocumentTitle />
+        <PwaProvider>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="dark"
+            enableSystem={false}
+            storageKey="arkah-ui-theme"
+          >
+            <AppProviders>{children}</AppProviders>
+          </ThemeProvider>
+        </PwaProvider>
       </body>
     </html>
   );

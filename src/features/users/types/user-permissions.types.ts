@@ -1,7 +1,9 @@
 import { z } from "zod";
 
+import { apiIdSchema } from "@/lib/api/id";
+
 export const userPermissionsDtoSchema = z.object({
-  user_id: z.union([z.string(), z.number()]),
+  user_id: apiIdSchema,
   role: z.string(),
   grants: z.array(z.string()),
   revokes: z.array(z.string()),

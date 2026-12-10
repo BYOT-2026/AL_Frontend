@@ -9,11 +9,21 @@ describe("resolveProfileImageUrl", () => {
     vi.unstubAllEnvs();
   });
 
-  it("prefixes relative profile_url values with the API base", () => {
+  it("keeps relative profile_url paths in browser dev (same-origin API proxy)", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "development");
     vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "http://localhost:8080");
     resetPublicEnvCache();
     expect(resolveProfileImageUrl("/media/avatars/owner.png")).toBe(
-      "http://localhost:8080/media/avatars/owner.png"
+      "/media/avatars/owner.png"
+    );
+  });
+
+  it("prefixes relative profile_url values with a production API base", () => {
+    vi.stubEnv("NEXT_PUBLIC_APP_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://api.example.com");
+    resetPublicEnvCache();
+    expect(resolveProfileImageUrl("/media/avatars/owner.png")).toBe(
+      "https://api.example.com/media/avatars/owner.png"
     );
   });
 

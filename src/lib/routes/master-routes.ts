@@ -1,0 +1,65 @@
+/** App routes for ERP master list screens (hyphenated module prefix, like Configuration). */
+
+export const STOCK_ITEMS_ROUTE = "/stock-items";
+export const STOCK_FACILITIES_ROUTE = "/stock-facilities";
+
+export const CRM_MOCKS_ROUTE = "/crm-mocks";
+export const CRM_LEADS_ROUTE = "/crm-leads";
+
+export const SELLING_CUSTOMERS_ROUTE = "/selling-customers";
+
+export const BUYING_SUPPLIERS_ROUTE = "/buying-suppliers";
+
+export const MASTER_APP_ROUTES = [
+  STOCK_ITEMS_ROUTE,
+  STOCK_FACILITIES_ROUTE,
+  CRM_MOCKS_ROUTE,
+  CRM_LEADS_ROUTE,
+  SELLING_CUSTOMERS_ROUTE,
+  BUYING_SUPPLIERS_ROUTE,
+] as const;
+
+export type MasterAppRoute = (typeof MASTER_APP_ROUTES)[number];
+
+export type MasterModuleNavId = "crm" | "buying" | "selling" | "stock";
+
+export function isMasterAppRoute(pathname: string): boolean {
+  return MASTER_APP_ROUTES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+}
+
+/** Main-rail highlight for master (and future module) screens. */
+export function masterModuleNavIdForPath(
+  pathname: string
+): MasterModuleNavId | undefined {
+  if (
+    pathname === STOCK_ITEMS_ROUTE ||
+    pathname.startsWith(`${STOCK_ITEMS_ROUTE}/`) ||
+    pathname === STOCK_FACILITIES_ROUTE ||
+    pathname.startsWith(`${STOCK_FACILITIES_ROUTE}/`)
+  ) {
+    return "stock";
+  }
+  if (
+    pathname === CRM_MOCKS_ROUTE ||
+    pathname.startsWith(`${CRM_MOCKS_ROUTE}/`) ||
+    pathname === CRM_LEADS_ROUTE ||
+    pathname.startsWith(`${CRM_LEADS_ROUTE}/`)
+  ) {
+    return "crm";
+  }
+  if (
+    pathname === SELLING_CUSTOMERS_ROUTE ||
+    pathname.startsWith(`${SELLING_CUSTOMERS_ROUTE}/`)
+  ) {
+    return "selling";
+  }
+  if (
+    pathname === BUYING_SUPPLIERS_ROUTE ||
+    pathname.startsWith(`${BUYING_SUPPLIERS_ROUTE}/`)
+  ) {
+    return "buying";
+  }
+  return undefined;
+}

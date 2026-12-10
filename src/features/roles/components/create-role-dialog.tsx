@@ -36,7 +36,7 @@ import {
 } from "@/features/roles/lib/role-permission-catalog";
 import type { RoleListItem } from "@/features/roles/types/role-list-item";
 import { focusFirstError } from "@/lib/forms/focus";
-import { GLASS_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 function mintRoleId() {
@@ -177,7 +177,7 @@ export function CreateRoleDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={GLASS_DIALOG_SHELL_CLASS}
+        className={GLASS_IAM_DIALOG_SHELL_CLASS}
         showCloseButton
       >
         <DialogHeader>

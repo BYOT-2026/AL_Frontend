@@ -1,20 +1,21 @@
 import { z } from "zod";
 
+import { apiIdSchema } from "@/lib/api/id";
+
 /**
  * GET /api/v1/users/{user_id} — wire shape (RULES.md → User Profile).
  * Matches OpenAPI `UserResponse`. Do not invent or omit fields.
  */
 
 export const userProfileDtoSchema = z.object({
-  id: z.string().min(1),
-  company_id: z.string().min(1),
+  id: apiIdSchema,
+  company_id: apiIdSchema,
   login: z.string(),
   name: z.string(),
   phone: z.string().nullable(),
   profile_url: z.string().nullable(),
   role: z.string(),
   status: z.string(),
-  must_change_password: z.boolean(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -31,7 +32,6 @@ export type UserProfile = {
   profileUrl: string | null;
   role: string;
   status: string;
-  mustChangePassword: boolean;
   createdAt: string;
   updatedAt: string;
 };
@@ -46,7 +46,6 @@ export function normalizeUserProfile(dto: UserProfileDto): UserProfile {
     profileUrl: dto.profile_url,
     role: dto.role,
     status: dto.status,
-    mustChangePassword: false,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
   };

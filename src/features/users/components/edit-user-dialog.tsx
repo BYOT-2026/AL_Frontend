@@ -18,12 +18,18 @@ import {
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { UserRoleSelect } from "@/features/users/components/user-role-select";
+import { UserStatusSelect } from "@/features/users/components/user-status-select";
+import { PasswordStrengthMeter } from "@/features/profile/components/password-strength-meter";
+import {
+  evaluatePasswordStrength,
+  PASSWORD_STRENGTH_HINT,
+} from "@/features/profile/lib/password-strength";
 import type { RoleOption } from "@/features/users/types/role-option";
 import type { UserListItem } from "@/features/users/types/user-list-item";
 import {
@@ -33,7 +39,7 @@ import {
   sanitizeMobileDigitsInput,
   sanitizePersonNameInput,
 } from "@/lib/forms/validation";
-import { GLASS_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 const adminUserSchema = z.object({
@@ -51,6 +57,10 @@ export type EditUserDialogProps = {
   open: boolean;
   user: UserListItem | null;
   roles: RoleOption[];
+  /** Fired when the operator chooses + New role (open create-role dialog). */
+  onNewRole?: () => void;
+  /** Select this role wire code after roles list updates (e.g. new role created). */
+  roleToSelect?: string | null;
   onOpenChange: (open: boolean) => void;
   onSave: (values: AdminUserFormValues) => Promise<void>;
   onDelete: (userId: string) => Promise<void>;
@@ -60,6 +70,8 @@ export function EditUserDialog({
   open,
   user,
   roles,
+  onNewRole,
+  roleToSelect,
   onOpenChange,
   onSave,
   onDelete,
@@ -85,8 +97,20 @@ export function EditUserDialog({
     handleSubmit,
     reset,
     setFocus,
+    setValue,
+    setError,
+    clearErrors,
+    watch,
     formState: { errors, isSubmitting },
   } = form;
+
+  const resetPasswordValue = watch("resetPassword") ?? "";
+  const resetPasswordStrength =
+    evaluatePasswordStrength(resetPasswordValue);
+  const resetPasswordBlocked =
+    showResetPassword &&
+    resetPasswordValue.length > 0 &&
+    !resetPasswordStrength.isStrong;
 
   React.useEffect(() => {
     if (!open) {
@@ -108,6 +132,12 @@ export function EditUserDialog({
   }, [open, reset, user]);
 
   React.useEffect(() => {
+    if (!open || !roleToSelect) return;
+    if (!roles.some((role) => role.code === roleToSelect)) return;
+    setValue("role", roleToSelect, { shouldValidate: true });
+  }, [open, roleToSelect, roles, setValue]);
+
+  React.useEffect(() => {
     if (showResetPassword) {
       setFocus("resetPassword");
     }
@@ -122,19 +152,20 @@ export function EditUserDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          GLASS_DIALOG_SHELL_CLASS,
-          "h-fit max-h-none overflow-visible sm:max-w-3xl"
-        )}
-        showCloseButton
-      >
-        <DialogHeader>
+      <DialogContent className={GLASS_IAM_DIALOG_SHELL_CLASS} showCloseButton>
+        <DialogHeader className="shrink-0">
           <DialogTitle>Edit user — {user.username}</DialogTitle>
         </DialogHeader>
         <form
-          className="flex flex-col gap-3"
+          className="flex min-h-0 flex-1 flex-col gap-4"
           onSubmit={handleSubmit(async (values) => {
+            const password = values.resetPassword?.trim() ?? "";
+            if (showResetPassword && password) {
+              if (!evaluatePasswordStrength(password).isStrong) {
+                setError("resetPassword", { message: PASSWORD_STRENGTH_HINT });
+                return;
+              }
+            }
             await onSave(values);
             onOpenChange(false);
           })}
@@ -205,18 +236,14 @@ export function EditUserDialog({
                 control={control}
                 name="role"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} disabled={isSubmitting}>
-                    <SelectTrigger id="edit-user-role" className="w-full">
-                      <SelectValue placeholder="Select role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {roles.map((role) => (
-                        <SelectItem key={role.code} value={role.code}>
-                          {role.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <UserRoleSelect
+                    id="edit-user-role"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    roles={roles}
+                    onNewRole={onNewRole}
+                    aria-invalid={Boolean(errors.role) || undefined}
+                  />
                 )}
               />
             </FormField>
@@ -232,75 +259,82 @@ export function EditUserDialog({
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} disabled={isSubmitting}>
-                    <SelectTrigger id="edit-user-status" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="disabled">Disabled</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <UserStatusSelect
+                    id="edit-user-status"
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(errors.status) || undefined}
+                  />
                 )}
               />
             </FormField>
           </div>
 
-          <div className="grid min-w-0 grid-cols-2 gap-3">
-            <FormField label="Reset password" className="min-w-0">
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full dark:border-transparent dark:bg-white dark:text-primary-foreground dark:hover:bg-white/90"
-                disabled={isSubmitting || showResetPassword}
-                onClick={() => setShowResetPassword(true)}
-              >
-                Reset password
-              </Button>
-            </FormField>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-fit dark:border-transparent dark:bg-white dark:text-primary-foreground dark:hover:bg-white/90"
+            disabled={isSubmitting || showResetPassword}
+            aria-expanded={showResetPassword}
+            onClick={() => setShowResetPassword(true)}
+          >
+            Reset password
+          </Button>
 
-            {showResetPassword ? (
+          {showResetPassword ? (
+            <div className="flex flex-col gap-3">
               <FormField
                 label="New password"
                 htmlFor="edit-user-reset-password"
+                required
                 error={errors.resetPassword?.message}
-                className="min-w-0"
+                description={PASSWORD_STRENGTH_HINT}
               >
-                <div className="relative">
-                  <Input
+                <InputGroup
+                  className={cn(
+                    errors.resetPassword &&
+                      "border-destructive ring-destructive/20"
+                  )}
+                >
+                  <InputGroupInput
                     id="edit-user-reset-password"
                     type={showNewPassword ? "text" : "password"}
                     autoComplete="new-password"
                     disabled={isSubmitting}
-                    className="pr-9"
+                    aria-invalid={Boolean(errors.resetPassword) || undefined}
                     name={resetPasswordField.name}
                     ref={resetPasswordField.ref}
                     onBlur={resetPasswordField.onBlur}
-                    onChange={resetPasswordField.onChange}
+                    onChange={(event) => {
+                      resetPasswordField.onChange(event);
+                      clearErrors("resetPassword");
+                    }}
                   />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    aria-label={showNewPassword ? "Hide password" : "Show password"}
-                    className="text-muted-foreground absolute top-1/2 right-1 size-6 -translate-y-1/2"
-                    onClick={() => setShowNewPassword((visible) => !visible)}
-                    disabled={isSubmitting}
-                  >
-                    {showNewPassword ? (
-                      <EyeOffIcon aria-hidden />
-                    ) : (
-                      <EyeIcon aria-hidden />
-                    )}
-                  </Button>
-                </div>
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      type="button"
+                      size="icon-xs"
+                      aria-label={
+                        showNewPassword ? "Hide password" : "Show password"
+                      }
+                      onClick={() => setShowNewPassword((visible) => !visible)}
+                      disabled={isSubmitting}
+                    >
+                      {showNewPassword ? (
+                        <EyeOffIcon aria-hidden />
+                      ) : (
+                        <EyeIcon aria-hidden />
+                      )}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
               </FormField>
-            ) : (
-              <div className="min-w-0" aria-hidden />
-            )}
-          </div>
+              <PasswordStrengthMeter password={resetPasswordValue} />
+            </div>
+          ) : null}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 shrink-0">
             <Button
               type="button"
               variant="destructive"
@@ -312,11 +346,15 @@ export function EditUserDialog({
             </Button>
           </div>
 
-          <DialogFooter className="border-border/60 bg-transparent">
+          <DialogFooter className="border-border/60 shrink-0 bg-transparent">
             <DialogClose render={<Button type="button" variant="outline" />} disabled={isSubmitting}>
               Cancel
             </DialogClose>
-            <Button type="submit" variant="saveSubmit" disabled={isSubmitting}>
+            <Button
+              type="submit"
+              variant="saveSubmit"
+              disabled={isSubmitting || resetPasswordBlocked}
+            >
               {isSubmitting ? "Saving…" : "Save user"}
             </Button>
           </DialogFooter>

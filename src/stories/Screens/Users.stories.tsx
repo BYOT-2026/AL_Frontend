@@ -62,13 +62,10 @@ export const Empty: Story = {
 export const Loading: Story = {
   args: {
     isLoading: true,
+    users: [],
   },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("status")).toBeInTheDocument();
-    await expect(
-      canvas.getByRole("status").querySelectorAll('[data-slot="skeleton"]')
-        .length
-    ).toBeGreaterThan(0);
+    await expect(canvas.getByText(/loading users/i)).toBeInTheDocument();
   },
 };
 

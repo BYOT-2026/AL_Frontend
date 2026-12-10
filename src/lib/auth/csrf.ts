@@ -7,6 +7,8 @@
 export const CSRF_COOKIE_NAME = "lt_csrf";
 export const CSRF_HEADER_NAME = "X-CSRF-Token";
 
+const CSRF_MIRROR_KEY = "al.auth.csrf";
+
 /** Parse a single cookie value from a `document.cookie` string. */
 export function readCookieValue(
   cookieHeader: string,
@@ -28,10 +30,50 @@ export function readCookieValue(
   return undefined;
 }
 
-/** Current CSRF token from the browser cookie jar, if any. */
-export function getCsrfToken(): string | undefined {
+export function clearCsrfMirror(): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(CSRF_MIRROR_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+/** Persist token when the cookie jar is readable (same-origin proxy / post-login). */
+export function syncCsrfFromDocumentCookie(): string | undefined {
   if (typeof document === "undefined") return undefined;
-  return readCookieValue(document.cookie, CSRF_COOKIE_NAME);
+  const token = readCookieValue(document.cookie, CSRF_COOKIE_NAME);
+  if (!token) return undefined;
+  try {
+    sessionStorage.setItem(CSRF_MIRROR_KEY, token);
+  } catch {
+    // ignore
+  }
+  return token;
+}
+
+function readCsrfMirror(): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  try {
+    return sessionStorage.getItem(CSRF_MIRROR_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Current CSRF token — cookie first, then session mirror (cross-port dev fallback). */
+export function getCsrfToken(): string | undefined {
+  if (typeof document === "undefined") return readCsrfMirror();
+  const fromCookie = readCookieValue(document.cookie, CSRF_COOKIE_NAME);
+  if (fromCookie) {
+    try {
+      sessionStorage.setItem(CSRF_MIRROR_KEY, fromCookie);
+    } catch {
+      // ignore
+    }
+    return fromCookie;
+  }
+  return readCsrfMirror();
 }
 
 /**

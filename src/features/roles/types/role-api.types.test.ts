@@ -44,6 +44,22 @@ describe("roleListResponseDtoSchema", () => {
 });
 
 describe("parseRoleListResponse", () => {
+  it("coerces numeric role ids from JSON numbers", () => {
+    const items = parseRoleListResponse({
+      items: [
+        {
+          id: 5,
+          code: "custom",
+          name: "Custom",
+          is_system: false,
+          permissions: [],
+          superior_roles: [],
+        },
+      ],
+    });
+    expect(items[0]?.id).toBe("5");
+  });
+
   it("maps DTO fields to the app model", () => {
     const items = parseRoleListResponse(LIVE_ROLES_RESPONSE);
     expect(items[0]).toEqual({

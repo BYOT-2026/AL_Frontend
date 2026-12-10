@@ -23,26 +23,31 @@ export function AppHeader({
   return (
     <header
       className={cn(
-        "relative z-20 flex shrink-0 items-center justify-between gap-4 pr-6 sm:pr-8",
-        BRAND_RAIL_ALIGN_CLASS,
+        "relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 sm:gap-4 sm:pr-8",
+        "md:pl-[calc(2rem-0.5ch)] md:pr-8",
         className
       )}
     >
-      <div className="flex items-center gap-6">
+      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-6">
         <div className="inline-flex min-h-11 shrink-0 items-center sm:min-h-[52px]">
           {brand}
         </div>
         {title ? (
           <>
-            <span className="h-6 w-px bg-white/30" aria-hidden="true" />
-            <div className="text-foreground/90 text-lg font-medium tracking-tight">
+            <span
+              className="bg-border/80 h-5 w-px shrink-0 sm:h-6 sm:bg-white/30"
+              aria-hidden="true"
+            />
+            <div className="text-foreground/90 min-w-0 flex-1 truncate text-sm font-medium tracking-tight sm:text-lg">
               {title}
             </div>
           </>
         ) : null}
       </div>
       {actions ? (
-        <div className="flex items-center gap-2">{actions}</div>
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+          {actions}
+        </div>
       ) : null}
     </header>
   );
@@ -58,7 +63,7 @@ export function AppWordmark({
   return (
     <span
       className={cn(
-        "text-foreground text-2xl font-bold tracking-tight drop-shadow-[0_2px_8px_rgba(99,102,241,0.12)] dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]",
+        "text-foreground text-lg font-bold tracking-tight drop-shadow-[0_2px_8px_rgba(99,102,241,0.12)] sm:text-2xl dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]",
         className
       )}
     >

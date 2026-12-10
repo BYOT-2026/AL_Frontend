@@ -1,4 +1,4 @@
-import { getPublicEnv } from "@/config/env";
+import { resolveApiBaseUrl } from "@/lib/api/resolve-api-base-url";
 import {
   createApiError,
   defaultMessageForCategory,
@@ -276,16 +276,34 @@ export type ApiClient = ReturnType<typeof createApiClient>;
 export function createAppApiClient(
   overrides?: Partial<ApiClientConfig> & { baseUrl?: string }
 ): ApiClient {
-  const env = getPublicEnv();
   return createApiClient({
-    baseUrl: overrides?.baseUrl ?? env.apiBaseUrl,
+    baseUrl: overrides?.baseUrl ?? resolveApiBaseUrl(),
     timeoutMs: overrides?.timeoutMs,
     defaultHeaders: overrides?.defaultHeaders,
     auth: {
       credentials: "include",
       getCsrfHeaders,
+      onUnauthorized: async () => {
+        await runAuthFailureHandler();
+      },
       ...overrides?.auth,
     },
     fetch: overrides?.fetch,
+  });
+}
+
+/**
+ * Login / refresh / logout — must not wire `onUnauthorized` to refresh again.
+ * A 401 on `/auth/refresh` otherwise re-enters the handler and loops forever.
+ */
+export function createAuthTransportApiClient(
+  overrides?: Partial<ApiClientConfig> & { baseUrl?: string }
+): ApiClient {
+  return createAppApiClient({
+    ...overrides,
+    auth: {
+      ...overrides?.auth,
+      onUnauthorized: undefined,
+    },
   });
 }

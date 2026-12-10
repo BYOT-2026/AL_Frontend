@@ -136,4 +136,13 @@
   --qty-pending-fg-dark: #fbbf24; /* amber-400 */
   --qty-allocated-fg: #1d4ed8; /* blue-700 */
   --qty-allocated-fg-dark: #60a5fa; /* blue-400 */
+
+  /*
+    UI type weights (DM Sans variable) — one step above browser default 400
+    for legibility on glass surfaces and dark theme.
+  */
+  --type-weight-normal: 500;
+  --type-weight-medium: 550;
+  --type-weight-semibold: 600;
+  --type-weight-bold: 700;
 }

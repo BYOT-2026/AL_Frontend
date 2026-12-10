@@ -9,14 +9,19 @@ import { refreshSession } from "@/features/auth/api/refresh";
 import { isAuthPublicRoute } from "@/features/auth/lib/auth-routes";
 import type { AuthUser } from "@/features/auth/types/auth-user.types";
 import { registerAuthFailureHandler } from "@/lib/auth/auth-failure";
+import { syncCsrfFromDocumentCookie } from "@/lib/auth/csrf";
 import { getAuthUser, subscribeAuthSession } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/sign-out";
 import { isApiError } from "@/lib/api/errors";
+import {
+  hasPermissionKey,
+  type PermissionKey,
+} from "@/lib/permissions";
 
 type AuthContextValue = {
   user: AuthUser | null;
   isBootstrapping: boolean;
-  hasPermission: (key: string) => boolean;
+  hasPermission: (key: PermissionKey) => boolean;
   reloadUser: () => Promise<void>;
 };
 
@@ -55,6 +60,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return subscribeAuthSession(() => {
       applyUser(getAuthUser());
     });
+  }, [applyUser]);
+
+  /**
+   * Paint shell from sessionStorage and unblock gated screens immediately.
+   * `/me` still runs in bootstrap to refresh permissions and session validity.
+   */
+  React.useLayoutEffect(() => {
+    syncCsrfFromDocumentCookie();
+    const cached = getAuthUser();
+    if (!cached) return;
+    applyUser(cached);
+    setIsBootstrapping(false);
   }, [applyUser]);
 
   const previousPathRef = React.useRef(pathname);
@@ -117,7 +134,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [applyUser, queryClient, router]);
 
   const hasPermission = React.useCallback(
-    (key: string) => Boolean(user?.permissions.includes(key)),
+    (key: PermissionKey) =>
+      user ? hasPermissionKey(user.permissions, key) : false,
     [user]
   );
 

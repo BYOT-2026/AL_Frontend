@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import {
+  Banknote,
   Bell,
-  Boxes,
   LayoutDashboard,
   Package,
   Search,
@@ -105,8 +105,8 @@ export const WithUtilityAndFooter: Story = {
             { id: "overview", label: "Overview", icon: LayoutDashboard },
             { id: "crm", label: "CRM", icon: Users },
             { id: "buying", label: "Buying", icon: ShoppingCart },
-            { id: "selling", label: "Selling", icon: Package },
-            { id: "stock", label: "Stock", icon: Boxes },
+            { id: "selling", label: "Selling", icon: Banknote },
+            { id: "stock", label: "Stock", icon: Package },
           ]}
           activeId="crm"
           onSelect={() => {}}

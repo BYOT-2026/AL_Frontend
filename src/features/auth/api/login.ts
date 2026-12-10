@@ -1,13 +1,12 @@
 import { AUTH_ENDPOINTS } from "@/features/auth/api/endpoints";
+import { parseAuthUserFromWire } from "@/features/auth/lib/auth-user-from-wire";
 import {
-  authUserDtoSchema,
-  normalizeAuthUser,
   toLoginRequestBody,
   type AuthUser,
   type LoginFormCredentials,
 } from "@/features/auth/types/auth-user.types";
-import { createAppApiClient } from "@/lib/api/client";
-import { createApiError } from "@/lib/api/errors";
+import { createAuthTransportApiClient } from "@/lib/api/client";
+import { syncCsrfFromDocumentCookie } from "@/lib/auth/csrf";
 import { setAuthUser } from "@/lib/auth/session";
 
 /**
@@ -19,20 +18,11 @@ export async function loginWithPassword(
   geo?: Parameters<typeof toLoginRequestBody>[1]
 ): Promise<AuthUser> {
   const body = toLoginRequestBody(credentials, geo);
-  const api = createAppApiClient();
+  const api = createAuthTransportApiClient();
   const { data } = await api.post<unknown>(AUTH_ENDPOINTS.login, body);
 
-  const parsed = authUserDtoSchema.safeParse(data);
-  if (!parsed.success) {
-    throw createApiError({
-      category: "unexpected",
-      message: "Login succeeded but the user payload was unexpected",
-      retryable: false,
-      cause: { data, issues: parsed.error.issues },
-    });
-  }
-
-  const user = normalizeAuthUser(parsed.data);
+  const user = parseAuthUserFromWire(data);
   setAuthUser(user);
+  syncCsrfFromDocumentCookie();
   return user;
 }

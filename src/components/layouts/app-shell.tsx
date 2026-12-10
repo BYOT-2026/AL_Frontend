@@ -25,6 +25,7 @@ export function AppShell({
     <div
       className={cn(
         "bg-background text-foreground relative flex h-dvh flex-col overflow-hidden",
+        "pl-[max(0px,env(safe-area-inset-left))] pr-[max(0px,env(safe-area-inset-right))] pt-[max(0px,env(safe-area-inset-top))]",
         className
       )}
     >

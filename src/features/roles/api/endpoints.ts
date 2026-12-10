@@ -3,6 +3,4 @@ export const ROLES_ENDPOINTS = {
   list: "/api/v1/roles",
   create: "/api/v1/roles",
   byId: (roleId: string) => `/api/v1/roles/${encodeURIComponent(roleId)}`,
-  permissions: (roleId: string) =>
-    `/api/v1/roles/${encodeURIComponent(roleId)}/permissions`,
 } as const;

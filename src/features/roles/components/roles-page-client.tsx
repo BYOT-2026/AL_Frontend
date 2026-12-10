@@ -9,7 +9,6 @@ import { useRequirePermission } from "@/features/auth/hooks/use-require-permissi
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { createRole } from "@/features/roles/api/create-role";
 import { updateRoleById } from "@/features/roles/api/update-role";
-import { updateRolePermissionsById } from "@/features/roles/api/update-role-permissions";
 import { RoleApiDialog } from "@/features/roles/components/role-api-dialog";
 import { RolesScreen } from "@/features/roles/components/roles-screen";
 import { usePermissionsList } from "@/features/roles/hooks/use-permissions-list";
@@ -44,8 +43,15 @@ export function RolesPageClient() {
   }, []);
 
   const headerActions = canManage ? (
-    <Button type="button" size="sm" variant="saveSubmit" onClick={openCreate}>
-      + New Role
+    <Button
+      type="button"
+      size="sm"
+      variant="saveSubmit"
+      className="max-md:px-2.5"
+      onClick={openCreate}
+    >
+      <span className="md:hidden">New</span>
+      <span className="hidden md:inline">+ New Role</span>
     </Button>
   ) : null;
 
@@ -58,7 +64,10 @@ export function RolesPageClient() {
       <DashboardChrome title="Roles" actions={headerActions} />
       <RolesScreen
         roles={rolesQuery.data ?? []}
-        isLoading={rolesQuery.isPending}
+        isLoading={rolesQuery.isLoading}
+        isError={rolesQuery.isError}
+        errorMessage={userFacingApiMessage(rolesQuery.error)}
+        onRetry={() => void rolesQuery.refetch()}
         onEditRole={canManage ? openEdit : undefined}
       />
       <RoleApiDialog
@@ -79,12 +88,9 @@ export function RolesPageClient() {
               });
               toast.success("Role created");
             } else if (editingRole) {
-              await updateRolePermissionsById(
-                editingRole.id,
-                values.permissions
-              );
               await updateRoleById(editingRole.id, {
                 name: values.name,
+                permissions: values.permissions,
                 superior_roles: values.superiorRoles,
               });
               toast.success("Role updated");

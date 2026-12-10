@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import {
+  Banknote,
   Bell,
-  Boxes,
   LayoutDashboard,
   Package,
   Search,
@@ -16,10 +16,17 @@ import { AppHeader, AppWordmark } from "@/components/layouts/app-header";
 import { AppShell } from "@/components/layouts/app-shell";
 import {
   AppSidebar,
+  RAIL_FLYOUT_MAIN_INSET_OPEN_CLASS,
+  SIDEBAR_DESKTOP_VISIBLE_CLASS,
   SidebarCluster,
   sidebarRailIconClass,
 } from "@/components/layouts/app-sidebar";
-import { NavigationMenu } from "@/components/layouts/navigation-menu";
+import {
+  MOBILE_BOTTOM_NAV_ICON_BUTTON_CLASS,
+  MobileDashboardNav,
+} from "@/components/layouts/mobile-dashboard-nav";
+import { useIsMobileLayout } from "@/lib/hooks/use-match-media";
+import { MainModuleNavigation } from "@/features/dashboard/components/main-module-navigation";
 import { Button } from "@/components/ui/button";
 import {
   Tooltip,
@@ -38,8 +45,8 @@ const MAIN_NAV_ITEMS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "crm", label: "CRM", icon: Users },
   { id: "buying", label: "Buying", icon: ShoppingCart },
-  { id: "selling", label: "Selling", icon: Package },
-  { id: "stock", label: "Stock", icon: Boxes },
+  { id: "selling", label: "Selling", icon: Banknote },
+  { id: "stock", label: "Stock", icon: Package },
 ] as const;
 
 export type DashboardScreenProps = {
@@ -63,6 +70,8 @@ export type DashboardScreenProps = {
   onSignOut?: () => void;
   /** Fired when an option is chosen in the Configuration flyout. */
   onConfigurationSelect?: (optionId: ConfigurationOptionId) => void;
+  /** Module flyouts and Overview — client routes. */
+  onNavigate?: (href: string) => void;
 };
 
 /**
@@ -84,33 +93,28 @@ export function DashboardScreen({
   onProfile,
   onSignOut,
   onConfigurationSelect,
+  onNavigate,
 }: DashboardScreenProps) {
-  const [uncontrolledActiveId, setUncontrolledActiveId] =
-    React.useState<string>("crm");
   const [accountMenuOpen, setAccountMenuOpen] = React.useState(false);
   const [configurationOpen, setConfigurationOpen] = React.useState(false);
-  const activeNavId = controlledActiveId ?? uncontrolledActiveId;
+  const [moduleFlyoutOpen, setModuleFlyoutOpen] = React.useState(false);
+  const activeNavId = controlledActiveId;
   const resolvedInitials =
     avatarInitials ?? resolveAvatarInitials(username, firstName, lastName);
-  const railMenuOpen = accountMenuOpen || configurationOpen;
-
-  const handleNavSelect = (id: string) => {
-    if (controlledActiveId === undefined) {
-      setUncontrolledActiveId(id);
-    }
-    onNavSelect?.(id);
-  };
+  const railFlyoutOpen =
+    accountMenuOpen || configurationOpen || moduleFlyoutOpen;
 
   const handleConfigurationOpenChange = (open: boolean) => {
     setConfigurationOpen(open);
-    if (open) {
-      handleNavSelect("configuration");
-    }
   };
 
   const handleConfigurationSelect = (optionId: ConfigurationOptionId) => {
     onConfigurationSelect?.(optionId);
   };
+
+  const isMobileLayout = useIsMobileLayout();
+  const flyoutMenuSide = isMobileLayout ? "top" : "right";
+  const flyoutMenuAlign = isMobileLayout ? "end" : "center";
 
   return (
     <TooltipProvider>
@@ -119,7 +123,12 @@ export function DashboardScreen({
         background={<ThemeBackground />}
         header={
           <AppHeader
-            brand={<AppWordmark className="leading-none" />}
+            brand={
+              <AppWordmark className="max-md:text-base leading-none max-md:tracking-normal">
+                <span className="md:hidden">Arkah</span>
+                <span className="hidden md:inline">Arkah Lighting</span>
+              </AppWordmark>
+            }
             title={headerTitle}
             actions={headerActions}
             className="pt-4 sm:pt-5"
@@ -127,6 +136,7 @@ export function DashboardScreen({
         }
         sidebar={
           <AppSidebar
+            className={SIDEBAR_DESKTOP_VISIBLE_CLASS}
             footer={
               <UserAccountMenu
                 initials={resolvedInitials}
@@ -175,15 +185,18 @@ export function DashboardScreen({
               </Tooltip>
             </SidebarCluster>
 
-            <NavigationMenu
+            <MainModuleNavigation
               items={[...MAIN_NAV_ITEMS]}
               activeId={activeNavId}
-              onSelect={handleNavSelect}
+              onNavigate={onNavigate}
+              onFlyoutOpenChange={setModuleFlyoutOpen}
               trailing={
                 <ConfigurationMenu
                   active={activeNavId === "configuration" || configurationOpen}
                   onOpenChange={handleConfigurationOpenChange}
                   onSelectOption={handleConfigurationSelect}
+                  menuSide={flyoutMenuSide}
+                  menuAlign={flyoutMenuAlign}
                 />
               }
             />
@@ -192,13 +205,71 @@ export function DashboardScreen({
       >
         <div
           className={cn(
-            "flex min-h-0 flex-1 flex-col transition-transform duration-200 ease-out",
-            railMenuOpen && "translate-x-20"
+            "flex min-h-0 min-w-0 flex-1 flex-col transition-[margin-left] duration-200 ease-out",
+            railFlyoutOpen && RAIL_FLYOUT_MAIN_INSET_OPEN_CLASS
           )}
           aria-label="Dashboard content"
         >
           {children}
         </div>
+        <MobileDashboardNav
+          className="md:hidden"
+          scrollTrailing={
+            <MainModuleNavigation
+              items={[...MAIN_NAV_ITEMS]}
+              activeId={activeNavId}
+              layout="bottom-tab"
+              onNavigate={onNavigate}
+              onFlyoutOpenChange={setModuleFlyoutOpen}
+              trailing={
+                <ConfigurationMenu
+                  layout="bottom-tab"
+                  active={activeNavId === "configuration" || configurationOpen}
+                  onOpenChange={handleConfigurationOpenChange}
+                  onSelectOption={handleConfigurationSelect}
+                  menuSide="top"
+                  menuAlign="end"
+                  showTooltip={false}
+                />
+              }
+            />
+          }
+          trailing={
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Search"
+                className={MOBILE_BOTTOM_NAV_ICON_BUTTON_CLASS}
+              >
+                <Search className="size-5" aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Notifications"
+                className={MOBILE_BOTTOM_NAV_ICON_BUTTON_CLASS}
+              >
+                <Bell className="size-5" aria-hidden />
+              </Button>
+              <UserAccountMenu
+                initials={resolvedInitials}
+                username={username}
+                firstName={firstName}
+                lastName={lastName}
+                avatarUrl={avatarUrl}
+                onOpenChange={setAccountMenuOpen}
+                onProfile={onProfile}
+                onSignOut={onSignOut}
+                menuSide="top"
+                menuAlign="end"
+                showTooltip={false}
+              />
+            </>
+          }
+        />
       </AppShell>
     </TooltipProvider>
   );

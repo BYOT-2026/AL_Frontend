@@ -1,12 +1,14 @@
 import { z } from "zod";
 
+import { apiIdSchema } from "@/lib/api/id";
+
 /**
  * GET /api/v1/roles — wire shapes (RULES.md → List Roles).
  * `id` is a string UUID from the live API (not a numeric id).
  */
 
 export const roleResponseDtoSchema = z.object({
-  id: z.string().min(1),
+  id: apiIdSchema,
   code: z.string().min(1),
   name: z.string().min(1),
   is_system: z.boolean(),

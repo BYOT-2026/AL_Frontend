@@ -144,18 +144,22 @@ export function ProfileSessionProvider({
       setLastName(values.lastName);
       setMobileState(values.mobile);
       if (values.avatarUrl !== undefined) {
-        pendingAvatarFileRef.current = null;
+        const serverUrl = values.avatarUrl ?? null;
         setAvatarUrl((prev) => {
-          if (
-            prev?.startsWith("blob:") &&
-            values.avatarUrl !== prev
-          ) {
+          /** Keep crop preview until PATCH returns a persisted `profile_url`. */
+          if (prev?.startsWith("blob:")) {
+            if (!serverUrl || serverUrl === prev) {
+              return prev;
+            }
+            pendingAvatarFileRef.current = null;
             revokeBlobUrl(prev);
             if (avatarUrlRef.current === prev) {
               avatarUrlRef.current = null;
             }
+            return serverUrl;
           }
-          return values.avatarUrl ?? null;
+          pendingAvatarFileRef.current = null;
+          return serverUrl;
         });
       }
     },

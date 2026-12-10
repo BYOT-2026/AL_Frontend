@@ -12,6 +12,14 @@ export const sidebarRailIconClass =
 export const sidebarRailIconActiveClass =
   "border-border/60 bg-background/55 text-foreground backdrop-blur-md hover:bg-background/65 dark:border-white/20 dark:bg-white/15 dark:text-white dark:hover:bg-white/20";
 
+/**
+ * Inset for main content while a rail flyout (configuration / account) is open.
+ * Desktop only — mobile uses full width + bottom nav.
+ */
+export const RAIL_FLYOUT_MAIN_INSET_OPEN_CLASS = "md:ml-14 lg:ml-24";
+
+export const SIDEBAR_DESKTOP_VISIBLE_CLASS = "hidden md:flex";
+
 /** V8 rail: w-16, pt-6, gap-6 vertical clusters; optional footer pinned to bottom. */
 export function AppSidebar({
   children,

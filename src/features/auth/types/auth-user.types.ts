@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { apiIdSchema } from "@/lib/api/id";
+
 /**
  * Auth user types — single source of truth for POST /api/v1/auth/login.
  * Keep DTO fields in strict lockstep with the backend JSON (RULES.md → Auth Contracts).
@@ -8,8 +10,8 @@ import { z } from "zod";
 
 /** Wire / API shape (snake_case) — must match login 200 body exactly. */
 export const authUserDtoSchema = z.object({
-  id: z.string().min(1),
-  company_id: z.string().min(1),
+  id: apiIdSchema,
+  company_id: apiIdSchema,
   login: z.string(),
   name: z.string(),
   phone: z.string().nullable(),
@@ -17,7 +19,6 @@ export const authUserDtoSchema = z.object({
   profile_url: z.string().nullable().optional(),
   role: z.string(),
   status: z.string(),
-  must_change_password: z.boolean(),
   permissions: z.array(z.string()),
 });
 
@@ -33,7 +34,6 @@ export type AuthUser = {
   profileUrl: string | null;
   role: string;
   status: string;
-  mustChangePassword: boolean;
   permissions: string[];
 };
 
@@ -45,11 +45,9 @@ export function normalizeAuthUser(dto: AuthUserDto): AuthUser {
     login: dto.login,
     name: dto.name,
     phone: dto.phone,
-    profileUrl: dto.profile_url,
+    profileUrl: dto.profile_url ?? null,
     role: dto.role,
     status: dto.status,
-    // Phase 1: backend keeps this field false; never gate the UI on it.
-    mustChangePassword: false,
     permissions: dto.permissions,
   };
 }
@@ -68,7 +66,7 @@ export const loginGeoFieldsSchema = z.object({
   geo_lng: z.string().optional(),
   geo_accuracy_m: z.string().optional(),
   geo_place: z.string().optional(),
-  geo_source: z.enum(["browser", "denied"]),
+  geo_source: z.enum(["browser", "ip", "denied"]),
 });
 
 export type LoginGeoFields = z.infer<typeof loginGeoFieldsSchema>;
@@ -81,7 +79,7 @@ export const loginRequestSchema = z.object({
   geo_lng: z.string().optional(),
   geo_accuracy_m: z.string().optional(),
   geo_place: z.string().optional(),
-  geo_source: z.enum(["browser", "denied"]).optional(),
+  geo_source: z.enum(["browser", "ip", "denied"]).optional(),
 });
 
 export type LoginRequest = z.infer<typeof loginRequestSchema>;

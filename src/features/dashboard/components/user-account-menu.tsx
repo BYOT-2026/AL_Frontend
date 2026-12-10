@@ -44,6 +44,9 @@ export type UserAccountMenuProps = {
   onOpenChange?: (open: boolean) => void;
   onProfile?: () => void;
   onSignOut?: () => void;
+  menuSide?: "right" | "top";
+  menuAlign?: "center" | "end";
+  showTooltip?: boolean;
 };
 
 /**
@@ -60,6 +63,9 @@ export function UserAccountMenu({
   onOpenChange,
   onProfile,
   onSignOut,
+  menuSide = "right",
+  menuAlign = "center",
+  showTooltip = true,
 }: UserAccountMenuProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const [themeMounted, setThemeMounted] = React.useState(false);
@@ -96,55 +102,57 @@ export function UserAccountMenu({
     onOpenChange?.(open);
   };
 
+  const accountTrigger = (
+    <DropdownMenuTrigger
+      render={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={
+            hoverLabel ? `Account menu for ${hoverLabel}` : "Account menu"
+          }
+          className={cn(
+            "size-9 shrink-0 rounded-full p-0 hover:bg-transparent",
+            className
+          )}
+        >
+          <Avatar
+            className={cn(
+              "size-9 overflow-hidden after:border-white/40 dark:after:border-white/30",
+              !avatarUrl && avatarEmptyClassName
+            )}
+          >
+            {avatarUrl ? (
+              <AvatarImage src={avatarUrl} alt={hoverLabel} />
+            ) : null}
+            <AvatarFallback
+              className={cn(
+                "text-xs font-semibold tracking-wide",
+                avatarEmptyClassName
+              )}
+            >
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+        </Button>
+      }
+    />
+  );
+
   return (
     <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
-      <Tooltip disabled={menuOpen}>
-        <TooltipTrigger
-          render={
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={
-                    hoverLabel
-                      ? `Account menu for ${hoverLabel}`
-                      : "Account menu"
-                  }
-                  className={cn(
-                    "size-9 shrink-0 rounded-full p-0 hover:bg-transparent",
-                    className
-                  )}
-                >
-                  <Avatar
-                    className={cn(
-                      "size-9 overflow-hidden after:border-white/40 dark:after:border-white/30",
-                      !avatarUrl && avatarEmptyClassName
-                    )}
-                  >
-                    {avatarUrl ? (
-                      <AvatarImage src={avatarUrl} alt={hoverLabel} />
-                    ) : null}
-                    <AvatarFallback
-                      className={cn(
-                        "text-xs font-semibold tracking-wide",
-                        avatarEmptyClassName
-                      )}
-                    >
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
-                </Button>
-              }
-            />
-          }
-        />
-        <TooltipContent side="right">{hoverLabel}</TooltipContent>
-      </Tooltip>
+      {showTooltip ? (
+        <Tooltip disabled={menuOpen}>
+          <TooltipTrigger render={accountTrigger} />
+          <TooltipContent side="right">{hoverLabel}</TooltipContent>
+        </Tooltip>
+      ) : (
+        accountTrigger
+      )}
       <DropdownMenuContent
-        side="right"
-        align="center"
+        side={menuSide}
+        align={menuAlign}
         sideOffset={10}
         style={{ backgroundColor: "transparent", boxShadow: "none" }}
         className={glassMenuContentClass}

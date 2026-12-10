@@ -1,0 +1,1 @@
+export { ConfigurationSettingsScreen } from "@/features/configuration/components/configuration-settings-screen";

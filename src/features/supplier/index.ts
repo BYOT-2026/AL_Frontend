@@ -1,0 +1,1 @@
+export { SuppliersPageClient } from "@/features/supplier/components/suppliers-page-client";

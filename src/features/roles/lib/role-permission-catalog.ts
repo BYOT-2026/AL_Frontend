@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  Boxes,
+  Banknote,
   LayoutDashboard,
   Package,
   Settings,
@@ -48,8 +48,8 @@ export const ROLE_PERMISSION_MODULES: readonly RolePermissionModule[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard, categories: [] },
   { id: "crm", label: "CRM", icon: Users, categories: [] },
   { id: "buying", label: "Buying", icon: ShoppingCart, categories: [] },
-  { id: "selling", label: "Selling", icon: Package, categories: [] },
-  { id: "stock", label: "Stock", icon: Boxes, categories: [] },
+  { id: "selling", label: "Selling", icon: Banknote, categories: [] },
+  { id: "stock", label: "Stock", icon: Package, categories: [] },
   {
     id: "configuration",
     label: "Configuration",

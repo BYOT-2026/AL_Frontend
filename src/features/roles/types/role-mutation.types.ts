@@ -27,15 +27,4 @@ export const updateRoleRequestSchema = z
 
 export type UpdateRoleRequest = z.infer<typeof updateRoleRequestSchema>;
 
-/** PUT /api/v1/roles/{role_id}/permissions */
-export const rolePermissionsUpdateSchema = z
-  .object({
-    permissions: z.array(z.string().min(1)).min(1),
-  })
-  .strict();
-
-export type RolePermissionsUpdateRequest = z.infer<
-  typeof rolePermissionsUpdateSchema
->;
-
 export const roleMutationResponseSchema = roleResponseDtoSchema;

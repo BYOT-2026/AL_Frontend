@@ -62,6 +62,7 @@ export function LoginScreen({
     <div
       className={cn(
         "bg-background text-foreground relative flex min-h-dvh flex-col overflow-hidden",
+        "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
         className
       )}
     >
@@ -83,8 +84,8 @@ export function LoginScreen({
         </p>
       </header>
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 py-10 sm:px-10 lg:grid-cols-2 lg:gap-16">
-        <section className="max-w-xl space-y-4">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-4 py-6 sm:gap-12 sm:px-10 sm:py-10 lg:grid-cols-2 lg:gap-16">
+        <section className="max-w-xl space-y-4 max-md:hidden md:block">
           <h1 className="text-foreground text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
             A Brighter Way to{" "}
             <span className="relative inline-block pb-1">

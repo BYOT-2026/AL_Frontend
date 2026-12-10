@@ -95,7 +95,7 @@ export const Empty: Story = {
       canvas.getByRole("columnheader", { name: /^role$/i })
     ).toBeInTheDocument();
     await expect(
-      canvas.getByRole("columnheader", { name: /^code$/i })
+      canvas.getByRole("columnheader", { name: /^type$/i })
     ).toBeInTheDocument();
     await expect(
       canvas.getByRole("columnheader", { name: /^permissions$/i })
@@ -112,7 +112,14 @@ export const WithRoles: Story = {
   play: async ({ canvas }) => {
     expect(canvas.getAllByRole("cell", { name: /^owner$/i })).toHaveLength(2);
     await expect(canvas.getByRole("cell", { name: /^2$/ })).toBeInTheDocument();
-    expect(canvas.getAllByRole("button", { name: /^edit$/i })).toHaveLength(2);
+    await expect(canvas.getByText(/^system$/i)).toBeInTheDocument();
+    await expect(canvas.getByText(/^custom$/i)).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: /^view$/i })
+    ).toBeInTheDocument();
+    await expect(
+      canvas.getByRole("button", { name: /^edit$/i })
+    ).toBeInTheDocument();
   },
 };
 

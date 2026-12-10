@@ -93,7 +93,7 @@ export function ProfileScreen({
   onDirtyChange,
 }: ProfileScreenProps) {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
-  const [localPreview, setLocalPreview] = React.useState<string | null>(null);
+  const [avatarPending, setAvatarPending] = React.useState(false);
   const [cropSrc, setCropSrc] = React.useState<string | null>(null);
   const [cropOpen, setCropOpen] = React.useState(false);
   const [resetPasswordOpen, setResetPasswordOpen] = React.useState(false);
@@ -126,10 +126,10 @@ export function ProfileScreen({
   const lastName = watch("lastName");
   const initials = resolveAvatarInitials(username, firstName, lastName);
   const hoverLabel = avatarHoverLabel(username, firstName, lastName);
-  const displayUrl = avatarUrl ?? localPreview;
+  const displayUrl = avatarUrl;
   const passwordIsStrong = evaluatePasswordStrength(newPassword).isStrong;
   const passwordDirty = resetPasswordOpen && newPassword.length > 0;
-  const avatarDirty = Boolean(localPreview);
+  const avatarDirty = avatarPending;
   const dirty = isDirty || passwordDirty || avatarDirty;
   const saveDisabled =
     isSubmitting || (resetPasswordOpen && !passwordIsStrong);
@@ -151,18 +151,10 @@ export function ProfileScreen({
   }, [defaultFirstName, defaultLastName, defaultMobile, reset]);
 
   React.useEffect(() => {
-    if (avatarUrl && localPreview && avatarUrl !== localPreview) {
-      if (localPreview.startsWith("blob:")) URL.revokeObjectURL(localPreview);
-      setLocalPreview(null);
-    }
-  }, [avatarUrl, localPreview]);
-
-  React.useEffect(() => {
     return () => {
-      if (localPreview?.startsWith("blob:")) URL.revokeObjectURL(localPreview);
       if (cropSrc?.startsWith("blob:")) URL.revokeObjectURL(cropSrc);
     };
-  }, [localPreview, cropSrc]);
+  }, [cropSrc]);
 
   const onSubmit = handleSubmit(async (values) => {
     if (resetPasswordOpen) {
@@ -187,10 +179,7 @@ export function ProfileScreen({
       return;
     }
     reset(values);
-    if (localPreview?.startsWith("blob:")) {
-      URL.revokeObjectURL(localPreview);
-    }
-    setLocalPreview(null);
+    setAvatarPending(false);
   });
 
   const handleToggleResetPassword = () => {
@@ -216,10 +205,8 @@ export function ProfileScreen({
 
   const handleCropped = async (blob: Blob) => {
     const file = new File([blob], "avatar.png", { type: "image/png" });
-    const url = URL.createObjectURL(blob);
-    if (localPreview?.startsWith("blob:")) URL.revokeObjectURL(localPreview);
-    setLocalPreview(url);
     await onAvatarChange?.(file);
+    setAvatarPending(true);
   };
 
   const handleCropOpenChange = (open: boolean) => {
@@ -249,7 +236,11 @@ export function ProfileScreen({
                       )}
                     >
                       {displayUrl ? (
-                        <AvatarImage src={displayUrl} alt="Profile photo" />
+                        <AvatarImage
+                          key={displayUrl}
+                          src={displayUrl}
+                          alt="Profile photo"
+                        />
                       ) : null}
                       <AvatarFallback
                         className={cn(

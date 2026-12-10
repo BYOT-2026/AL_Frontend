@@ -93,10 +93,13 @@ export function AvatarCropDialog({
   };
 
   const applyCrop = async () => {
-    if (!imageSrc || !natural.w) return;
+    if (!imageSrc) return;
     setApplying(true);
     try {
       const image = await loadImage(imageSrc);
+      const naturalWidth = natural.w || image.naturalWidth;
+      const naturalHeight = natural.h || image.naturalHeight;
+      if (!naturalWidth || !naturalHeight) return;
       const canvas = document.createElement("canvas");
       canvas.width = OUTPUT;
       canvas.height = OUTPUT;
@@ -109,9 +112,12 @@ export function AvatarCropDialog({
       ctx.closePath();
       ctx.clip();
 
-      const scale = displayScale * (OUTPUT / VIEWPORT);
-      const drawW = natural.w * scale;
-      const drawH = natural.h * scale;
+      const scale =
+        Math.max(VIEWPORT / naturalWidth, VIEWPORT / naturalHeight) *
+        zoom *
+        (OUTPUT / VIEWPORT);
+      const drawW = naturalWidth * scale;
+      const drawH = naturalHeight * scale;
       const dx =
         OUTPUT / 2 - drawW / 2 + offset.x * (OUTPUT / VIEWPORT);
       const dy =
@@ -209,7 +215,7 @@ export function AvatarCropDialog({
             type="button"
             variant="saveSubmit"
             onClick={() => void applyCrop()}
-            disabled={!imageSrc || applying}
+            disabled={!imageSrc || applying || !natural.w}
           >
             {applying ? "Applying…" : "Apply"}
           </Button>

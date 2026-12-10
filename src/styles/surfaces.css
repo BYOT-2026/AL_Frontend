@@ -81,7 +81,9 @@
 
 /* Glass table shell — V8 GLASS_TABLE_SHELL_CLASS */
 .surface-table-glass {
-  overflow: hidden;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
   border-radius: var(--radius-lg, 0.5rem);
   border: var(--border-width-default) solid
     color-mix(in oklab, var(--border) 60%, transparent);

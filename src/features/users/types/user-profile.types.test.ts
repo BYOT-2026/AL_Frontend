@@ -51,12 +51,10 @@ describe("userProfileDtoSchema", () => {
       profile_url: null,
       role: "sales_rep",
       status: "active",
-      must_change_password: false,
       created_at: "2026-03-09T10:00:00Z",
       updated_at: "2026-03-09T10:00:00Z",
     });
     expect(parsed.login).toBe("priya");
-    expect(parsed.must_change_password).toBe(false);
   });
 });
 

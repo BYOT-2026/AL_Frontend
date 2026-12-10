@@ -22,7 +22,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { SearchableSelect } from "@/components/ui/searchable-select";
+import { UserRoleSelect } from "@/features/users/components/user-role-select";
 import { PasswordStrengthMeter } from "@/features/profile/components/password-strength-meter";
 import {
   evaluatePasswordStrength,
@@ -39,7 +39,7 @@ import {
   sanitizeMobileDigitsInput,
   sanitizePersonNameInput,
 } from "@/lib/forms/validation";
-import { GLASS_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 export type NewUserDialogProps = {
@@ -52,10 +52,7 @@ export type NewUserDialogProps = {
   /** Select this role wire code after roles list updates (e.g. new role created). */
   roleToSelect?: string | null;
   /** Called on valid submit — POST /api/v1/users. */
-  onCreateUser?: (
-    values: NewUserFormValues,
-    profileFile?: File
-  ) => void | Promise<void>;
+  onCreateUser?: (values: NewUserFormValues) => void | Promise<void>;
 };
 
 /**
@@ -71,8 +68,6 @@ export function NewUserDialog({
   roleToSelect,
 }: NewUserDialogProps) {
   const [showPassword, setShowPassword] = React.useState(false);
-  const [profileFile, setProfileFile] = React.useState<File | undefined>();
-  const profileInputRef = React.useRef<HTMLInputElement>(null);
 
   const form = useForm<NewUserFormValues>({
     resolver: zodResolver(newUserSchema),
@@ -93,16 +88,10 @@ export function NewUserDialog({
   const password = watch("password");
   const passwordStrong = evaluatePasswordStrength(password).isStrong;
 
-  const roleOptions = React.useMemo(
-    () => roles.map((role) => ({ value: role.code, label: role.name })),
-    [roles]
-  );
-
   React.useEffect(() => {
     if (!open) {
       reset(NEW_USER_DEFAULT_VALUES);
       setShowPassword(false);
-      setProfileFile(undefined);
     }
   }, [open, reset]);
 
@@ -115,7 +104,7 @@ export function NewUserDialog({
   const onSubmit = handleSubmit(
     async (values) => {
       try {
-        await onCreateUser?.(values, profileFile);
+        await onCreateUser?.(values);
         onOpenChange(false);
       } catch {
         // Parent shows the error; keep the dialog open for corrections.
@@ -133,7 +122,7 @@ export function NewUserDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={GLASS_DIALOG_SHELL_CLASS}
+        className={GLASS_IAM_DIALOG_SHELL_CLASS}
         showCloseButton
       >
         <DialogHeader>
@@ -270,36 +259,6 @@ export function NewUserDialog({
             />
           </FormField>
 
-          <FormField label="Profile photo" htmlFor="new-user-profile">
-            <div className="flex items-center gap-2">
-              <Input
-                id="new-user-profile"
-                ref={profileInputRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={isSubmitting}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  setProfileFile(file);
-                }}
-              />
-              {profileFile ? (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={isSubmitting}
-                  onClick={() => {
-                    setProfileFile(undefined);
-                    if (profileInputRef.current) profileInputRef.current.value = "";
-                  }}
-                >
-                  Clear
-                </Button>
-              ) : null}
-            </div>
-          </FormField>
-
           <FormField
             label="Role"
             htmlFor="new-user-role"
@@ -310,20 +269,13 @@ export function NewUserDialog({
               control={control}
               name="role"
               render={({ field }) => (
-                <SearchableSelect
+                <UserRoleSelect
                   id="new-user-role"
                   value={field.value}
                   onValueChange={field.onChange}
-                  options={roleOptions}
-                  placeholder="Select a role"
-                  searchPlaceholder="Search roles…"
-                  emptyText="No matching roles."
-                  noOptionsText="No roles yet."
+                  roles={roles}
+                  onNewRole={onNewRole}
                   aria-invalid={Boolean(errors.role) || undefined}
-                  footerAction={{
-                    label: "+ New role",
-                    onSelect: () => onNewRole?.(),
-                  }}
                 />
               )}
             />

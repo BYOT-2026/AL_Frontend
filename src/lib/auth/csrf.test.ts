@@ -37,6 +37,24 @@ describe("getCsrfHeaders", () => {
 
   it("returns undefined when the cookie is absent", () => {
     vi.stubGlobal("document", { cookie: "other=1" });
+    vi.stubGlobal("sessionStorage", {
+      getItem: () => null,
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+    });
     expect(getCsrfHeaders()).toBeUndefined();
+  });
+
+  it("falls back to the session mirror when the cookie is not readable", () => {
+    vi.stubGlobal("document", { cookie: "other=1" });
+    vi.stubGlobal("sessionStorage", {
+      getItem: (key: string) =>
+        key === "al.auth.csrf" ? "mirrored-token" : null,
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+    });
+    expect(getCsrfHeaders()).toEqual({
+      [CSRF_HEADER_NAME]: "mirrored-token",
+    });
   });
 });

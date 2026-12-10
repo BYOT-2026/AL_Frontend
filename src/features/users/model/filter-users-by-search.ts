@@ -1,30 +1,69 @@
+import { resolveRoleDisplayName } from "@/features/users/model/resolve-role-display-name";
+import type { RoleOption } from "@/features/users/types/role-option";
 import type { UserListItem } from "@/features/users/types/user-list-item";
 
+/** Status column values — exact match so tokens are not matched inside other fields. */
+const STATUS_SEARCH_TERMS = new Set(["active", "disabled"]);
+
+function fieldIncludes(value: string, token: string): boolean {
+  return value.toLowerCase().includes(token);
+}
+
+function roleMatchesToken(
+  roleCode: string,
+  roleDisplayName: string,
+  token: string
+): boolean {
+  if (fieldIncludes(roleCode, token) || fieldIncludes(roleDisplayName, token)) {
+    return true;
+  }
+
+  const code = roleCode.toLowerCase();
+  return code.split(/[_\s]+/).some(
+    (segment) => segment === token || segment.startsWith(token)
+  );
+}
+
+function userMatchesToken(
+  user: UserListItem,
+  roles: readonly RoleOption[],
+  token: string
+): boolean {
+  if (STATUS_SEARCH_TERMS.has(token)) {
+    return user.status.toLowerCase() === token;
+  }
+
+  const roleDisplay = resolveRoleDisplayName(user.role, roles);
+
+  if (roleMatchesToken(user.role, roleDisplay, token)) {
+    return true;
+  }
+
+  const scalarFields = [
+    user.username,
+    user.firstName,
+    user.lastName,
+    user.phone ?? "",
+  ];
+
+  return scalarFields.some((field) => fieldIncludes(field, token));
+}
+
 /**
- * Single search box matches any visible column (username, name, role, status, phone).
- * All whitespace-separated tokens must appear somewhere in the row (case-insensitive).
+ * Matches username, name, role (code + display, segment-aware), status, and phone.
+ * Status tokens `active` / `disabled` match the Status column only. All tokens AND.
  */
 export function filterUsersBySearch(
   users: UserListItem[],
-  query: string
+  query: string,
+  roles: readonly RoleOption[] = []
 ): UserListItem[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return users;
 
   const tokens = normalized.split(/\s+/).filter(Boolean);
 
-  return users.filter((user) => {
-    const haystack = [
-      user.username,
-      user.firstName,
-      user.lastName,
-      user.role,
-      user.status,
-      user.phone ?? "",
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return tokens.every((token) => haystack.includes(token));
-  });
+  return users.filter((user) =>
+    tokens.every((token) => userMatchesToken(user, roles, token))
+  );
 }

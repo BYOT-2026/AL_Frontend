@@ -24,7 +24,6 @@ const sampleUser: AuthUser = {
   profileUrl: null,
   role: "owner",
   status: "active",
-  mustChangePassword: false,
   permissions: [],
 };
 

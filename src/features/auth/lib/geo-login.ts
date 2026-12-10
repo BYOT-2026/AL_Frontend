@@ -1,12 +1,45 @@
-import { resolveGeoPlace } from "@/features/auth/lib/resolve-geo-place";
+import { getBigDataCloudApiKey } from "@/features/auth/lib/geo-login-config";
+import { resolveLoginGeoPlace } from "@/features/auth/lib/resolve-geo-place";
+import { fetchLoginGeoFromIp } from "@/features/auth/lib/resolve-ip-geo";
 import type { LoginGeoFields } from "@/features/auth/types/auth-user.types";
 
-const GEO_TIMEOUT_MS = 8_000;
-const GEO_PLACE_TIMEOUT_MS = 4_000;
+const GEO_TIMEOUT_MS = 12_000;
+const GEO_PLACE_TIMEOUT_MS = 5_000;
+
+let warmedPosition: GeolocationPosition | null = null;
+let warmInFlight = false;
+
+/** Start GPS while the user enters credentials so submit can reuse a fix. */
+export function warmLoginGeoFromBrowser(): void {
+  if (warmInFlight || warmedPosition) return;
+  if (typeof navigator === "undefined" || !navigator.geolocation) return;
+
+  warmInFlight = true;
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      warmedPosition = position;
+      warmInFlight = false;
+    },
+    () => {
+      warmInFlight = false;
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: 120_000,
+      timeout: GEO_TIMEOUT_MS,
+    }
+  );
+}
 
 function readBrowserPosition(): Promise<GeolocationPosition | null> {
   if (typeof navigator === "undefined" || !navigator.geolocation) {
     return Promise.resolve(null);
+  }
+
+  if (warmedPosition) {
+    const cached = warmedPosition;
+    warmedPosition = null;
+    return Promise.resolve(cached);
   }
 
   return new Promise((resolve) => {
@@ -21,39 +54,54 @@ function readBrowserPosition(): Promise<GeolocationPosition | null> {
         clearTimeout(timer);
         resolve(null);
       },
-      { enableHighAccuracy: false, maximumAge: 60_000, timeout: GEO_TIMEOUT_MS }
+      {
+        enableHighAccuracy: true,
+        maximumAge: 120_000,
+        timeout: GEO_TIMEOUT_MS,
+      }
     );
   });
 }
 
 /**
- * Browser coordinates + reverse-geocoded `geo_place` for POST /auth/login.
+ * Login audit geo for POST /auth/login — browser GPS when allowed (best accuracy),
+ * else BigDataCloud IP coords when keyed. `geo_place` from OpenStreetMap Nominatim.
  */
 export async function getLoginGeoFields(): Promise<LoginGeoFields> {
+  const apiKey = getBigDataCloudApiKey();
+
   const position = await readBrowserPosition();
-  if (!position) {
-    return { geo_source: "denied" };
+
+  if (position) {
+    const { latitude, longitude, accuracy } = position.coords;
+
+    let geo_place = "";
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), GEO_PLACE_TIMEOUT_MS);
+      geo_place =
+        (await resolveLoginGeoPlace(latitude, longitude, {
+          signal: controller.signal,
+          bigDataCloudApiKey: apiKey,
+        })) ?? "";
+      clearTimeout(timer);
+    } catch {
+      geo_place = "";
+    }
+
+    return {
+      geo_lat: String(latitude),
+      geo_lng: String(longitude),
+      geo_accuracy_m: String(accuracy),
+      geo_place,
+      geo_source: "browser",
+    };
   }
 
-  const { latitude, longitude, accuracy } = position.coords;
-
-  let geo_place: string | undefined;
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), GEO_PLACE_TIMEOUT_MS);
-    geo_place = await resolveGeoPlace(latitude, longitude, {
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-  } catch {
-    geo_place = undefined;
+  if (apiKey) {
+    const ipGeo = await fetchLoginGeoFromIp(apiKey);
+    if (ipGeo) return ipGeo;
   }
 
-  return {
-    geo_lat: String(latitude),
-    geo_lng: String(longitude),
-    geo_accuracy_m: String(accuracy),
-    geo_place: geo_place ?? "",
-    geo_source: "browser",
-  };
+  return { geo_source: "denied" };
 }
