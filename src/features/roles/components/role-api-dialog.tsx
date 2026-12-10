@@ -91,8 +91,6 @@ export function RoleApiDialog({
     (code) => mode !== "edit" || code !== role?.code
   );
 
-  const systemRoleReadOnly = Boolean(role?.isSystem && mode === "edit");
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -101,19 +99,9 @@ export function RoleApiDialog({
       >
         <DialogHeader className="shrink-0">
           <DialogTitle>
-            {mode === "create"
-              ? "New role"
-              : systemRoleReadOnly
-                ? "View role"
-                : "Edit role"}
+            {mode === "create" ? "New role" : "Edit role"}
             {mode === "edit" && role ? ` — ${role.name}` : ""}
           </DialogTitle>
-          {systemRoleReadOnly ? (
-            <p className="text-muted-foreground text-sm">
-              Built-in system roles cannot be modified. You can review permissions
-              here; pick another role to edit or create a custom role.
-            </p>
-          ) : null}
         </DialogHeader>
         <form
           className="flex min-h-0 flex-1 flex-col gap-4"
@@ -134,11 +122,7 @@ export function RoleApiDialog({
             required
             error={errors.name?.message}
           >
-            <Input
-              id="role-name"
-              disabled={isSubmitting || systemRoleReadOnly}
-              {...register("name")}
-            />
+            <Input id="role-name" disabled={isSubmitting} {...register("name")} />
           </FormField>
 
           <Controller
@@ -149,7 +133,6 @@ export function RoleApiDialog({
                 permissions={permissions}
                 value={field.value}
                 onChange={field.onChange}
-                permissionsReadOnly={systemRoleReadOnly}
                 disabled={isSubmitting}
                 error={errors.permissions?.message}
               />
@@ -171,7 +154,7 @@ export function RoleApiDialog({
                         <Checkbox
                           id={id}
                           checked={checked}
-                          disabled={isSubmitting || systemRoleReadOnly}
+                          disabled={isSubmitting}
                           onCheckedChange={(next) => {
                             field.onChange(
                               next === true
@@ -196,7 +179,7 @@ export function RoleApiDialog({
             <Button
               type="submit"
               variant="saveSubmit"
-              disabled={isSubmitting || systemRoleReadOnly}
+              disabled={isSubmitting}
             >
               {isSubmitting ? "Saving…" : mode === "create" ? "Create role" : "Save role"}
             </Button>

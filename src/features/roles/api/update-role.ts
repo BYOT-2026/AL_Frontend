@@ -15,10 +15,12 @@ export async function updateRoleById(
 ): Promise<RoleApiItem> {
   const payload = updateRoleRequestSchema.parse(patch);
   const api = createAppApiClient();
-  const { data } = await api.patch<unknown>(
-    ROLES_ENDPOINTS.byId(roleId),
-    payload
-  );
+  const { data } = await api.request<unknown>({
+    method: "PATCH",
+    path: ROLES_ENDPOINTS.byId(roleId),
+    body: payload,
+    headers: { "Content-Type": "application/json;charset=UTF-8" },
+  });
 
   const parsed = roleMutationResponseSchema.safeParse(data);
   if (!parsed.success) {

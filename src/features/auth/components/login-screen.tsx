@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import { LoginGeolocationNotice } from "@/features/auth/components/login-geolocation-notice";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,10 @@ export type LoginScreenProps = {
   className?: string;
   /** Form-level auth error from the login API (not field validation). */
   formError?: string;
+  /** Show when the browser blocked geolocation for login audit. */
+  locationBlocked?: boolean;
+  /** Re-request GPS after the user enables location in browser settings. */
+  onRetryLocationAccess?: () => void;
   /** Called with validated credentials — page wires POST /api/v1/auth/login. */
   onSubmitCredentials?: (values: LoginFormValues) => void | Promise<void>;
 };
@@ -39,6 +44,8 @@ export type LoginScreenProps = {
 export function LoginScreen({
   className,
   formError,
+  locationBlocked = false,
+  onRetryLocationAccess,
   onSubmitCredentials,
 }: LoginScreenProps) {
   const [showPassword, setShowPassword] = React.useState(false);
@@ -123,6 +130,10 @@ export function LoginScreen({
                 Enter your credentials to continue
               </p>
             </div>
+
+            {locationBlocked ? (
+              <LoginGeolocationNotice onRetry={onRetryLocationAccess} />
+            ) : null}
 
             <form
               className="flex flex-col gap-4"

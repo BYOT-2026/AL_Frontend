@@ -225,7 +225,10 @@ export function extractBackendErrorHints(
     asString(nested?.message) ??
     (typeof record.error === "string" ? asString(record.error) : undefined);
 
-  const detailFieldErrors = fieldErrorsFromDetails(nested?.details);
+  const pydanticDetails =
+    nested?.details ??
+    (Array.isArray(record.errors) ? record.errors : undefined);
+  const detailFieldErrors = fieldErrorsFromDetails(pydanticDetails);
   const firstDetailMessage = detailFieldErrors
     ? Object.values(detailFieldErrors).flatMap((value) =>
         Array.isArray(value) ? value : [value]

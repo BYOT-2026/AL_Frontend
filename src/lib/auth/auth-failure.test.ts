@@ -4,6 +4,7 @@ import {
   registerAuthFailureHandler,
   runAuthFailureHandler,
 } from "@/lib/auth/auth-failure";
+import { beginSignOut, endSignOut } from "@/lib/auth/sign-out-state";
 
 describe("runAuthFailureHandler", () => {
   it("runs a single handler when many 401s arrive together", async () => {
@@ -19,6 +20,18 @@ describe("runAuthFailureHandler", () => {
     ]);
 
     expect(handler).toHaveBeenCalledOnce();
+    registerAuthFailureHandler(null);
+  });
+
+  it("does not run the handler while signing out", async () => {
+    const handler = vi.fn();
+    registerAuthFailureHandler(handler);
+    beginSignOut();
+
+    await runAuthFailureHandler();
+
+    expect(handler).not.toHaveBeenCalled();
+    endSignOut();
     registerAuthFailureHandler(null);
   });
 });

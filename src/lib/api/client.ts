@@ -14,6 +14,7 @@ import type {
   QueryParams,
 } from "@/lib/api/types";
 import { runAuthFailureHandler } from "@/lib/auth/auth-failure";
+import { isSigningOut } from "@/lib/auth/sign-out-state";
 import { getCsrfHeaders } from "@/lib/auth/csrf";
 import { redactHeaders, safeDevLog } from "@/lib/errors/logging";
 
@@ -138,104 +139,135 @@ export function createApiClient(config: ApiClientConfig) {
     const method = options.method ?? "GET";
     const url = `${joinUrl(config.baseUrl, options.path)}${serializeQueryParams(options.query)}`;
     const timeoutMs = options.timeoutMs ?? timeoutDefault;
-    const { signal, cleanup } = createTimeoutSignal(timeoutMs, options.signal);
-
-    const authHeaders = config.auth?.getHeaders
-      ? await config.auth.getHeaders()
-      : undefined;
-    const csrfHeaders = config.auth?.getCsrfHeaders
-      ? await config.auth.getCsrfHeaders()
-      : undefined;
-
-    const headers = mergeHeaders(
-      config.defaultHeaders,
-      authHeaders,
-      csrfHeaders,
-      options.headers
-    );
 
     let body: BodyInit | undefined;
+    let serializedJsonBody = false;
     if (options.body !== undefined && options.body !== null) {
       if (isFormData(options.body) || options.rawBody) {
         body = options.body as BodyInit;
-        // Let the runtime set multipart boundaries — do not set Content-Type.
-        headers.delete("Content-Type");
       } else if (typeof options.body === "string") {
-        body = options.body;
-        if (!headers.has("Content-Type")) {
-          headers.set("Content-Type", "text/plain;charset=UTF-8");
+        const trimmed = options.body.trim();
+        if (
+          trimmed.length > 0 &&
+          !trimmed.startsWith("{") &&
+          !trimmed.startsWith("[")
+        ) {
+          throw createApiError({
+            category: "unexpected",
+            message: "API write requests must send a JSON object or array body.",
+            retryable: false,
+          });
         }
+        body = options.body;
+        serializedJsonBody =
+          trimmed.startsWith("{") || trimmed.startsWith("[");
       } else {
         body = JSON.stringify(options.body);
-        if (!headers.has("Content-Type")) {
-          headers.set("Content-Type", "application/json");
-        }
+        serializedJsonBody = true;
       }
     }
 
-    try {
-      const response = await fetchImpl(url, {
-        method,
-        headers,
-        body,
-        signal,
-        credentials: config.auth?.credentials ?? "same-origin",
-      });
+    let authRetried = false;
 
-      const parsedBody = await parseResponseBody(response);
+    while (true) {
+      const { signal, cleanup } = createTimeoutSignal(timeoutMs, options.signal);
 
-      if (!response.ok) {
-        const apiError = normalizeHttpError({
-          status: response.status,
-          body: parsedBody,
-          cause: { status: response.status },
-        });
+      const authHeaders = config.auth?.getHeaders
+        ? await config.auth.getHeaders()
+        : undefined;
+      const csrfHeaders = config.auth?.getCsrfHeaders
+        ? await config.auth.getCsrfHeaders()
+        : undefined;
 
-        if (
-          apiError.category === "authentication" &&
-          config.auth?.onUnauthorized
-        ) {
-          await config.auth.onUnauthorized(apiError);
+      const headers = mergeHeaders(
+        config.defaultHeaders,
+        authHeaders,
+        csrfHeaders,
+        options.headers
+      );
+
+      if (body !== undefined) {
+        if (isFormData(body) || options.rawBody) {
+          headers.delete("Content-Type");
+        } else if (serializedJsonBody && !headers.has("Content-Type")) {
+          headers.set("Content-Type", "application/json;charset=UTF-8");
+        } else if (typeof body === "string" && !headers.has("Content-Type")) {
+          headers.set("Content-Type", "text/plain;charset=UTF-8");
+        } else if (!headers.has("Content-Type")) {
+          headers.set("Content-Type", "application/json;charset=UTF-8");
         }
-
-        throw apiError;
       }
 
-      return {
-        data: parsedBody as T,
-        meta: {
-          status: response.status,
-          headers: response.headers,
-          ok: true,
-        },
-      };
-    } catch (error) {
-      if (isApiError(error)) throw error;
-
-      if (isCancelledError(error) || signal.aborted) {
-        const reason = signal.reason;
-        if (isApiError(reason) && reason.category === "timeout") {
-          throw reason;
-        }
-        throw createApiError({
-          category: "cancelled",
-          message: defaultMessageForCategory("cancelled"),
-          retryable: false,
-          cause: error,
+      try {
+        const response = await fetchImpl(url, {
+          method,
+          headers,
+          body,
+          signal,
+          credentials: config.auth?.credentials ?? "same-origin",
         });
-      }
 
-      const normalized = normalizeUnknownError(error);
-      safeDevLog("api.request.failed", {
-        method,
-        path: options.path,
-        category: normalized.category,
-        status: normalized.status,
-        headers: redactHeaders(headers),
-      });
-      throw normalized;
-    } finally {
-      cleanup();
+        const parsedBody = await parseResponseBody(response);
+
+        if (!response.ok) {
+          const apiError = normalizeHttpError({
+            status: response.status,
+            body: parsedBody,
+            cause: { status: response.status },
+          });
+
+          if (
+            apiError.category === "authentication" &&
+            config.auth?.onUnauthorized &&
+            !authRetried
+          ) {
+            authRetried = true;
+            await config.auth.onUnauthorized(apiError);
+            if (isSigningOut()) {
+              throw apiError;
+            }
+            continue;
+          }
+
+          throw apiError;
+        }
+
+        return {
+          data: parsedBody as T,
+          meta: {
+            status: response.status,
+            headers: response.headers,
+            ok: true,
+          },
+        };
+      } catch (error) {
+        if (isApiError(error)) throw error;
+
+        if (isCancelledError(error) || signal.aborted) {
+          const reason = signal.reason;
+          if (isApiError(reason) && reason.category === "timeout") {
+            throw reason;
+          }
+          throw createApiError({
+            category: "cancelled",
+            message: defaultMessageForCategory("cancelled"),
+            retryable: false,
+            cause: error,
+          });
+        }
+
+        const normalized = normalizeUnknownError(error);
+        safeDevLog("api.request.failed", {
+          method,
+          path: options.path,
+          category: normalized.category,
+          status: normalized.status,
+          headers: redactHeaders(headers),
+        });
+        throw normalized;
+      } finally {
+        cleanup();
+      }
     }
   }
 

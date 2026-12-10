@@ -1,3 +1,5 @@
+import { isSigningOut } from "@/lib/auth/sign-out-state";
+
 /**
  * Registered by AuthProvider — refresh or sign-out when API returns 401.
  */
@@ -12,6 +14,7 @@ export function registerAuthFailureHandler(
 }
 
 export async function runAuthFailureHandler(): Promise<void> {
+  if (isSigningOut()) return;
   if (!handler) return;
   if (inFlight) {
     await inFlight;

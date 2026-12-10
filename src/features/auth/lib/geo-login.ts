@@ -9,6 +9,42 @@ const GEO_PLACE_TIMEOUT_MS = 5_000;
 let warmedPosition: GeolocationPosition | null = null;
 let warmInFlight = false;
 
+export type LoginGeolocationPermission =
+  | "granted"
+  | "denied"
+  | "prompt"
+  | "unsupported";
+
+/** Browser permission state for login audit geolocation (no prompt side effects). */
+export async function getLoginGeolocationPermission(): Promise<LoginGeolocationPermission> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) {
+    return "unsupported";
+  }
+
+  const permissions = navigator.permissions;
+  if (!permissions?.query) {
+    return "prompt";
+  }
+
+  try {
+    const status = await permissions.query({
+      name: "geolocation" as PermissionName,
+    });
+    if (status.state === "granted") return "granted";
+    if (status.state === "denied") return "denied";
+    return "prompt";
+  } catch {
+    return "prompt";
+  }
+}
+
+/** Re-request a GPS fix after the user enables location in browser settings. */
+export function retryWarmLoginGeoFromBrowser(): void {
+  warmedPosition = null;
+  warmInFlight = false;
+  warmLoginGeoFromBrowser();
+}
+
 /** Start GPS while the user enters credentials so submit can reuse a fix. */
 export function warmLoginGeoFromBrowser(): void {
   if (warmInFlight || warmedPosition) return;

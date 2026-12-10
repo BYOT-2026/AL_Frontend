@@ -65,6 +65,33 @@ describe("createApiClient", () => {
     expect(result.meta.status).toBe(204);
   });
 
+  it("sets application/json for JSON object POST bodies", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse({ id: "1" }, { status: 201 }));
+    const client = createApiClient({
+      baseUrl: "https://api.example.com",
+      fetch: fetchMock,
+    });
+
+    await client.post("/api/v1/roles", {
+      code: "custom",
+      name: "Custom",
+      permissions: ["master.view"],
+    });
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit;
+    const headers = new Headers(init.headers);
+    expect(headers.get("Content-Type")).toBe("application/json;charset=UTF-8");
+    expect(init.body).toBe(
+      JSON.stringify({
+        code: "custom",
+        name: "Custom",
+        permissions: ["master.view"],
+      })
+    );
+  });
+
   it("normalizes HTTP JSON error responses", async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       jsonResponse(
@@ -243,11 +270,11 @@ describe("createApiClient", () => {
 
   it("invokes onUnauthorized for 401 without throwing a different category", async () => {
     const onUnauthorized = vi.fn();
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(
+    const fetchMock = vi.fn().mockImplementation(() =>
+      Promise.resolve(
         jsonResponse({ message: "Unauthorized" }, { status: 401 })
-      );
+      )
+    );
     const client = createApiClient({
       baseUrl: "https://api.example.com",
       fetch: fetchMock,
@@ -261,6 +288,27 @@ describe("createApiClient", () => {
       expect(isApiError(error)).toBe(true);
       expect((error as ApiError).category).toBe("authentication");
       expect(onUnauthorized).toHaveBeenCalledOnce();
+      expect(fetchMock).toHaveBeenCalledTimes(2);
     }
+  });
+
+  it("retries once after onUnauthorized when the second attempt succeeds", async () => {
+    const onUnauthorized = vi.fn();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({ message: "Unauthorized" }, { status: 401 })
+      )
+      .mockResolvedValueOnce(jsonResponse({ ok: true }));
+    const client = createApiClient({
+      baseUrl: "https://api.example.com",
+      fetch: fetchMock,
+      auth: { onUnauthorized },
+    });
+
+    const result = await client.get<{ ok: boolean }>("/secure");
+    expect(result.data).toEqual({ ok: true });
+    expect(onUnauthorized).toHaveBeenCalledOnce();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

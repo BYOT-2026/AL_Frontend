@@ -345,13 +345,16 @@ A feature is considered excellent when it is:
 - **Client mapping (`AuthUser`):** snake_case API → camelCase app model (`company_id` → `companyId`, `profile_url` → `profileUrl`).
 - **Source of truth in code:** `src/features/auth/types/auth-user.types.ts` (`authUserDtoSchema`, `AuthUser`, `normalizeAuthUser`). Session storage imports that type — it does not redefine it. Update the types file when the backend contract changes; keep a strict field-for-field compare with this JSON.
 - **Errors:** Prefer the backend envelope `{ "error": { "code", "message", "details", "request_id" } }` via `extractBackendErrorHints`.
+- **After success:** Clear the TanStack Query cache (`clearAuthenticatedQueryCache`), end the signing-out flag, and `router.replace("/dashboard")` — do not restore the pre-logout route or shell chrome (header title/actions).
 
 ## Logout
 
 - **Endpoint:** `POST /api/v1/auth/logout` — CSRF recommended; empty body.
 - **Success response:** `204` (empty); server clears `lt_access`, `lt_refresh`, and related auth cookies.
-- **Client:** Call via `logout()` then `signOut(queryClient)` — clears `sessionStorage` auth snapshot and TanStack Query cache, even if the network call fails.
-- **Source of truth in code:** `src/features/auth/api/logout.ts`, `src/lib/auth/sign-out.ts`.
+- **Client:** `signOut(queryClient)` sets a **signing-out** flag, **cancels** in-flight TanStack queries, calls `POST /api/v1/auth/logout`, then clears `sessionStorage`, CSRF mirror, and the query cache (even if the network call fails).
+- **While signing out:** do not call `POST /api/v1/auth/refresh`, `GET /api/v1/roles`, or `GET /api/v1/permissions` — hooks gate on `useAuthenticatedQueriesEnabled`; the API client skips 401 refresh/retry when the flag is set.
+- **After navigation to login:** the signing-out flag is cleared on public auth routes.
+- **Source of truth in code:** `src/features/auth/api/logout.ts`, `src/lib/auth/sign-out.ts`, `src/lib/auth/sign-out-state.ts`.
 
 ## Change Password
 

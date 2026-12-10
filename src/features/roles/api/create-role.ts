@@ -11,8 +11,22 @@ import { createApiError } from "@/lib/api/errors";
 
 export async function createRole(body: CreateRoleRequest): Promise<RoleApiItem> {
   const payload = createRoleRequestSchema.parse(body);
+  const wireBody: Record<string, unknown> = {
+    code: payload.code,
+    name: payload.name,
+    permissions: payload.permissions,
+  };
+  if (payload.superior_roles.length > 0) {
+    wireBody.superior_roles = payload.superior_roles;
+  }
+
   const api = createAppApiClient();
-  const { data } = await api.post<unknown>(ROLES_ENDPOINTS.create, payload);
+  const { data } = await api.request<unknown>({
+    method: "POST",
+    path: ROLES_ENDPOINTS.create,
+    body: wireBody,
+    headers: { "Content-Type": "application/json;charset=UTF-8" },
+  });
 
   const parsed = roleMutationResponseSchema.safeParse(data);
   if (!parsed.success) {

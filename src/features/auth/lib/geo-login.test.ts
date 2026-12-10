@@ -1,6 +1,30 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getLoginGeoFields } from "@/features/auth/lib/geo-login";
+import {
+  getLoginGeoFields,
+  getLoginGeolocationPermission,
+} from "@/features/auth/lib/geo-login";
+
+describe("getLoginGeolocationPermission", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("returns unsupported when geolocation is missing", async () => {
+    vi.stubGlobal("navigator", {});
+    await expect(getLoginGeolocationPermission()).resolves.toBe("unsupported");
+  });
+
+  it("maps Permissions API state", async () => {
+    vi.stubGlobal("navigator", {
+      geolocation: {},
+      permissions: {
+        query: vi.fn().mockResolvedValue({ state: "denied" }),
+      },
+    });
+    await expect(getLoginGeolocationPermission()).resolves.toBe("denied");
+  });
+});
 
 describe("getLoginGeoFields", () => {
   afterEach(() => {

@@ -38,10 +38,12 @@ describe("signOut", () => {
     logoutMock.mockResolvedValue(undefined);
 
     const clear = vi.fn();
-    const queryClient = { clear } as unknown as QueryClient;
+    const cancelQueries = vi.fn().mockResolvedValue(undefined);
+    const queryClient = { clear, cancelQueries } as unknown as QueryClient;
 
     await signOut(queryClient);
 
+    expect(cancelQueries).toHaveBeenCalledTimes(1);
     expect(logoutMock).toHaveBeenCalledTimes(1);
     expect(clear).toHaveBeenCalledTimes(1);
     expect(getAuthUser()).toBeNull();

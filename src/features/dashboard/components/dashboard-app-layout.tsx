@@ -30,8 +30,10 @@ export function DashboardAppLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const { user } = useAuth();
+
   return (
-    <DashboardChromeProvider>
+    <DashboardChromeProvider key={user?.id ?? "signed-out"}>
       <DashboardAppLayoutInner>{children}</DashboardAppLayoutInner>
     </DashboardChromeProvider>
   );
@@ -121,7 +123,7 @@ function DashboardAppLayoutInner({
       onNavigate={navigate}
       onSignOut={() => {
         void signOut(queryClient).then(() => {
-          navigate("/login");
+          router.replace("/login");
         });
       }}
     >

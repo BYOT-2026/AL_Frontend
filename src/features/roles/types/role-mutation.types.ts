@@ -11,7 +11,7 @@ export const createRoleRequestSchema = z
       .regex(/^[a-z][a-z0-9_]{1,49}$/),
     name: z.string().trim().min(1).max(100),
     permissions: z.array(z.string().min(1)).min(1),
-    superior_roles: z.array(z.string().min(1)),
+    superior_roles: z.array(z.string().min(1)).default([]),
   })
   .strict();
 

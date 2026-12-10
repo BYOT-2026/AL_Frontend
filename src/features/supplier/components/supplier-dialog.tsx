@@ -22,7 +22,12 @@ import {
   supplierFormSchema,
   type SupplierFormValues,
 } from "@/features/supplier/model/supplier-form.schema";
+import {
+  isSupplierNameTaken,
+  SUPPLIER_NAME_TAKEN_MESSAGE,
+} from "@/features/supplier/model/supplier-name-uniqueness";
 import { focusFirstError } from "@/lib/forms/focus";
+import { sanitizeMobileDigitsInput } from "@/lib/forms/validation";
 import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +35,10 @@ export type SupplierDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mode: "create" | "edit";
+  /** Names already captured in this session (frontend uniqueness only). */
+  existingSupplierNames?: readonly string[];
+  /** When editing, allow keeping the same name as this supplier. */
+  uniquenessIgnoreName?: string;
   defaultValues?: SupplierFormValues;
   onSubmitForm: (values: SupplierFormValues) => void | Promise<void>;
 };
@@ -38,6 +47,8 @@ export function SupplierDialog({
   open,
   onOpenChange,
   mode,
+  existingSupplierNames = [],
+  uniquenessIgnoreName,
   defaultValues = SUPPLIER_FORM_DEFAULTS,
   onSubmitForm,
 }: SupplierDialogProps) {
@@ -51,6 +62,7 @@ export function SupplierDialog({
     register,
     handleSubmit,
     reset,
+    setError,
     formState: { errors, isSubmitting },
   } = form;
 
@@ -61,15 +73,27 @@ export function SupplierDialog({
 
   const onSubmit = handleSubmit(
     async (values) => {
+      if (
+        isSupplierNameTaken(values.name, existingSupplierNames, {
+          ignoreName: uniquenessIgnoreName,
+        })
+      ) {
+        setError("name", { message: SUPPLIER_NAME_TAKEN_MESSAGE });
+        focusFirstError({ name: { message: SUPPLIER_NAME_TAKEN_MESSAGE } });
+        return;
+      }
+
       try {
         await onSubmitForm(values);
         onOpenChange(false);
       } catch {
-        // Parent surfaces API errors.
+        // Parent surfaces errors.
       }
     },
     (formErrors) => focusFirstError(formErrors)
   );
+
+  const mobileField = register("mobileNumber");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -81,12 +105,13 @@ export function SupplierDialog({
         </DialogHeader>
         <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
           <section className="flex flex-col gap-4">
-            <SectionHeader title="Supplier details" />
+            <SectionHeader title="Supplier" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
-                label="Name"
+                label="Supplier Name"
                 htmlFor="supplier-name"
                 required
+                description="Must be unique among suppliers you add here."
                 error={errors.name?.message}
                 className="min-w-0"
               >
@@ -107,22 +132,47 @@ export function SupplierDialog({
             <SectionHeader title="Contact" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
-                label="Contact"
-                htmlFor="supplier-contact"
-                error={errors.contact?.message}
+                label="Contact Name"
+                htmlFor="supplier-contact-name"
+                required
+                error={errors.contactName?.message}
                 className="min-w-0"
               >
-                <Input id="supplier-contact" {...register("contact")} />
+                <Input id="supplier-contact-name" autoComplete="name" {...register("contactName")} />
               </FormField>
               <FormField
-                label="Address"
-                htmlFor="supplier-address"
-                error={errors.address?.message}
+                label="Mobile Number"
+                htmlFor="supplier-mobile"
+                required
+                error={errors.mobileNumber?.message}
                 className="min-w-0"
               >
-                <Textarea id="supplier-address" rows={2} {...register("address")} />
+                <Input
+                  id="supplier-mobile"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={10}
+                  {...mobileField}
+                  onChange={(event) => {
+                    event.target.value = sanitizeMobileDigitsInput(event.target.value);
+                    mobileField.onChange(event);
+                  }}
+                />
               </FormField>
             </div>
+          </section>
+
+          <section className="flex flex-col gap-4">
+            <SectionHeader title="Address" />
+            <FormField
+              label="Address"
+              htmlFor="supplier-address"
+              required
+              description="Used for billing and shipping."
+              error={errors.address?.message}
+            >
+              <Textarea id="supplier-address" rows={3} {...register("address")} />
+            </FormField>
           </section>
 
           <DialogFooter className="gap-2 sm:justify-end">

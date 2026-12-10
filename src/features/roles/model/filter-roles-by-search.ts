@@ -3,8 +3,8 @@ import type { RoleApiItem } from "@/features/roles/types/role-api.types";
 /** Table action labels — reserved so "edit" / "view" filter by row action, not permission substrings. */
 const ACTION_SEARCH_TERMS = new Set(["edit", "view"]);
 
-function roleActionLabel(role: RoleApiItem): string {
-  return role.isSystem ? "view" : "edit";
+function roleActionLabel(_role: RoleApiItem): string {
+  return "edit";
 }
 
 function permissionMatchesToken(permission: string, token: string): boolean {
@@ -26,7 +26,6 @@ function roleMatchesToken(role: RoleApiItem, token: string): boolean {
   const rowText = [
     role.name,
     role.code,
-    role.isSystem ? "system" : "custom",
     roleActionLabel(role),
     String(role.permissions.length),
     ...role.superiorRoles,
@@ -42,7 +41,7 @@ function roleMatchesToken(role: RoleApiItem, token: string): boolean {
 }
 
 /**
- * Matches name, code, type, View/Edit action, permission count, permission keys
+ * Matches name, code, Edit action, permission count, permission keys
  * (segment-aware), and superior role codes. All tokens must match (AND).
  */
 export function filterRolesBySearch(

@@ -28,9 +28,9 @@ describe("filterRolesBySearch", () => {
     expect(filterRolesBySearch(roles, "   ")).toHaveLength(2);
   });
 
-  it("matches role name and type", () => {
+  it("matches role name and code", () => {
     expect(filterRolesBySearch(roles, "sales")).toHaveLength(1);
-    expect(filterRolesBySearch(roles, "system owner")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "sales_rep")).toHaveLength(1);
   });
 
   it("matches permission keys", () => {
@@ -38,11 +38,8 @@ describe("filterRolesBySearch", () => {
     expect(filterRolesBySearch(roles, "roles.manage")).toHaveLength(1);
   });
 
-  it('matches "edit" / "view" by row action, not permission substrings', () => {
-    expect(filterRolesBySearch(roles, "edit")).toHaveLength(1);
-    expect(filterRolesBySearch(roles, "edit")[0]?.code).toBe("sales_rep");
-    expect(filterRolesBySearch(roles, "view")).toHaveLength(1);
-    expect(filterRolesBySearch(roles, "view")[0]?.code).toBe("owner");
+  it('matches "edit" by row action, not permission substrings', () => {
+    expect(filterRolesBySearch(roles, "edit")).toHaveLength(2);
   });
 
   it("does not match permission segments inside unrelated words", () => {
@@ -56,11 +53,11 @@ describe("filterRolesBySearch", () => {
         superiorRoles: [],
       },
     ];
-    expect(filterRolesBySearch(withCredit, "edit")).toHaveLength(0);
+    expect(filterRolesBySearch(withCredit, "edit")).toHaveLength(1);
   });
 
   it("requires every token to match", () => {
     expect(filterRolesBySearch(roles, "sales quotation")).toHaveLength(1);
-    expect(filterRolesBySearch(roles, "system quotation")).toHaveLength(0);
+    expect(filterRolesBySearch(roles, "owner xyznomatch")).toHaveLength(0);
   });
 });

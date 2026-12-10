@@ -12,6 +12,7 @@ import { registerAuthFailureHandler } from "@/lib/auth/auth-failure";
 import { syncCsrfFromDocumentCookie } from "@/lib/auth/csrf";
 import { getAuthUser, subscribeAuthSession } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/sign-out";
+import { endSignOut } from "@/lib/auth/sign-out-state";
 import { isApiError } from "@/lib/api/errors";
 import {
   hasPermissionKey,
@@ -111,6 +112,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [applyUser]);
 
   React.useEffect(() => {
+    if (isAuthPublicRoute(pathname)) {
+      endSignOut();
+    }
+  }, [pathname]);
+
+  React.useEffect(() => {
     const previous = previousPathRef.current;
     previousPathRef.current = pathname;
 
@@ -122,6 +129,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     registerAuthFailureHandler(async () => {
+      if (isAuthPublicRoute(pathname)) return;
       const refreshed = await refreshSession();
       if (refreshed) {
         applyUser(refreshed);
@@ -131,7 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       router.replace("/login");
     });
     return () => registerAuthFailureHandler(null);
-  }, [applyUser, queryClient, router]);
+  }, [applyUser, pathname, queryClient, router]);
 
   const hasPermission = React.useCallback(
     (key: PermissionKey) =>

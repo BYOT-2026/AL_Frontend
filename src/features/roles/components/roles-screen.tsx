@@ -2,7 +2,6 @@
 
 import * as React from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ContentArea, PageContainer } from "@/components/layouts/page";
@@ -25,7 +24,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const ROLE_TABLE_COLUMNS = 4;
+const ROLE_TABLE_COLUMNS = 3;
 /** Matches users list page size; roles API returns all items — paginate client-side. */
 const ROLES_PAGE_SIZE = 50;
 
@@ -120,7 +119,6 @@ export function RolesScreen({
             <TableHeader>
               <TableRow>
                 <TableHead>Role</TableHead>
-                <TableHead>Type</TableHead>
                 <TableHead>Permissions</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -150,11 +148,6 @@ export function RolesScreen({
                 paginatedRoles.map((role) => (
                   <TableRow key={role.id}>
                     <TableCell>{role.name}</TableCell>
-                    <TableCell>
-                      <Badge variant="secondary">
-                        {role.isSystem ? "System" : "Custom"}
-                      </Badge>
-                    </TableCell>
                     <TableCell>{role.permissions.length}</TableCell>
                     <TableCell className="text-right">
                       {onEditRole ? (
@@ -165,7 +158,7 @@ export function RolesScreen({
                           className={TABLE_ROW_ACTION_BUTTON_CLASS}
                           onClick={() => onEditRole(role)}
                         >
-                          {role.isSystem ? "View" : "Edit"}
+                          Edit
                         </Button>
                       ) : (
                         "—"

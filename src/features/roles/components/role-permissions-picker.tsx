@@ -16,6 +16,9 @@ import {
 } from "@/features/roles/model/group-permissions-by-module";
 import { cn } from "@/lib/utils";
 
+/** Left-rail summary: every permission currently checked on the role. */
+const ALL_PERMISSIONS_MODULE_ID = "all";
+
 export type RolePermissionsPickerProps = {
   permissions: PermissionItem[];
   value: string[];
@@ -41,7 +44,7 @@ export function RolePermissionsPicker({
   const checkboxesLocked = disabled || permissionsReadOnly;
   const [searchQuery, setSearchQuery] = React.useState("");
   const [activeModuleId, setActiveModuleId] = React.useState<string | null>(
-    null
+    ALL_PERMISSIONS_MODULE_ID
   );
 
   const groups = React.useMemo(
@@ -54,7 +57,31 @@ export function RolePermissionsPicker({
     [groups, searchQuery]
   );
 
+  const allPermissionKeys = React.useMemo(
+    () => permissions.map((item) => item.key),
+    [permissions]
+  );
+
   const activeGroup = React.useMemo(() => {
+    if (activeModuleId === ALL_PERMISSIONS_MODULE_ID) {
+      const byKey = new Map(permissions.map((item) => [item.key, item]));
+      const search = searchQuery.trim().toLowerCase();
+      const items = value
+        .map((key) => byKey.get(key))
+        .filter((item): item is PermissionItem => Boolean(item))
+        .filter((item) => {
+          if (!search) return true;
+          const haystack = `${item.key} ${item.description}`.toLowerCase();
+          return haystack.includes(search);
+        })
+        .sort((a, b) => a.key.localeCompare(b.key));
+      return {
+        moduleId: ALL_PERMISSIONS_MODULE_ID,
+        label: "All",
+        items,
+      };
+    }
+
     if (navGroups.length === 0) return null;
     if (
       activeModuleId &&
@@ -63,11 +90,12 @@ export function RolePermissionsPicker({
       return navGroups.find((group) => group.moduleId === activeModuleId) ?? null;
     }
     return navGroups[0] ?? null;
-  }, [activeModuleId, navGroups]);
+  }, [activeModuleId, navGroups, permissions, searchQuery, value]);
 
   React.useEffect(() => {
+    if (activeModuleId === ALL_PERMISSIONS_MODULE_ID) return;
     if (!navGroups.length) {
-      setActiveModuleId(null);
+      setActiveModuleId(ALL_PERMISSIONS_MODULE_ID);
       return;
     }
     if (
@@ -78,6 +106,8 @@ export function RolePermissionsPicker({
     }
     setActiveModuleId(navGroups[0]?.moduleId ?? null);
   }, [activeModuleId, navGroups]);
+
+  const allSelectionState = moduleSelectionState(value, allPermissionKeys);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -106,6 +136,14 @@ export function RolePermissionsPicker({
           aria-label="Permission modules"
           className="border-border/60 scrollbar-hidden flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain border-r p-2"
         >
+          <ModuleNavItem
+            label="All"
+            active={activeModuleId === ALL_PERMISSIONS_MODULE_ID}
+            disabled={disabled}
+            selectionState={allSelectionState}
+            countLabel={`${value.length}/${permissions.length}`}
+            onClick={() => setActiveModuleId(ALL_PERMISSIONS_MODULE_ID)}
+          />
           {navGroups.length === 0 ? (
             <p className="text-muted-foreground p-1 text-xs">
               No modules match your search.
@@ -143,6 +181,9 @@ export function RolePermissionsPicker({
               value={value}
               onChange={onChange}
               disabled={checkboxesLocked}
+              selectionSummary={
+                activeGroup.moduleId === ALL_PERMISSIONS_MODULE_ID
+              }
             />
           )}
         </div>
@@ -202,6 +243,7 @@ function PermissionsForModule({
   value,
   onChange,
   disabled,
+  selectionSummary = false,
 }: {
   group: {
     moduleId: string;
@@ -211,39 +253,54 @@ function PermissionsForModule({
   value: string[];
   onChange: (keys: string[]) => void;
   disabled?: boolean;
+  /** When true, lists only current selections (no module select-all). */
+  selectionSummary?: boolean;
 }) {
   const moduleKeys = group.items.map((item) => item.key);
   const selection = moduleSelectionState(value, moduleKeys);
 
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id={`module-all-${group.moduleId}`}
-          checked={selection === "all"}
-          disabled={disabled}
-          aria-label={`Select all ${group.label} permissions`}
-          onCheckedChange={(next) => {
-            onChange(
-              toggleModulePermissionKeys(value, moduleKeys, next === true)
-            );
-          }}
-        />
-        <label
-          htmlFor={`module-all-${group.moduleId}`}
-          className="text-sm font-medium"
-        >
-          {group.label}
-        </label>
-        <span className="text-muted-foreground text-xs">
-          {moduleKeys.filter((key) => value.includes(key)).length}/
-          {moduleKeys.length}
-        </span>
-      </div>
+      {selectionSummary ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-sm font-medium">Selected permissions</p>
+          <span className="text-muted-foreground text-xs tabular-nums">
+            {value.length} on this role
+          </span>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id={`module-all-${group.moduleId}`}
+            checked={selection === "all"}
+            disabled={disabled}
+            aria-label={`Select all ${group.label} permissions`}
+            onCheckedChange={(next) => {
+              onChange(
+                toggleModulePermissionKeys(value, moduleKeys, next === true)
+              );
+            }}
+          />
+          <label
+            htmlFor={`module-all-${group.moduleId}`}
+            className="text-sm font-medium"
+          >
+            {group.label}
+          </label>
+          <span className="text-muted-foreground text-xs">
+            {moduleKeys.filter((key) => value.includes(key)).length}/
+            {moduleKeys.length}
+          </span>
+        </div>
+      )}
 
       {group.items.length === 0 ? (
         <p className="text-muted-foreground text-sm">
-          No permissions match your search in this module.
+          {selectionSummary
+            ? value.length === 0
+              ? "No permissions selected yet. Choose a module on the left to add permissions."
+              : "No selected permissions match your search."
+            : "No permissions match your search in this module."}
         </p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2">
@@ -272,8 +329,13 @@ function PermissionsForModule({
                       );
                     }}
                   />
-                  <span className="min-w-0 flex-1 truncate font-mono text-xs leading-snug">
-                    {item.key}
+                  <span className="min-w-0 flex-1 font-mono text-xs leading-snug">
+                    <span className="block truncate">{item.key}</span>
+                    {item.description ? (
+                      <span className="text-muted-foreground mt-0.5 block text-[0.65rem] leading-snug font-sans">
+                        {item.description}
+                      </span>
+                    ) : null}
                   </span>
                 </label>
               </li>
