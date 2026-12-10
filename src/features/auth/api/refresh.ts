@@ -4,6 +4,7 @@ import type { AuthUser } from "@/features/auth/types/auth-user.types";
 import { createAuthTransportApiClient } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
 import { syncCsrfFromDocumentCookie } from "@/lib/auth/csrf";
+import { isSigningOut } from "@/lib/auth/sign-out-state";
 import { setAuthUser } from "@/lib/auth/session";
 
 /**
@@ -20,7 +21,9 @@ export async function refreshSession(): Promise<AuthUser | null> {
     } catch {
       return null;
     }
-    setAuthUser(user);
+    if (!isSigningOut()) {
+      setAuthUser(user);
+    }
     syncCsrfFromDocumentCookie();
     return user;
   } catch (error) {

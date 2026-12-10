@@ -57,4 +57,17 @@ describe("signOut", () => {
 
     expect(getAuthUser()).toBeNull();
   });
+
+  it("skips server logout when the local session and CSRF mirror are already gone", async () => {
+    setAuthUser(sampleUser);
+    logoutMock.mockResolvedValue(undefined);
+
+    await signOut();
+    expect(logoutMock).toHaveBeenCalledTimes(1);
+
+    logoutMock.mockClear();
+    await signOut();
+    expect(logoutMock).not.toHaveBeenCalled();
+    expect(getAuthUser()).toBeNull();
+  });
 });

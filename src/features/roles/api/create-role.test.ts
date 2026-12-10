@@ -7,6 +7,7 @@ const roleResponse = {
   code: "theadmin",
   name: "TheAdmin",
   is_system: false,
+  status: "active",
   permissions: ["roles.manage", "users.manage"],
   superior_roles: [],
 };

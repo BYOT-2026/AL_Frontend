@@ -2,6 +2,7 @@ import type { RoleApiItem } from "@/features/roles/types/role-api.types";
 
 /** Table action labels — reserved so "edit" / "view" filter by row action, not permission substrings. */
 const ACTION_SEARCH_TERMS = new Set(["edit", "view"]);
+const STATUS_SEARCH_TERMS = new Set(["active", "disabled"]);
 
 function roleActionLabel(_role: RoleApiItem): string {
   return "edit";
@@ -22,10 +23,14 @@ function roleMatchesToken(role: RoleApiItem, token: string): boolean {
   if (ACTION_SEARCH_TERMS.has(token)) {
     return roleActionLabel(role) === token;
   }
+  if (STATUS_SEARCH_TERMS.has(token)) {
+    return role.status === token;
+  }
 
   const rowText = [
     role.name,
     role.code,
+    role.status,
     roleActionLabel(role),
     String(role.permissions.length),
     ...role.superiorRoles,

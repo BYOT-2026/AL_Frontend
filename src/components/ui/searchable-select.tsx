@@ -46,6 +46,8 @@ interface SearchableSelectProps {
     label: React.ReactNode;
     onSelect: () => void;
   };
+  /** Clicking the active option again clears the value (empty string). */
+  allowDeselect?: boolean;
   className?: string;
 }
 
@@ -61,6 +63,7 @@ export function SearchableSelect({
   options = [],
   groups,
   footerAction,
+  allowDeselect = false,
   className,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false);
@@ -133,7 +136,11 @@ export function SearchableSelect({
                             key={option.value}
                             value={`${group.label} ${option.label}`}
                             onSelect={() => {
-                              onValueChange(option.value);
+                              if (allowDeselect && value === option.value) {
+                                onValueChange("");
+                              } else {
+                                onValueChange(option.value);
+                              }
                               setOpen(false);
                             }}
                           >
@@ -158,7 +165,11 @@ export function SearchableSelect({
                         key={option.value}
                         value={option.label}
                         onSelect={() => {
-                          onValueChange(option.value);
+                          if (allowDeselect && value === option.value) {
+                            onValueChange("");
+                          } else {
+                            onValueChange(option.value);
+                          }
                           setOpen(false);
                         }}
                       >
@@ -174,6 +185,23 @@ export function SearchableSelect({
                     ))}
                   </CommandGroup>
                 ))}
+              {allowDeselect && value ? (
+                <>
+                  <CommandSeparator />
+                  <CommandGroup>
+                    <CommandItem
+                      value="__clear_selection__"
+                      onSelect={() => {
+                        onValueChange("");
+                        setOpen(false);
+                      }}
+                      className="text-muted-foreground"
+                    >
+                      Clear selection
+                    </CommandItem>
+                  </CommandGroup>
+                </>
+              ) : null}
               {footerAction && (
                 <>
                   {hasOptions && <CommandSeparator />}

@@ -9,6 +9,7 @@ const roles: RoleApiItem[] = [
     code: "owner",
     name: "Owner",
     isSystem: true,
+    status: "active",
     permissions: ["users.manage", "roles.manage"],
     superiorRoles: [],
   },
@@ -17,6 +18,7 @@ const roles: RoleApiItem[] = [
     code: "sales_rep",
     name: "Sales rep",
     isSystem: false,
+    status: "disabled",
     permissions: ["quotation.create"],
     superiorRoles: ["owner"],
   },
@@ -49,11 +51,17 @@ describe("filterRolesBySearch", () => {
         code: "billing",
         name: "Billing",
         isSystem: true,
+        status: "active",
         permissions: ["invoice.credit_note"],
         superiorRoles: [],
       },
     ];
     expect(filterRolesBySearch(withCredit, "edit")).toHaveLength(1);
+  });
+
+  it("matches status tokens exactly", () => {
+    expect(filterRolesBySearch(roles, "disabled")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "active")).toHaveLength(1);
   });
 
   it("requires every token to match", () => {

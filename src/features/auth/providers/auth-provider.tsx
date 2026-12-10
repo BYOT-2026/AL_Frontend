@@ -12,7 +12,7 @@ import { registerAuthFailureHandler } from "@/lib/auth/auth-failure";
 import { syncCsrfFromDocumentCookie } from "@/lib/auth/csrf";
 import { getAuthUser, subscribeAuthSession } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/sign-out";
-import { endSignOut } from "@/lib/auth/sign-out-state";
+import { endSignOut, isSigningOut } from "@/lib/auth/sign-out-state";
 import { isApiError } from "@/lib/api/errors";
 import {
   hasPermissionKey,
@@ -46,10 +46,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [applyUser]);
 
   const syncMeFromServer = React.useCallback(async () => {
+    if (isSigningOut()) return;
     const cached = getAuthUser();
     try {
       const me = await fetchCurrentUser();
-      applyUser(me);
+      if (!isSigningOut()) {
+        applyUser(me);
+      }
     } catch (error) {
       if (isApiError(error) && error.category === "authentication") {
         applyUser(cached ?? null);
@@ -90,7 +93,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!isAuthPublicRoute(routePath)) {
         try {
           const me = await fetchCurrentUser();
-          if (active) applyUser(me);
+          if (active && !isSigningOut()) {
+            applyUser(me);
+          }
         } catch (error) {
           if (
             isApiError(error) &&
@@ -136,7 +141,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       await signOut(queryClient);
-      router.replace("/login");
+      window.location.assign("/login");
     });
     return () => registerAuthFailureHandler(null);
   }, [applyUser, pathname, queryClient, router]);

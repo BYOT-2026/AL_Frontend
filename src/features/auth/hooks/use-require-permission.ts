@@ -7,8 +7,10 @@ import { useAuth } from "@/features/auth/providers/auth-provider";
 import type { PermissionKey } from "@/lib/permissions";
 
 /**
- * Redirects to the dashboard when the permission is missing after auth bootstrap.
- * Returns false while bootstrapping or when the user will be redirected — do not render a dedicated “access denied” page.
+ * Page-level gate (especially `*.manage` keys). Redirects to the dashboard when
+ * the permission is missing after auth bootstrap.
+ * Returns false while bootstrapping or when the user will be redirected — do not
+ * render a dedicated “access denied” page.
  */
 export function useRequirePermission(permission: PermissionKey): boolean {
   const router = useRouter();

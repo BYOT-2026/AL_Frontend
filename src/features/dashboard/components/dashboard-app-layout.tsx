@@ -4,6 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 
+import { RequireAuth } from "@/features/auth/components/require-auth";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { DashboardScreen } from "@/features/dashboard/components/dashboard-screen";
 import {
@@ -33,9 +34,11 @@ export function DashboardAppLayout({
   const { user } = useAuth();
 
   return (
-    <DashboardChromeProvider key={user?.id ?? "signed-out"}>
-      <DashboardAppLayoutInner>{children}</DashboardAppLayoutInner>
-    </DashboardChromeProvider>
+    <RequireAuth>
+      <DashboardChromeProvider key={user?.id ?? "signed-out"}>
+        <DashboardAppLayoutInner>{children}</DashboardAppLayoutInner>
+      </DashboardChromeProvider>
+    </RequireAuth>
   );
 }
 
@@ -123,7 +126,7 @@ function DashboardAppLayoutInner({
       onNavigate={navigate}
       onSignOut={() => {
         void signOut(queryClient).then(() => {
-          router.replace("/login");
+          window.location.assign("/login");
         });
       }}
     >

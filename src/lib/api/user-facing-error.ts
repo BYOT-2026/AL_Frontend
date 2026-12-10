@@ -12,19 +12,35 @@ const VAGUE_SIGN_IN_MESSAGES = new Set([
   "sign in failed",
 ]);
 
+/** Login failures where a vague backend message should map to neutral copy. */
+const SIGN_IN_FAILURE_CODES = new Set([
+  "SIGN_IN_FAILED",
+]);
+
 const CODE_MESSAGES: Record<string, string> = {
+  UNKNOWN_USER: "Unknown user.",
+  PASSWORD_INCORRECT: "Incorrect Password.",
+  TOO_MANY_FAILED_REQUESTS:
+    "Too many failed requests. Try again after some time.",
+  USER_DISABLED: "This account has been disabled.",
   SIGN_IN_FAILED: "Invalid credentials.",
   RATE_LIMITED: "Too many attempts. Try again later.",
   NOT_AUTHENTICATED: "Sign in required.",
   SESSION_REUSED: "This session was already used. Sign in again.",
   NIGHTLY_LOGOUT: "Sign in again for today.",
+  PASSWORD_CHANGE_REQUIRED:
+    "Change the temporary password before continuing.",
   CSRF_FAILED: "The security token is missing or does not match.",
   PERMISSION_DENIED: "You do not have permission to perform this action.",
   LOGIN_TAKEN: "That login is already in use.",
+  DUPLICATE_MASTER: "That name is already in use.",
   ROLE_TAKEN: "That role code already exists.",
+  ROLE_DISABLED: "That role is disabled.",
+  ROLE_IN_USE: "A user exists with this role; it cannot be disabled.",
   SYSTEM_ROLE_LOCKED: "Built-in system roles cannot be modified.",
   INVALID_ROLE_CODE:
     "Role code must start with a letter (2–50 lowercase letters, digits, or underscores).",
+  INVALID_ROLE_NAME: "Role name is required.",
   UNKNOWN_PERMISSION: "One or more permission keys are unknown.",
   INVALID_SUPERIOR: "A role cannot be its own superior.",
   PASSWORD_POLICY: "Password does not meet the policy.",
@@ -63,6 +79,9 @@ export function userFacingApiMessage(error: unknown): string {
   const codeMessage = messageForCode(error.code);
   const trimmed = error.message.trim();
 
+  if (error.code === "PASSWORD_INCORRECT" && codeMessage) {
+    return codeMessage;
+  }
   if (error.code === "SIGN_IN_FAILED") {
     const vague =
       !trimmed || VAGUE_SIGN_IN_MESSAGES.has(trimmed.toLowerCase());

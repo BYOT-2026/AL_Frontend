@@ -7,6 +7,13 @@ import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListSearchInput } from "@/components/ui/list-search-input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Table,
   TableBody,
   TableCell,
@@ -15,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { filterUsersBySearch } from "@/features/users/model/filter-users-by-search";
+import type { UsersListViewFilter } from "@/features/users/model/users-list-url";
 import { formatUserStatus } from "@/features/users/model/format-user-status";
 import { resolveRoleDisplayName } from "@/features/users/model/resolve-role-display-name";
 import type { RoleOption } from "@/features/users/types/role-option";
@@ -42,6 +50,8 @@ export type UsersScreenProps = {
   limit?: number;
   onPageChange?: (offset: number) => void;
   onEditUser?: (user: UserListItem) => void;
+  statusView?: UsersListViewFilter;
+  onStatusViewChange?: (view: UsersListViewFilter) => void;
 };
 
 export function UsersScreen({
@@ -57,6 +67,8 @@ export function UsersScreen({
   limit = 50,
   onPageChange,
   onEditUser,
+  statusView = "active",
+  onStatusViewChange,
 }: UsersScreenProps) {
   const [searchQuery, setSearchQuery] = React.useState("");
 
@@ -80,6 +92,26 @@ export function UsersScreen({
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
           />
+          {onStatusViewChange ? (
+            <Select
+              value={statusView}
+              onValueChange={(value) =>
+                onStatusViewChange(value as UsersListViewFilter)
+              }
+            >
+              <SelectTrigger
+                className="w-full sm:w-36"
+                aria-label="Filter users by status"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">Active only</SelectItem>
+                <SelectItem value="disabled">Disabled only</SelectItem>
+                <SelectItem value="all">All users</SelectItem>
+              </SelectContent>
+            </Select>
+          ) : null}
           <p className="text-muted-foreground text-sm sm:ml-auto">
             {searchActive
               ? `${visibleUsers.length} matching user${visibleUsers.length === 1 ? "" : "s"}`

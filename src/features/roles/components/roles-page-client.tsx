@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,13 @@ import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome
 import { createRole } from "@/features/roles/api/create-role";
 import { updateRoleById } from "@/features/roles/api/update-role";
 import { RoleApiDialog } from "@/features/roles/components/role-api-dialog";
+import { filterRolesByStatusView } from "@/features/roles/model/filter-roles-by-status-view";
+import {
+  parseRolesListUrl,
+  rolesListUrlPatch,
+  type RolesListViewFilter,
+} from "@/features/roles/model/roles-list-url";
+import { rolesForAssignment } from "@/features/roles/model/roles-for-assignment";
 import { RolesScreen } from "@/features/roles/components/roles-screen";
 import { usePermissionsList } from "@/features/roles/hooks/use-permissions-list";
 import { useRolesList } from "@/features/roles/hooks/use-roles-list";
@@ -20,14 +28,38 @@ import { createQueryKey } from "@/lib/query/query-keys";
 export function RolesPageClient() {
   const canManage = useRequirePermission("roles.manage");
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const urlState = React.useMemo(
+    () => parseRolesListUrl(searchParams),
+    [searchParams]
+  );
   const rolesQuery = useRolesList({ enabled: canManage });
+  const allRoles = rolesQuery.data ?? [];
+  const filteredRoles = React.useMemo(
+    () => filterRolesByStatusView(allRoles, urlState.statusView),
+    [allRoles, urlState.statusView]
+  );
+  const assignableRoles = React.useMemo(
+    () => rolesForAssignment(allRoles),
+    [allRoles]
+  );
   const permissionsQuery = usePermissionsList({ enabled: canManage });
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [dialogMode, setDialogMode] = React.useState<"create" | "edit">("create");
   const [editingRole, setEditingRole] = React.useState<RoleApiItem | null>(null);
   const roleCodes = React.useMemo(
-    () => (rolesQuery.data ?? []).map((role) => role.code),
-    [rolesQuery.data]
+    () => assignableRoles.map((role) => role.code),
+    [assignableRoles]
+  );
+  const replaceListUrl = React.useCallback(
+    (statusView: RolesListViewFilter) => {
+      router.replace(
+        pathname + rolesListUrlPatch({ statusView })
+      );
+    },
+    [pathname, router]
   );
 
   const openCreate = React.useCallback(() => {
@@ -63,7 +95,9 @@ export function RolesPageClient() {
     <>
       <DashboardChrome title="Roles" actions={headerActions} />
       <RolesScreen
-        roles={rolesQuery.data ?? []}
+        roles={filteredRoles}
+        statusView={urlState.statusView}
+        onStatusViewChange={replaceListUrl}
         isLoading={rolesQuery.isLoading}
         isError={rolesQuery.isError}
         errorMessage={userFacingApiMessage(rolesQuery.error)}
@@ -92,6 +126,7 @@ export function RolesPageClient() {
                 name: values.name,
                 permissions: values.permissions,
                 superior_roles: values.superiorRoles,
+                ...(values.status !== undefined ? { status: values.status } : {}),
               });
               toast.success("Role updated");
             }
@@ -102,7 +137,6 @@ export function RolesPageClient() {
             toast.error("Could not save role", {
               description: userFacingApiMessage(error),
             });
-            throw error;
           }
         }}
       />

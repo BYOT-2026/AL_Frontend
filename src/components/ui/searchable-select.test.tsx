@@ -61,6 +61,42 @@ describe("SearchableSelect", () => {
     expect(await screen.findByText("No results found.")).toBeInTheDocument();
   });
 
+  it("clears the value when allowDeselect and the active option is chosen again", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <SearchableSelect
+        value="cob"
+        onValueChange={onValueChange}
+        options={options}
+        allowDeselect
+      />
+    );
+
+    await user.click(screen.getByRole("combobox"));
+    await user.click(
+      await screen.findByRole("option", { name: /COB Spotlight 12W/i })
+    );
+    expect(onValueChange).toHaveBeenCalledWith("");
+  });
+
+  it("shows Clear selection when allowDeselect and a value is set", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <SearchableSelect
+        value="cob"
+        onValueChange={onValueChange}
+        options={options}
+        allowDeselect
+      />
+    );
+
+    await user.click(screen.getByRole("combobox"));
+    await user.click(await screen.findByText("Clear selection"));
+    expect(onValueChange).toHaveBeenCalledWith("");
+  });
+
   it("dismisses with Escape", async () => {
     const user = userEvent.setup();
     render(<Demo />);

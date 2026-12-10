@@ -13,6 +13,7 @@ const LIVE_ROLES_RESPONSE = {
       code: "owner",
       name: "Owner",
       is_system: true,
+      status: "active",
       permissions: [
         "grn.manage",
         "login.view",
@@ -28,6 +29,7 @@ const LIVE_ROLES_RESPONSE = {
       code: "sales_rep",
       name: "Sales representative",
       is_system: true,
+      status: "active",
       permissions: ["master.view", "quotation.create", "stock.view"],
       superior_roles: ["owner", "sales_manager"],
     },
@@ -52,6 +54,7 @@ describe("parseRoleListResponse", () => {
           code: "custom",
           name: "Custom",
           is_system: false,
+          status: "active",
           permissions: [],
           superior_roles: [],
         },
@@ -67,6 +70,7 @@ describe("parseRoleListResponse", () => {
       code: "owner",
       name: "Owner",
       isSystem: true,
+      status: "active",
       permissions: LIVE_ROLES_RESPONSE.items[0].permissions,
       superiorRoles: [],
     });

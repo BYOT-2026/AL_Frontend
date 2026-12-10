@@ -11,6 +11,7 @@ import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogT
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { RolePermissionsPicker } from "@/features/roles/components/role-permissions-picker";
+import { UserStatusToggle } from "@/features/users/components/user-status-toggle";
 import type { PermissionItem } from "@/features/roles/types/permission-api.types";
 import type { RoleApiItem } from "@/features/roles/types/role-api.types";
 import {
@@ -30,12 +31,14 @@ const roleApiFormSchema = z.object({
   ),
   permissions: z.array(z.string()).min(1, "Select at least one permission"),
   superiorRoles: z.array(z.string()),
+  status: z.enum(["active", "disabled"]).optional(),
 });
 
 type RoleApiFormInput = z.infer<typeof roleApiFormSchema>;
 
 export type RoleApiFormValues = RoleApiFormInput & {
   code: string;
+  status?: "active" | "disabled";
 };
 
 export type RoleApiDialogProps = {
@@ -63,6 +66,7 @@ export function RoleApiDialog({
       name: "",
       permissions: [],
       superiorRoles: [],
+      status: "active",
     },
   });
 
@@ -81,10 +85,11 @@ export function RoleApiDialog({
         name: role.name,
         permissions: role.permissions,
         superiorRoles: role.superiorRoles,
+        status: role.status,
       });
       return;
     }
-    reset({ name: "", permissions: [], superiorRoles: [] });
+    reset({ name: "", permissions: [], superiorRoles: [], status: "active" });
   }, [open, mode, reset, role]);
 
   const superiorOptions = roleCodes.filter(
@@ -110,8 +115,17 @@ export function RoleApiDialog({
               mode === "create"
                 ? wireRoleCodeFromRoleName(formValues.name)
                 : (role?.code ?? wireRoleCodeFromRoleName(formValues.name));
-            await onSubmitRole({ ...formValues, code });
-            onOpenChange(false);
+            try {
+              await onSubmitRole({
+                ...formValues,
+                code,
+                status:
+                  mode === "edit" ? formValues.status : undefined,
+              });
+              onOpenChange(false);
+            } catch {
+              // Caller shows a toast; keep the dialog open with the user's input.
+            }
           })}
           noValidate
         >
@@ -124,6 +138,23 @@ export function RoleApiDialog({
           >
             <Input id="role-name" disabled={isSubmitting} {...register("name")} />
           </FormField>
+
+          {mode === "edit" && role ? (
+            <Controller
+              control={control}
+              name="status"
+              render={({ field }) => (
+                <FormField label="Status" htmlFor="role-status">
+                  <UserStatusToggle
+                    id="role-status"
+                    value={field.value ?? "active"}
+                    onValueChange={field.onChange}
+                    disabled={isSubmitting}
+                  />
+                </FormField>
+              )}
+            />
+          ) : null}
 
           <Controller
             control={control}

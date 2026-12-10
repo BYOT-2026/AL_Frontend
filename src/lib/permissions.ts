@@ -1,6 +1,9 @@
 /**
  * Permission keys used in UI gates — subset of the backend catalogue.
  * `/me` may return additional keys; `hasPermission` checks the live list.
+ *
+ * `*.manage`: `<CanSee>` on nav/flyout entries + `useRequirePermission` on the
+ * page client (Configuration Roles/Users pattern). See RULES.md § Permission UI.
  */
 export const PERMISSION_KEYS = [
   "grn.manage",
@@ -17,6 +20,7 @@ export const PERMISSION_KEYS = [
   "sales_order.edit",
   "stock.adjust",
   "stock.view",
+  "facilities.manage",
   "users.manage",
 ] as const;
 

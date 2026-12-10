@@ -111,6 +111,22 @@ Adapt to the project's actual stack. If something above is not in `package.json`
 - Sanitize user-controlled content before rendering.
 - Follow secure API usage patterns and least-privilege assumptions.
 
+## Permission UI (`*.manage`)
+
+Use **two layers**, same pattern as **Configuration → Roles / Users** today:
+
+| Layer | Mechanism | Where |
+| --- | --- | --- |
+| **Show / hide chrome** | `<CanSee permission="…manage">` | Configuration flyout (`configuration-menu.tsx`), module flyout items (`module-nav-menu.tsx` + `ModuleNavOption.permission`), toolbar buttons exposed outside the page client when needed |
+| **Route access** | `useRequirePermission("…manage")` | Page client only (`users-page-client.tsx`, `roles-page-client.tsx`, `facilities-page-client.tsx`, …) — one call per route; `return null` until `ready`; redirect if the user opens the URL without the key |
+
+Rules:
+
+- Register each `*.manage` key on the nav entry **and** on the page client (e.g. `users.manage`, `roles.manage`, `facilities.manage`).
+- **Do not** replace `CanSee` on menus with `useRequirePermission`. **Do not** sprinkle `CanSee` for the same `.manage` key inside a page that is already gated by `useRequirePermission`.
+- **Exception:** a **different** `.manage` for cross-feature UI (e.g. `roles.manage` on Users for “+ New role” in the user dialog) — use `hasPermission` / `CanSee` for that control only.
+- **`*.view`** (e.g. `master.view`) may gate read-only shells until a module has its own manage key.
+
 ## Testing Rules
 
 - Add tests for critical rendering logic, hooks, utilities, and edge states.
@@ -344,7 +360,17 @@ A feature is considered excellent when it is:
 - **Field types:** `id` and `company_id` are **string ULIDs/UUIDs** in app models (`apiIdSchema` also accepts numeric JSON and coerces to string). `phone` and `profile_url` are `string | null`. `permissions` is `string[]`. No `must_change_password` on the wire.
 - **Client mapping (`AuthUser`):** snake_case API → camelCase app model (`company_id` → `companyId`, `profile_url` → `profileUrl`).
 - **Source of truth in code:** `src/features/auth/types/auth-user.types.ts` (`authUserDtoSchema`, `AuthUser`, `normalizeAuthUser`). Session storage imports that type — it does not redefine it. Update the types file when the backend contract changes; keep a strict field-for-field compare with this JSON.
-- **Errors:** Prefer the backend envelope `{ "error": { "code", "message", "details", "request_id" } }` via `extractBackendErrorHints`.
+- **Errors:** Prefer the backend envelope `{ "error": { "code", "message", "details", "request_id" } }` via `extractBackendErrorHints`. Switch on `error.code`; show `error.message` when it is specific (see `userFacingApiMessage`). Canonical auth codes (backend `docs/api/access-management.md`):
+
+| Status | Code | Typical message |
+| --- | --- | --- |
+| 401 | `UNKNOWN_USER` | Unknown user. |
+| 401 | `PASSWORD_INCORRECT` | Incorrect Password. (UI copy; API may still send “Password was incorrect.”) |
+| 401 | `TOO_MANY_FAILED_REQUESTS` | Too many failed requests. Try again after some time. |
+| 401 | `SIGN_IN_FAILED` | Sign-in failed. (disabled account or ambiguous login; UI maps vague copy to “Invalid credentials.”) |
+| 401 | `USER_DISABLED` | *(not on API yet)* Frontend copy ready in `userFacingApiMessage` when backend adds it. |
+| 429 | `RATE_LIMITED` | Too many sign-in attempts. Try again later. |
+
 - **After success:** Clear the TanStack Query cache (`clearAuthenticatedQueryCache`), end the signing-out flag, and `router.replace("/dashboard")` — do not restore the pre-logout route or shell chrome (header title/actions).
 
 ## Logout
@@ -376,6 +402,7 @@ A feature is considered excellent when it is:
       "code": "owner",
       "name": "Owner",
       "is_system": true,
+      "status": "active",
       "permissions": ["users.manage", "roles.manage"],
       "superior_roles": []
     }
@@ -388,7 +415,7 @@ A feature is considered excellent when it is:
 
 ## Update Role
 
-- **Update role:** `PATCH /api/v1/roles/{role_id}` with CSRF. Body fields are all optional: `{ "name"?: string, "permissions"?: string[], "superior_roles"?: string[] }`. Response: `RoleResponse`. UI: Roles **Edit** sends name, permissions, and superior roles in one PATCH via `updateRoleById`.
+- **Update role:** `PATCH /api/v1/roles/{role_id}` with CSRF. Body fields are all optional: `{ "name"?, "permissions"?, "superior_roles"?, "status"?: "active" | "disabled" }`. Response: `RoleResponse`. Built-in roles (`is_system: true`) may return `409` `SYSTEM_ROLE_LOCKED` on PATCH until the API allows edits. UI opens **Edit** for all roles (name, permissions, superiors, **status** toggle); failed saves show the API message.
 - **Source of truth in code:** `src/features/roles/api/update-role.ts`, `updateRoleRequestSchema` in `role-mutation.types.ts`.
 
 ## Create User
@@ -433,4 +460,5 @@ A feature is considered excellent when it is:
 - **Field types:** `id` / `company_id` are string UUIDs. `phone` and `profile_url` are `string | null`. No `password`, `permissions`, or `must_change_password` on this payload.
 - **Profile UI mapping:** Username ← `login`; First name / Last name ← split `name` (first token / remainder); Mobile number ← `phone` (empty string when null); avatar ← `profile_url`. Reset password uses Change Password above — do not display any password value from the API.
 - **Update (Profile Save):** `PATCH /api/v1/users/{user_id}` with CSRF. Self-service body: `{ "name": string, "phone": string | null, "profile"?: string }` — join first/last into `name`; empty mobile → `null`; optional `profile` is a data-URL image payload for avatar upload. Response is `UserResponse` with updated `profile_url`. Do not send `role` / `status` from My Profile. Password changes use Change Password, not this patch (unless a later admin flow needs `password`).
-- **Source of truth in code:** `src/features/users/types/user-profile.types.ts` (`userProfileDtoSchema`, `UserProfile`, `userProfileUpdateRequestSchema`, `normalizeUserProfile`, `splitPersonName`, `joinPersonName`). API: `src/features/users/api/update-user.ts`.
+- **Permission overrides (admin):** `GET /api/v1/users/{user_id}/permissions` → `{ grants, revokes, effective, role }`. `PUT` same path (CSRF) **replaces** `{ grants, revokes }` — use to **revoke** keys the role would grant (`user_permissions.revoke`). UI: Edit user → **Access overrides** (`UserPermissionOverrides`). Requires `users.manage`.
+- **Source of truth in code:** `src/features/users/types/user-profile.types.ts` (`userProfileDtoSchema`, `UserProfile`, `userProfileUpdateRequestSchema`, `normalizeUserProfile`, `splitPersonName`, `joinPersonName`). API: `src/features/users/api/update-user.ts`. Overrides: `user-permissions.types.ts`, `api/user-permissions.ts`.

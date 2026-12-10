@@ -9,7 +9,7 @@ function BrandIdentityDemo() {
     <div className="flex flex-col gap-10">
       <Section
         title="Brand Identity"
-        description="Approved Arkah Lighting assets and text wordmark. Runtime shell uses the text wordmark for V8 parity (D4)."
+        description="Approved Arkah Lighting assets. Runtime shell uses AppBrandLockup (icon.svg mark + text wordmark)."
       >
         <Guideline>
           Paths: <code>/branding/*</code>, background{" "}
@@ -29,7 +29,10 @@ function BrandIdentityDemo() {
 
       <Section title="Logo asset">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[{ src: "/branding/arkah-logo.png", label: "arkah-logo.png" }].map(
+          {[
+            { src: "/brand/icon.svg", label: "icon.svg (shell mark + PWA)" },
+            { src: "/branding/arkah-logo.png", label: "arkah-logo.png" },
+          ].map(
             (asset) => (
               <figure
                 key={asset.src}

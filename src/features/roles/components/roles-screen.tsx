@@ -15,7 +15,16 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { filterRolesBySearch } from "@/features/roles/model/filter-roles-by-search";
+import type { RolesListViewFilter } from "@/features/roles/model/roles-list-url";
 import type { RoleApiItem } from "@/features/roles/types/role-api.types";
+import { formatUserStatus } from "@/features/users/model/format-user-status";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   EMPTY_TABLE_CELL_CLASS,
   ERP_DATA_TABLE_CLASS,
@@ -24,7 +33,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const ROLE_TABLE_COLUMNS = 3;
+const ROLE_TABLE_COLUMNS = 4;
 /** Matches users list page size; roles API returns all items — paginate client-side. */
 const ROLES_PAGE_SIZE = 50;
 
@@ -37,6 +46,8 @@ export type RolesScreenProps = {
   errorMessage?: string;
   onRetry?: () => void;
   onEditRole?: (role: RoleApiItem) => void;
+  statusView?: RolesListViewFilter;
+  onStatusViewChange?: (view: RolesListViewFilter) => void;
 };
 
 /**
@@ -50,6 +61,8 @@ export function RolesScreen({
   errorMessage,
   onRetry,
   onEditRole,
+  statusView = "active",
+  onStatusViewChange,
 }: RolesScreenProps) {
   const [searchQuery, setSearchQuery] = React.useState("");
   const [offset, setOffset] = React.useState(0);
@@ -61,7 +74,7 @@ export function RolesScreen({
 
   React.useEffect(() => {
     setOffset(0);
-  }, [searchQuery, roles]);
+  }, [searchQuery, roles, statusView]);
 
   React.useEffect(() => {
     if (offset > 0 && offset >= visibleRoles.length) {
@@ -90,6 +103,26 @@ export function RolesScreen({
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
           />
+          {onStatusViewChange ? (
+            <Select
+              value={statusView}
+              onValueChange={(value) =>
+                onStatusViewChange(value as RolesListViewFilter)
+              }
+            >
+              <SelectTrigger
+                className="w-full sm:w-36"
+                aria-label="Filter roles by status"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="active">Active only</SelectItem>
+                <SelectItem value="disabled">Disabled only</SelectItem>
+                <SelectItem value="all">All roles</SelectItem>
+              </SelectContent>
+            </Select>
+          ) : null}
           <p className="text-muted-foreground ml-auto text-sm">
             {searchActive
               ? `${visibleRoles.length} matching role${visibleRoles.length === 1 ? "" : "s"}`
@@ -119,6 +152,7 @@ export function RolesScreen({
             <TableHeader>
               <TableRow>
                 <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead>Permissions</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
@@ -148,6 +182,7 @@ export function RolesScreen({
                 paginatedRoles.map((role) => (
                   <TableRow key={role.id}>
                     <TableCell>{role.name}</TableCell>
+                    <TableCell>{formatUserStatus(role.status)}</TableCell>
                     <TableCell>{role.permissions.length}</TableCell>
                     <TableCell className="text-right">
                       {onEditRole ? (

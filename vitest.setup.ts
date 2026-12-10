@@ -15,3 +15,18 @@ vi.stubGlobal("ResizeObserver", ResizeObserverStub);
 
 // cmdk calls scrollIntoView when highlighting items.
 Element.prototype.scrollIntoView = vi.fn();
+
+// ThemeBackground / layout hooks use matchMedia in jsdom.
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: (query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  }),
+});

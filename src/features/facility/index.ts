@@ -1,0 +1,1 @@
+export { FacilitiesPageClient } from "@/features/facility/components/facilities-page-client";

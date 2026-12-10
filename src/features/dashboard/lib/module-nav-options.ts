@@ -61,7 +61,7 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
       id: "stock-facilities",
       label: "Facilities",
       href: STOCK_FACILITIES_ROUTE,
-      permission: MASTER_LIST_PERMISSION,
+      permission: "facilities.manage",
     },
   ],
 };

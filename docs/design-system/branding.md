@@ -4,14 +4,15 @@
 
 | Asset           | Path                                           | Usage                                                             |
 | --------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
-| Logo            | `/branding/arkah-logo.png`                     | Brand foundations / future chrome                                 |
+| Logomark (SVG)  | `/brand/icon.svg`                              | App header lockup (`ArkahBrandMark`), PWA icons                     |
+| Logo (PNG)      | `/branding/arkah-logo.png`                     | Brand foundations / marketing previews                            |
 | Spotlight       | `/backgrounds/light-bg-spotlight.png`          | Light theme page background                                       |
 | LightRays       | `src/components/branding/light-rays.jsx`       | Dark ambient WebGL treatment                                      |
 | ThemeBackground | `src/components/branding/theme-background.tsx` | Dark: LightRays via `--brand-ray-color`; light spotlight deferred |
 
 ## Wordmark
 
-Runtime shell uses **text** “Arkah Lighting” at `text-2xl font-bold` (V8 parity). Logo image is available in Foundations; not forced into the shell.
+Runtime shell uses **`AppBrandLockup`**: SVG mark (`/brand/icon.svg`) + text “Arkah Lighting” at `text-2xl font-bold` (V8 parity). Full PNG logo remains in Foundations for reference.
 
 ## Not migrated
 

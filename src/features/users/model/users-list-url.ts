@@ -1,10 +1,20 @@
 export type UsersListStatusFilter = "active" | "disabled";
 
+/** URL toolbar: default is active-only (no `status` query param). */
+export type UsersListViewFilter = UsersListStatusFilter | "all";
+
 export type UsersListUrlState = {
   page: number;
-  status?: UsersListStatusFilter;
+  statusView: UsersListViewFilter;
   role?: string;
 };
+
+export function usersListApiStatus(
+  view: UsersListViewFilter
+): UsersListStatusFilter | undefined {
+  if (view === "all") return undefined;
+  return view;
+}
 
 const MAX_PAGE = 10_000;
 
@@ -15,11 +25,9 @@ function parsePage(value: string | null): number {
   return Math.min(parsed, MAX_PAGE);
 }
 
-function parseStatus(
-  value: string | null
-): UsersListStatusFilter | undefined {
-  if (value === "active" || value === "disabled") return value;
-  return undefined;
+function parseStatusView(value: string | null): UsersListViewFilter {
+  if (value === "disabled" || value === "all") return value;
+  return "active";
 }
 
 export function parseUsersListUrl(
@@ -28,7 +36,7 @@ export function parseUsersListUrl(
   const role = params.get("role")?.trim();
   return {
     page: parsePage(params.get("page")),
-    status: parseStatus(params.get("status")),
+    statusView: parseStatusView(params.get("status")),
     role: role || undefined,
   };
 }
@@ -40,7 +48,9 @@ export function usersListOffset(page: number, pageSize: number): number {
 export function serializeUsersListUrl(state: UsersListUrlState): URLSearchParams {
   const params = new URLSearchParams();
   if (state.page > 1) params.set("page", String(state.page));
-  if (state.status) params.set("status", state.status);
+  if (state.statusView !== "active") {
+    params.set("status", state.statusView);
+  }
   if (state.role) params.set("role", state.role);
   return params;
 }

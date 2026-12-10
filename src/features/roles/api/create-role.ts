@@ -19,6 +19,9 @@ export async function createRole(body: CreateRoleRequest): Promise<RoleApiItem> 
   if (payload.superior_roles.length > 0) {
     wireBody.superior_roles = payload.superior_roles;
   }
+  if (payload.status !== undefined) {
+    wireBody.status = payload.status;
+  }
 
   const api = createAppApiClient();
   const { data } = await api.request<unknown>({

@@ -13,7 +13,9 @@ export type CanSeeProps = {
 
 /**
  * Renders children only when `useAuth().hasPermission(permission)` is true.
- * Use for sidebar items, menus, and actions (not as security).
+ * Use for shell visibility: configuration flyout items (`users.manage`, `roles.manage`),
+ * module nav links (`facilities.manage`, …), and header actions — not for route guards
+ * (use `useRequirePermission` on the page client). Not security; backend enforces keys.
  */
 export function CanSee({ permission, children }: CanSeeProps) {
   const { hasPermission, isBootstrapping } = useAuth();

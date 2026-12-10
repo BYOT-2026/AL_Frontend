@@ -1,10 +1,8 @@
-import { MasterListPlaceholderScreen } from "@/features/masters";
+import { FacilitiesPageClient } from "@/features/facility";
+
+/** Permission-gated client UI (`facilities.manage`). */
+export const instant = false;
 
 export default function StockFacilitiesPage() {
-  return (
-    <MasterListPlaceholderScreen
-      title="Facilities"
-      createButtonLabel="+ New Facility"
-    />
-  );
+  return <FacilitiesPageClient />;
 }

@@ -12,6 +12,7 @@ export const createRoleRequestSchema = z
     name: z.string().trim().min(1).max(100),
     permissions: z.array(z.string().min(1)).min(1),
     superior_roles: z.array(z.string().min(1)).default([]),
+    status: z.enum(["active", "disabled"]).optional(),
   })
   .strict();
 
@@ -22,6 +23,7 @@ export const updateRoleRequestSchema = z
     name: z.string().trim().min(1).max(100).optional(),
     permissions: z.array(z.string().min(1)).optional(),
     superior_roles: z.array(z.string().min(1)).optional(),
+    status: z.enum(["active", "disabled"]).optional(),
   })
   .strict();
 

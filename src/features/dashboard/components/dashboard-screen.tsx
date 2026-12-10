@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { ThemeBackground } from "@/components/branding/theme-background";
-import { AppHeader, AppWordmark } from "@/components/layouts/app-header";
+import { AppBrandLockup, AppHeader } from "@/components/layouts/app-header";
 import { AppShell } from "@/components/layouts/app-shell";
 import {
   AppSidebar,
@@ -124,10 +124,10 @@ export function DashboardScreen({
         header={
           <AppHeader
             brand={
-              <AppWordmark className="max-md:text-base leading-none max-md:tracking-normal">
+              <AppBrandLockup wordmarkClassName="max-md:text-base leading-none max-md:tracking-normal">
                 <span className="md:hidden">Arkah</span>
                 <span className="hidden md:inline">Arkah Lighting</span>
-              </AppWordmark>
+              </AppBrandLockup>
             }
             title={headerTitle}
             actions={headerActions}

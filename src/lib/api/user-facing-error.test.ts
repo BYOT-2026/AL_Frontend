@@ -14,6 +14,39 @@ describe("userFacingApiMessage", () => {
     expect(userFacingApiMessage(error)).toBe("Invalid username or password.");
   });
 
+  it("shows backend copy for split login failure codes", () => {
+    expect(
+      userFacingApiMessage(
+        createApiError({
+          category: "authentication",
+          status: 401,
+          code: "UNKNOWN_USER",
+          message: "Unknown user.",
+        })
+      )
+    ).toBe("Unknown user.");
+    expect(
+      userFacingApiMessage(
+        createApiError({
+          category: "authentication",
+          status: 401,
+          code: "PASSWORD_INCORRECT",
+          message: "Password was incorrect.",
+        })
+      )
+    ).toBe("Incorrect Password.");
+  });
+
+  it("shows disabled account copy for USER_DISABLED", () => {
+    const error = createApiError({
+      category: "authentication",
+      status: 401,
+      code: "USER_DISABLED",
+      message: "This account has been disabled.",
+    });
+    expect(userFacingApiMessage(error)).toBe("This account has been disabled.");
+  });
+
   it("shows invalid credentials for vague sign-in failures", () => {
     const error = createApiError({
       category: "authentication",

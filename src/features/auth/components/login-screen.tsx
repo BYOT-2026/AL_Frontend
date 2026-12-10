@@ -8,7 +8,7 @@ import { z } from "zod";
 
 import { ThemeBackground } from "@/components/branding/theme-background";
 import {
-  AppWordmark,
+  AppBrandLockup,
   BRAND_RAIL_ALIGN_CLASS,
 } from "@/components/layouts/app-header";
 import { Button } from "@/components/ui/button";
@@ -81,7 +81,7 @@ export function LoginScreen({
           BRAND_RAIL_ALIGN_CLASS
         )}
       >
-        <AppWordmark className="leading-none" />
+        <AppBrandLockup wordmarkClassName="leading-none" />
         <Separator
           orientation="vertical"
           className="bg-foreground/40 hidden h-8 self-center sm:block"
