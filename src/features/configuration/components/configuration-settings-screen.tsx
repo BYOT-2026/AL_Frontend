@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { Shield } from "lucide-react";
 import { toast } from "sonner";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
@@ -20,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { createSetting } from "@/features/settings/api/create-setting";
+import { ensureDefaultAdjustmentTags } from "@/features/settings/api/ensure-default-adjustment-tags";
 import { updateSettingById } from "@/features/settings/api/update-setting";
 import { useSettingsList } from "@/features/settings/hooks/use-settings-list";
 import type { Setting } from "@/features/settings/model/setting.types";
@@ -32,6 +34,10 @@ import {
   type DropdownSettingType,
 } from "@/lib/settings/dropdown-setting-types";
 import { formatBrandForDisplay } from "@/lib/masters/brand/brand-name";
+import {
+  formatAdjustmentTagForDisplay,
+  isProtectedAdjustmentTag,
+} from "@/lib/settings/adjustment-tag-setting";
 import { formatGstRateForDisplay } from "@/lib/masters/format-gst-rate";
 import { settingValueInputSchema } from "@/lib/settings/setting-value";
 import { cn } from "@/lib/utils";
@@ -55,16 +61,33 @@ export function ConfigurationSettingsScreen() {
     loadAllPages: true,
   });
 
-  React.useEffect(() => {
-    setNewValue("");
-    setValueError(null);
-  }, [selectedType]);
-
   const invalidate = React.useCallback(async () => {
     await queryClient.invalidateQueries({
       queryKey: createQueryKey("settings"),
     });
   }, [queryClient]);
+
+  React.useEffect(() => {
+    setNewValue("");
+    setValueError(null);
+  }, [selectedType]);
+
+  React.useEffect(() => {
+    if (selectedType !== DROPDOWN_SETTING_TYPE.adjustmentTag) return;
+    if (!listQuery.isSuccess || listQuery.data.total > 0) return;
+    void ensureDefaultAdjustmentTags()
+      .then((seeded) => {
+        if (seeded) return invalidate();
+      })
+      .catch(() => {
+        /* seed is best-effort; empty state remains editable */
+      });
+  }, [
+    invalidate,
+    listQuery.data?.total,
+    listQuery.isSuccess,
+    selectedType,
+  ]);
 
   const onAddValue = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -378,6 +401,9 @@ function formatSettingValueForDisplay(
   if (settingType === DROPDOWN_SETTING_TYPE.brand) {
     return formatBrandForDisplay(value);
   }
+  if (settingType === DROPDOWN_SETTING_TYPE.adjustmentTag) {
+    return formatAdjustmentTagForDisplay(value);
+  }
   return value;
 }
 
@@ -468,6 +494,9 @@ function ValuesPillBucket({
               settingType,
               setting.value
             );
+            const isProtectedTag =
+              settingType === DROPDOWN_SETTING_TYPE.adjustmentTag &&
+              isProtectedAdjustmentTag(setting.value);
 
             return (
               <li key={setting.id}>
@@ -479,29 +508,39 @@ function ValuesPillBucket({
                   )}
                 >
                   <span className="max-w-[10rem] truncate">{displayValue}</span>
-                  <span className="flex shrink-0 items-center gap-0.5">
-                    <button
-                      type="button"
-                      disabled={isUpdating}
-                      aria-label={`Edit ${displayValue}`}
-                      className="text-muted-foreground hover:text-foreground rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium uppercase transition-colors disabled:opacity-50"
-                      onClick={() => onEdit(setting)}
+                  {isProtectedTag ? (
+                    <span
+                      className="text-muted-foreground inline-flex shrink-0 items-center px-1"
+                      title="System tag — cannot be edited or disabled"
+                      aria-label={`${displayValue} is a protected system tag`}
                     >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      disabled={isUpdating}
-                      aria-label={`${toggleLabel} ${displayValue}`}
-                      className={cn(
-                        "text-muted-foreground hover:text-foreground rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium uppercase transition-colors disabled:opacity-50",
-                        isActive ? "bg-background/60" : "bg-muted"
-                      )}
-                      onClick={() => void onToggle(setting)}
-                    >
-                      {isUpdating ? "…" : toggleLabel}
-                    </button>
-                  </span>
+                      <Shield className="size-3.5" aria-hidden />
+                    </span>
+                  ) : (
+                    <span className="flex shrink-0 items-center gap-0.5">
+                      <button
+                        type="button"
+                        disabled={isUpdating}
+                        aria-label={`Edit ${displayValue}`}
+                        className="text-muted-foreground hover:text-foreground rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium uppercase transition-colors disabled:opacity-50"
+                        onClick={() => onEdit(setting)}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isUpdating}
+                        aria-label={`${toggleLabel} ${displayValue}`}
+                        className={cn(
+                          "text-muted-foreground hover:text-foreground rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium uppercase transition-colors disabled:opacity-50",
+                          isActive ? "bg-background/60" : "bg-muted"
+                        )}
+                        onClick={() => void onToggle(setting)}
+                      >
+                        {isUpdating ? "…" : toggleLabel}
+                      </button>
+                    </span>
+                  )}
                 </Badge>
               </li>
             );

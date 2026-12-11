@@ -183,6 +183,7 @@ Permission keys (`quotation.create`, `grn.manage`, `stock.adjust`, `login.view`,
 - Use shadcn primitives from `components/ui`. Compose them in `components/shared` and in feature components. Do not fork a primitive for one screen. Change it once for everyone.
 - Colors, radius, spacing and type come from the CSS variable tokens (`bg-background`, `text-muted-foreground`, `border`, `ring`). **No hex values and no arbitrary pixel values in feature code.** If a token is missing, add it to the token file and tell the designer.
 - Tables follow the system: a toolbar with the primary action, long names cut off with an ellipsis and a tooltip, pagination at the bottom. Tabs and segmented controls are 30px.
+- **Remarks / reason columns** in read-only tables: use `<RemarksTableCell remarks={…} />` from `components/shared/remarks-table-cell` (ellipsis + tooltip when truncated). Do not hand-roll truncate/`title` for remarks.
 - Build for desktop first (1440 wide), and make the layout hold at tablet and mobile widths (390). Tables scroll horizontally inside their container, not the page.
 - Every list has a loading skeleton, an empty state, and an error state. Every form has a pending state and prevents double submit.
 - Status is never color alone. Use text or an icon next to the color.

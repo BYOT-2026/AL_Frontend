@@ -776,6 +776,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Transfers */
+        get: operations["list_transfers_api_v1_transfers_get"];
+        put?: never;
+        /** Create Transfer */
+        post: operations["create_transfer_api_v1_transfers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wastage": {
         parameters: {
             query?: never;
@@ -1134,6 +1152,98 @@ export interface components {
             lines?: components["schemas"]["GrnLineRequest"][];
             /** Idempotency Key */
             idempotency_key?: string | null;
+            /**
+             * Submit
+             * @default false
+             */
+            submit: boolean;
+        };
+        /** GrnDetailListResponse */
+        GrnDetailListResponse: {
+            /** Items */
+            items: components["schemas"]["GrnDetailResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** GrnDetailResponse */
+        GrnDetailResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Company Id
+             * Format: uuid
+             */
+            company_id: string;
+            /** Grn Number */
+            grn_number: string;
+            /** Supplier Id */
+            supplier_id: string | null;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Invoice Date */
+            invoice_date: string | null;
+            /** Status */
+            status: string;
+            /** Revision No */
+            revision_no: number;
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["GrnLineDetailResponse"][];
+            /** Revisions */
+            revisions: components["schemas"]["GrnRevisionDetailResponse"][];
+            /** Supplier Name */
+            supplier_name: string | null;
+            /** Created By Name */
+            created_by_name: string | null;
+        };
+        /** GrnLineDetailResponse */
+        GrnLineDetailResponse: {
+            /** Line No */
+            line_no: number;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Qty */
+            qty: string;
+            /**
+             * Facility Id
+             * Format: uuid
+             */
+            facility_id: string;
+            /** Revision No */
+            revision_no: number;
+            /** Item Name */
+            item_name: string | null;
+            /** Sku Code */
+            sku_code: string | null;
+            /** Brand */
+            brand: string | null;
+            /** Uom */
+            uom: string | null;
+            /** Facility Name */
+            facility_name: string | null;
         };
         /** GrnLineRequest */
         GrnLineRequest: {
@@ -1168,17 +1278,6 @@ export interface components {
             facility_id: string;
             /** Revision No */
             revision_no: number;
-        };
-        /** GrnListResponse */
-        GrnListResponse: {
-            /** Items */
-            items: components["schemas"]["GrnResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
         };
         /** GrnResponse */
         GrnResponse: {
@@ -1222,6 +1321,27 @@ export interface components {
             lines: components["schemas"]["GrnLineResponse"][];
             /** Revisions */
             revisions: components["schemas"]["GrnRevisionResponse"][];
+        };
+        /** GrnRevisionDetailResponse */
+        GrnRevisionDetailResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Revision No */
+            revision_no: number;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Created By */
+            created_by: string | null;
+            /** Created By Name */
+            created_by_name: string | null;
         };
         /** GrnRevisionResponse */
         GrnRevisionResponse: {
@@ -1574,6 +1694,8 @@ export interface components {
             gst_type?: ("regular" | "unregistered") | null;
             /** Pan */
             pan?: string | null;
+            /** Status */
+            status?: ("active" | "converted") | null;
         };
         /** LoginLogListResponse */
         LoginLogListResponse: {
@@ -1697,6 +1819,8 @@ export interface components {
             key: string;
             /** Description */
             description: string;
+            /** Is Visible */
+            is_visible: boolean;
         };
         /** ResetPasswordRequest */
         ResetPasswordRequest: {
@@ -1873,12 +1997,69 @@ export interface components {
             /** Reason */
             reason: string;
             /** Destination */
-            destination?: ("wastage" | "rtv") | null;
+            destination?: string | null;
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** StockAdjustmentDetailResponse */
+        StockAdjustmentDetailResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Company Id
+             * Format: uuid
+             */
+            company_id: string;
+            /** Adjustment Number */
+            adjustment_number: string;
+            /**
+             * Facility Id
+             * Format: uuid
+             */
+            facility_id: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Qty Delta */
+            qty_delta: string;
+            /** Reason */
+            reason: string;
+            /** Destination */
+            destination: string | null;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Item Name */
+            item_name: string | null;
+            /** Sku Code */
+            sku_code: string | null;
+            /** Brand */
+            brand: string | null;
+            /** Uom */
+            uom: string | null;
+            /** Facility Name */
+            facility_name: string | null;
+            /** Created By Name */
+            created_by_name: string | null;
         };
         /** StockAdjustmentListResponse */
         StockAdjustmentListResponse: {
             /** Items */
-            items: components["schemas"]["StockAdjustmentResponse"][];
+            items: components["schemas"]["StockAdjustmentDetailResponse"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -1898,6 +2079,8 @@ export interface components {
              * Format: uuid
              */
             company_id: string;
+            /** Adjustment Number */
+            adjustment_number: string;
             /**
              * Facility Id
              * Format: uuid
@@ -1914,6 +2097,8 @@ export interface components {
             reason: string;
             /** Destination */
             destination: string | null;
+            /** Idempotency Key */
+            idempotency_key: string;
             /**
              * Created At
              * Format: date-time
@@ -2203,6 +2388,147 @@ export interface components {
             type_of_supply?: ("goods" | "services") | null;
             /** Is Stock Item */
             is_stock_item?: boolean | null;
+        };
+        /** TransferCreateRequest */
+        TransferCreateRequest: {
+            /**
+             * Source Facility Id
+             * Format: uuid
+             */
+            source_facility_id: string;
+            /**
+             * Destination Facility Id
+             * Format: uuid
+             */
+            destination_facility_id: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Qty */
+            qty: number | string;
+            /** Reason */
+            reason: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+        };
+        /** TransferDetailResponse */
+        TransferDetailResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Company Id
+             * Format: uuid
+             */
+            company_id: string;
+            /** Transfer Number */
+            transfer_number: string;
+            /**
+             * Source Facility Id
+             * Format: uuid
+             */
+            source_facility_id: string;
+            /**
+             * Destination Facility Id
+             * Format: uuid
+             */
+            destination_facility_id: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Qty */
+            qty: string;
+            /** Reason */
+            reason: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
+            /** Item Name */
+            item_name: string | null;
+            /** Sku Code */
+            sku_code: string | null;
+            /** Brand */
+            brand: string | null;
+            /** Uom */
+            uom: string | null;
+            /** Source Facility Name */
+            source_facility_name: string | null;
+            /** Destination Facility Name */
+            destination_facility_name: string | null;
+            /** Created By Name */
+            created_by_name: string | null;
+        };
+        /** TransferListResponse */
+        TransferListResponse: {
+            /** Items */
+            items: components["schemas"]["TransferDetailResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
+        /** TransferResponse */
+        TransferResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Company Id
+             * Format: uuid
+             */
+            company_id: string;
+            /** Transfer Number */
+            transfer_number: string;
+            /**
+             * Source Facility Id
+             * Format: uuid
+             */
+            source_facility_id: string;
+            /**
+             * Destination Facility Id
+             * Format: uuid
+             */
+            destination_facility_id: string;
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /** Qty */
+            qty: string;
+            /** Reason */
+            reason: string;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Created By
+             * Format: uuid
+             */
+            created_by: string;
         };
         /** UserListResponse */
         UserListResponse: {
@@ -2961,7 +3287,9 @@ export interface operations {
     };
     list_permissions_api_v1_permissions_get: {
         parameters: {
-            query?: never;
+            query?: {
+                is_visible?: boolean | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2975,6 +3303,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PermissionListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3862,7 +4199,6 @@ export interface operations {
                 search?: string | null;
                 q?: string | null;
                 include_temp?: boolean;
-                item_type?: ("customer" | "lead") | null;
                 class?: ("customer" | "lead") | null;
                 limit?: number;
             };
@@ -4111,7 +4447,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GrnListResponse"];
+                    "application/json": components["schemas"]["GrnDetailListResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4175,7 +4511,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GrnResponse"];
+                    "application/json": components["schemas"]["GrnDetailResponse"];
                 };
             };
             /** @description Validation Error */
@@ -4328,6 +4664,7 @@ export interface operations {
     list_inventory_api_v1_inventory_get: {
         parameters: {
             query?: {
+                status?: ("active" | "disabled") | null;
                 q?: string | null;
                 brand?: string | null;
                 category?: string | null;
@@ -4397,6 +4734,7 @@ export interface operations {
     list_adjustments_api_v1_stock_adjustments_get: {
         parameters: {
             query?: {
+                q?: string | null;
                 limit?: number;
                 offset?: number;
             };
@@ -4446,6 +4784,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StockAdjustmentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_transfers_api_v1_transfers_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_transfer_api_v1_transfers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferResponse"];
                 };
             };
             /** @description Validation Error */

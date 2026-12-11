@@ -13,6 +13,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  formatCatalogGoodsTypeForList,
+  formatCatalogMaintainStockForList,
+} from "@/lib/masters/catalog-sku-list-display";
 import { formatItemStatus } from "@/features/item/model/format-item-status";
 import { formatBrandForDisplay } from "@/lib/masters/brand/brand-name";
 import type { ItemsListViewFilter } from "@/features/item/model/items-list-url";
@@ -25,7 +29,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const ITEM_TABLE_COLUMNS = 7;
+const ITEM_TABLE_COLUMNS = 8;
 
 export type ItemsScreenProps = {
   className?: string;
@@ -115,9 +119,10 @@ export function ItemsScreen({
                   <TableHead>SKU name</TableHead>
                   <TableHead>Units</TableHead>
                   <TableHead>Brand</TableHead>
-                  <TableHead>DLP</TableHead>
-                  <TableHead>Stock</TableHead>
+                  <TableHead>Maintain stock</TableHead>
+                  <TableHead>Goods Type</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="tabular-nums">DLP</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -146,15 +151,12 @@ export function ItemsScreen({
                           ? formatBrandForDisplay(item.brand)
                           : "—"}
                       </TableCell>
-                      <TableCell className="tabular-nums">{item.dlp ?? "—"}</TableCell>
+                      <TableCell>{formatCatalogMaintainStockForList(item)}</TableCell>
                       <TableCell>
-                        {item.isStockItem == null
-                          ? "—"
-                          : item.isStockItem
-                            ? "Yes"
-                            : "No"}
+                        {formatCatalogGoodsTypeForList(item.itemType)}
                       </TableCell>
                       <TableCell>{formatItemStatus(item.status)}</TableCell>
+                      <TableCell className="tabular-nums">{item.dlp ?? "—"}</TableCell>
                       <TableCell className="text-right">
                         <Button
                           type="button"

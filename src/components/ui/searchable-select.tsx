@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronsUpDown } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -135,6 +135,7 @@ export function SearchableSelect({
                           <CommandItem
                             key={option.value}
                             value={`${group.label} ${option.label}`}
+                            selected={value === option.value}
                             onSelect={() => {
                               if (allowDeselect && value === option.value) {
                                 onValueChange("");
@@ -144,15 +145,6 @@ export function SearchableSelect({
                               setOpen(false);
                             }}
                           >
-                            <Check
-                              className={cn(
-                                "mr-2 h-3.5 w-3.5",
-                                value === option.value
-                                  ? "opacity-100"
-                                  : "opacity-0"
-                              )}
-                              aria-hidden="true"
-                            />
                             {option.label}
                           </CommandItem>
                         ))}
@@ -164,6 +156,7 @@ export function SearchableSelect({
                       <CommandItem
                         key={option.value}
                         value={option.label}
+                        selected={value === option.value}
                         onSelect={() => {
                           if (allowDeselect && value === option.value) {
                             onValueChange("");
@@ -173,13 +166,6 @@ export function SearchableSelect({
                           setOpen(false);
                         }}
                       >
-                        <Check
-                          className={cn(
-                            "mr-2 h-3.5 w-3.5",
-                            value === option.value ? "opacity-100" : "opacity-0"
-                          )}
-                          aria-hidden="true"
-                        />
                         {option.label}
                       </CommandItem>
                     ))}
@@ -191,6 +177,7 @@ export function SearchableSelect({
                   <CommandGroup>
                     <CommandItem
                       value="__clear_selection__"
+                      selectionIndicator={false}
                       onSelect={() => {
                         onValueChange("");
                         setOpen(false);
@@ -208,6 +195,7 @@ export function SearchableSelect({
                   <CommandGroup>
                     <CommandItem
                       value="__footer_action__"
+                      selectionIndicator={false}
                       onSelect={() => {
                         setOpen(false);
                         footerAction.onSelect();

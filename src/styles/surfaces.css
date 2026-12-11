@@ -92,6 +92,23 @@
   -webkit-backdrop-filter: blur(12px);
 }
 
+/* Price list — floating right panel (inset from viewport, frost card). */
+:root:not(.dark) [data-slot="dialog-content"].price-list-floating-panel,
+.dark [data-slot="dialog-content"].price-list-floating-panel {
+  border: var(--border-width-default) solid
+    color-mix(in oklab, var(--border) 60%, transparent);
+  background: color-mix(in oklab, var(--background) 35%, transparent);
+  backdrop-filter: blur(var(--blur-frost)) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(var(--blur-frost)) saturate(200%)
+    brightness(1.05);
+  box-shadow: var(--shadow-frost-card);
+}
+
+.dark [data-slot="dialog-content"].price-list-floating-panel {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
 /* Tab text overrides — V8 globals.css */
 :root:not(.dark) [data-slot="tabs-trigger"] {
   color: var(--muted-foreground) !important;

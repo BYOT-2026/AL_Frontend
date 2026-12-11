@@ -14,7 +14,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { useAuth } from "@/features/auth/providers/auth-provider";
 import { ModuleNavMenu } from "@/features/dashboard/components/module-nav-menu";
+import { filterModuleNavOptionsForUser } from "@/features/dashboard/lib/filter-module-nav-options";
 import {
   isMasterModuleNavId,
   moduleNavOptionsFor,
@@ -51,6 +53,7 @@ export function MainModuleNavigation({
   trailing,
   className,
 }: MainModuleNavigationProps) {
+  const { hasPermission } = useAuth();
   const [openModuleId, setOpenModuleId] = React.useState<string | null>(null);
 
   const menuSide = layout === "bottom-tab" ? "top" : "right";
@@ -113,7 +116,10 @@ export function MainModuleNavigation({
         moduleId={item.id}
         label={item.label}
         icon={item.icon}
-        options={moduleNavOptionsFor(item.id)}
+        options={filterModuleNavOptionsForUser(
+          moduleNavOptionsFor(item.id),
+          hasPermission
+        )}
         layout={layout}
         active={isActive || openModuleId === item.id}
         onOpenChange={(open) => {

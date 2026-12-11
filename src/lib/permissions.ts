@@ -19,6 +19,7 @@ export const PERMISSION_KEYS = [
   "sales_order.create",
   "sales_order.edit",
   "stock.adjust",
+  "stock.transfer",
   "stock.view",
   "facilities.manage",
   "suppliers.manage",

@@ -1,3 +1,4 @@
+import * as React from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
@@ -53,6 +54,30 @@ describe("Dialog", () => {
 });
 
 describe("Sheet", () => {
+  it("opens when controlled with open prop (no trigger)", async () => {
+    const user = userEvent.setup();
+    function Controlled() {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <Button onClick={() => setOpen(true)}>Open price list</Button>
+          <Sheet open={open} onOpenChange={setOpen}>
+            <SheetContent>
+              <SheetHeader>
+                <SheetTitle>Price List</SheetTitle>
+              </SheetHeader>
+            </SheetContent>
+          </Sheet>
+        </>
+      );
+    }
+    render(<Controlled />);
+    await user.click(screen.getByRole("button", { name: "Open price list" }));
+    expect(
+      await screen.findByRole("heading", { name: "Price List" })
+    ).toBeInTheDocument();
+  });
+
   it("opens and closes with Escape", async () => {
     const user = userEvent.setup();
     render(

@@ -6,6 +6,7 @@ export function itemToPriceListRow(item: Item): PriceListRow {
     id: item.id,
     itemName: item.skuName,
     partNumber: item.skuCode?.trim() ? item.skuCode : "—",
+    brand: item.brand?.trim() ? item.brand.trim() : null,
     uom: item.uom?.trim() ? item.uom : "—",
     dlpLabel: item.dlp?.trim() ? item.dlp : "—",
   };

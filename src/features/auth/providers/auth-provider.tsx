@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { fetchCurrentUser } from "@/features/auth/api/me";
 import { refreshSession } from "@/features/auth/api/refresh";
 import { isAuthPublicRoute } from "@/features/auth/lib/auth-routes";
+import { readInitialAuthUser } from "@/features/auth/lib/read-initial-auth-user";
 import type { AuthUser } from "@/features/auth/types/auth-user.types";
 import { registerAuthFailureHandler } from "@/lib/auth/auth-failure";
 import { syncCsrfFromDocumentCookie } from "@/lib/auth/csrf";
@@ -22,7 +23,6 @@ import {
   hasPermissionKey,
   type PermissionKey,
 } from "@/lib/permissions";
-
 type AuthContextValue = {
   user: AuthUser | null;
   isBootstrapping: boolean;
@@ -36,8 +36,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
-  /** Always null on first render — sessionStorage is read in bootstrap (SSR-safe). */
-  const [user, setUser] = React.useState<AuthUser | null>(null);
+  const [user, setUser] = React.useState<AuthUser | null>(readInitialAuthUser);
   const [isBootstrapping, setIsBootstrapping] = React.useState(true);
 
   const applyUser = React.useCallback((next: AuthUser | null) => {
@@ -73,10 +72,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   React.useLayoutEffect(() => {
     syncCsrfFromDocumentCookie();
-    const cached = getAuthUser();
-    if (!cached) return;
-    applyUser(cached);
-  }, [applyUser]);
+  }, []);
 
   const previousPathRef = React.useRef(pathname);
 
@@ -131,15 +127,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void syncMeFromServer();
   }, [pathname, isBootstrapping, syncMeFromServer]);
 
+  const loginRedirectInFlightRef = React.useRef(false);
+
   React.useEffect(() => {
     registerAuthFailureHandler(async () => {
       if (isAuthPublicRoute(pathname)) return;
       const refreshed = await refreshSession();
       if (refreshed) {
         applyUser(refreshed);
+        loginRedirectInFlightRef.current = false;
         return;
       }
       await signOut(queryClient);
+      if (loginRedirectInFlightRef.current) return;
+      loginRedirectInFlightRef.current = true;
       router.replace("/login");
     });
     return () => registerAuthFailureHandler(null);

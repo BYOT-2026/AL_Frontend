@@ -147,19 +147,38 @@ function CommandSeparator({
 function CommandItem({
   className,
   children,
+  selected,
+  selectionIndicator = true,
   ...props
-}: React.ComponentProps<typeof CommandPrimitive.Item>) {
+}: React.ComponentProps<typeof CommandPrimitive.Item> & {
+  /** When set, drives the trailing check (e.g. SearchableSelect value). */
+  selected?: boolean;
+  /** Set false for action rows (footer, clear) that are not selectable values. */
+  selectionIndicator?: boolean;
+}) {
   return (
     <CommandPrimitive.Item
       data-slot="command-item"
+      data-checked={selected ? "true" : undefined}
       className={cn(
-        "group/command-item data-selected:bg-muted data-selected:text-foreground data-selected:*:[svg]:text-foreground relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "group/command-item data-selected:bg-muted data-selected:text-foreground data-selected:*:[svg]:text-foreground relative flex w-full cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none in-data-[slot=dialog-content]:rounded-lg! data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
     >
-      {children}
-      <CheckIcon className="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
+      <span className="min-w-0 flex-1 truncate text-left">{children}</span>
+      {selectionIndicator ? (
+        <CheckIcon
+          className={cn(
+            "ml-auto shrink-0 group-has-data-[slot=command-shortcut]/command-item:hidden",
+            selected === true
+              ? "opacity-100"
+              : selected === false
+                ? "opacity-0"
+                : "opacity-0 group-data-[checked=true]/command-item:opacity-100"
+          )}
+        />
+      ) : null}
     </CommandPrimitive.Item>
   );
 }

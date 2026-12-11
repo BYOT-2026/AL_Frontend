@@ -8,10 +8,16 @@ import {
 
 describe("dropdownSettingTypeLabel", () => {
   it("labels configured types", () => {
-    expect(DROPDOWN_SETTING_TYPES).toEqual(["brand", "gst_rate", "units"]);
+    expect(DROPDOWN_SETTING_TYPES).toEqual([
+      "brand",
+      "gst_rate",
+      "units",
+      "adjustment_tag",
+    ]);
     expect(dropdownSettingTypeLabel("brand")).toBe("Brand");
     expect(dropdownSettingTypeLabel("gst_rate")).toBe("GST rate");
     expect(dropdownSettingTypeLabel("units")).toBe("Units");
+    expect(dropdownSettingTypeLabel("adjustment_tag")).toBe("Adjustment tag");
   });
 
   it("narrows known type strings", () => {

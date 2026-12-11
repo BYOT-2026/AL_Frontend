@@ -7,7 +7,7 @@ const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.trim().replace(
 );
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  devIndicators: false,
   async rewrites() {
     if (process.env.NODE_ENV !== "development" || !apiBaseUrl) {
       return [];

@@ -1,0 +1,770 @@
+"use client";
+
+import * as React from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, Plus, X } from "lucide-react";
+import {
+  Controller,
+  useFieldArray,
+  useForm,
+  useWatch,
+} from "react-hook-form";
+
+import { Button } from "@/components/ui/button";
+import { DialogClose, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  ItemCombobox,
+  type ItemComboboxGroup,
+} from "@/components/erp/item-combobox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { listAllFacilities } from "@/features/facility/api/list-all-facilities";
+import { useItemsList } from "@/features/item/hooks/use-items-list";
+import { formatItemStatus } from "@/features/item/model/format-item-status";
+import type { StockTransferBatchResult } from "@/features/stock-transfer/api/create-stock-transfers-batch";
+import type { StockTransferCreateRequest } from "@/features/stock-transfer/model/stock-transfer.types";
+import {
+  buildInventoryOnHandLookup,
+  resolveOnHandQty,
+  type InventoryOnHandLookup,
+} from "@/features/stock-adjustment/lib/inventory-on-hand-lookup";
+import { stockAdjustmentItemComboboxGroups } from "@/features/stock-adjustment/lib/stock-adjustment-item-combobox";
+import {
+  clearStockTransferDraft,
+  readStockTransferDraft,
+  writeStockTransferDraft,
+} from "@/features/stock-transfer/lib/stock-transfer-draft-session";
+import {
+  activeStockTransferLines,
+  createEmptyStockTransferLine,
+  effectiveStockTransferSourceFacilityId,
+  STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE,
+  stockTransferBatchExceedsSourceOnHand,
+  stockTransferBatchFormDefaults,
+  stockTransferBatchFormSchema,
+  stockTransferLineExceedsSourceOnHand,
+  stockTransferLineToCreateRequest,
+  type StockTransferBatchFormValues,
+} from "@/features/stock-transfer/model/stock-transfer-batch.schema";
+import type { InventoryItem } from "@/features/inventory/model/inventory.types";
+import { focusFirstError } from "@/lib/forms/focus";
+import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
+import {
+  buildItemCatalogStatusLookup,
+  resolveItemCatalogStatus,
+  type ItemCatalogStatusLookup,
+} from "@/lib/inventory/item-catalog-status-lookup";
+import { sanitizePositiveInventoryQtyInput } from "@/lib/inventory/inventory-qty-math";
+import { createQueryKey } from "@/lib/query/query-keys";
+import {
+  DIALOG_FOCUS_SCROLL_CLASS,
+  ERP_DATA_TABLE_CLASS,
+  GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
+  GLASS_TABLE_SHELL_CLASS,
+} from "@/lib/status-styles";
+import { cn } from "@/lib/utils";
+
+export type CreateStockTransferFormProps = {
+  className?: string;
+  embeddedInDialog?: boolean;
+  catalogsEnabled?: boolean;
+  inventoryItems: InventoryItem[];
+  inventoryLoading?: boolean;
+  onCancel: () => void;
+  isSubmitting?: boolean;
+  onSubmitBatch: (input: {
+    values: StockTransferBatchFormValues;
+    entries: { index: number; request: StockTransferCreateRequest }[];
+  }) => Promise<StockTransferBatchResult[]>;
+  onBatchComplete?: (results: StockTransferBatchResult[]) => void;
+};
+
+const STOCK_WRITE_DRAFT_DEBOUNCE_MS = 400;
+
+const TABLE_CLASS = cn(ERP_DATA_TABLE_CLASS, "table-fixed min-w-[48rem]");
+
+const col = {
+  item: "w-[26%] min-w-44",
+  status: "w-[8%] min-w-[5.5rem] whitespace-nowrap",
+  from: "w-[13%] min-w-32",
+  to: "w-[14%] min-w-32",
+  onHand: "w-[9%] min-w-[5rem] text-right",
+  qty: "w-[9%] min-w-[4.75rem] text-right",
+  remarks: "w-auto min-w-36",
+  actions: "w-14",
+} as const;
+
+const headClass =
+  "h-auto min-h-10 whitespace-normal py-2 align-bottom text-xs leading-snug";
+const bodyCell = "align-middle py-2";
+const controlWrap = "flex min-h-8 w-full min-w-0 items-center";
+const numericWrap =
+  "flex min-h-8 w-full min-w-0 items-center justify-end tabular-nums";
+
+function RequiredMark() {
+  return <span className="text-destructive"> *</span>;
+}
+
+function FacilitySelectCell({
+  value,
+  onChange,
+  options,
+  placeholder,
+  disabled,
+  invalid,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  placeholder: string;
+  disabled?: boolean;
+  invalid?: boolean;
+}) {
+  const label = options.find((option) => option.value === value)?.label;
+  return (
+    <Select
+      value={value || null}
+      onValueChange={onChange}
+      disabled={disabled || options.length === 0}
+    >
+      <SelectTrigger
+        size="default"
+        className="h-8 w-full min-w-0"
+        aria-invalid={invalid}
+      >
+        <SelectValue placeholder={placeholder}>{label ?? null}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function TransferLineCells({
+  index,
+  control,
+  register,
+  errors,
+  itemComboboxGroups,
+  facilityOptions,
+  onHandLookup,
+  itemStatusLookup,
+  apiError,
+  defaultSourceFacilityId,
+  defaultDestinationFacilityId,
+}: {
+  index: number;
+  control: ReturnType<typeof useForm<StockTransferBatchFormValues>>["control"];
+  register: ReturnType<typeof useForm<StockTransferBatchFormValues>>["register"];
+  errors: ReturnType<
+    typeof useForm<StockTransferBatchFormValues>
+  >["formState"]["errors"];
+  itemComboboxGroups: ItemComboboxGroup[];
+  facilityOptions: { value: string; label: string }[];
+  onHandLookup: InventoryOnHandLookup;
+  itemStatusLookup: ItemCatalogStatusLookup;
+  apiError?: string;
+  defaultSourceFacilityId: string;
+  defaultDestinationFacilityId: string;
+}) {
+  const itemId = useWatch({ control, name: `lines.${index}.itemId` }) ?? "";
+  const itemStatusLabel = formatItemStatus(
+    resolveItemCatalogStatus(itemStatusLookup, itemId)
+  );
+  const sourceRaw =
+    useWatch({ control, name: `lines.${index}.sourceFacilityId` }) ?? "";
+  const sourceId =
+    sourceRaw.trim() !== "" ? sourceRaw : defaultSourceFacilityId;
+
+  const qty = useWatch({ control, name: `lines.${index}.qty` }) ?? "";
+
+  const onHand =
+    itemId.trim() !== "" && sourceId.trim() !== ""
+      ? (resolveOnHandQty(onHandLookup, itemId, sourceId) ?? "0")
+      : null;
+
+  const exceedsSourceOnHand =
+    onHand != null &&
+    stockTransferLineExceedsSourceOnHand(
+      {
+        itemId,
+        sourceFacilityId: sourceRaw,
+        destinationFacilityId: "",
+        qty,
+        remarks: "",
+        idempotencyKey: "",
+      },
+      onHand
+    );
+
+  const lineErrors = errors.lines?.[index];
+  const qtyField = register(`lines.${index}.qty`);
+  const qtyInvalid = Boolean(lineErrors?.qty) || exceedsSourceOnHand;
+
+  return (
+    <>
+      <TableCell className={cn(bodyCell, "whitespace-normal", col.item)}>
+        <div className={controlWrap}>
+          <Controller
+            control={control}
+            name={`lines.${index}.itemId`}
+            render={({ field }) => (
+              <ItemCombobox
+                value={field.value}
+                onValueChange={field.onChange}
+                groups={itemComboboxGroups}
+                placeholder="Search items…"
+                className="h-8 w-full min-w-0"
+              />
+            )}
+          />
+        </div>
+        {lineErrors?.itemId?.message ? (
+          <p className="text-destructive mt-1 text-xs">
+            {lineErrors.itemId.message}
+          </p>
+        ) : null}
+      </TableCell>
+      <TableCell
+        className={cn(bodyCell, "text-muted-foreground", col.status)}
+      >
+        <div className={controlWrap}>{itemStatusLabel}</div>
+      </TableCell>
+      <TableCell className={cn(bodyCell, col.from)}>
+        <div className={controlWrap}>
+          <Controller
+            control={control}
+            name={`lines.${index}.sourceFacilityId`}
+            render={({ field }) => (
+              <FacilitySelectCell
+                value={
+                  field.value.trim() !== "" ? field.value : defaultSourceFacilityId
+                }
+                onChange={field.onChange}
+                options={facilityOptions}
+                placeholder="From"
+                invalid={Boolean(lineErrors?.sourceFacilityId)}
+              />
+            )}
+          />
+        </div>
+        {lineErrors?.sourceFacilityId?.message ? (
+          <p className="text-destructive mt-1 text-xs">
+            {lineErrors.sourceFacilityId.message}
+          </p>
+        ) : null}
+      </TableCell>
+      <TableCell className={cn(bodyCell, col.to)}>
+        <div className={controlWrap}>
+          <Controller
+            control={control}
+            name={`lines.${index}.destinationFacilityId`}
+            render={({ field }) => (
+              <FacilitySelectCell
+                value={
+                  field.value.trim() !== ""
+                    ? field.value
+                    : defaultDestinationFacilityId
+                }
+                onChange={field.onChange}
+                options={facilityOptions}
+                placeholder="To"
+                invalid={Boolean(lineErrors?.destinationFacilityId)}
+              />
+            )}
+          />
+        </div>
+        {lineErrors?.destinationFacilityId?.message ? (
+          <p className="text-destructive mt-1 text-xs">
+            {lineErrors.destinationFacilityId.message}
+          </p>
+        ) : null}
+      </TableCell>
+      <TableCell className={cn(bodyCell, "text-muted-foreground", col.onHand)}>
+        <div className={numericWrap}>
+          {onHand != null ? formatInventoryQtyForDisplay(onHand) : "—"}
+        </div>
+      </TableCell>
+      <TableCell className={cn(bodyCell, col.qty)}>
+        <div className={numericWrap}>
+          <Input
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="Qty"
+            className="h-8 w-full min-w-0 px-2 text-right tabular-nums"
+            aria-invalid={qtyInvalid}
+            name={qtyField.name}
+            ref={qtyField.ref}
+            onBlur={qtyField.onBlur}
+            onChange={(event) => {
+              event.target.value = sanitizePositiveInventoryQtyInput(
+                event.target.value
+              );
+              void qtyField.onChange(event);
+            }}
+          />
+        </div>
+        {exceedsSourceOnHand ? (
+          <p className="text-destructive mt-1 text-xs">
+            {STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE}
+          </p>
+        ) : lineErrors?.qty?.message ? (
+          <p className="text-destructive mt-1 text-xs">{lineErrors.qty.message}</p>
+        ) : null}
+      </TableCell>
+      <TableCell className={cn(bodyCell, "whitespace-normal", col.remarks)}>
+        <div className={controlWrap}>
+          <Input
+            placeholder="Remarks…"
+            maxLength={200}
+            className="h-8 w-full min-w-0"
+            aria-invalid={Boolean(lineErrors?.remarks)}
+            {...register(`lines.${index}.remarks`)}
+          />
+        </div>
+        {lineErrors?.remarks?.message ? (
+          <p className="text-destructive mt-1 text-xs">
+            {lineErrors.remarks.message}
+          </p>
+        ) : null}
+        {apiError ? (
+          <p className="text-destructive mt-1 text-xs leading-snug">{apiError}</p>
+        ) : null}
+      </TableCell>
+    </>
+  );
+}
+
+export function CreateStockTransferForm({
+  className,
+  embeddedInDialog = false,
+  catalogsEnabled = true,
+  inventoryItems,
+  inventoryLoading = false,
+  onCancel,
+  isSubmitting = false,
+  onSubmitBatch,
+  onBatchComplete,
+}: CreateStockTransferFormProps) {
+  const [apiErrorsByIndex, setApiErrorsByIndex] = React.useState<
+    Record<number, string>
+  >({});
+
+  const facilitiesQuery = useQuery({
+    queryKey: createQueryKey("facilities", "all"),
+    queryFn: listAllFacilities,
+    enabled: catalogsEnabled,
+  });
+
+  const itemsQuery = useItemsList({
+    is_stock_item: true,
+    limit: 100,
+    enabled: catalogsEnabled,
+  });
+
+  const facilities = facilitiesQuery.data ?? [];
+  const defaultSourceFacilityId = facilities[0]?.id ?? "";
+  const defaultDestinationFacilityId =
+    facilities.find((facility) => facility.id !== defaultSourceFacilityId)?.id ??
+    "";
+
+  const form = useForm<StockTransferBatchFormValues>({
+    resolver: zodResolver(stockTransferBatchFormSchema),
+    defaultValues: stockTransferBatchFormDefaults(
+      defaultSourceFacilityId,
+      defaultDestinationFacilityId
+    ),
+    mode: "onSubmit",
+  });
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    reset,
+    getValues,
+    formState: { errors },
+  } = form;
+
+  const { fields, append, remove } = useFieldArray({
+    control,
+    name: "lines",
+  });
+
+  React.useEffect(() => {
+    if (embeddedInDialog) {
+      const draft = readStockTransferDraft();
+      if (draft) {
+        reset(draft);
+        return;
+      }
+    }
+    if (!defaultSourceFacilityId) return;
+    reset(
+      stockTransferBatchFormDefaults(
+        defaultSourceFacilityId,
+        defaultDestinationFacilityId
+      )
+    );
+  }, [
+    defaultDestinationFacilityId,
+    defaultSourceFacilityId,
+    embeddedInDialog,
+    reset,
+  ]);
+
+  const watchedForm = useWatch({ control });
+  React.useEffect(() => {
+    if (!embeddedInDialog || isSubmitting) return;
+    const handle = window.setTimeout(() => {
+      writeStockTransferDraft(getValues());
+    }, STOCK_WRITE_DRAFT_DEBOUNCE_MS);
+    return () => window.clearTimeout(handle);
+  }, [embeddedInDialog, getValues, isSubmitting, watchedForm]);
+
+  const onHandLookup = React.useMemo(
+    () => buildInventoryOnHandLookup(inventoryItems),
+    [inventoryItems]
+  );
+
+  const itemStatusLookup = React.useMemo(
+    () =>
+      buildItemCatalogStatusLookup({
+        catalogItems: itemsQuery.data?.items ?? [],
+        inventoryItems,
+      }),
+    [inventoryItems, itemsQuery.data?.items]
+  );
+
+  const facilityOptions = React.useMemo(
+    () =>
+      facilities.map((facility) => ({
+        value: facility.id,
+        label: facility.name,
+      })),
+    [facilities]
+  );
+
+  const itemComboboxGroups = React.useMemo(
+    () => stockAdjustmentItemComboboxGroups(itemsQuery.data?.items ?? []),
+    [itemsQuery.data?.items]
+  );
+
+  const catalogsLoading =
+    facilitiesQuery.isLoading || itemsQuery.isLoading || inventoryLoading;
+
+  const handleCancel = React.useCallback(() => {
+    if (embeddedInDialog) {
+      clearStockTransferDraft();
+    }
+    onCancel();
+  }, [embeddedInDialog, onCancel]);
+
+  const watchedLines = useWatch({ control, name: "lines" }) ?? [];
+  const exceedsSourceOnHand = React.useMemo(
+    () =>
+      stockTransferBatchExceedsSourceOnHand(
+        watchedLines,
+        onHandLookup,
+        defaultSourceFacilityId
+      ),
+    [defaultSourceFacilityId, onHandLookup, watchedLines]
+  );
+
+  const onSubmit = handleSubmit(
+    async (values) => {
+      setApiErrorsByIndex({});
+      const entries: {
+        index: number;
+        request: StockTransferCreateRequest;
+      }[] = [];
+      const buildErrors: Record<number, string> = {};
+
+      for (let index = 0; index < values.lines.length; index += 1) {
+        const line = values.lines[index];
+        if (line.itemId.trim() === "") continue;
+
+        const sourceId = effectiveStockTransferSourceFacilityId(
+          line,
+          defaultSourceFacilityId
+        );
+        const sourceOnHand =
+          resolveOnHandQty(onHandLookup, line.itemId, sourceId) ?? "0";
+
+        const built = stockTransferLineToCreateRequest(line, sourceOnHand);
+        if (!built.ok) {
+          buildErrors[index] = built.message;
+          continue;
+        }
+        entries.push({ index, request: built.request });
+      }
+
+      if (Object.keys(buildErrors).length > 0) {
+        setApiErrorsByIndex(buildErrors);
+        return;
+      }
+
+      if (entries.length === 0) return;
+
+      const results = await onSubmitBatch({ values, entries });
+      onBatchComplete?.(results);
+
+      const failedByOriginalIndex = new Map<number, string>();
+      for (const row of results) {
+        if (row.kind === "error") {
+          failedByOriginalIndex.set(row.index, row.message);
+        }
+      }
+
+      const successCount = results.filter((row) => row.kind === "success").length;
+      const failureCount = failedByOriginalIndex.size;
+
+      if (successCount > 0 && failureCount === 0) {
+        clearStockTransferDraft();
+      }
+
+      if (successCount > 0 && failureCount > 0) {
+        const currentLines = getValues("lines");
+        const remainingLines = currentLines.filter((_, rowIndex) =>
+          failedByOriginalIndex.has(rowIndex)
+        );
+        reset({
+          lines:
+            remainingLines.length > 0
+              ? remainingLines
+              : [
+                  createEmptyStockTransferLine(
+                    defaultSourceFacilityId,
+                    defaultDestinationFacilityId
+                  ),
+                ],
+        });
+        const remappedErrors: Record<number, string> = {};
+        let newIndex = 0;
+        for (let oldIndex = 0; oldIndex < currentLines.length; oldIndex += 1) {
+          const message = failedByOriginalIndex.get(oldIndex);
+          if (!message) continue;
+          remappedErrors[newIndex] = message;
+          newIndex += 1;
+        }
+        setApiErrorsByIndex(remappedErrors);
+        return;
+      }
+
+      const nextApiErrors: Record<number, string> = {};
+      for (const [index, message] of failedByOriginalIndex) {
+        nextApiErrors[index] = message;
+      }
+      setApiErrorsByIndex(nextApiErrors);
+    },
+    (formErrors) => focusFirstError(formErrors)
+  );
+
+  const saveButton = (
+    <Button
+      type="submit"
+      variant="saveSubmit"
+      disabled={isSubmitting || catalogsLoading || exceedsSourceOnHand}
+      title={
+        exceedsSourceOnHand ? STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE : undefined
+      }
+    >
+      {isSubmitting ? (
+        <>
+          <Loader2 className="size-4 animate-spin" />
+          Saving…
+        </>
+      ) : (
+        "Save transfers"
+      )}
+    </Button>
+  );
+
+  const formFields = (
+    <section className="flex flex-col gap-3">
+      <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+        Transfer items
+      </p>
+      {exceedsSourceOnHand ? (
+        <p
+          role="alert"
+          className="text-destructive border-destructive/30 bg-destructive/5 rounded-lg border px-3 py-2 text-sm"
+        >
+          {STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE}
+        </p>
+      ) : null}
+      <div className={cn(GLASS_TABLE_SHELL_CLASS, "overflow-x-auto")}>
+        <Table className={TABLE_CLASS}>
+          <TableHeader>
+            <TableRow>
+              <TableHead className={cn(headClass, col.item)}>
+                Item code / name
+                <RequiredMark />
+              </TableHead>
+              <TableHead className={cn(headClass, col.status)}>Item status</TableHead>
+              <TableHead className={cn(headClass, col.from)}>
+                From
+                <RequiredMark />
+              </TableHead>
+              <TableHead className={cn(headClass, col.to)}>
+                To
+                <RequiredMark />
+              </TableHead>
+              <TableHead className={cn(headClass, col.onHand)}>
+                On hand
+              </TableHead>
+              <TableHead className={cn(headClass, col.qty)}>
+                Qty
+                <RequiredMark />
+              </TableHead>
+              <TableHead className={cn(headClass, col.remarks)}>
+                Remarks
+                <RequiredMark />
+              </TableHead>
+              <TableHead
+                className={cn(headClass, col.actions)}
+                aria-label="Row actions"
+              />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {fields.map((field, index) => (
+              <TableRow key={field.id}>
+                <TransferLineCells
+                  index={index}
+                  control={control}
+                  register={register}
+                  errors={errors}
+                  itemComboboxGroups={itemComboboxGroups}
+                  facilityOptions={facilityOptions}
+                  onHandLookup={onHandLookup}
+                  itemStatusLookup={itemStatusLookup}
+                  apiError={apiErrorsByIndex[index]}
+                  defaultSourceFacilityId={defaultSourceFacilityId}
+                  defaultDestinationFacilityId={defaultDestinationFacilityId}
+                />
+                <TableCell className={cn(bodyCell, col.actions)}>
+                  <div
+                    className={cn(controlWrap, "justify-end gap-0.5")}
+                  >
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="Remove line"
+                      disabled={fields.length <= 1 || isSubmitting}
+                      onClick={() => remove(index)}
+                    >
+                      <X className="size-4" />
+                    </Button>
+                    {index === fields.length - 1 ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Add line"
+                        disabled={isSubmitting}
+                        onClick={() =>
+                          append(
+                            createEmptyStockTransferLine(
+                              defaultSourceFacilityId,
+                              defaultDestinationFacilityId
+                            )
+                          )
+                        }
+                      >
+                        <Plus className="size-4" />
+                      </Button>
+                    ) : null}
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      {errors.lines?.message ? (
+        <p className="text-destructive text-sm">{errors.lines.message}</p>
+      ) : null}
+    </section>
+  );
+
+  if (embeddedInDialog) {
+    return (
+      <form
+        className={cn("flex min-h-0 flex-col", className)}
+        onSubmit={onSubmit}
+        noValidate
+      >
+        <div
+          className={cn(
+            "scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6",
+            DIALOG_FOCUS_SCROLL_CLASS
+          )}
+        >
+          <div className="flex flex-col gap-6">{formFields}</div>
+        </div>
+        <DialogFooter
+          className={cn(
+            GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
+            "mt-0 gap-2 mx-0 mb-0 shrink-0 px-4 sm:px-6"
+          )}
+        >
+          <DialogClose
+            render={
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={handleCancel}
+              />
+            }
+          >
+            Cancel
+          </DialogClose>
+          {saveButton}
+        </DialogFooter>
+      </form>
+    );
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-6", className)}>
+      <h2 className="text-xl font-semibold tracking-tight">New Transfer</h2>
+      <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
+        {formFields}
+        <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={isSubmitting}
+            onClick={handleCancel}
+          >
+            Cancel
+          </Button>
+          {saveButton}
+        </div>
+      </form>
+    </div>
+  );
+}

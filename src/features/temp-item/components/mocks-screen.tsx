@@ -15,6 +15,10 @@ import {
 } from "@/components/ui/table";
 import { formatMockStatus } from "@/features/temp-item/model/format-mock-status";
 import { formatBrandForDisplay } from "@/lib/masters/brand/brand-name";
+import {
+  formatCatalogGoodsTypeForList,
+  formatCatalogMaintainStockForList,
+} from "@/lib/masters/catalog-sku-list-display";
 import type { TempItemsListViewFilter } from "@/features/temp-item/model/temp-items-list-url";
 import type { TempItem } from "@/features/temp-item/model/temp-item.types";
 import { isActiveLeadOrMock } from "@/lib/masters/master-record-status";
@@ -26,7 +30,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const MOCK_TABLE_COLUMNS = 6;
+const MOCK_TABLE_COLUMNS = 8;
 
 export type MocksScreenProps = {
   className?: string;
@@ -118,8 +122,10 @@ export function MocksScreen({
                   <TableHead>SKU name</TableHead>
                   <TableHead>Units</TableHead>
                   <TableHead>Brand</TableHead>
-                  <TableHead>DLP</TableHead>
+                  <TableHead>Maintain stock</TableHead>
+                  <TableHead>Goods Type</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead className="tabular-nums">DLP</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -148,8 +154,12 @@ export function MocksScreen({
                           ? formatBrandForDisplay(mock.brand)
                           : "—"}
                       </TableCell>
-                      <TableCell className="tabular-nums">{mock.dlp ?? "—"}</TableCell>
+                      <TableCell>{formatCatalogMaintainStockForList(mock)}</TableCell>
+                      <TableCell>
+                        {formatCatalogGoodsTypeForList(mock.itemType)}
+                      </TableCell>
                       <TableCell>{formatMockStatus(mock.status)}</TableCell>
+                      <TableCell className="tabular-nums">{mock.dlp ?? "—"}</TableCell>
                       <TableCell className="text-right">
                         {isActiveLeadOrMock(mock.status) ? (
                           <Button

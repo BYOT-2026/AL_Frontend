@@ -69,6 +69,8 @@ type SettingDropdownSelectProps = {
   formatOptionLabel?: (value: string) => string;
   /** After inline create — store wire value (e.g. brand lowercase). */
   normalizeSelectedValue?: (value: string) => string;
+  /** Treated as existing values for duplicates and loading state (e.g. default tags). */
+  additionalKnownValues?: readonly string[];
 };
 
 function valueExistsInList(
@@ -129,13 +131,32 @@ export function SettingDropdownSelect({
   mergeOptionValues = defaultMergeOptions,
   formatOptionLabel = (entry) => entry,
   normalizeSelectedValue = (entry) => entry,
+  additionalKnownValues = EMPTY_KNOWN_VALUES,
 }: SettingDropdownSelectProps) {
   const queryClient = useQueryClient();
   const settingsQuery = useSettingDropdownOptions(type);
   const [createOpen, setCreateOpen] = React.useState(false);
   const [isCreating, setIsCreating] = React.useState(false);
 
-  const knownValues = settingsQuery.data ?? EMPTY_KNOWN_VALUES;
+  const knownValues = React.useMemo(() => {
+    const fromApi = settingsQuery.data ?? EMPTY_KNOWN_VALUES;
+    if (additionalKnownValues.length === 0) return fromApi;
+    const seen = new Set(
+      fromApi.map((entry) =>
+        caseInsensitiveValues ? entry.trim().toLowerCase() : entry.trim()
+      )
+    );
+    const merged = [...fromApi];
+    for (const entry of additionalKnownValues) {
+      const trimmed = entry.trim();
+      if (!trimmed) continue;
+      const key = caseInsensitiveValues ? trimmed.toLowerCase() : trimmed;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      merged.push(trimmed);
+    }
+    return merged;
+  }, [additionalKnownValues, caseInsensitiveValues, settingsQuery.data]);
 
   const options = React.useMemo(() => {
     const merged = mergeOptionValues(knownValues, value);

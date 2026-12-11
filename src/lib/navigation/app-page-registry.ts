@@ -9,6 +9,7 @@ import {
   CRM_MOCKS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   STOCK_FACILITIES_ROUTE,
+  STOCK_INVENTORY_ROUTE,
   STOCK_ITEMS_ROUTE,
 } from "@/lib/routes/master-routes";
 import type { PermissionKey } from "@/lib/permissions";
@@ -82,6 +83,13 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     href: SELLING_CUSTOMERS_ROUTE,
     group: "Selling",
     keywords: ["clients", "accounts", "selling"],
+  },
+  {
+    id: "stock-inventory",
+    label: "Inventory",
+    href: STOCK_INVENTORY_ROUTE,
+    group: "Stock",
+    keywords: ["on hand", "warehouse", "store", "quantity"],
   },
   {
     id: "stock-items",

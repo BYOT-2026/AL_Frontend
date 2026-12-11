@@ -41,7 +41,7 @@ export function ItemPriceListDrawer({
     <PriceListDrawer
       open={open}
       onOpenChange={onOpenChange}
-      title="Price list"
+      title="Price List"
       description={listQuery.isLoading ? "Loading…" : description}
       rows={rows}
       isLoading={listQuery.isLoading}

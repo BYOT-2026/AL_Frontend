@@ -3,14 +3,16 @@
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ListSearchInput } from "@/components/ui/list-search-input";
 import {
   Table,
   TableBody,
@@ -19,19 +21,51 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { EMPTY_TABLE_CELL_CLASS, GLASS_TABLE_SHELL_CLASS } from "@/lib/status-styles";
+import { inventoryItemDetailsMetaLine } from "@/features/inventory/model/inventory-display";
+import {
+  EMPTY_TABLE_CELL_CLASS,
+  ERP_DATA_TABLE_CLASS,
+  GLASS_TABLE_SHELL_CLASS,
+  PRICE_LIST_FLOATING_PANEL_CLASS,
+} from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 export type PriceListRow = {
   id: string;
   itemName: string;
   partNumber: string;
+  brand: string | null;
   uom: string;
   dlpLabel: string;
 };
 
+const PRICE_LIST_TABLE_COLUMNS = 2;
+
+/** Floating right panel (~30vw), inset from edges (V8 price list reference). */
+export const PRICE_LIST_PANEL_CLASS = cn(
+  PRICE_LIST_FLOATING_PANEL_CLASS,
+  "z-[60] flex max-h-[calc(100dvh-2rem)] w-[30vw] min-w-[22rem] max-w-none flex-col gap-0 overflow-hidden p-0 ring-0",
+  "[&_[data-slot=dialog-close]]:top-3 [&_[data-slot=dialog-close]]:right-3",
+  "!top-4 !right-4 !bottom-4 !left-auto !translate-x-0 !translate-y-0",
+  "data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-right-10 data-open:zoom-in-100",
+  "data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-right-10 data-closed:zoom-out-100"
+);
+
+function priceListItemDetailsMeta(row: PriceListRow): string {
+  return inventoryItemDetailsMetaLine({
+    itemId: row.id,
+    skuCode: row.partNumber.trim() === "—" ? null : row.partNumber.trim() || null,
+    itemName: row.itemName,
+    brand: row.brand,
+    uom: row.uom.trim() === "—" ? null : row.uom.trim() || null,
+    status: null,
+    facilities: [],
+    total: "0",
+  });
+}
+
 /**
- * Price list drawer — Sheet from the right + searchable glass table.
+ * Price list — floating right panel + searchable two-column table (item details, DLP).
  */
 export function PriceListDrawer({
   open,
@@ -64,7 +98,14 @@ export function PriceListDrawer({
     const q = query.trim().toLowerCase();
     if (!q) return rows;
     return rows.filter((row) =>
-      [row.itemName, row.partNumber, row.uom, row.dlpLabel]
+      [
+        row.itemName,
+        row.partNumber,
+        row.brand,
+        row.uom,
+        row.dlpLabel,
+        priceListItemDetailsMeta(row),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(q)
@@ -72,73 +113,103 @@ export function PriceListDrawer({
   }, [rows, query]);
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col gap-4 sm:max-w-xl">
-        <SheetHeader>
-          <SheetTitle>{title}</SheetTitle>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className={PRICE_LIST_PANEL_CLASS} showCloseButton>
+        <DialogHeader className="shrink-0 border-b border-border/60 px-4 py-3 pr-12">
+          <DialogTitle>{title}</DialogTitle>
           {description ? (
-            <SheetDescription>{description}</SheetDescription>
+            <DialogDescription>{description}</DialogDescription>
           ) : null}
-        </SheetHeader>
-        <Input
-          type="search"
-          placeholder="Search items…"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            onSearchChange?.(e.target.value);
-          }}
-          aria-label="Search price list"
-        />
-        <div className={cn(GLASS_TABLE_SHELL_CLASS, "min-h-0 flex-1 overflow-auto")}>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Item name</TableHead>
-                <TableHead>Part number</TableHead>
-                <TableHead>Units</TableHead>
-                <TableHead className="text-right">DLP</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading && rows.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} className={EMPTY_TABLE_CELL_CLASS}>
-                    Loading price list…
-                  </TableCell>
-                </TableRow>
-              ) : filtered.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} className={EMPTY_TABLE_CELL_CLASS}>
-                    {query.trim() ? "No items match your search" : "No items to show"}
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filtered.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="max-w-[12rem] truncate" title={row.itemName}>
-                      {row.itemName}
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">{row.partNumber}</TableCell>
-                    <TableCell>{row.uom}</TableCell>
-                    <TableCell className="text-right tabular-nums">{row.dlpLabel}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        <div className="flex items-center justify-end gap-2">
-          {footer}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => onOpenChange(false)}
+        </DialogHeader>
+
+        <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3">
+          <ListSearchInput
+            className="h-8 w-full max-w-none"
+            placeholder="Search items…"
+            aria-label="Search price list"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              onSearchChange?.(event.target.value);
+            }}
+          />
+
+          <div
+            className={cn(
+              GLASS_TABLE_SHELL_CLASS,
+              "min-h-0 flex-1 overflow-x-auto overflow-y-auto"
+            )}
           >
-            Close
-          </Button>
+            <Table className={cn(ERP_DATA_TABLE_CLASS, "min-w-0")}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Item details</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">
+                    DLP
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isLoading && rows.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={PRICE_LIST_TABLE_COLUMNS}
+                      className={EMPTY_TABLE_CELL_CLASS}
+                    >
+                      Loading price list…
+                    </TableCell>
+                  </TableRow>
+                ) : filtered.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={PRICE_LIST_TABLE_COLUMNS}
+                      className={EMPTY_TABLE_CELL_CLASS}
+                    >
+                      {query.trim()
+                        ? "No items match your search"
+                        : "No items to show"}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  filtered.map((row) => {
+                    const meta = priceListItemDetailsMeta(row);
+                    return (
+                      <TableRow key={row.id}>
+                        <TableCell className="max-w-[12rem] whitespace-normal">
+                          <div className="flex min-w-0 flex-col gap-0.5">
+                            <span
+                              className="truncate font-medium"
+                              title={row.itemName}
+                            >
+                              {row.itemName}
+                            </span>
+                            <span
+                              className="text-muted-foreground truncate font-mono text-xs"
+                              title={meta}
+                            >
+                              {meta}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums whitespace-nowrap">
+                          {row.dlpLabel}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </div>
-      </SheetContent>
-    </Sheet>
+
+        <DialogFooter className="mx-0 mb-0 shrink-0 border-t border-border/60 bg-transparent px-4 py-3 sm:flex-row sm:justify-end">
+          {footer}
+          <DialogClose render={<Button type="button" variant="outline" />}>
+            Close
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

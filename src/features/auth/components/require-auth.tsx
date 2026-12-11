@@ -11,13 +11,22 @@ import { useAuth } from "@/features/auth/providers/auth-provider";
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { user, isBootstrapping } = useAuth();
+  const redirectToLoginRef = React.useRef(false);
 
   React.useEffect(() => {
     if (isBootstrapping) return;
-    if (!user) {
-      router.replace("/login");
+    if (user) {
+      redirectToLoginRef.current = false;
+      return;
     }
+    if (redirectToLoginRef.current) return;
+    redirectToLoginRef.current = true;
+    router.replace("/login");
   }, [isBootstrapping, router, user]);
+
+  if (isBootstrapping || !user) {
+    return null;
+  }
 
   return <>{children}</>;
 }

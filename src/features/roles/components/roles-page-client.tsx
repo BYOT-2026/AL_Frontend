@@ -19,6 +19,7 @@ import {
   rolesListUrlPatch,
   type RolesListViewFilter,
 } from "@/features/roles/model/roles-list-url";
+import { permissionsForRolePicker } from "@/features/roles/types/permission-api.types";
 import type { RoleApiItem } from "@/features/roles/types/role-api.types";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
@@ -48,6 +49,10 @@ export function RolesPageClient() {
   const roleCodes = React.useMemo(
     () => (rolesQuery.data ?? []).map((role) => role.code),
     [rolesQuery.data]
+  );
+  const rolePickerPermissions = React.useMemo(
+    () => permissionsForRolePicker(permissionsQuery.data ?? []),
+    [permissionsQuery.data]
   );
 
   const openCreate = React.useCallback(() => {
@@ -99,7 +104,7 @@ export function RolesPageClient() {
         onOpenChange={setDialogOpen}
         mode={dialogMode}
         role={editingRole}
-        permissions={permissionsQuery.data ?? []}
+        permissions={rolePickerPermissions}
         roleCodes={roleCodes}
         onSubmitRole={async (values) => {
           try {

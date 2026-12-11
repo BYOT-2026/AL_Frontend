@@ -1,6 +1,7 @@
 /** App routes for ERP master list screens (hyphenated module prefix, like Configuration). */
 
 export const STOCK_ITEMS_ROUTE = "/stock-items";
+export const STOCK_INVENTORY_ROUTE = "/stock-inventory";
 export const STOCK_FACILITIES_ROUTE = "/stock-facilities";
 
 export const CRM_MOCKS_ROUTE = "/crm-mocks";
@@ -12,6 +13,7 @@ export const BUYING_SUPPLIERS_ROUTE = "/buying-suppliers";
 
 export const MASTER_APP_ROUTES = [
   STOCK_ITEMS_ROUTE,
+  STOCK_INVENTORY_ROUTE,
   STOCK_FACILITIES_ROUTE,
   CRM_MOCKS_ROUTE,
   CRM_LEADS_ROUTE,
@@ -36,6 +38,8 @@ export function masterModuleNavIdForPath(
   if (
     pathname === STOCK_ITEMS_ROUTE ||
     pathname.startsWith(`${STOCK_ITEMS_ROUTE}/`) ||
+    pathname === STOCK_INVENTORY_ROUTE ||
+    pathname.startsWith(`${STOCK_INVENTORY_ROUTE}/`) ||
     pathname === STOCK_FACILITIES_ROUTE ||
     pathname.startsWith(`${STOCK_FACILITIES_ROUTE}/`)
   ) {

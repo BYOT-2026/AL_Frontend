@@ -31,8 +31,15 @@ describe("itemToPriceListRow", () => {
       id: "id-1",
       itemName: "LED Panel 18W",
       partNumber: "LP-18",
+      brand: null,
       uom: "Nos",
       dlpLabel: "510.00",
     });
+  });
+
+  it("includes brand on the details line", () => {
+    expect(
+      itemToPriceListRow({ ...baseItem, brand: "phillips" }).brand
+    ).toBe("phillips");
   });
 });

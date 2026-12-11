@@ -10,5 +10,7 @@ export function permissionOverrideCatalog(
     return [...catalog];
   }
   const keys = new Set<string>([...rolePermissionKeys, ...extraKeys]);
-  return [...keys].sort().map((key) => ({ key, description: "" }));
+  return [...keys]
+    .sort()
+    .map((key) => ({ key, description: "", isVisible: true }));
 }

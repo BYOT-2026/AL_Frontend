@@ -5,6 +5,7 @@ import {
   CRM_MOCKS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   STOCK_FACILITIES_ROUTE,
+  STOCK_INVENTORY_ROUTE,
   STOCK_ITEMS_ROUTE,
   type MasterModuleNavId,
 } from "@/lib/routes/master-routes";
@@ -46,6 +47,11 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
     },
   ],
   stock: [
+    {
+      id: "stock-inventory",
+      label: "Inventory",
+      href: STOCK_INVENTORY_ROUTE,
+    },
     {
       id: "stock-items",
       label: "Items",

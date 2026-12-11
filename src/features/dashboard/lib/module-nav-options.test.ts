@@ -25,4 +25,10 @@ describe("module-nav-options", () => {
     const facilities = stock.find((item) => item.id === "stock-facilities");
     expect(facilities?.permission).toBe("facilities.manage");
   });
+
+  it("shows inventory flyout without a permission key", () => {
+    const stock = moduleNavOptionsFor("stock");
+    const inventory = stock.find((item) => item.id === "stock-inventory");
+    expect(inventory?.permission).toBeUndefined();
+  });
 });

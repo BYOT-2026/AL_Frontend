@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 
 import { loginWithPassword } from "@/features/auth/api/login";
 import { LoginScreen } from "@/features/auth/components/login-screen";
+import { useAuth } from "@/features/auth/providers/auth-provider";
 import { useLoginGeolocationPrompt } from "@/features/auth/hooks/use-login-geolocation-prompt";
 import {
   getLoginGeoFields,
@@ -20,13 +21,30 @@ import { clearAuthenticatedQueryCache } from "@/lib/query/query-client";
 export function LoginPageClient() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const { user, isBootstrapping } = useAuth();
   const [formError, setFormError] = React.useState<string | undefined>();
   const { locationBlocked, retryEnableLocation, refreshPermission } =
     useLoginGeolocationPrompt();
+  const redirectedRef = React.useRef(false);
 
   React.useEffect(() => {
     warmLoginGeoFromBrowser();
   }, []);
+
+  React.useEffect(() => {
+    if (isBootstrapping) return;
+    if (!user) {
+      redirectedRef.current = false;
+      return;
+    }
+    if (redirectedRef.current) return;
+    redirectedRef.current = true;
+    router.replace("/dashboard");
+  }, [isBootstrapping, router, user]);
+
+  if (isBootstrapping || user) {
+    return null;
+  }
 
   return (
     <LoginScreen
