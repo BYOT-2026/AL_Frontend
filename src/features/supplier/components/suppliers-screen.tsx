@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatSupplierGstStatus } from "@/features/supplier/model/format-supplier-gst-status";
+import { formatSupplierStatus } from "@/features/supplier/model/format-supplier-status";
 import type { SuppliersListViewFilter } from "@/features/supplier/model/suppliers-list-url";
 import type { Supplier } from "@/features/supplier/model/supplier.types";
 import {
@@ -24,7 +24,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const SUPPLIER_TABLE_COLUMNS = 4;
+const SUPPLIER_TABLE_COLUMNS = 5;
 
 export type SuppliersScreenProps = {
   className?: string;
@@ -110,6 +110,7 @@ export function SuppliersScreen({
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
+                  <TableHead>Mobile Number</TableHead>
                   <TableHead>GSTIN</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -134,8 +135,9 @@ export function SuppliersScreen({
                       <TableCell className="max-w-[16rem] truncate" title={supplier.name}>
                         {supplier.name}
                       </TableCell>
+                      <TableCell>{supplier.phone}</TableCell>
                       <TableCell>{supplier.gstin ?? "—"}</TableCell>
-                      <TableCell>{formatSupplierGstStatus(supplier.gstType)}</TableCell>
+                      <TableCell>{formatSupplierStatus(supplier.status)}</TableCell>
                       <TableCell className="text-right">
                         <Button
                           type="button"

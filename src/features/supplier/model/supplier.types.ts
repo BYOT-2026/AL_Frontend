@@ -69,7 +69,8 @@ export function normalizeSupplier(dto: SupplierResponseDto): Supplier {
     country: dto.country,
     gstType: dto.gst_type,
     pan: dto.pan,
-    status: dto.status ?? null,
+    /** API parity with customers pending — default active when field is omitted. */
+    status: dto.status ?? "active",
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
   };

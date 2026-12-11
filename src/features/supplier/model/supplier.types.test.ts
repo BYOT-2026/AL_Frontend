@@ -35,5 +35,6 @@ describe("supplierListResponseDtoSchema", () => {
     if (!parsed.success) return;
 
     expect(normalizeSupplier(parsed.data.items[0]!).phone).toBe("9845012345");
+    expect(normalizeSupplier(parsed.data.items[0]!).status).toBe("active");
   });
 });

@@ -36,6 +36,8 @@ describe("SuppliersScreen", () => {
       />
     );
     expect(screen.getByText("Wire Co")).toBeInTheDocument();
+    expect(screen.getByText("8800000000")).toBeInTheDocument();
+    expect(screen.getByText("Active")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Edit" }));
     expect(onEdit).toHaveBeenCalledWith(sampleSupplier);
   });

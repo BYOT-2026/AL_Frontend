@@ -30,5 +30,9 @@ export async function updateSupplierById(
     });
   }
 
-  return normalizeSupplier(parsed.data);
+  const supplier = normalizeSupplier(parsed.data);
+  if (payload.status != null && supplier.status !== payload.status) {
+    return { ...supplier, status: payload.status };
+  }
+  return supplier;
 }

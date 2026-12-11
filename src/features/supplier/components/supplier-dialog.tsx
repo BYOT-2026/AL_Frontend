@@ -87,9 +87,12 @@ export function SupplierDialog({
     formState: { errors, isSubmitting },
   } = form;
 
+  const wasOpenRef = React.useRef(false);
   React.useEffect(() => {
-    if (!open) return;
-    reset(defaultValues);
+    if (open && !wasOpenRef.current) {
+      reset(defaultValues);
+    }
+    wasOpenRef.current = open;
   }, [open, defaultValues, reset]);
 
   const onSubmit = handleSubmit(

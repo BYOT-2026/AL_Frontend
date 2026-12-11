@@ -24,7 +24,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const CUSTOMER_TABLE_COLUMNS = 6;
+const CUSTOMER_TABLE_COLUMNS = 5;
 
 export type CustomersScreenProps = {
   className?: string;
@@ -111,7 +111,6 @@ export function CustomersScreen({
                 <TableRow>
                   <TableHead>Customer Name</TableHead>
                   <TableHead>Mobile Number</TableHead>
-                  <TableHead>Email</TableHead>
                   <TableHead>GSTIN</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -137,9 +136,6 @@ export function CustomersScreen({
                         {customer.name}
                       </TableCell>
                       <TableCell>{customer.phone}</TableCell>
-                      <TableCell className="max-w-[10rem] truncate">
-                        {customer.email ?? "—"}
-                      </TableCell>
                       <TableCell>{customer.gstin ?? "—"}</TableCell>
                       <TableCell>{formatCustomerStatus(customer.status)}</TableCell>
                       <TableCell className="text-right">

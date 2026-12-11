@@ -12,11 +12,13 @@ import { updateSupplierById } from "@/features/supplier/api/update-supplier";
 import { SupplierDialog } from "@/features/supplier/components/supplier-dialog";
 import { SuppliersScreen } from "@/features/supplier/components/suppliers-screen";
 import { useSuppliersList } from "@/features/supplier/hooks/use-suppliers-list";
+import { patchSuppliersListCache } from "@/features/supplier/lib/patch-suppliers-list-cache";
 import {
   supplierToFormValues,
   toSupplierCreateRequest,
   toSupplierUpdateRequest,
 } from "@/features/supplier/model/supplier-form-mappers";
+import { SUPPLIER_FORM_DEFAULTS } from "@/features/supplier/model/supplier-form.schema";
 import {
   parseSuppliersListUrl,
   suppliersListApiStatus,
@@ -27,6 +29,7 @@ import {
 import type { Supplier } from "@/features/supplier/model/supplier.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { parseMasterActiveDisabledStatus } from "@/lib/masters/master-record-status";
 import { createQueryKey } from "@/lib/query/query-keys";
 
 const PAGE_SIZE = 50;
@@ -89,6 +92,21 @@ export function SuppliersPageClient() {
     setEditOpen(true);
   }, []);
 
+  const editSupplierFormDefaults = React.useMemo(
+    () => (editSupplier ? supplierToFormValues(editSupplier) : undefined),
+    [editSupplier]
+  );
+
+  const listItems = listQuery.data?.items ?? [];
+  const suppliersForTable = React.useMemo(() => {
+    const wantDisabled = urlState.statusView === "disabled";
+    return listItems.filter((row) => {
+      const disabled =
+        parseMasterActiveDisabledStatus(row.status) === "disabled";
+      return wantDisabled ? disabled : !disabled;
+    });
+  }, [listItems, urlState.statusView]);
+
   if (!canManage) {
     return null;
   }
@@ -111,7 +129,7 @@ export function SuppliersPageClient() {
         }
       />
       <SuppliersScreen
-        suppliers={listQuery.data?.items ?? []}
+        suppliers={suppliersForTable}
         searchQuery={searchInput}
         onSearchQueryChange={setSearchInput}
         isLoading={listQuery.isLoading}
@@ -154,14 +172,25 @@ export function SuppliersPageClient() {
               open={editOpen}
               onOpenChange={setEditOpen}
               mode="edit"
-              defaultValues={supplierToFormValues(editSupplier)}
+              defaultValues={editSupplierFormDefaults ?? SUPPLIER_FORM_DEFAULTS}
               onSubmitForm={async (values) => {
                 try {
-                  await updateSupplierById(
+                  const body = toSupplierUpdateRequest(values);
+                  const updated = await updateSupplierById(
                     editSupplier.id,
-                    toSupplierUpdateRequest(values)
+                    body
                   );
                   await invalidateList();
+                  if (body.status != null) {
+                    patchSuppliersListCache(queryClient, editSupplier.id, {
+                      status: updated.status,
+                    });
+                  }
+                  setEditSupplier((current) =>
+                    current?.id === editSupplier.id
+                      ? { ...current, status: updated.status }
+                      : current
+                  );
                   toast.success("Supplier updated");
                 } catch (error) {
                   toast.error("Could not update supplier", {

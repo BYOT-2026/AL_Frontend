@@ -25,7 +25,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const LEAD_TABLE_COLUMNS = 6;
+const LEAD_TABLE_COLUMNS = 5;
 
 export type LeadsScreenProps = {
   className?: string;
@@ -116,7 +116,6 @@ export function LeadsScreen({
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>Mobile</TableHead>
-                  <TableHead>Email</TableHead>
                   <TableHead>GSTIN</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
@@ -142,9 +141,6 @@ export function LeadsScreen({
                         {lead.name}
                       </TableCell>
                       <TableCell>{lead.phone}</TableCell>
-                      <TableCell className="max-w-[10rem] truncate">
-                        {lead.email ?? "—"}
-                      </TableCell>
                       <TableCell>{lead.gstin ?? "—"}</TableCell>
                       <TableCell>{formatLeadStatus(lead.status)}</TableCell>
                       <TableCell className="text-right">
