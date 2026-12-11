@@ -3,12 +3,9 @@ import { describe, expect, it } from "vitest";
 import { formatCustomerStatus } from "@/features/customer/model/format-customer-status";
 
 describe("formatCustomerStatus", () => {
-  it("labels known statuses", () => {
+  it("labels active and disabled", () => {
     expect(formatCustomerStatus("active")).toBe("Active");
-    expect(formatCustomerStatus("inactive")).toBe("Inactive");
-  });
-
-  it("passes through unknown wire values", () => {
-    expect(formatCustomerStatus("prospect")).toBe("prospect");
+    expect(formatCustomerStatus("disabled")).toBe("Disabled");
+    expect(formatCustomerStatus("inactive")).toBe("Disabled");
   });
 });

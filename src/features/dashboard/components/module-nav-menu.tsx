@@ -3,11 +3,11 @@
 import * as React from "react";
 import type { LucideIcon } from "lucide-react";
 
-import { CanSee } from "@/components/shared/can-see";
 import {
   sidebarRailIconActiveClass,
   sidebarRailIconClass,
 } from "@/components/layouts/app-sidebar";
+import { CanSee } from "@/components/shared/can-see";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

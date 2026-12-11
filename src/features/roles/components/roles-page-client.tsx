@@ -11,16 +11,14 @@ import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome
 import { createRole } from "@/features/roles/api/create-role";
 import { updateRoleById } from "@/features/roles/api/update-role";
 import { RoleApiDialog } from "@/features/roles/components/role-api-dialog";
-import { filterRolesByStatusView } from "@/features/roles/model/filter-roles-by-status-view";
+import { RolesScreen } from "@/features/roles/components/roles-screen";
+import { usePermissionsList } from "@/features/roles/hooks/use-permissions-list";
+import { useRolesList } from "@/features/roles/hooks/use-roles-list";
 import {
   parseRolesListUrl,
   rolesListUrlPatch,
   type RolesListViewFilter,
 } from "@/features/roles/model/roles-list-url";
-import { rolesForAssignment } from "@/features/roles/model/roles-for-assignment";
-import { RolesScreen } from "@/features/roles/components/roles-screen";
-import { usePermissionsList } from "@/features/roles/hooks/use-permissions-list";
-import { useRolesList } from "@/features/roles/hooks/use-roles-list";
 import type { RoleApiItem } from "@/features/roles/types/role-api.types";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
@@ -35,31 +33,21 @@ export function RolesPageClient() {
     () => parseRolesListUrl(searchParams),
     [searchParams]
   );
+  const replaceListUrl = React.useCallback(
+    (patch: Partial<typeof urlState>) => {
+      const next = { ...urlState, ...patch };
+      router.replace(pathname + rolesListUrlPatch(next));
+    },
+    [pathname, router, urlState]
+  );
   const rolesQuery = useRolesList({ enabled: canManage });
-  const allRoles = rolesQuery.data ?? [];
-  const filteredRoles = React.useMemo(
-    () => filterRolesByStatusView(allRoles, urlState.statusView),
-    [allRoles, urlState.statusView]
-  );
-  const assignableRoles = React.useMemo(
-    () => rolesForAssignment(allRoles),
-    [allRoles]
-  );
   const permissionsQuery = usePermissionsList({ enabled: canManage });
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [dialogMode, setDialogMode] = React.useState<"create" | "edit">("create");
   const [editingRole, setEditingRole] = React.useState<RoleApiItem | null>(null);
   const roleCodes = React.useMemo(
-    () => assignableRoles.map((role) => role.code),
-    [assignableRoles]
-  );
-  const replaceListUrl = React.useCallback(
-    (statusView: RolesListViewFilter) => {
-      router.replace(
-        pathname + rolesListUrlPatch({ statusView })
-      );
-    },
-    [pathname, router]
+    () => (rolesQuery.data ?? []).map((role) => role.code),
+    [rolesQuery.data]
   );
 
   const openCreate = React.useCallback(() => {
@@ -95,14 +83,16 @@ export function RolesPageClient() {
     <>
       <DashboardChrome title="Roles" actions={headerActions} />
       <RolesScreen
-        roles={filteredRoles}
-        statusView={urlState.statusView}
-        onStatusViewChange={replaceListUrl}
+        roles={rolesQuery.data ?? []}
         isLoading={rolesQuery.isLoading}
         isError={rolesQuery.isError}
         errorMessage={userFacingApiMessage(rolesQuery.error)}
         onRetry={() => void rolesQuery.refetch()}
         onEditRole={canManage ? openEdit : undefined}
+        statusView={urlState.statusView}
+        onStatusViewChange={(statusView: RolesListViewFilter) =>
+          replaceListUrl({ statusView })
+        }
       />
       <RoleApiDialog
         open={dialogOpen}
@@ -126,7 +116,9 @@ export function RolesPageClient() {
                 name: values.name,
                 permissions: values.permissions,
                 superior_roles: values.superiorRoles,
-                ...(values.status !== undefined ? { status: values.status } : {}),
+                ...(values.status !== undefined
+                  ? { status: values.status }
+                  : {}),
               });
               toast.success("Role updated");
             }
@@ -137,6 +129,7 @@ export function RolesPageClient() {
             toast.error("Could not save role", {
               description: userFacingApiMessage(error),
             });
+            throw error;
           }
         }}
       />

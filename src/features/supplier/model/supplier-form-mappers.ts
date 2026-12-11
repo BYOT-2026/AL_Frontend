@@ -1,47 +1,76 @@
 import type { SupplierFormValues } from "@/features/supplier/model/supplier-form.schema";
-import type {
-  Supplier,
-  SupplierCreateRequest,
-  SupplierUpdateRequest,
+import { partyCountryForWire } from "@/lib/forms/gst-party-form-validation";
+import {
+  partyCountryFromApi,
+  PARTY_COUNTRY_OTHER,
+  PARTY_STATE_OTHER,
+} from "@/lib/geo/india";
+import {
+  supplierGstTypeSchema,
+  type Supplier,
+  type SupplierCreateRequest,
+  type SupplierUpdateRequest,
 } from "@/features/supplier/model/supplier.types";
+import { parseMasterActiveDisabledStatus } from "@/lib/masters/master-record-status";
 
 function emptyToNull(value: string | undefined): string | null {
   const trimmed = value?.trim() ?? "";
   return trimmed === "" ? null : trimmed;
 }
 
-/**
- * Maps API supplier → form. Wire shape has single `contact` and `address` until
- * the API adds dedicated contact/mobile and billing/shipping fields.
- */
+function gstTypeToWire(
+  value: SupplierFormValues["gstType"]
+): SupplierCreateRequest["gst_type"] {
+  if (!value) return null;
+  const parsed = supplierGstTypeSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
+}
+
 export function supplierToFormValues(supplier: Supplier): SupplierFormValues {
+  const gstType =
+    supplier.gstType === "regular" || supplier.gstType === "unregistered"
+      ? supplier.gstType
+      : "";
   return {
     name: supplier.name,
-    contactName: supplier.contact ?? "",
-    mobileNumber: "",
-    gstin: supplier.gstin ?? "",
+    phone: supplier.phone,
+    email: supplier.email ?? "",
     address: supplier.address ?? "",
+    gstin: supplier.gstin ?? "",
+    state:
+      partyCountryFromApi(supplier.country) === PARTY_COUNTRY_OTHER
+        ? PARTY_STATE_OTHER
+        : (supplier.state ?? ""),
+    pincode: supplier.pincode ?? "",
+    country: partyCountryFromApi(supplier.country),
+    gstType,
+    pan: supplier.pan ?? "",
+    status: parseMasterActiveDisabledStatus(supplier.status),
   };
 }
 
-/** Maps form → POST/PATCH body (Phase 1 OpenAPI `SupplierCreateRequest`). */
 export function toSupplierCreateRequest(
   values: SupplierFormValues
 ): SupplierCreateRequest {
-  const contactLine = [values.contactName.trim(), values.mobileNumber.trim()]
-    .filter(Boolean)
-    .join(" · ");
-
   return {
     name: values.name.trim(),
-    gstin: emptyToNull(values.gstin),
+    phone: values.phone.trim(),
+    email: emptyToNull(values.email),
     address: emptyToNull(values.address),
-    contact: contactLine === "" ? null : contactLine,
+    gstin: emptyToNull(values.gstin),
+    state: emptyToNull(values.state),
+    pincode: emptyToNull(values.pincode),
+    country: partyCountryForWire(values.country),
+    gst_type: gstTypeToWire(values.gstType),
+    pan: emptyToNull(values.pan),
   };
 }
 
 export function toSupplierUpdateRequest(
   values: SupplierFormValues
 ): SupplierUpdateRequest {
-  return toSupplierCreateRequest(values);
+  return {
+    ...toSupplierCreateRequest(values),
+    status: values.status,
+  };
 }

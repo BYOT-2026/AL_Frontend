@@ -1,6 +1,5 @@
 import * as React from "react";
 
-import { ArkahBrandMark } from "@/components/branding/arkah-brand-mark";
 import { cn } from "@/lib/utils";
 
 /**
@@ -69,26 +68,6 @@ export function AppWordmark({
       )}
     >
       {children}
-    </span>
-  );
-}
-
-/** SVG mark + text wordmark for AppHeader / login chrome. */
-export function AppBrandLockup({
-  children,
-  className,
-  wordmarkClassName,
-}: {
-  children?: React.ReactNode;
-  className?: string;
-  wordmarkClassName?: string;
-}) {
-  return (
-    <span className={cn("inline-flex min-w-0 items-center gap-2.5", className)}>
-      <ArkahBrandMark title="" />
-      <AppWordmark className={wordmarkClassName}>
-        {children ?? "Arkah Lighting"}
-      </AppWordmark>
     </span>
   );
 }

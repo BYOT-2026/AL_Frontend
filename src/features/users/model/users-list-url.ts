@@ -25,18 +25,16 @@ function parsePage(value: string | null): number {
   return Math.min(parsed, MAX_PAGE);
 }
 
-function parseStatusView(value: string | null): UsersListViewFilter {
-  if (value === "disabled" || value === "all") return value;
-  return "active";
-}
-
 export function parseUsersListUrl(
   params: URLSearchParams
 ): UsersListUrlState {
   const role = params.get("role")?.trim();
+  const raw = params.get("status");
+  const statusView: UsersListViewFilter =
+    raw === "disabled" || raw === "all" ? raw : "active";
   return {
     page: parsePage(params.get("page")),
-    statusView: parseStatusView(params.get("status")),
+    statusView,
     role: role || undefined,
   };
 }
@@ -48,7 +46,7 @@ export function usersListOffset(page: number, pageSize: number): number {
 export function serializeUsersListUrl(state: UsersListUrlState): URLSearchParams {
   const params = new URLSearchParams();
   if (state.page > 1) params.set("page", String(state.page));
-  if (state.statusView !== "active") {
+  if (state.statusView === "disabled" || state.statusView === "all") {
     params.set("status", state.statusView);
   }
   if (state.role) params.set("role", state.role);

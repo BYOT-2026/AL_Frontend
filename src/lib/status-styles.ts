@@ -34,6 +34,7 @@ export function statusToneFor(status: string): StatusTone {
     s === "draft" ||
     s === "lost" ||
     s === "inactive" ||
+    s === "disabled" ||
     s === "over budget" ||
     s === "unpaid" ||
     s === "failure"
@@ -114,6 +115,20 @@ export function statusBadgeClass(
 export const LIST_SEARCH_INPUT_CLASS =
   "border-border/60 !bg-white/50 pl-9 shadow-[inset_0_1px_1px_rgba(255,255,255,0.9)] backdrop-blur-xl dark:!bg-white/10";
 
+/** Wrapper — canonical `.surface-search` (frost lives on shell, not trigger). */
+export const LIST_TOOLBAR_FROST_SHELL_CLASS = "surface-search";
+
+/** Inner control — borderless like ListSearchInput’s field. */
+export const LIST_TOOLBAR_FROST_TRIGGER_CLASS =
+  "h-8 w-full border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent";
+
+/** Compact status filter beside list search — only as wide as the label needs. */
+export const LIST_TOOLBAR_STATUS_FILTER_SHELL_CLASS =
+  "surface-search w-auto shrink-0";
+
+export const LIST_TOOLBAR_STATUS_FILTER_TRIGGER_CLASS =
+  "h-8 w-auto min-w-0 shrink-0 border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent";
+
 export const EMPTY_TABLE_CELL_CLASS =
   "h-24 text-center text-sm text-muted-foreground";
 
@@ -136,8 +151,20 @@ export const ERP_USERS_TABLE_CLASS = "w-full min-w-[44rem]";
 export const GLASS_DIALOG_SHELL_CLASS =
   "border-border/60 bg-background/35 text-foreground top-0 right-0 bottom-0 left-0 mx-auto my-auto grid h-fit max-h-[min(90dvh,52rem)] w-full max-w-[calc(100%-2rem)] translate-x-0 translate-y-0 gap-4 overflow-x-hidden overflow-y-auto rounded-lg border p-4 shadow-none ring-0 backdrop-blur-md sm:max-w-3xl";
 
+/**
+ * Inset padding so focus rings (ring-3) are not clipped by overflow on dialog
+ * shells or inner scroll regions. Paired with rules in globals.css.
+ */
+export const DIALOG_FOCUS_SCROLL_CLASS = "dialog-focus-scroll";
+
 /** IAM create/edit modals (New user, New/Edit role) — same cap; flex + inner scroll. */
-export const GLASS_IAM_DIALOG_SHELL_CLASS = `${GLASS_DIALOG_SHELL_CLASS} flex flex-col overflow-hidden`;
+export const GLASS_IAM_DIALOG_SHELL_CLASS = `glass-iam-dialog ${GLASS_DIALOG_SHELL_CLASS} flex flex-col overflow-hidden`;
+
+/** Scrollable form body — capped height; does not stretch when content is short. */
+export const GLASS_IAM_DIALOG_FORM_SCROLL_CLASS = `scrollbar-hidden max-h-[calc(min(90dvh,52rem)-11rem)] min-h-0 overflow-y-auto overscroll-contain ${DIALOG_FOCUS_SCROLL_CLASS}`;
+
+/** Footer spacing below scroll body (lead / customer / supplier master forms). */
+export const GLASS_IAM_DIALOG_FORM_FOOTER_CLASS = "mt-4 shrink-0 sm:justify-end";
 
 export const ADD_ROW_ICON_BUTTON_CLASS =
   "h-7 w-7 shrink-0 rounded-md bg-[var(--action-add-bg)] text-[var(--action-add-fg)] hover:bg-[var(--action-add-bg-hover)] dark:bg-[var(--action-add-bg-dark)] dark:text-[var(--action-add-fg-dark)] dark:hover:bg-[var(--action-add-bg-hover-dark)]";

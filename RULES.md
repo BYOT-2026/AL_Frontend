@@ -122,7 +122,7 @@ Use **two layers**, same pattern as **Configuration → Roles / Users** today:
 
 Rules:
 
-- Register each `*.manage` key on the nav entry **and** on the page client (e.g. `users.manage`, `roles.manage`, `facilities.manage`).
+- Register each `*.manage` key on the nav entry **and** on the page client (e.g. `users.manage`, `roles.manage`, `facilities.manage`, `suppliers.manage`).
 - **Do not** replace `CanSee` on menus with `useRequirePermission`. **Do not** sprinkle `CanSee` for the same `.manage` key inside a page that is already gated by `useRequirePermission`.
 - **Exception:** a **different** `.manage` for cross-feature UI (e.g. `roles.manage` on Users for “+ New role” in the user dialog) — use `hasPermission` / `CanSee` for that control only.
 - **`*.view`** (e.g. `master.view`) may gate read-only shells until a module has its own manage key.
@@ -460,5 +460,20 @@ A feature is considered excellent when it is:
 - **Field types:** `id` / `company_id` are string UUIDs. `phone` and `profile_url` are `string | null`. No `password`, `permissions`, or `must_change_password` on this payload.
 - **Profile UI mapping:** Username ← `login`; First name / Last name ← split `name` (first token / remainder); Mobile number ← `phone` (empty string when null); avatar ← `profile_url`. Reset password uses Change Password above — do not display any password value from the API.
 - **Update (Profile Save):** `PATCH /api/v1/users/{user_id}` with CSRF. Self-service body: `{ "name": string, "phone": string | null, "profile"?: string }` — join first/last into `name`; empty mobile → `null`; optional `profile` is a data-URL image payload for avatar upload. Response is `UserResponse` with updated `profile_url`. Do not send `role` / `status` from My Profile. Password changes use Change Password, not this patch (unless a later admin flow needs `password`).
-- **Permission overrides (admin):** `GET /api/v1/users/{user_id}/permissions` → `{ grants, revokes, effective, role }`. `PUT` same path (CSRF) **replaces** `{ grants, revokes }` — use to **revoke** keys the role would grant (`user_permissions.revoke`). UI: Edit user → **Access overrides** (`UserPermissionOverrides`). Requires `users.manage`.
-- **Source of truth in code:** `src/features/users/types/user-profile.types.ts` (`userProfileDtoSchema`, `UserProfile`, `userProfileUpdateRequestSchema`, `normalizeUserProfile`, `splitPersonName`, `joinPersonName`). API: `src/features/users/api/update-user.ts`. Overrides: `user-permissions.types.ts`, `api/user-permissions.ts`.
+- **Source of truth in code:** `src/features/users/types/user-profile.types.ts` (`userProfileDtoSchema`, `UserProfile`, `userProfileUpdateRequestSchema`, `normalizeUserProfile`, `splitPersonName`, `joinPersonName`). API: `src/features/users/api/update-user.ts`.
+
+## Masters (OpenAPI — items, temp-items, customers, suppliers, leads)
+
+Regenerate types from the backend when the contract changes: `pnpm generate:api-types` (requires API at `NEXT_PUBLIC_API_BASE_URL`, default `http://localhost:8080/openapi.json`).
+
+| App route | Screen | API resource | List endpoint |
+|---|---|---|---|
+| `/stock-items` | Items | `items` | `GET /api/v1/items` (`GET /api/v1/items/search` for picker search) |
+| `/crm-mocks` | Mocks | **temp-items** | `GET /api/v1/temp-items` |
+| `/crm-leads` | Leads | `leads` | `GET /api/v1/leads` |
+| `/selling-customers` | Customers | `customers` | `GET /api/v1/customers` (`GET /api/v1/customers/search`) |
+| `/buying-suppliers` | Suppliers | `suppliers` | `GET /api/v1/suppliers` |
+
+- **Mocks ↔ temp-items:** The CRM flyout label stays **Mocks**; all list/create/update calls use `/api/v1/temp-items` and `TempItem*` schemas, not a separate “mock” API.
+- **Brand:** `GET /api/v1/brands` returns a string list for suggestions. **Brand is a field on item and temp-item records** (`brand` on `ItemResponse` / `TempItemResponse`). There is **no** brand master page or route — do not add one to module nav.
+- **Source of truth in code:** `src/lib/masters/master-api-routes.ts` (`MASTER_SCREEN_API`, endpoint constants). Shared SKU Zod: `src/lib/masters/catalog-sku-api.schema.ts`. Implemented lists: `src/features/customer/`, `src/features/supplier/`, `src/features/item/`, `src/features/temp-item/` (Mocks), `src/features/lead/`.

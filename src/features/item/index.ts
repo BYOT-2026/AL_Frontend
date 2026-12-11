@@ -1,0 +1,1 @@
+export { ItemsPageClient } from "@/features/item/components/items-page-client";

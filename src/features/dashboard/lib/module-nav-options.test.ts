@@ -12,12 +12,12 @@ describe("module-nav-options", () => {
     expect(isMasterModuleNavId("overview")).toBe(false);
   });
 
-  it("exposes buying suppliers behind master.view", () => {
+  it("gates suppliers flyout on suppliers.manage", () => {
     const buying = moduleNavOptionsFor("buying");
     expect(buying.some((item) => item.href === BUYING_SUPPLIERS_ROUTE)).toBe(
       true
     );
-    expect(buying.every((item) => item.permission === "master.view")).toBe(true);
+    expect(buying[0]?.permission).toBe("suppliers.manage");
   });
 
   it("gates facilities behind facilities.manage", () => {

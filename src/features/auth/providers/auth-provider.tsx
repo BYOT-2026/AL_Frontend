@@ -10,7 +10,11 @@ import { isAuthPublicRoute } from "@/features/auth/lib/auth-routes";
 import type { AuthUser } from "@/features/auth/types/auth-user.types";
 import { registerAuthFailureHandler } from "@/lib/auth/auth-failure";
 import { syncCsrfFromDocumentCookie } from "@/lib/auth/csrf";
-import { getAuthUser, subscribeAuthSession } from "@/lib/auth/session";
+import {
+  clearAuthSession,
+  getAuthUser,
+  subscribeAuthSession,
+} from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/sign-out";
 import { endSignOut, isSigningOut } from "@/lib/auth/sign-out-state";
 import { isApiError } from "@/lib/api/errors";
@@ -46,16 +50,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [applyUser]);
 
   const syncMeFromServer = React.useCallback(async () => {
-    if (isSigningOut()) return;
-    const cached = getAuthUser();
     try {
       const me = await fetchCurrentUser();
-      if (!isSigningOut()) {
-        applyUser(me);
-      }
+      applyUser(me);
     } catch (error) {
       if (isApiError(error) && error.category === "authentication") {
-        applyUser(cached ?? null);
+        clearAuthSession();
+        applyUser(null);
       }
     }
   }, [applyUser]);
@@ -67,15 +68,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [applyUser]);
 
   /**
-   * Paint shell from sessionStorage and unblock gated screens immediately.
-   * `/me` still runs in bootstrap to refresh permissions and session validity.
+   * Paint shell from sessionStorage while `/me` validates the cookie session.
+   * Do not end bootstrapping here — queries must wait for bootstrap.
    */
   React.useLayoutEffect(() => {
     syncCsrfFromDocumentCookie();
     const cached = getAuthUser();
     if (!cached) return;
     applyUser(cached);
-    setIsBootstrapping(false);
   }, [applyUser]);
 
   const previousPathRef = React.useRef(pathname);
@@ -93,16 +93,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!isAuthPublicRoute(routePath)) {
         try {
           const me = await fetchCurrentUser();
-          if (active && !isSigningOut()) {
-            applyUser(me);
-          }
+          if (active) applyUser(me);
         } catch (error) {
           if (
             isApiError(error) &&
             error.category === "authentication" &&
-            !cached
+            active
           ) {
-            if (active) applyUser(null);
+            clearAuthSession();
+            applyUser(null);
           }
         }
       }
@@ -141,7 +140,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       await signOut(queryClient);
-      window.location.assign("/login");
+      router.replace("/login");
     });
     return () => registerAuthFailureHandler(null);
   }, [applyUser, pathname, queryClient, router]);

@@ -21,6 +21,7 @@ export const PERMISSION_KEYS = [
   "stock.adjust",
   "stock.view",
   "facilities.manage",
+  "suppliers.manage",
   "users.manage",
 ] as const;
 

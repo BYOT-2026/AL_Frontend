@@ -1,24 +1,513 @@
 "use client";
 
-import { ContentArea, PageContainer } from "@/components/layouts/page";
-import { EmptyState } from "@/components/ui/empty-state";
-import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import * as React from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
-/**
- * Configuration → Settings shell until product fields are defined.
- */
+import { ContentArea, PageContainer } from "@/components/layouts/page";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ErrorState } from "@/components/ui/error-state";
+import { FormField } from "@/components/ui/form-field";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import { createSetting } from "@/features/settings/api/create-setting";
+import { updateSettingById } from "@/features/settings/api/update-setting";
+import { useSettingsList } from "@/features/settings/hooks/use-settings-list";
+import type { Setting } from "@/features/settings/model/setting.types";
+import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { createQueryKey } from "@/lib/query/query-keys";
+import {
+  DROPDOWN_SETTING_TYPE,
+  DROPDOWN_SETTING_TYPES,
+  dropdownSettingTypeLabel,
+  type DropdownSettingType,
+} from "@/lib/settings/dropdown-setting-types";
+import { formatBrandForDisplay } from "@/lib/masters/brand/brand-name";
+import { formatGstRateForDisplay } from "@/lib/masters/format-gst-rate";
+import { settingValueInputSchema } from "@/lib/settings/setting-value";
+import { cn } from "@/lib/utils";
+
 export function ConfigurationSettingsScreen() {
+  const queryClient = useQueryClient();
+  const [selectedType, setSelectedType] = React.useState<DropdownSettingType>(
+    DROPDOWN_SETTING_TYPES[0]
+  );
+  const [newValue, setNewValue] = React.useState("");
+  const [valueError, setValueError] = React.useState<string | null>(null);
+  const [isSaving, setIsSaving] = React.useState(false);
+  const [updatingId, setUpdatingId] = React.useState<string | null>(null);
+  const [valueEdit, setValueEdit] = React.useState<Setting | null>(null);
+  const [editDraft, setEditDraft] = React.useState("");
+  const [editError, setEditError] = React.useState<string | null>(null);
+  const [isEditSaving, setIsEditSaving] = React.useState(false);
+
+  const listQuery = useSettingsList({
+    type: selectedType,
+    loadAllPages: true,
+  });
+
+  React.useEffect(() => {
+    setNewValue("");
+    setValueError(null);
+  }, [selectedType]);
+
+  const invalidate = React.useCallback(async () => {
+    await queryClient.invalidateQueries({
+      queryKey: createQueryKey("settings"),
+    });
+  }, [queryClient]);
+
+  const onAddValue = async (event: React.FormEvent) => {
+    event.preventDefault();
+    const parsed = settingValueInputSchema.safeParse(newValue);
+    if (!parsed.success) {
+      setValueError(parsed.error.issues[0]?.message ?? "Invalid value");
+      return;
+    }
+    setValueError(null);
+    setIsSaving(true);
+    try {
+      await createSetting({
+        type: selectedType,
+        value: parsed.data,
+        status: "active",
+      });
+      await invalidate();
+      setNewValue("");
+      toast.success("Value added");
+    } catch (error) {
+      toast.error("Could not add value", {
+        description: userFacingApiMessage(error),
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const openValueEdit = (setting: Setting) => {
+    setValueEdit(setting);
+    setEditDraft(
+      formatSettingValueForDisplay(selectedType, setting.value)
+    );
+    setEditError(null);
+  };
+
+  const closeValueEdit = () => {
+    if (isEditSaving) return;
+    setValueEdit(null);
+    setEditDraft("");
+    setEditError(null);
+  };
+
+  const onSaveValueEdit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!valueEdit) return;
+
+    const parsed = settingValueInputSchema.safeParse(editDraft);
+    if (!parsed.success) {
+      setEditError(parsed.error.issues[0]?.message ?? "Invalid value");
+      return;
+    }
+    const unchanged =
+      parsed.data ===
+      formatSettingValueForDisplay(selectedType, valueEdit.value);
+    if (unchanged) {
+      closeValueEdit();
+      return;
+    }
+
+    setEditError(null);
+    setIsEditSaving(true);
+    try {
+      await updateSettingById(valueEdit.id, {
+        type: selectedType,
+        value: parsed.data,
+      });
+      await invalidate();
+      toast.success("Value updated");
+      setValueEdit(null);
+      setEditDraft("");
+    } catch (error) {
+      toast.error("Could not update value", {
+        description: userFacingApiMessage(error),
+      });
+    } finally {
+      setIsEditSaving(false);
+    }
+  };
+
+  const onToggleStatus = async (setting: Setting) => {
+    const nextStatus = setting.status === "active" ? "disabled" : "active";
+    setUpdatingId(setting.id);
+    try {
+      await updateSettingById(setting.id, { status: nextStatus });
+      await invalidate();
+      toast.success(
+        nextStatus === "active" ? "Value enabled" : "Value disabled"
+      );
+    } catch (error) {
+      toast.error("Could not update value", {
+        description: userFacingApiMessage(error),
+      });
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const items = listQuery.data?.items ?? [];
+
+  if (DROPDOWN_SETTING_TYPES.length === 0) {
+    return (
+      <>
+        <DashboardChrome title="Settings" />
+        <PageContainer>
+          <ContentArea>
+            <EmptyState
+              title="No dropdown types configured"
+              description="Add setting types to the frontend registry when product names them."
+            />
+          </ContentArea>
+        </PageContainer>
+      </>
+    );
+  }
+
   return (
     <>
       <DashboardChrome title="Settings" />
       <PageContainer>
-        <ContentArea className="gap-6">
-          <EmptyState
-            title="Settings placeholder"
-            description="Owner and system preferences will be built here."
-          />
+        <ContentArea className="gap-4">
+          <div className="border-border/60 grid min-h-72 grid-cols-1 overflow-hidden rounded-lg border md:grid-cols-[minmax(10rem,12rem)_1fr]">
+            <nav
+              aria-label="Dropdown types"
+              className="border-border/60 flex flex-col gap-1 border-b p-2 md:border-b-0 md:border-r"
+            >
+              {DROPDOWN_SETTING_TYPES.map((type) => (
+                <SettingTypeNavItem
+                  key={type}
+                  label={dropdownSettingTypeLabel(type)}
+                  active={selectedType === type}
+                  count={
+                    selectedType === type && listQuery.data
+                      ? listQuery.data.total
+                      : undefined
+                  }
+                  onClick={() => setSelectedType(type)}
+                />
+              ))}
+            </nav>
+
+            <div className="flex min-h-0 flex-col gap-6 p-4">
+              <form
+                className="flex flex-col gap-3 sm:flex-row sm:items-end"
+                onSubmit={(event) => void onAddValue(event)}
+              >
+                <FormField
+                  label="Value"
+                  htmlFor="settings-new-value"
+                  required
+                  error={valueError ?? undefined}
+                  className="min-w-0 flex-1"
+                >
+                  <Input
+                    id="settings-new-value"
+                    value={newValue}
+                    maxLength={200}
+                    disabled={isSaving}
+                    aria-invalid={Boolean(valueError)}
+                    onChange={(event) => {
+                      setNewValue(event.target.value);
+                      if (valueError) setValueError(null);
+                    }}
+                  />
+                </FormField>
+                <Button
+                  type="submit"
+                  size="sm"
+                  variant="saveSubmit"
+                  disabled={isSaving || !newValue.trim()}
+                  className="shrink-0 sm:mb-0.5"
+                >
+                  Add
+                </Button>
+              </form>
+
+              {listQuery.isError ? (
+                <ErrorState
+                  title="Could not load values"
+                  description={userFacingApiMessage(listQuery.error)}
+                >
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void listQuery.refetch()}
+                  >
+                    Retry
+                  </Button>
+                </ErrorState>
+              ) : (
+                <SettingValuesPills
+                  settingType={selectedType}
+                  items={items}
+                  isLoading={listQuery.isLoading}
+                  updatingId={updatingId}
+                  onToggle={onToggleStatus}
+                  onEdit={openValueEdit}
+                />
+              )}
+            </div>
+          </div>
+
+          <Dialog
+            open={valueEdit != null}
+            onOpenChange={(open) => {
+              if (!open) closeValueEdit();
+            }}
+          >
+            <DialogContent className="max-w-sm">
+              <DialogHeader>
+                <DialogTitle>Edit value</DialogTitle>
+              </DialogHeader>
+              <form
+                id="settings-edit-value-form"
+                className="flex flex-col gap-3"
+                onSubmit={(event) => void onSaveValueEdit(event)}
+              >
+                <FormField
+                  label="Value"
+                  htmlFor="settings-edit-value"
+                  required
+                  error={editError ?? undefined}
+                >
+                  <Input
+                    id="settings-edit-value"
+                    value={editDraft}
+                    maxLength={200}
+                    disabled={isEditSaving}
+                    aria-invalid={Boolean(editError)}
+                    onChange={(event) => {
+                      setEditDraft(event.target.value);
+                      if (editError) setEditError(null);
+                    }}
+                  />
+                </FormField>
+              </form>
+              <DialogFooter className="gap-2 sm:justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isEditSaving}
+                  onClick={closeValueEdit}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  form="settings-edit-value-form"
+                  size="sm"
+                  variant="saveSubmit"
+                  disabled={isEditSaving || !editDraft.trim()}
+                >
+                  Save
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </ContentArea>
       </PageContainer>
     </>
+  );
+}
+
+function SettingTypeNavItem({
+  label,
+  active,
+  count,
+  onClick,
+}: {
+  label: string;
+  active: boolean;
+  count?: number;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      aria-current={active ? "true" : undefined}
+      aria-label={
+        count !== undefined ? `${label} (${count} values)` : label
+      }
+      onClick={onClick}
+      className={cn(
+        "h-auto min-h-8 w-full justify-between gap-2 px-2.5 py-2 text-left whitespace-normal",
+        active
+          ? "border-ring bg-background/70 text-foreground ring-ring ring-1 ring-inset"
+          : "text-muted-foreground hover:text-foreground"
+      )}
+    >
+      <span className="min-w-0 flex-1 text-sm leading-snug">{label}</span>
+      {count !== undefined ? (
+        <span className="text-muted-foreground shrink-0 text-[0.65rem] tabular-nums">
+          {count}
+        </span>
+      ) : null}
+    </Button>
+  );
+}
+
+function formatSettingValueForDisplay(
+  settingType: DropdownSettingType,
+  value: string
+): string {
+  if (settingType === DROPDOWN_SETTING_TYPE.gstRate) {
+    return formatGstRateForDisplay(value);
+  }
+  if (settingType === DROPDOWN_SETTING_TYPE.brand) {
+    return formatBrandForDisplay(value);
+  }
+  return value;
+}
+
+function SettingValuesPills({
+  settingType,
+  items,
+  isLoading,
+  updatingId,
+  onToggle,
+  onEdit,
+}: {
+  settingType: DropdownSettingType;
+  items: Setting[];
+  isLoading: boolean;
+  updatingId: string | null;
+  onToggle: (setting: Setting) => void;
+  onEdit: (setting: Setting) => void;
+}) {
+  const activeItems = items.filter((item) => item.status === "active");
+  const disabledItems = items.filter((item) => item.status === "disabled");
+
+  return (
+    <div className="grid min-h-40 grid-cols-1 gap-4 sm:grid-cols-2">
+      <ValuesPillBucket
+        title="Active"
+        settingType={settingType}
+        items={activeItems}
+        isLoading={isLoading}
+        updatingId={updatingId}
+        onToggle={onToggle}
+        onEdit={onEdit}
+      />
+      <ValuesPillBucket
+        title="Disabled"
+        settingType={settingType}
+        items={disabledItems}
+        isLoading={isLoading}
+        updatingId={updatingId}
+        onToggle={onToggle}
+        onEdit={onEdit}
+      />
+    </div>
+  );
+}
+
+function ValuesPillBucket({
+  title,
+  settingType,
+  items,
+  isLoading,
+  updatingId,
+  onToggle,
+  onEdit,
+}: {
+  title: string;
+  settingType: DropdownSettingType;
+  items: Setting[];
+  isLoading: boolean;
+  updatingId: string | null;
+  onToggle: (setting: Setting) => void;
+  onEdit: (setting: Setting) => void;
+}) {
+  return (
+    <section
+      className="border-border/60 flex min-h-36 flex-col gap-2 rounded-lg border p-3"
+      aria-label={`${title} values`}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+          {title}
+        </h3>
+        <span className="text-muted-foreground text-xs tabular-nums">
+          {isLoading && items.length === 0 ? "…" : items.length}
+        </span>
+      </div>
+
+      {isLoading && items.length === 0 ? (
+        <p className="text-muted-foreground text-sm" aria-live="polite">
+          Loading…
+        </p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {items.map((setting) => {
+            const isActive = setting.status === "active";
+            const isUpdating = updatingId === setting.id;
+            const toggleLabel = isActive ? "Disable" : "Enable";
+            const displayValue = formatSettingValueForDisplay(
+              settingType,
+              setting.value
+            );
+
+            return (
+              <li key={setting.id}>
+                <Badge
+                  variant={isActive ? "secondary" : "outline"}
+                  className={cn(
+                    "h-auto max-w-full gap-1 py-1 pr-1 pl-2.5 text-sm font-normal",
+                    !isActive && "text-muted-foreground opacity-80"
+                  )}
+                >
+                  <span className="max-w-[10rem] truncate">{displayValue}</span>
+                  <span className="flex shrink-0 items-center gap-0.5">
+                    <button
+                      type="button"
+                      disabled={isUpdating}
+                      aria-label={`Edit ${displayValue}`}
+                      className="text-muted-foreground hover:text-foreground rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium uppercase transition-colors disabled:opacity-50"
+                      onClick={() => onEdit(setting)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isUpdating}
+                      aria-label={`${toggleLabel} ${displayValue}`}
+                      className={cn(
+                        "text-muted-foreground hover:text-foreground rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium uppercase transition-colors disabled:opacity-50",
+                        isActive ? "bg-background/60" : "bg-muted"
+                      )}
+                      onClick={() => void onToggle(setting)}
+                    >
+                      {isUpdating ? "…" : toggleLabel}
+                    </button>
+                  </span>
+                </Badge>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }

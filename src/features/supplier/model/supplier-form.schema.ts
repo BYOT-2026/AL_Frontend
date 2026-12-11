@@ -1,23 +1,44 @@
 import { z } from "zod";
 
-export const supplierFormSchema = z.object({
+import { supplierGstTypeSchema } from "@/features/supplier/model/supplier.types";
+import { masterActiveDisabledStatusSchema } from "@/lib/masters/master-record-status";
+import { refineGstPartyForm } from "@/lib/forms/gst-party-form-validation";
+import { DEFAULT_COUNTRY } from "@/lib/geo/india";
+
+const supplierFormFieldsSchema = z.object({
   name: z.string().trim().min(1, "Supplier name is required").max(200),
-  contactName: z.string().trim().min(1, "Contact name is required").max(200),
-  mobileNumber: z
+  phone: z
     .string()
     .trim()
     .length(10, "Mobile number must be 10 digits")
     .regex(/^\d{10}$/, "Mobile number must be 10 digits"),
+  email: z.string().trim().max(200).optional().or(z.literal("")),
+  address: z.string().trim().max(500).optional().or(z.literal("")),
   gstin: z.string().trim().max(15).optional().or(z.literal("")),
-  address: z.string().trim().min(1, "Address is required").max(500),
+  state: z.string().trim().max(100).optional().or(z.literal("")),
+  pincode: z.string().trim().max(20).optional().or(z.literal("")),
+  country: z.string().trim().max(100).optional().or(z.literal("")),
+  gstType: supplierGstTypeSchema.optional().or(z.literal("")),
+  pan: z.string().trim().max(10).optional().or(z.literal("")),
+  status: masterActiveDisabledStatusSchema.optional(),
 });
+
+export const supplierFormSchema = supplierFormFieldsSchema.superRefine(
+  refineGstPartyForm
+);
 
 export type SupplierFormValues = z.infer<typeof supplierFormSchema>;
 
 export const SUPPLIER_FORM_DEFAULTS: SupplierFormValues = {
   name: "",
-  contactName: "",
-  mobileNumber: "",
-  gstin: "",
+  phone: "",
+  email: "",
   address: "",
+  gstin: "",
+  state: "",
+  pincode: "",
+  country: DEFAULT_COUNTRY,
+  gstType: "",
+  pan: "",
+  status: "active",
 };

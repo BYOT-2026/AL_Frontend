@@ -17,7 +17,6 @@ import { useRolesList } from "@/features/roles/hooks/use-roles-list";
 import { createUser } from "@/features/users/api/create-user";
 import { resetUserPassword } from "@/features/users/api/reset-user-password";
 import { updateUserById } from "@/features/users/api/update-user";
-import { updateUserPermissions } from "@/features/users/api/user-permissions";
 import { EditUserDialog } from "@/features/users/components/edit-user-dialog";
 import { NewUserDialog } from "@/features/users/components/new-user-dialog";
 import { UsersScreen } from "@/features/users/components/users-screen";
@@ -47,7 +46,9 @@ export function UsersPageClient() {
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const rolesQuery = useRolesList({ enabled: canManage });
-  const permissionsQuery = usePermissionsList({ enabled: canManage });
+  const permissionsQuery = usePermissionsList({
+    enabled: canManage && canManageRoles,
+  });
   const urlState = React.useMemo(
     () => parseUsersListUrl(searchParams),
     [searchParams]
@@ -65,6 +66,9 @@ export function UsersPageClient() {
   const [roleToSelect, setRoleToSelect] = React.useState<string | null>(null);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editUser, setEditUser] = React.useState<UserListItem | null>(null);
+  const [statusUpdatingUserId, setStatusUpdatingUserId] = React.useState<
+    string | null
+  >(null);
   const listQuery = useUsersList({
     limit: PAGE_SIZE,
     offset,
@@ -84,14 +88,6 @@ export function UsersPageClient() {
       })),
     [rolesQuery.data]
   );
-
-  const rolePermissionsByCode = React.useMemo(() => {
-    const map: Record<string, string[]> = {};
-    for (const role of rolesQuery.data ?? []) {
-      map[role.code] = [...role.permissions];
-    }
-    return map;
-  }, [rolesQuery.data]);
 
   const openEdit = React.useCallback((user: UserListItem) => {
     setEditUser(user);
@@ -113,6 +109,32 @@ export function UsersPageClient() {
       queryKey: createQueryKey("users", "list"),
     });
   }, [queryClient]);
+
+  const handleUserStatusChange = React.useCallback(
+    async (userId: string, status: "active" | "disabled") => {
+      if (status === "disabled" && auth.user?.id === userId) {
+        toast.error("Cannot disable your account", {
+          description: "You cannot disable your own account.",
+        });
+        return;
+      }
+      setStatusUpdatingUserId(userId);
+      try {
+        await updateUserById(userId, { status });
+        await invalidateUsers();
+        toast.success(
+          status === "active" ? "User activated" : "User disabled"
+        );
+      } catch (error) {
+        toast.error("Could not update user", {
+          description: userFacingApiMessage(error),
+        });
+      } finally {
+        setStatusUpdatingUserId(null);
+      }
+    },
+    [auth.user?.id, invalidateUsers]
+  );
 
   const headerActions = canManage ? (
     <Button
@@ -150,6 +172,9 @@ export function UsersPageClient() {
           replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
         }
         onEditUser={openEdit}
+        onUserStatusChange={handleUserStatusChange}
+        currentUserId={auth.user?.id}
+        statusUpdatingUserId={statusUpdatingUserId}
       />
       <NewUserDialog
         open={newUserOpen}
@@ -175,14 +200,10 @@ export function UsersPageClient() {
           open={editOpen}
           user={editUser}
           roles={roles}
-          permissionCatalog={permissionsQuery.data ?? []}
-          rolePermissionsByCode={rolePermissionsByCode}
           roleToSelect={roleToSelect}
           onNewRole={openCreateRole}
           onOpenChange={setEditOpen}
-          onSave={async (payload) => {
-            const { user: values, grants, revokes, permissionsDirty } =
-              payload;
+          onSave={async (values) => {
             try {
               await updateUserById(editUser.id, {
                 name: joinPersonName(values.firstName, values.lastName),
@@ -197,15 +218,7 @@ export function UsersPageClient() {
                   values.resetPassword.trim()
                 );
               }
-              if (permissionsDirty) {
-                await updateUserPermissions(editUser.id, { grants, revokes });
-              }
               await invalidateUsers();
-              await queryClient.invalidateQueries({
-                queryKey: createQueryKey("users", "permissions", {
-                  userId: editUser.id,
-                }),
-              });
               toast.success("User updated");
             } catch (error) {
               await invalidateUsers();

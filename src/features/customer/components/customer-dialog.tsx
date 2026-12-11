@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
+import { IndianStateSelect } from "@/components/shared/indian-state-select";
+import { PartyCountrySelect } from "@/components/shared/party-country-select";
 import { SectionHeader } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
 import {
@@ -16,16 +18,33 @@ import {
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { CustomerStatusSelect } from "@/features/customer/components/customer-status-select";
+import { CustomerStatusToggle } from "@/features/customer/components/customer-status-toggle";
 import {
   CUSTOMER_FORM_DEFAULTS,
   customerFormSchema,
   type CustomerFormValues,
 } from "@/features/customer/model/customer-form.schema";
+import { isRegisteredGstType } from "@/lib/forms/gst-party-form-validation";
+import {
+  isPartyCountry,
+  partyStateWhenCountryChanges,
+} from "@/lib/geo/india";
 import { focusFirstError } from "@/lib/forms/focus";
 import { sanitizeMobileDigitsInput } from "@/lib/forms/validation";
-import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
+  GLASS_IAM_DIALOG_FORM_SCROLL_CLASS,
+  GLASS_IAM_DIALOG_SHELL_CLASS,
+} from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 export type CustomerDialogProps = {
@@ -34,6 +53,8 @@ export type CustomerDialogProps = {
   mode: "create" | "edit";
   defaultValues?: CustomerFormValues;
   onSubmitForm: (values: CustomerFormValues) => void | Promise<void>;
+  createTitle?: string;
+  submitCreateLabel?: string;
 };
 
 export function CustomerDialog({
@@ -42,6 +63,8 @@ export function CustomerDialog({
   mode,
   defaultValues = CUSTOMER_FORM_DEFAULTS,
   onSubmitForm,
+  createTitle,
+  submitCreateLabel,
 }: CustomerDialogProps) {
   const form = useForm<CustomerFormValues>({
     resolver: zodResolver(customerFormSchema),
@@ -54,6 +77,8 @@ export function CustomerDialog({
     control,
     handleSubmit,
     reset,
+    setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = form;
 
@@ -75,16 +100,25 @@ export function CustomerDialog({
   );
 
   const phoneField = register("phone");
+  const gstType = useWatch({ control, name: "gstType" });
+  const country = useWatch({ control, name: "country" });
+  const gstRegistered = isRegisteredGstType(gstType);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(GLASS_IAM_DIALOG_SHELL_CLASS, "max-w-2xl")}>
-        <DialogHeader>
+      <DialogContent
+        className={cn(GLASS_IAM_DIALOG_SHELL_CLASS, "max-w-2xl min-h-0")}
+      >
+        <DialogHeader className="shrink-0">
           <DialogTitle>
-            {mode === "create" ? "New customer" : "Edit customer"}
+            {mode === "create"
+              ? (createTitle ?? "New customer")
+              : "Edit customer"}
           </DialogTitle>
         </DialogHeader>
-        <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
+        <form className="flex flex-col" onSubmit={onSubmit} noValidate>
+          <div className={GLASS_IAM_DIALOG_FORM_SCROLL_CLASS}>
+            <div className="flex flex-col gap-6">
           <section className="flex flex-col gap-4">
             <SectionHeader title="Contact" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -122,7 +156,7 @@ export function CustomerDialog({
                 label="Email"
                 htmlFor="customer-email"
                 error={errors.email?.message}
-                className="min-w-0"
+                className={cn("min-w-0", mode === "create" && "sm:col-span-2")}
               >
                 <Input
                   id="customer-email"
@@ -131,83 +165,174 @@ export function CustomerDialog({
                   {...register("email")}
                 />
               </FormField>
+              {mode === "edit" ? (
+                <FormField
+                  label="Status"
+                  htmlFor="customer-status"
+                  className="min-w-0"
+                >
+                  <Controller
+                    control={control}
+                    name="status"
+                    render={({ field }) => (
+                      <CustomerStatusToggle
+                        id="customer-status"
+                        value={field.value ?? "active"}
+                        onValueChange={field.onChange}
+                        disabled={isSubmitting}
+                      />
+                    )}
+                  />
+                </FormField>
+              ) : null}
+            </div>
+          </section>
+
+          <section className="flex flex-col gap-4">
+            <SectionHeader title="Address & tax" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                label="GST registration"
+                htmlFor="customer-gst-type"
+                required
+                error={errors.gstType?.message}
+                className="min-w-0"
+              >
+                <Controller
+                  control={control}
+                  name="gstType"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value || null}
+                      onValueChange={(next) => field.onChange(next ?? "")}
+                    >
+                      <SelectTrigger id="customer-gst-type" className="w-full">
+                        <SelectValue placeholder="Not set">
+                          {field.value === "regular"
+                            ? "Registered (GSTIN)"
+                            : field.value === "unregistered"
+                              ? "Unregistered"
+                              : null}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent align="start" side="bottom" sideOffset={4}>
+                        <SelectGroup>
+                          <SelectItem value="regular">Registered (GSTIN)</SelectItem>
+                          <SelectItem value="unregistered">Unregistered</SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </FormField>
               <FormField
                 label="GSTIN"
                 htmlFor="customer-gstin"
+                required={gstRegistered}
                 error={errors.gstin?.message}
                 className="min-w-0"
               >
                 <Input id="customer-gstin" {...register("gstin")} />
               </FormField>
             </div>
-          </section>
-
-          <section className="flex flex-col gap-4">
-            <SectionHeader title="Addresses" />
             <FormField
-              label="Primary address"
+              label="Address"
               htmlFor="customer-address"
-              required
+              required={gstRegistered}
               error={errors.address?.message}
             >
               <Textarea id="customer-address" rows={2} {...register("address")} />
             </FormField>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
-                label="Billing address"
-                htmlFor="customer-billing-address"
-                error={errors.billingAddress?.message}
+                label="State"
+                htmlFor="customer-state"
+                required={gstRegistered}
+                error={errors.state?.message}
                 className="min-w-0"
               >
-                <Textarea
-                  id="customer-billing-address"
-                  rows={2}
-                  {...register("billingAddress")}
+                <Controller
+                  control={control}
+                  name="state"
+                  render={({ field }) => (
+                    <IndianStateSelect
+                      id="customer-state"
+                      country={country ?? ""}
+                      value={field.value ?? ""}
+                      onValueChange={field.onChange}
+                      aria-invalid={Boolean(errors.state)}
+                    />
+                  )}
                 />
               </FormField>
               <FormField
-                label="Shipping address"
-                htmlFor="customer-shipping-address"
-                error={errors.deliveryAddress?.message}
+                label="Pincode"
+                htmlFor="customer-pincode"
+                required={gstRegistered}
+                error={errors.pincode?.message}
                 className="min-w-0"
               >
-                <Textarea
-                  id="customer-shipping-address"
-                  rows={2}
-                  {...register("deliveryAddress")}
+                <Input
+                  id="customer-pincode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  {...register("pincode")}
                 />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                label="Country"
+                htmlFor="customer-country"
+                required={gstRegistered}
+                error={errors.country?.message}
+                className="min-w-0"
+              >
+                <Controller
+                  control={control}
+                  name="country"
+                  render={({ field }) => (
+                    <PartyCountrySelect
+                      id="customer-country"
+                      value={field.value ?? ""}
+                      onValueChange={(next) => {
+                        field.onChange(next);
+                        if (isPartyCountry(next)) {
+                          setValue(
+                            "state",
+                            partyStateWhenCountryChanges(next, getValues("state")),
+                            { shouldValidate: false }
+                          );
+                        }
+                      }}
+                    />
+                  )}
+                />
+              </FormField>
+              <FormField
+                label="PAN"
+                htmlFor="customer-pan"
+                error={errors.pan?.message}
+                className="min-w-0"
+              >
+                <Input id="customer-pan" {...register("pan")} />
               </FormField>
             </div>
           </section>
 
-          {mode === "edit" ? (
-            <FormField
-              label="Status"
-              htmlFor="customer-status"
-              className="max-w-xs"
-            >
-              <Controller
-                control={control}
-                name="status"
-                render={({ field }) => (
-                  <CustomerStatusSelect
-                    id="customer-status"
-                    value={field.value ?? "active"}
-                    onValueChange={field.onChange}
-                  />
-                )}
-              />
-            </FormField>
-          ) : null}
+            </div>
+          </div>
 
-          <DialogFooter className="gap-2 sm:justify-end">
+          <DialogFooter className={cn(GLASS_IAM_DIALOG_FORM_FOOTER_CLASS, "gap-2")}>
             <DialogClose
               render={<Button type="button" variant="outline" disabled={isSubmitting} />}
             >
               Cancel
             </DialogClose>
             <Button type="submit" variant="saveSubmit" disabled={isSubmitting}>
-              {mode === "create" ? "Create customer" : "Save changes"}
+              {mode === "create"
+                ? (submitCreateLabel ?? "Create customer")
+                : "Save changes"}
             </Button>
           </DialogFooter>
         </form>

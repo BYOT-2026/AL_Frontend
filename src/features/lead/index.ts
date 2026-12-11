@@ -1,0 +1,1 @@
+export { LeadsPageClient } from "@/features/lead/components/leads-page-client";

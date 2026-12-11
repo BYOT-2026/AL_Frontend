@@ -28,6 +28,8 @@ export type RolePermissionsPickerProps = {
   /** Locks checkboxes only; module list and search stay interactive. */
   permissionsReadOnly?: boolean;
   error?: string;
+  /** Sits on the same row as the permission search (e.g. edit-role status). */
+  toolbarTrailing?: React.ReactNode;
 };
 
 /**
@@ -40,6 +42,7 @@ export function RolePermissionsPicker({
   disabled = false,
   permissionsReadOnly = false,
   error,
+  toolbarTrailing,
 }: RolePermissionsPickerProps) {
   const checkboxesLocked = disabled || permissionsReadOnly;
   const [searchQuery, setSearchQuery] = React.useState("");
@@ -120,18 +123,30 @@ export function RolePermissionsPicker({
 
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
 
-      <ListSearchInput
-        className="max-w-none shrink-0"
-        placeholder="Search permissions…"
-        aria-label="Search permissions"
-        value={searchQuery}
-        disabled={disabled}
-        onChange={(event) => setSearchQuery(event.target.value)}
-      />
+      {toolbarTrailing ? (
+        <div className="grid min-w-0 grid-cols-2 items-center gap-3">
+          <ListSearchInput
+            className="max-w-none min-w-0 h-8 w-full"
+            placeholder="Search permissions…"
+            aria-label="Search permissions"
+            value={searchQuery}
+            disabled={disabled}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+          <div className="h-8 min-w-0">{toolbarTrailing}</div>
+        </div>
+      ) : (
+        <ListSearchInput
+          className="max-w-none shrink-0"
+          placeholder="Search permissions…"
+          aria-label="Search permissions"
+          value={searchQuery}
+          disabled={disabled}
+          onChange={(event) => setSearchQuery(event.target.value)}
+        />
+      )}
 
-      <div
-        className="border-border/60 grid min-h-56 flex-1 grid-cols-[minmax(9rem,11rem)_1fr] overflow-hidden rounded-md border"
-      >
+      <div className="border-border/60 grid min-h-56 flex-1 grid-cols-[minmax(9rem,11rem)_1fr] overflow-hidden rounded-md border">
         <nav
           aria-label="Permission modules"
           className="border-border/60 scrollbar-hidden flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain border-r p-2"

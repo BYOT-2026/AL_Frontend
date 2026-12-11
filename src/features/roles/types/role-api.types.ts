@@ -25,14 +25,12 @@ export const roleListResponseDtoSchema = z.object({
 
 export type RoleResponseDto = z.infer<typeof roleResponseDtoSchema>;
 
-export type RoleStatus = z.infer<typeof roleStatusSchema>;
-
 export type RoleApiItem = {
   id: string;
   code: string;
   name: string;
   isSystem: boolean;
-  status: RoleStatus;
+  status: "active" | "disabled";
   permissions: string[];
   superiorRoles: string[];
 };

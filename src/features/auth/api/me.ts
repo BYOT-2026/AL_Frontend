@@ -13,8 +13,6 @@ export async function fetchCurrentUser(): Promise<AuthUser> {
   const { data } = await api.get<unknown>(AUTH_ENDPOINTS.me);
 
   const user = parseAuthUserFromWire(data);
-  if (!isSigningOut()) {
-    setAuthUser(user);
-  }
+  setAuthUser(user);
   return user;
 }

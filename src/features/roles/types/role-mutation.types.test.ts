@@ -28,4 +28,16 @@ describe("updateRoleRequestSchema", () => {
       superior_roles: ["owner"],
     });
   });
+
+  it("accepts optional status for PATCH", () => {
+    expect(
+      updateRoleRequestSchema.parse({
+        name: "Sales rep",
+        status: "disabled",
+      })
+    ).toEqual({
+      name: "Sales rep",
+      status: "disabled",
+    });
+  });
 });

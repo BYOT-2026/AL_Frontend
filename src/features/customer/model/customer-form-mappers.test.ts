@@ -10,9 +10,12 @@ describe("toCustomerCreateRequest", () => {
         phone: "9845012345",
         email: "",
         address: "12 MG Road",
-        gstin: "",
-        billingAddress: "",
-        deliveryAddress: "",
+        gstin: "29AAAAA0000A1Z5",
+        state: "Karnataka",
+        pincode: "560001",
+        country: "India",
+        gstType: "regular",
+        pan: "",
         status: "active",
       })
     ).toEqual({
@@ -20,9 +23,12 @@ describe("toCustomerCreateRequest", () => {
       phone: "9845012345",
       email: null,
       address: "12 MG Road",
-      gstin: null,
-      billing_address: null,
-      delivery_address: null,
+      gstin: "29AAAAA0000A1Z5",
+      state: "Karnataka",
+      pincode: "560001",
+      country: "India",
+      gst_type: "regular",
+      pan: null,
     });
   });
 });

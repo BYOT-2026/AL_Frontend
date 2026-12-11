@@ -19,28 +19,27 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { StatusBadge } from "@/components/ui/status-badge";
-import { GLASS_TABLE_SHELL_CLASS } from "@/lib/status-styles";
+import { EMPTY_TABLE_CELL_CLASS, GLASS_TABLE_SHELL_CLASS } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 export type PriceListRow = {
   id: string;
-  itemCode: string;
   itemName: string;
+  partNumber: string;
+  uom: string;
   dlpLabel: string;
-  status: string;
 };
 
 /**
- * Price list drawer presentation shell — Sheet + glass table + search.
- * V8 OCR/bulk review/store persistence is deferred (business coupling).
+ * Price list drawer — Sheet from the right + searchable glass table.
  */
 export function PriceListDrawer({
   open,
   onOpenChange,
   title = "Price list",
-  description = "Review price rows for the selected list.",
+  description,
   rows,
+  isLoading = false,
   onSearchChange,
   footer,
 }: {
@@ -49,16 +48,23 @@ export function PriceListDrawer({
   title?: string;
   description?: string;
   rows: PriceListRow[];
+  isLoading?: boolean;
   onSearchChange?: (query: string) => void;
   footer?: React.ReactNode;
 }) {
   const [query, setQuery] = React.useState("");
 
+  React.useEffect(() => {
+    if (!open) {
+      setQuery("");
+    }
+  }, [open]);
+
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return rows;
     return rows.filter((row) =>
-      [row.itemCode, row.itemName, row.status]
+      [row.itemName, row.partNumber, row.uom, row.dlpLabel]
         .join(" ")
         .toLowerCase()
         .includes(q)
@@ -67,10 +73,12 @@ export function PriceListDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-4 sm:max-w-xl">
+      <SheetContent side="right" className="flex w-full flex-col gap-4 sm:max-w-xl">
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
-          <SheetDescription>{description}</SheetDescription>
+          {description ? (
+            <SheetDescription>{description}</SheetDescription>
+          ) : null}
         </SheetHeader>
         <Input
           type="search"
@@ -82,29 +90,41 @@ export function PriceListDrawer({
           }}
           aria-label="Search price list"
         />
-        <div className={cn(GLASS_TABLE_SHELL_CLASS, "min-h-0 flex-1")}>
+        <div className={cn(GLASS_TABLE_SHELL_CLASS, "min-h-0 flex-1 overflow-auto")}>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>DLP</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>Item name</TableHead>
+                <TableHead>Part number</TableHead>
+                <TableHead>Units</TableHead>
+                <TableHead className="text-right">DLP</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className="font-mono text-xs">
-                    {row.itemCode}
-                  </TableCell>
-                  <TableCell>{row.itemName}</TableCell>
-                  <TableCell className="tabular-nums">{row.dlpLabel}</TableCell>
-                  <TableCell>
-                    <StatusBadge status={row.status} compact />
+              {isLoading && rows.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className={EMPTY_TABLE_CELL_CLASS}>
+                    Loading price list…
                   </TableCell>
                 </TableRow>
-              ))}
+              ) : filtered.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={4} className={EMPTY_TABLE_CELL_CLASS}>
+                    {query.trim() ? "No items match your search" : "No items to show"}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filtered.map((row) => (
+                  <TableRow key={row.id}>
+                    <TableCell className="max-w-[12rem] truncate" title={row.itemName}>
+                      {row.itemName}
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">{row.partNumber}</TableCell>
+                    <TableCell>{row.uom}</TableCell>
+                    <TableCell className="text-right tabular-nums">{row.dlpLabel}</TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </div>

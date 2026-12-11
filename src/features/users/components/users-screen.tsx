@@ -6,13 +6,7 @@ import { ContentArea, PageContainer } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListSearchInput } from "@/components/ui/list-search-input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ListActiveDisabledStatusFilter } from "@/components/shared/list-active-disabled-status-filter";
 import {
   Table,
   TableBody,
@@ -50,6 +44,13 @@ export type UsersScreenProps = {
   limit?: number;
   onPageChange?: (offset: number) => void;
   onEditUser?: (user: UserListItem) => void;
+  /** Inline activate / disable — PATCH `status`. */
+  onUserStatusChange?: (
+    userId: string,
+    status: "active" | "disabled"
+  ) => void | Promise<void>;
+  currentUserId?: string;
+  statusUpdatingUserId?: string | null;
   statusView?: UsersListViewFilter;
   onStatusViewChange?: (view: UsersListViewFilter) => void;
 };
@@ -64,7 +65,7 @@ export function UsersScreen({
   onRetry,
   total = 0,
   offset = 0,
-  limit = 50,
+  limit = 20,
   onPageChange,
   onEditUser,
   statusView = "active",
@@ -80,39 +81,30 @@ export function UsersScreen({
   const canPrev = offset > 0;
   const canNext = offset + limit < total;
   const searchActive = searchQuery.trim().length > 0;
+  const statusFilterActive =
+    onStatusViewChange != null && statusView !== "all";
 
   return (
     <PageContainer className={cn(className)}>
       <ContentArea className="gap-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          <ListSearchInput
-            className="max-w-none min-w-0 w-full sm:max-w-md sm:flex-1"
-            placeholder="Search users, roles, status…"
-            aria-label="Search users"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-          />
-          {onStatusViewChange ? (
-            <Select
-              value={statusView}
-              onValueChange={(value) =>
-                onStatusViewChange(value as UsersListViewFilter)
-              }
-            >
-              <SelectTrigger
-                className="w-full sm:w-36"
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <ListSearchInput
+              className="h-8 min-w-0 w-full flex-1 basis-[12rem] max-w-none sm:max-w-md"
+              placeholder="Search users, roles, status…"
+              aria-label="Search users"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+            {onStatusViewChange ? (
+              <ListActiveDisabledStatusFilter
+                value={statusView}
+                onValueChange={onStatusViewChange}
                 aria-label="Filter users by status"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="active">Active only</SelectItem>
-                <SelectItem value="disabled">Disabled only</SelectItem>
-                <SelectItem value="all">All users</SelectItem>
-              </SelectContent>
-            </Select>
-          ) : null}
-          <p className="text-muted-foreground text-sm sm:ml-auto">
+              />
+            ) : null}
+          </div>
+          <p className="text-muted-foreground w-full text-sm sm:ml-auto sm:w-auto">
             {searchActive
               ? `${visibleUsers.length} matching user${visibleUsers.length === 1 ? "" : "s"}`
               : `${total} users`}
@@ -157,16 +149,18 @@ export function UsersScreen({
                     </TableCell>
                   </TableRow>
                 ) : visibleUsers.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={USER_TABLE_COLUMNS}
-                    className={EMPTY_TABLE_CELL_CLASS}
-                  >
-                    {searchActive
-                      ? "No users match your search"
-                      : "No users to display"}
-                  </TableCell>
-                </TableRow>
+                  <TableRow>
+                    <TableCell
+                      colSpan={USER_TABLE_COLUMNS}
+                      className={EMPTY_TABLE_CELL_CLASS}
+                    >
+                      {searchActive
+                        ? "No users match your search"
+                        : statusFilterActive
+                          ? "No users match this status filter"
+                          : "No users to display"}
+                    </TableCell>
+                  </TableRow>
                 ) : (
                   visibleUsers.map((user) => (
                     <TableRow key={user.id}>

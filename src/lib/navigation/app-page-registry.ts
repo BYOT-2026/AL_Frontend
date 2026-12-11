@@ -1,0 +1,124 @@
+import {
+  CONFIGURATION_ROLES_ROUTE,
+  CONFIGURATION_SETTINGS_ROUTE,
+  CONFIGURATION_USERS_ROUTE,
+} from "@/lib/routes/configuration-routes";
+import {
+  BUYING_SUPPLIERS_ROUTE,
+  CRM_LEADS_ROUTE,
+  CRM_MOCKS_ROUTE,
+  SELLING_CUSTOMERS_ROUTE,
+  STOCK_FACILITIES_ROUTE,
+  STOCK_ITEMS_ROUTE,
+} from "@/lib/routes/master-routes";
+import type { PermissionKey } from "@/lib/permissions";
+
+/**
+ * Single source of truth for in-app pages shown in global search (and future nav).
+ * Add a row here when you add a new authenticated `(app)` route.
+ */
+export type AppPageRegistryEntry = {
+  id: string;
+  label: string;
+  href: string;
+  group: string;
+  keywords?: readonly string[];
+  permission?: PermissionKey;
+};
+
+/** Display path in global search and the app header, e.g. `Configuration / Settings`. */
+export function formatAppPagePath(page: AppPageRegistryEntry): string {
+  return `${page.group} / ${page.label}`;
+}
+
+export function headerTitleForPathname(pathname: string): string | null {
+  const path = pathname.split("?")[0]?.split("#")[0] ?? pathname;
+  const page = APP_PAGE_REGISTRY.find(
+    (entry) => path === entry.href || path.startsWith(`${entry.href}/`)
+  );
+  return page ? formatAppPagePath(page) : null;
+}
+
+export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
+  {
+    id: "overview",
+    label: "Overview",
+    href: "/dashboard",
+    group: "General",
+    keywords: ["dashboard", "home"],
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    href: "/profile",
+    group: "General",
+    keywords: ["account", "user"],
+  },
+  {
+    id: "crm-mocks",
+    label: "Mocks",
+    href: CRM_MOCKS_ROUTE,
+    group: "CRM",
+    keywords: ["temp items", "catalog"],
+  },
+  {
+    id: "crm-leads",
+    label: "Leads",
+    href: CRM_LEADS_ROUTE,
+    group: "CRM",
+    keywords: ["prospects", "pipeline", "sales"],
+  },
+  {
+    id: "buying-suppliers",
+    label: "Suppliers",
+    href: BUYING_SUPPLIERS_ROUTE,
+    group: "Buying",
+    keywords: ["vendors", "purchase", "buying"],
+    permission: "suppliers.manage",
+  },
+  {
+    id: "selling-customers",
+    label: "Customers",
+    href: SELLING_CUSTOMERS_ROUTE,
+    group: "Selling",
+    keywords: ["clients", "accounts", "selling"],
+  },
+  {
+    id: "stock-items",
+    label: "Items",
+    href: STOCK_ITEMS_ROUTE,
+    group: "Stock",
+    keywords: ["products", "sku", "catalog"],
+  },
+  {
+    id: "stock-facilities",
+    label: "Facilities",
+    href: STOCK_FACILITIES_ROUTE,
+    group: "Stock",
+    keywords: ["warehouse", "location", "godown"],
+    permission: "facilities.manage",
+  },
+  {
+    id: "configuration-settings",
+    label: "Settings",
+    href: CONFIGURATION_SETTINGS_ROUTE,
+    group: "Configuration",
+    keywords: ["preferences", "company", "configuration"],
+  },
+  {
+    id: "configuration-roles",
+    label: "Roles",
+    href: CONFIGURATION_ROLES_ROUTE,
+    group: "Configuration",
+    keywords: ["permissions", "access", "configuration"],
+    permission: "roles.manage",
+  },
+  {
+    id: "configuration-users",
+    label: "Users",
+    href: CONFIGURATION_USERS_ROUTE,
+    group: "Configuration",
+    keywords: ["people", "team", "iam", "configuration"],
+    permission: "users.manage",
+  },
+] as const;

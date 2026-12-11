@@ -79,7 +79,7 @@ export function ProfilePageClient() {
   const headerTitle = React.useMemo(
     () => (
       <span className="inline-flex items-center gap-2">
-        <span>Profile</span>
+        <span>General / Profile</span>
         {isDirty ? (
           <StatusBadge status="Not saved" tone="warning" compact />
         ) : (

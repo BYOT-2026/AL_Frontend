@@ -10,24 +10,24 @@ import {
 const rows: PriceListRow[] = [
   {
     id: "1",
-    itemCode: "LP-18",
     itemName: "LED Panel 18W",
-    dlpLabel: "₹510",
-    status: "Increased",
+    partNumber: "LP-18",
+    uom: "Nos",
+    dlpLabel: "510.00",
   },
   {
     id: "2",
-    itemCode: "CS-12",
     itemName: "COB Spotlight 12W",
-    dlpLabel: "₹340",
-    status: "Unchanged",
+    partNumber: "CS-12",
+    uom: "Nos",
+    dlpLabel: "340.00",
   },
   {
     id: "3",
-    itemCode: "ARK-TRACK-20W-WW-EXTENDED",
     itemName: "Commercial Track Light Kit With Extended Warranty",
-    dlpLabel: "₹1,890.50",
-    status: "Decreased",
+    partNumber: "ARK-TRACK-20W-WW-EXTENDED",
+    uom: "Box",
+    dlpLabel: "1890.50",
   },
 ];
 
@@ -45,6 +45,7 @@ function Demo({
       <PriceListDrawer
         open={open}
         onOpenChange={setOpen}
+        description="3 active items."
         rows={demoRows}
         footer={footer}
       />

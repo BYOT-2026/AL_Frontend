@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { apiIdSchema } from "@/lib/api/id";
+import { masterActiveDisabledStatusSchema } from "@/lib/masters/master-record-status";
+
 const optionalText = (max: number) =>
   z
     .string()
@@ -13,6 +15,8 @@ const optionalText = (max: number) =>
       return value;
     });
 
+export const customerGstTypeSchema = z.enum(["regular", "unregistered"]);
+
 export const customerResponseDtoSchema = z.object({
   id: apiIdSchema,
   company_id: apiIdSchema,
@@ -20,16 +24,21 @@ export const customerResponseDtoSchema = z.object({
   name: z.string(),
   phone: z.string(),
   email: z.string().nullable(),
-  address: z.string(),
+  address: z.string().nullable(),
   gstin: z.string().nullable(),
-  billing_address: z.string().nullable(),
-  delivery_address: z.string().nullable(),
+  state: z.string().nullable(),
+  pincode: z.string().nullable(),
+  country: z.string().nullable(),
+  gst_type: customerGstTypeSchema.nullable().or(z.string().nullable()),
+  pan: z.string().nullable(),
   status: z.string(),
   created_at: z.string(),
   updated_at: z.string(),
 });
 
 export type CustomerResponseDto = z.infer<typeof customerResponseDtoSchema>;
+
+export type CustomerGstType = z.infer<typeof customerGstTypeSchema>;
 
 export type Customer = {
   id: string;
@@ -38,14 +47,25 @@ export type Customer = {
   name: string;
   phone: string;
   email: string | null;
-  address: string;
+  address: string | null;
   gstin: string | null;
-  billingAddress: string | null;
-  deliveryAddress: string | null;
+  state: string | null;
+  pincode: string | null;
+  country: string | null;
+  gstType: CustomerGstType | string | null;
+  pan: string | null;
   status: string;
   createdAt: string;
   updatedAt: string;
 };
+
+function normalizeGstType(
+  value: CustomerResponseDto["gst_type"]
+): Customer["gstType"] {
+  if (value == null) return null;
+  const parsed = customerGstTypeSchema.safeParse(value);
+  return parsed.success ? parsed.data : value;
+}
 
 export function normalizeCustomer(dto: CustomerResponseDto): Customer {
   return {
@@ -57,8 +77,11 @@ export function normalizeCustomer(dto: CustomerResponseDto): Customer {
     email: dto.email,
     address: dto.address,
     gstin: dto.gstin,
-    billingAddress: dto.billing_address,
-    deliveryAddress: dto.delivery_address,
+    state: dto.state,
+    pincode: dto.pincode,
+    country: dto.country,
+    gstType: normalizeGstType(dto.gst_type),
+    pan: dto.pan,
     status: dto.status,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
@@ -82,27 +105,34 @@ export const listCustomersQuerySchema = z.object({
 export type ListCustomersQuery = z.infer<typeof listCustomersQuerySchema>;
 
 export const customerCreateRequestSchema = z.object({
+  lead_id: apiIdSchema.nullable().optional(),
   name: z.string().trim().min(1).max(200),
   phone: z.string().trim().length(10),
   email: optionalText(200),
-  address: z.string().trim().min(1).max(500),
+  address: optionalText(500),
   gstin: optionalText(15),
-  billing_address: optionalText(500),
-  delivery_address: optionalText(500),
+  state: optionalText(100),
+  pincode: optionalText(20),
+  country: optionalText(100),
+  gst_type: customerGstTypeSchema.nullable().optional(),
+  pan: optionalText(10),
 });
 
 export type CustomerCreateRequest = z.infer<typeof customerCreateRequestSchema>;
 
-export const customerStatusSchema = z.enum(["active", "inactive"]);
+export const customerStatusSchema = masterActiveDisabledStatusSchema;
 
 export const customerUpdateRequestSchema = z.object({
   name: z.string().trim().min(1).max(200).optional(),
   phone: z.string().trim().length(10).optional(),
   email: optionalText(200),
-  address: z.string().trim().min(1).max(500).optional(),
+  address: optionalText(500),
   gstin: optionalText(15),
-  billing_address: optionalText(500),
-  delivery_address: optionalText(500),
+  state: optionalText(100),
+  pincode: optionalText(20),
+  country: optionalText(100),
+  gst_type: customerGstTypeSchema.nullable().optional(),
+  pan: optionalText(10),
   status: customerStatusSchema.optional(),
 });
 

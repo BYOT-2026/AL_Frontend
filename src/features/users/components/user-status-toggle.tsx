@@ -36,7 +36,7 @@ export function UserStatusToggle({
         checked={active}
         disabled={disabled}
         aria-invalid={ariaInvalid}
-        aria-label="Account active"
+        aria-label={active ? "Set status to disabled" : "Set status to active"}
         onCheckedChange={(checked) =>
           onValueChange(checked ? "active" : "disabled")
         }

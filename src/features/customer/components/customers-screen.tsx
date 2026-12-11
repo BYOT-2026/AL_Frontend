@@ -3,6 +3,7 @@
 import { ContentArea, PageContainer } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
+import { ListActiveDisabledStatusFilter } from "@/components/shared/list-active-disabled-status-filter";
 import { ListSearchInput } from "@/components/ui/list-search-input";
 import {
   Table,
@@ -13,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatCustomerStatus } from "@/features/customer/model/format-customer-status";
+import type { CustomersListViewFilter } from "@/features/customer/model/customers-list-url";
 import type { Customer } from "@/features/customer/model/customer.types";
 import {
   EMPTY_TABLE_CELL_CLASS,
@@ -38,6 +40,8 @@ export type CustomersScreenProps = {
   limit?: number;
   onPageChange?: (offset: number) => void;
   onEditCustomer?: (customer: Customer) => void;
+  statusView?: CustomersListViewFilter;
+  onStatusViewChange?: (view: CustomersListViewFilter) => void;
 };
 
 export function CustomersScreen({
@@ -54,6 +58,8 @@ export function CustomersScreen({
   limit = 50,
   onPageChange,
   onEditCustomer,
+  statusView = "active",
+  onStatusViewChange,
 }: CustomersScreenProps) {
   const canPrev = offset > 0;
   const canNext = offset + limit < total;
@@ -62,15 +68,24 @@ export function CustomersScreen({
   return (
     <PageContainer className={cn(className)}>
       <ContentArea className="gap-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          <ListSearchInput
-            className="max-w-none min-w-0 w-full sm:max-w-md sm:flex-1"
-            placeholder="Search customers…"
-            aria-label="Search customers"
-            value={searchQuery}
-            onChange={(event) => onSearchQueryChange?.(event.target.value)}
-          />
-          <p className="text-muted-foreground text-sm sm:ml-auto">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <ListSearchInput
+              className="h-8 min-w-0 w-full flex-1 basis-[12rem] max-w-none sm:max-w-md"
+              placeholder="Search customers…"
+              aria-label="Search customers"
+              value={searchQuery}
+              onChange={(event) => onSearchQueryChange?.(event.target.value)}
+            />
+            {onStatusViewChange ? (
+              <ListActiveDisabledStatusFilter
+                value={statusView}
+                onValueChange={onStatusViewChange}
+                aria-label="Filter customers by status"
+              />
+            ) : null}
+          </div>
+          <p className="text-muted-foreground w-full text-sm sm:ml-auto sm:w-auto">
             {searchActive ? `${total} matching customer${total === 1 ? "" : "s"}` : `${total} customers`}
           </p>
         </div>

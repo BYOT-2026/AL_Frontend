@@ -139,23 +139,6 @@ export function RoleApiDialog({
             <Input id="role-name" disabled={isSubmitting} {...register("name")} />
           </FormField>
 
-          {mode === "edit" && role ? (
-            <Controller
-              control={control}
-              name="status"
-              render={({ field }) => (
-                <FormField label="Status" htmlFor="role-status">
-                  <UserStatusToggle
-                    id="role-status"
-                    value={field.value ?? "active"}
-                    onValueChange={field.onChange}
-                    disabled={isSubmitting}
-                  />
-                </FormField>
-              )}
-            />
-          ) : null}
-
           <Controller
             control={control}
             name="permissions"
@@ -166,6 +149,28 @@ export function RoleApiDialog({
                 onChange={field.onChange}
                 disabled={isSubmitting}
                 error={errors.permissions?.message}
+                toolbarTrailing={
+                  mode === "edit" && role ? (
+                    <Controller
+                      control={control}
+                      name="status"
+                      render={({ field: statusField }) => (
+                        <>
+                          <label htmlFor="role-status" className="sr-only">
+                            Status
+                          </label>
+                          <UserStatusToggle
+                            id="role-status"
+                            value={statusField.value ?? "active"}
+                            onValueChange={statusField.onChange}
+                            disabled={isSubmitting}
+                            className="h-8 w-full"
+                          />
+                        </>
+                      )}
+                    />
+                  ) : undefined
+                }
               />
             )}
           />

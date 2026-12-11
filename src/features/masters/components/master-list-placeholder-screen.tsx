@@ -5,9 +5,8 @@ import * as React from "react";
 import { ContentArea, PageContainer } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { useAuth } from "@/features/auth/providers/auth-provider";
-import { useRequirePermission } from "@/features/auth/hooks/use-require-permission";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import type { MasterScreenApiBinding } from "@/lib/masters/master-api-routes";
 import { cn } from "@/lib/utils";
 
 export type MasterListPlaceholderScreenProps = {
@@ -16,6 +15,10 @@ export type MasterListPlaceholderScreenProps = {
   title: string;
   /** Primary header action label (e.g. "+ New Item"). */
   createButtonLabel: string;
+  /** OpenAPI list binding for this screen (from `masterScreenApiForRoute`). */
+  apiBinding?: MasterScreenApiBinding;
+  /** Header create action when true (no permission gate on placeholder routes). */
+  showCreateAction?: boolean;
   /** Called when the create button is pressed — wire the form dialog later. */
   onCreate?: () => void;
 };
@@ -27,15 +30,17 @@ export function MasterListPlaceholderScreen({
   className,
   title,
   createButtonLabel,
+  showCreateAction = false,
   onCreate,
 }: MasterListPlaceholderScreenProps) {
-  const canView = useRequirePermission("master.view");
-  const { hasPermission, isBootstrapping } = useAuth();
-  const canEdit = !isBootstrapping && hasPermission("master.edit");
+  const shortLabel = React.useMemo(() => {
+    const trimmed = createButtonLabel.trim();
+    const rest = trimmed.replace(/^\+\s*/, "").trim();
+    return rest.length > 0 ? `+ ${rest.split(/\s+/)[0]}` : "+";
+  }, [createButtonLabel]);
 
   const headerActions = React.useMemo(() => {
-    if (!canEdit) return null;
-    const shortLabel = createButtonLabel.replace(/^\+\s*/, "");
+    if (!showCreateAction) return null;
     return (
       <Button
         type="button"
@@ -48,12 +53,7 @@ export function MasterListPlaceholderScreen({
         <span className="hidden md:inline">{createButtonLabel}</span>
       </Button>
     );
-  }, [canEdit, createButtonLabel, onCreate]);
-
-  if (!canView) {
-    return null;
-  }
-
+  }, [createButtonLabel, onCreate, shortLabel, showCreateAction]);
   return (
     <>
       <DashboardChrome title={title} actions={headerActions} />

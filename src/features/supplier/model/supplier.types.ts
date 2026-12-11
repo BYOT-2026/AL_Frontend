@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 import { apiIdSchema } from "@/lib/api/id";
+import { masterActiveDisabledStatusSchema } from "@/lib/masters/master-record-status";
+
 const optionalText = (max: number) =>
   z
     .string()
@@ -13,13 +15,22 @@ const optionalText = (max: number) =>
       return value;
     });
 
+export const supplierGstTypeSchema = z.enum(["regular", "unregistered"]);
+
 export const supplierResponseDtoSchema = z.object({
   id: apiIdSchema,
   company_id: apiIdSchema,
   name: z.string(),
-  gstin: z.string().nullable(),
+  phone: z.string(),
+  email: z.string().nullable(),
   address: z.string().nullable(),
-  contact: z.string().nullable(),
+  gstin: z.string().nullable(),
+  state: z.string().nullable(),
+  pincode: z.string().nullable(),
+  country: z.string().nullable(),
+  gst_type: supplierGstTypeSchema.nullable().or(z.string().nullable()),
+  pan: z.string().nullable(),
+  status: z.string().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -30,9 +41,16 @@ export type Supplier = {
   id: string;
   companyId: string;
   name: string;
-  gstin: string | null;
+  phone: string;
+  email: string | null;
   address: string | null;
-  contact: string | null;
+  gstin: string | null;
+  state: string | null;
+  pincode: string | null;
+  country: string | null;
+  gstType: string | null;
+  pan: string | null;
+  status: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -42,9 +60,16 @@ export function normalizeSupplier(dto: SupplierResponseDto): Supplier {
     id: dto.id,
     companyId: dto.company_id,
     name: dto.name,
-    gstin: dto.gstin,
+    phone: dto.phone,
+    email: dto.email,
     address: dto.address,
-    contact: dto.contact,
+    gstin: dto.gstin,
+    state: dto.state,
+    pincode: dto.pincode,
+    country: dto.country,
+    gstType: dto.gst_type,
+    pan: dto.pan,
+    status: dto.status ?? null,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
   };
@@ -58,6 +83,7 @@ export const supplierListResponseDtoSchema = z.object({
 });
 
 export const listSuppliersQuerySchema = z.object({
+  status: z.string().trim().optional(),
   q: z.string().trim().optional(),
   limit: z.number().int().min(1).max(100).optional(),
   offset: z.number().int().min(0).optional(),
@@ -67,18 +93,23 @@ export type ListSuppliersQuery = z.infer<typeof listSuppliersQuerySchema>;
 
 export const supplierCreateRequestSchema = z.object({
   name: z.string().trim().min(1).max(200),
-  gstin: optionalText(15),
+  phone: z.string().trim().length(10),
+  email: optionalText(200),
   address: optionalText(500),
-  contact: optionalText(200),
+  gstin: optionalText(15),
+  state: optionalText(100),
+  pincode: optionalText(20),
+  country: optionalText(100),
+  gst_type: supplierGstTypeSchema.nullable().optional(),
+  pan: optionalText(10),
 });
 
 export type SupplierCreateRequest = z.infer<typeof supplierCreateRequestSchema>;
 
-export const supplierUpdateRequestSchema = z.object({
-  name: z.string().trim().min(1).max(200).optional(),
-  gstin: optionalText(15),
-  address: optionalText(500),
-  contact: optionalText(200),
-});
+export const supplierUpdateRequestSchema = supplierCreateRequestSchema
+  .partial()
+  .extend({
+    status: masterActiveDisabledStatusSchema.optional(),
+  });
 
 export type SupplierUpdateRequest = z.infer<typeof supplierUpdateRequestSchema>;

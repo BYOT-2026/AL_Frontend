@@ -15,7 +15,8 @@
     "test:a11y": "vitest run src/components/ui/date-picker.test.tsx src/a11y",
     "test:interactions": "vitest run src/components/ui/date-picker.test.tsx src/components/ui/searchable-select.test.tsx src/components/ui/select.test.tsx src/components/ui/combobox.test.tsx src/components/ui/dialog-sheet.test.tsx src/components/ui/confirmation-dialog.test.tsx src/components/ui/pagination.test.tsx",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "generate:api-types": "openapi-typescript \"${OPENAPI_SCHEMA_URL:-http://localhost:8080/openapi.json}\" -o src/lib/api-types.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

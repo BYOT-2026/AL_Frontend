@@ -1,10 +1,8 @@
-import { MasterListPlaceholderScreen } from "@/features/masters";
+import { MocksPageClient } from "@/features/temp-item";
+
+/** Client list UI; skip instant-nav validation. */
+export const instant = false;
 
 export default function CrmMocksPage() {
-  return (
-    <MasterListPlaceholderScreen
-      title="Mocks"
-      createButtonLabel="+ New Mock"
-    />
-  );
+  return <MocksPageClient />;
 }

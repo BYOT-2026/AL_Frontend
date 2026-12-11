@@ -12,7 +12,6 @@ export function UserRoleSelect({
   onValueChange,
   roles,
   onNewRole,
-  allowDeselect = false,
   "aria-invalid": ariaInvalid,
 }: {
   id?: string;
@@ -20,8 +19,6 @@ export function UserRoleSelect({
   onValueChange: (value: string) => void;
   roles: RoleOption[];
   onNewRole?: () => void;
-  /** Edit flows: clear role before choosing another. Create still requires a role on save. */
-  allowDeselect?: boolean;
   "aria-invalid"?: boolean;
 }) {
   const options = React.useMemo(
@@ -41,7 +38,6 @@ export function UserRoleSelect({
       emptyText="No matching roles."
       noOptionsText="No roles yet."
       aria-invalid={ariaInvalid}
-      allowDeselect={allowDeselect}
       footerAction={
         onNewRole
           ? {

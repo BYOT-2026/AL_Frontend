@@ -3,6 +3,7 @@
 import { ContentArea, PageContainer } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
+import { ListActiveDisabledStatusFilter } from "@/components/shared/list-active-disabled-status-filter";
 import { ListSearchInput } from "@/components/ui/list-search-input";
 import {
   Table,
@@ -12,6 +13,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatSupplierGstStatus } from "@/features/supplier/model/format-supplier-gst-status";
+import type { SuppliersListViewFilter } from "@/features/supplier/model/suppliers-list-url";
 import type { Supplier } from "@/features/supplier/model/supplier.types";
 import {
   EMPTY_TABLE_CELL_CLASS,
@@ -21,7 +24,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const SUPPLIER_TABLE_COLUMNS = 5;
+const SUPPLIER_TABLE_COLUMNS = 4;
 
 export type SuppliersScreenProps = {
   className?: string;
@@ -37,6 +40,8 @@ export type SuppliersScreenProps = {
   limit?: number;
   onPageChange?: (offset: number) => void;
   onEditSupplier?: (supplier: Supplier) => void;
+  statusView?: SuppliersListViewFilter;
+  onStatusViewChange?: (view: SuppliersListViewFilter) => void;
 };
 
 export function SuppliersScreen({
@@ -53,6 +58,8 @@ export function SuppliersScreen({
   limit = 50,
   onPageChange,
   onEditSupplier,
+  statusView = "active",
+  onStatusViewChange,
 }: SuppliersScreenProps) {
   const canPrev = offset > 0;
   const canNext = offset + limit < total;
@@ -61,15 +68,24 @@ export function SuppliersScreen({
   return (
     <PageContainer className={cn(className)}>
       <ContentArea className="gap-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          <ListSearchInput
-            className="max-w-none min-w-0 w-full sm:max-w-md sm:flex-1"
-            placeholder="Search suppliers…"
-            aria-label="Search suppliers"
-            value={searchQuery}
-            onChange={(event) => onSearchQueryChange?.(event.target.value)}
-          />
-          <p className="text-muted-foreground text-sm sm:ml-auto">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <ListSearchInput
+              className="h-8 min-w-0 w-full flex-1 basis-[12rem] max-w-none sm:max-w-md"
+              placeholder="Search suppliers…"
+              aria-label="Search suppliers"
+              value={searchQuery}
+              onChange={(event) => onSearchQueryChange?.(event.target.value)}
+            />
+            {onStatusViewChange ? (
+              <ListActiveDisabledStatusFilter
+                value={statusView}
+                onValueChange={onStatusViewChange}
+                aria-label="Filter suppliers by status"
+              />
+            ) : null}
+          </div>
+          <p className="text-muted-foreground w-full text-sm sm:ml-auto sm:w-auto">
             {searchActive ? `${total} matching supplier${total === 1 ? "" : "s"}` : `${total} suppliers`}
           </p>
         </div>
@@ -95,8 +111,7 @@ export function SuppliersScreen({
                 <TableRow>
                   <TableHead>Name</TableHead>
                   <TableHead>GSTIN</TableHead>
-                  <TableHead>Contact</TableHead>
-                  <TableHead>Address</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -116,16 +131,11 @@ export function SuppliersScreen({
                 ) : (
                   suppliers.map((supplier) => (
                     <TableRow key={supplier.id}>
-                      <TableCell className="max-w-[12rem] truncate" title={supplier.name}>
+                      <TableCell className="max-w-[16rem] truncate" title={supplier.name}>
                         {supplier.name}
                       </TableCell>
                       <TableCell>{supplier.gstin ?? "—"}</TableCell>
-                      <TableCell className="max-w-[10rem] truncate">
-                        {supplier.contact ?? "—"}
-                      </TableCell>
-                      <TableCell className="max-w-[14rem] truncate" title={supplier.address ?? undefined}>
-                        {supplier.address ?? "—"}
-                      </TableCell>
+                      <TableCell>{formatSupplierGstStatus(supplier.gstType)}</TableCell>
                       <TableCell className="text-right">
                         <Button
                           type="button"

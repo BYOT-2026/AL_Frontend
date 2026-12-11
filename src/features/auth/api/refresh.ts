@@ -21,9 +21,7 @@ export async function refreshSession(): Promise<AuthUser | null> {
     } catch {
       return null;
     }
-    if (!isSigningOut()) {
-      setAuthUser(user);
-    }
+    setAuthUser(user);
     syncCsrfFromDocumentCookie();
     return user;
   } catch (error) {

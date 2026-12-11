@@ -1,0 +1,1 @@
+export { MocksPageClient } from "@/features/temp-item/components/mocks-page-client";

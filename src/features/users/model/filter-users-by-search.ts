@@ -1,9 +1,10 @@
+import { userStatusMatchesSearchToken } from "@/features/users/model/format-user-status";
 import { resolveRoleDisplayName } from "@/features/users/model/resolve-role-display-name";
 import type { RoleOption } from "@/features/users/types/role-option";
 import type { UserListItem } from "@/features/users/types/user-list-item";
 
 /** Status column values — exact match so tokens are not matched inside other fields. */
-const STATUS_SEARCH_TERMS = new Set(["active", "disabled"]);
+const STATUS_SEARCH_TERMS = new Set(["active", "inactive", "disabled"]);
 
 function fieldIncludes(value: string, token: string): boolean {
   return value.toLowerCase().includes(token);
@@ -30,7 +31,7 @@ function userMatchesToken(
   token: string
 ): boolean {
   if (STATUS_SEARCH_TERMS.has(token)) {
-    return user.status.toLowerCase() === token;
+    return userStatusMatchesSearchToken(user.status, token);
   }
 
   const roleDisplay = resolveRoleDisplayName(user.role, roles);

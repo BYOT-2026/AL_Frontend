@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { ThemeBackground } from "@/components/branding/theme-background";
-import { AppBrandLockup, AppHeader } from "@/components/layouts/app-header";
+import { AppHeader, AppWordmark } from "@/components/layouts/app-header";
 import { AppShell } from "@/components/layouts/app-shell";
 import {
   AppSidebar,
@@ -72,6 +72,8 @@ export type DashboardScreenProps = {
   onConfigurationSelect?: (optionId: ConfigurationOptionId) => void;
   /** Module flyouts and Overview — client routes. */
   onNavigate?: (href: string) => void;
+  /** Opens the global page search command palette. */
+  onSearch?: () => void;
 };
 
 /**
@@ -94,6 +96,7 @@ export function DashboardScreen({
   onSignOut,
   onConfigurationSelect,
   onNavigate,
+  onSearch,
 }: DashboardScreenProps) {
   const [accountMenuOpen, setAccountMenuOpen] = React.useState(false);
   const [configurationOpen, setConfigurationOpen] = React.useState(false);
@@ -124,10 +127,10 @@ export function DashboardScreen({
         header={
           <AppHeader
             brand={
-              <AppBrandLockup wordmarkClassName="max-md:text-base leading-none max-md:tracking-normal">
+              <AppWordmark className="max-md:text-base leading-none max-md:tracking-normal">
                 <span className="md:hidden">Arkah</span>
                 <span className="hidden md:inline">Arkah Lighting</span>
-              </AppBrandLockup>
+              </AppWordmark>
             }
             title={headerTitle}
             actions={headerActions}
@@ -158,14 +161,18 @@ export function DashboardScreen({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label="Search"
+                      aria-label="Search pages"
                       className={sidebarRailIconClass}
+                      onClick={() => onSearch?.()}
                     >
                       <Search className="h-5 w-5" aria-hidden />
                     </Button>
                   }
                 />
-                <TooltipContent side="right">Search</TooltipContent>
+                <TooltipContent side="right">
+                  Search pages
+                  <span className="text-muted-foreground ml-1.5 text-xs">⌘K</span>
+                </TooltipContent>
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger
@@ -240,8 +247,9 @@ export function DashboardScreen({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Search"
+                aria-label="Search pages"
                 className={MOBILE_BOTTOM_NAV_ICON_BUTTON_CLASS}
+                onClick={() => onSearch?.()}
               >
                 <Search className="size-5" aria-hidden />
               </Button>

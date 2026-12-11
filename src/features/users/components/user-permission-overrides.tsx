@@ -14,9 +14,6 @@ export type UserPermissionOverridesProps = {
   disabled?: boolean;
   onChange: (next: { grants: string[]; revokes: string[] }) => void;
   className?: string;
-  /** When set, the revoke column only lists keys from the assigned role. */
-  rolePermissionKeys?: readonly string[];
-  showGrants?: boolean;
 };
 
 function toggleKey(list: string[], key: string, on: boolean): string[] {
@@ -36,16 +33,7 @@ export function UserPermissionOverrides({
   disabled = false,
   onChange,
   className,
-  rolePermissionKeys,
-  showGrants = true,
 }: UserPermissionOverridesProps) {
-  const revokeCatalog = React.useMemo(() => {
-    if (!rolePermissionKeys || rolePermissionKeys.length === 0) {
-      return catalog;
-    }
-    const allowed = new Set(rolePermissionKeys);
-    return catalog.filter((item) => allowed.has(item.key));
-  }, [catalog, rolePermissionKeys]);
   const setGrant = (key: string, checked: boolean) => {
     const nextGrants = toggleKey(grants, key, checked);
     const nextRevokes = checked ? revokes.filter((k) => k !== key) : revokes;
@@ -67,54 +55,41 @@ export function UserPermissionOverrides({
   }
 
   return (
-    <div
-      className={cn(
-        "grid gap-4",
-        showGrants ? "sm:grid-cols-2" : "grid-cols-1",
-        className
-      )}
-    >
-      {showGrants ? (
-        <fieldset className="flex min-h-0 flex-col gap-2" disabled={disabled}>
-          <legend className="text-sm font-medium">Grant additional</legend>
-          <div className="border-border/60 max-h-48 overflow-y-auto rounded-lg border p-2">
-            <ul className="flex flex-col gap-2">
-              {catalog.map((item) => (
-                <li key={`grant-${item.key}`} className="flex items-start gap-2">
-                  <Checkbox
-                    id={`grant-${item.key}`}
-                    checked={grants.includes(item.key)}
-                    onCheckedChange={(checked) =>
-                      setGrant(item.key, checked === true)
-                    }
-                  />
-                  <Label
-                    htmlFor={`grant-${item.key}`}
-                    className="text-sm leading-snug font-normal"
-                  >
-                    <span className="font-mono text-xs">{item.key}</span>
-                    {item.description ? (
-                      <span className="text-muted-foreground block text-xs">
-                        {item.description}
-                      </span>
-                    ) : null}
-                  </Label>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </fieldset>
-      ) : null}
+    <div className={cn("grid gap-4 sm:grid-cols-2", className)}>
+      <fieldset className="flex min-h-0 flex-col gap-2" disabled={disabled}>
+        <legend className="text-sm font-medium">Grant additional</legend>
+        <div className="border-border/60 max-h-48 overflow-y-auto rounded-lg border p-2">
+          <ul className="flex flex-col gap-2">
+            {catalog.map((item) => (
+              <li key={`grant-${item.key}`} className="flex items-start gap-2">
+                <Checkbox
+                  id={`grant-${item.key}`}
+                  checked={grants.includes(item.key)}
+                  onCheckedChange={(checked) =>
+                    setGrant(item.key, checked === true)
+                  }
+                />
+                <Label
+                  htmlFor={`grant-${item.key}`}
+                  className="text-sm leading-snug font-normal"
+                >
+                  <span className="font-mono text-xs">{item.key}</span>
+                  {item.description ? (
+                    <span className="text-muted-foreground block text-xs">
+                      {item.description}
+                    </span>
+                  ) : null}
+                </Label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </fieldset>
       <fieldset className="flex min-h-0 flex-col gap-2" disabled={disabled}>
         <legend className="text-sm font-medium">Revoke from role</legend>
         <div className="border-border/60 max-h-48 overflow-y-auto rounded-lg border p-2">
           <ul className="flex flex-col gap-2">
-            {revokeCatalog.length === 0 ? (
-              <li className="text-muted-foreground text-sm">
-                No permissions on this role to revoke.
-              </li>
-            ) : null}
-            {revokeCatalog.map((item) => (
+            {catalog.map((item) => (
               <li key={`revoke-${item.key}`} className="flex items-start gap-2">
                 <Checkbox
                   id={`revoke-${item.key}`}

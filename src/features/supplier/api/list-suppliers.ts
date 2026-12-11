@@ -23,6 +23,7 @@ export async function listSuppliers(
   const api = createAppApiClient();
   const { data } = await api.get<unknown>(SUPPLIER_ENDPOINTS.list, {
     query: {
+      ...(params.status ? { status: params.status } : {}),
       ...(params.q ? { q: params.q } : {}),
       ...(params.limit !== undefined ? { limit: params.limit } : {}),
       ...(params.offset !== undefined ? { offset: params.offset } : {}),

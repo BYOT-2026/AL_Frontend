@@ -1,19 +1,100 @@
-import { cleanup, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import userEvent from "@testing-library/user-event";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ConfigurationSettingsScreen } from "@/features/configuration/components/configuration-settings-screen";
-import { renderWithDashboardChrome } from "@/test/render-dashboard-chrome";
+import { DashboardChromeProvider } from "@/features/dashboard/providers/dashboard-chrome-provider";
 
-afterEach(() => {
-  cleanup();
-});
+const mockUpdateSettingById = vi.fn();
+
+vi.mock("@/features/settings/api/update-setting", () => ({
+  updateSettingById: (...args: unknown[]) => mockUpdateSettingById(...args),
+}));
+
+vi.mock("@/features/settings/hooks/use-settings-list", () => ({
+  useSettingsList: () => ({
+    data: {
+      items: [
+        {
+          id: "s1",
+          type: "brand",
+          value: "Arkah",
+          status: "active",
+          updatedAt: "2026-01-01T00:00:00Z",
+        },
+      ],
+      total: 1,
+    },
+    isPending: false,
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: vi.fn(),
+  }),
+}));
+
+function renderSettingsScreen() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <DashboardChromeProvider>
+        <ConfigurationSettingsScreen />
+      </DashboardChromeProvider>
+    </QueryClientProvider>
+  );
+}
 
 describe("ConfigurationSettingsScreen", () => {
-  it("shows settings placeholder copy", () => {
-    renderWithDashboardChrome(<ConfigurationSettingsScreen />);
-    expect(screen.getByText("Settings placeholder")).toBeInTheDocument();
+  afterEach(() => {
+    cleanup();
+    mockUpdateSettingById.mockReset();
+  });
+
+  it("shows type nav, add form, and pill actions", () => {
+    renderSettingsScreen();
+    expect(screen.getByRole("navigation", { name: "Dropdown types" })).toBeInTheDocument();
     expect(
-      screen.getByText("Owner and system preferences will be built here.")
+      screen.getByRole("button", { name: "Brand (1 values)" })
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "GST rate" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Units" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: /value/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Active values")).toBeInTheDocument();
+    expect(screen.getByLabelText("Disabled values")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Edit Arkah" })
+    ).toBeInTheDocument();
+  });
+
+  it("opens edit dialog and PATCHes value on save", async () => {
+    const user = userEvent.setup();
+    mockUpdateSettingById.mockResolvedValue({
+      id: "s1",
+      type: "brand",
+      value: "Arkah Lighting",
+      status: "active",
+      updatedAt: "2026-01-02T00:00:00Z",
+    });
+
+    renderSettingsScreen();
+    const activeBucket = screen.getByLabelText("Active values");
+    await user.click(
+      within(activeBucket).getByRole("button", { name: "Edit Arkah" })
+    );
+    const dialog = screen.getByRole("dialog", { name: "Edit value" });
+    expect(dialog).toBeInTheDocument();
+
+    const editField = within(dialog).getByRole("textbox", { name: /value/i });
+    await user.clear(editField);
+    await user.type(editField, "Arkah Lighting");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    expect(mockUpdateSettingById).toHaveBeenCalledWith("s1", {
+      value: "Arkah Lighting",
+    });
   });
 });

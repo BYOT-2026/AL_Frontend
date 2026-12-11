@@ -127,7 +127,7 @@ export const Overflow: Story = {
             <TableHead>Name</TableHead>
             <TableHead>Brand</TableHead>
             <TableHead>Group</TableHead>
-            <TableHead>UOM</TableHead>
+            <TableHead>Units</TableHead>
             <TableHead>DLP</TableHead>
           </TableRow>
         </TableHeader>

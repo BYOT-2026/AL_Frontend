@@ -15,16 +15,11 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { filterRolesBySearch } from "@/features/roles/model/filter-roles-by-search";
+import { filterRolesByStatusView } from "@/features/roles/model/filter-roles-by-status-view";
 import type { RolesListViewFilter } from "@/features/roles/model/roles-list-url";
 import type { RoleApiItem } from "@/features/roles/types/role-api.types";
 import { formatUserStatus } from "@/features/users/model/format-user-status";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { ListActiveDisabledStatusFilter } from "@/components/shared/list-active-disabled-status-filter";
 import {
   EMPTY_TABLE_CELL_CLASS,
   ERP_DATA_TABLE_CLASS,
@@ -67,9 +62,14 @@ export function RolesScreen({
   const [searchQuery, setSearchQuery] = React.useState("");
   const [offset, setOffset] = React.useState(0);
 
+  const statusFilteredRoles = React.useMemo(
+    () => filterRolesByStatusView(roles, statusView),
+    [roles, statusView]
+  );
+
   const visibleRoles = React.useMemo(
-    () => filterRolesBySearch(roles, searchQuery),
-    [roles, searchQuery]
+    () => filterRolesBySearch(statusFilteredRoles, searchQuery),
+    [statusFilteredRoles, searchQuery]
   );
 
   React.useEffect(() => {
@@ -91,44 +91,35 @@ export function RolesScreen({
   const canNext = offset + ROLES_PAGE_SIZE < visibleRoles.length;
 
   const searchActive = searchQuery.trim().length > 0;
+  const statusFilterActive =
+    onStatusViewChange != null && statusView !== "all";
 
   return (
     <PageContainer className={cn(className)}>
       <ContentArea className="gap-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          <ListSearchInput
-            className="max-w-none min-w-0 w-full sm:max-w-md sm:flex-1"
-            placeholder="Search roles, permissions…"
-            aria-label="Search roles"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-          />
-          {onStatusViewChange ? (
-            <Select
-              value={statusView}
-              onValueChange={(value) =>
-                onStatusViewChange(value as RolesListViewFilter)
-              }
-            >
-              <SelectTrigger
-                className="w-full sm:w-36"
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <ListSearchInput
+              className="h-8 min-w-0 w-full flex-1 basis-[12rem] max-w-none sm:max-w-md"
+              placeholder="Search roles, permissions, status…"
+              aria-label="Search roles"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+            {onStatusViewChange ? (
+              <ListActiveDisabledStatusFilter
+                value={statusView}
+                onValueChange={onStatusViewChange}
                 aria-label="Filter roles by status"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="active">Active only</SelectItem>
-                <SelectItem value="disabled">Disabled only</SelectItem>
-                <SelectItem value="all">All roles</SelectItem>
-              </SelectContent>
-            </Select>
-          ) : null}
-          <p className="text-muted-foreground ml-auto text-sm">
+              />
+            ) : null}
+          </div>
+          <p className="text-muted-foreground w-full text-sm sm:ml-auto sm:w-auto">
             {searchActive
               ? `${visibleRoles.length} matching role${visibleRoles.length === 1 ? "" : "s"}`
               : isLoading && roles.length === 0
                 ? "Loading roles…"
-                : `${roles.length} roles`}
+                : `${statusFilteredRoles.length} role${statusFilteredRoles.length === 1 ? "" : "s"}`}
           </p>
         </div>
 
@@ -175,7 +166,9 @@ export function RolesScreen({
                   >
                     {searchActive
                       ? "No roles match your search"
-                      : "No roles to display"}
+                      : statusFilterActive
+                        ? "No roles match this status filter"
+                        : "No roles to display"}
                   </TableCell>
                 </TableRow>
               ) : (

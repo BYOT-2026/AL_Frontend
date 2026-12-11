@@ -69,6 +69,20 @@
   --color-action-add: var(--action-add-fg);
 }
 
+@layer components {
+  /*
+    Controls use an outer focus ring (ring-3). Overflow on dialog panels clips it;
+    inset the scroll body (or the form when there is no inner scroll) slightly.
+  */
+  [data-slot="dialog-content"] .dialog-focus-scroll,
+  .glass-iam-dialog > form:not(:has(.dialog-focus-scroll)) {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0.25rem;
+    margin: -0.25rem;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

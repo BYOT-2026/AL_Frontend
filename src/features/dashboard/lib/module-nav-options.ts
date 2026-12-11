@@ -16,22 +16,18 @@ export type ModuleNavOption = {
   permission?: PermissionKey;
 };
 
-const MASTER_LIST_PERMISSION: PermissionKey = "master.view";
-
-/** Flyout entries for each main rail module (masters only for now). */
+/** Flyout entries — `*.manage` where the API requires it; otherwise any signed-in user. */
 export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = {
   crm: [
     {
       id: "crm-mocks",
       label: "Mocks",
       href: CRM_MOCKS_ROUTE,
-      permission: MASTER_LIST_PERMISSION,
     },
     {
       id: "crm-leads",
       label: "Leads",
       href: CRM_LEADS_ROUTE,
-      permission: MASTER_LIST_PERMISSION,
     },
   ],
   buying: [
@@ -39,7 +35,7 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
       id: "buying-suppliers",
       label: "Suppliers",
       href: BUYING_SUPPLIERS_ROUTE,
-      permission: MASTER_LIST_PERMISSION,
+      permission: "suppliers.manage",
     },
   ],
   selling: [
@@ -47,7 +43,6 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
       id: "selling-customers",
       label: "Customers",
       href: SELLING_CUSTOMERS_ROUTE,
-      permission: MASTER_LIST_PERMISSION,
     },
   ],
   stock: [
@@ -55,7 +50,6 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
       id: "stock-items",
       label: "Items",
       href: STOCK_ITEMS_ROUTE,
-      permission: MASTER_LIST_PERMISSION,
     },
     {
       id: "stock-facilities",

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 
+import { AppSearchCommand } from "@/components/shared/app-search-command";
 import { RequireAuth } from "@/features/auth/components/require-auth";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { DashboardScreen } from "@/features/dashboard/components/dashboard-screen";
@@ -20,6 +21,8 @@ import { setAuthUser } from "@/lib/auth/session";
 import { hrefForConfigurationOption } from "@/features/dashboard/lib/configuration-options";
 import { signOut } from "@/lib/auth/sign-out";
 import { isConfigurationAppRoute } from "@/lib/routes/configuration-routes";
+import { useToggleSearchShortcut } from "@/lib/hooks/use-toggle-search-shortcut";
+import { resolveAppHeaderTitle } from "@/lib/navigation/resolve-app-header-title";
 import { masterModuleNavIdForPath } from "@/lib/routes/master-routes";
 
 /**
@@ -93,6 +96,17 @@ function DashboardAppLayoutInner({
     [router]
   );
 
+  const [searchOpen, setSearchOpen] = React.useState(false);
+
+  useToggleSearchShortcut(() => {
+    setSearchOpen((open) => !open);
+  });
+
+  const headerTitle = React.useMemo(
+    () => resolveAppHeaderTitle(pathname, chrome.title),
+    [pathname, chrome.title]
+  );
+
   const showAccountIdentity = profile.isHydrated && Boolean(profile.username);
   const avatarInitials = showAccountIdentity
     ? resolveAvatarInitials(
@@ -103,10 +117,17 @@ function DashboardAppLayoutInner({
     : "";
 
   return (
-    <DashboardScreen
-      headerTitle={chrome.title}
+    <>
+      <AppSearchCommand
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        onNavigate={navigate}
+      />
+      <DashboardScreen
+      headerTitle={headerTitle}
       headerActions={chrome.actions}
       activeNavId={activeNavId}
+      onSearch={() => setSearchOpen(true)}
       username={showAccountIdentity ? profile.username : ""}
       firstName={showAccountIdentity ? profile.firstName : ""}
       lastName={showAccountIdentity ? profile.lastName : ""}
@@ -132,5 +153,6 @@ function DashboardAppLayoutInner({
     >
       <div className="flex min-h-0 flex-1 flex-col">{children}</div>
     </DashboardScreen>
+    </>
   );
 }
