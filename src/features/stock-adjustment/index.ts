@@ -1,3 +1,4 @@
+export { CreateStockAdjustmentPageClient } from "@/features/stock-adjustment/components/create-stock-adjustment-page-client";
 export { CreateStockAdjustmentDialog } from "@/features/stock-adjustment/components/create-stock-adjustment-dialog";
 export { StockAdjustmentDetailDialog } from "@/features/stock-adjustment/components/stock-adjustment-detail-dialog";
 export { CreateStockAdjustmentForm } from "@/features/stock-adjustment/components/create-stock-adjustment-form";

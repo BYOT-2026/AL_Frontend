@@ -437,7 +437,7 @@ export function CreateRoleDialog({
               render={<Button type="button" variant="outline" />}
               disabled={isSubmitting}
             >
-              Cancel
+              Back
             </DialogClose>
             <Button type="submit" variant="saveSubmit" disabled={isSubmitting}>
               {isSubmitting ? "Creating…" : "Create role"}

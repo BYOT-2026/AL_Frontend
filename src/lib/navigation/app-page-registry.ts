@@ -4,6 +4,7 @@ import {
   CONFIGURATION_USERS_ROUTE,
 } from "@/lib/routes/configuration-routes";
 import {
+  BUYING_GRNS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
@@ -76,6 +77,14 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     group: "Buying",
     keywords: ["vendors", "purchase", "buying"],
     permission: "suppliers.manage",
+  },
+  {
+    id: "buying-grns",
+    label: "GRN",
+    href: BUYING_GRNS_ROUTE,
+    group: "Buying",
+    keywords: ["goods receipt", "grn", "receiving", "purchase"],
+    permission: "grn.manage",
   },
   {
     id: "selling-customers",

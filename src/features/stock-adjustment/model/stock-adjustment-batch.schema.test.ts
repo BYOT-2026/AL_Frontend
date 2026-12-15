@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   STOCK_ADJUSTMENT_AFTER_QTY_INVALID_MESSAGE,
   createEmptyStockAdjustmentLine,
-  formatIsoDateLocal,
-  parseIsoDateLocal,
   stockAdjustmentBatchFormSchema,
   stockAdjustmentBatchHasInvalidAfterQty,
   stockAdjustmentLineToCreateRequest,
@@ -26,19 +24,9 @@ function line(
   };
 }
 
-describe("iso date local helpers", () => {
-  it("round-trips calendar dates", () => {
-    const date = new Date(2026, 11, 11);
-    expect(formatIsoDateLocal(date)).toBe("2026-12-11");
-    expect(parseIsoDateLocal("2026-12-11")?.getDate()).toBe(11);
-    expect(parseIsoDateLocal("not-a-date")).toBeUndefined();
-  });
-});
-
 describe("stockAdjustmentBatchFormSchema", () => {
   it("requires at least one filled line", () => {
     const result = stockAdjustmentBatchFormSchema.safeParse({
-      adjustmentDate: "2026-12-11",
       lines: [
         {
           itemId: "",
@@ -160,13 +148,11 @@ describe("stockAdjustmentBatchFormSchema line fields", () => {
 
   it("requires adjustment tag and remarks on active lines", () => {
     const missingTag = stockAdjustmentBatchFormSchema.safeParse({
-      adjustmentDate: "2026-12-11",
       lines: [{ ...baseLine, destination: null }],
     });
     expect(missingTag.success).toBe(false);
 
     const missingRemarks = stockAdjustmentBatchFormSchema.safeParse({
-      adjustmentDate: "2026-12-11",
       lines: [{ ...baseLine, remarks: "" }],
     });
     expect(missingRemarks.success).toBe(false);
@@ -178,7 +164,6 @@ describe("stockAdjustmentBatchFormSchema after qty", () => {
 
   it("rejects negative after qty", () => {
     const result = stockAdjustmentBatchFormSchema.safeParse({
-      adjustmentDate: "2026-12-11",
       lines: [{ ...baseLine, actualQty: "-1" }],
     });
     expect(result.success).toBe(false);
@@ -186,7 +171,6 @@ describe("stockAdjustmentBatchFormSchema after qty", () => {
 
   it("rejects zero after qty", () => {
     const result = stockAdjustmentBatchFormSchema.safeParse({
-      adjustmentDate: "2026-12-11",
       lines: [{ ...baseLine, actualQty: "0" }],
     });
     expect(result.success).toBe(false);

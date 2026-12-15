@@ -210,7 +210,7 @@ export function RoleApiDialog({
 
           <DialogFooter className="border-border/60 shrink-0 bg-transparent">
             <DialogClose render={<Button type="button" variant="outline" />} disabled={isSubmitting}>
-              Cancel
+              Back
             </DialogClose>
             <Button
               type="submit"

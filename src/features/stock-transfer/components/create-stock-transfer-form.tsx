@@ -34,7 +34,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { listAllFacilities } from "@/features/facility/api/list-all-facilities";
-import { useItemsList } from "@/features/item/hooks/use-items-list";
+import { useStockWriteItemsCatalog } from "@/features/item/hooks/use-stock-write-items-catalog";
 import { formatItemStatus } from "@/features/item/model/format-item-status";
 import type { StockTransferBatchResult } from "@/features/stock-transfer/api/create-stock-transfers-batch";
 import type { StockTransferCreateRequest } from "@/features/stock-transfer/model/stock-transfer.types";
@@ -81,7 +81,11 @@ import { cn } from "@/lib/utils";
 
 export type CreateStockTransferFormProps = {
   className?: string;
+  formId?: string;
   embeddedInDialog?: boolean;
+  persistDraftSession?: boolean;
+  showFormTitle?: boolean;
+  showInlineActions?: boolean;
   catalogsEnabled?: boolean;
   inventoryItems: InventoryItem[];
   inventoryLoading?: boolean;
@@ -92,9 +96,12 @@ export type CreateStockTransferFormProps = {
     entries: { index: number; request: StockTransferCreateRequest }[];
   }) => Promise<StockTransferBatchResult[]>;
   onBatchComplete?: (results: StockTransferBatchResult[]) => void;
+  onSaveDisabledChange?: (disabled: boolean) => void;
 };
 
 const STOCK_WRITE_DRAFT_DEBOUNCE_MS = 400;
+
+export const CREATE_STOCK_TRANSFER_FORM_ID = "create-stock-transfer-form";
 
 const TABLE_CLASS = cn(ERP_DATA_TABLE_CLASS, "table-fixed min-w-[48rem]");
 
@@ -357,7 +364,11 @@ function TransferLineCells({
 
 export function CreateStockTransferForm({
   className,
+  formId = CREATE_STOCK_TRANSFER_FORM_ID,
   embeddedInDialog = false,
+  persistDraftSession,
+  showFormTitle = !embeddedInDialog,
+  showInlineActions = !embeddedInDialog,
   catalogsEnabled = true,
   inventoryItems,
   inventoryLoading = false,
@@ -365,7 +376,9 @@ export function CreateStockTransferForm({
   isSubmitting = false,
   onSubmitBatch,
   onBatchComplete,
+  onSaveDisabledChange,
 }: CreateStockTransferFormProps) {
+  const draftSession = persistDraftSession ?? embeddedInDialog;
   const [apiErrorsByIndex, setApiErrorsByIndex] = React.useState<
     Record<number, string>
   >({});
@@ -376,11 +389,7 @@ export function CreateStockTransferForm({
     enabled: catalogsEnabled,
   });
 
-  const itemsQuery = useItemsList({
-    is_stock_item: true,
-    limit: 100,
-    enabled: catalogsEnabled,
-  });
+  const itemsCatalog = useStockWriteItemsCatalog(catalogsEnabled);
 
   const facilities = facilitiesQuery.data ?? [];
   const defaultSourceFacilityId = facilities[0]?.id ?? "";
@@ -412,7 +421,7 @@ export function CreateStockTransferForm({
   });
 
   React.useEffect(() => {
-    if (embeddedInDialog) {
+    if (draftSession) {
       const draft = readStockTransferDraft();
       if (draft) {
         reset(draft);
@@ -429,18 +438,18 @@ export function CreateStockTransferForm({
   }, [
     defaultDestinationFacilityId,
     defaultSourceFacilityId,
-    embeddedInDialog,
+    draftSession,
     reset,
   ]);
 
   const watchedForm = useWatch({ control });
   React.useEffect(() => {
-    if (!embeddedInDialog || isSubmitting) return;
+    if (!draftSession || isSubmitting) return;
     const handle = window.setTimeout(() => {
       writeStockTransferDraft(getValues());
     }, STOCK_WRITE_DRAFT_DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
-  }, [embeddedInDialog, getValues, isSubmitting, watchedForm]);
+  }, [draftSession, getValues, isSubmitting, watchedForm]);
 
   const onHandLookup = React.useMemo(
     () => buildInventoryOnHandLookup(inventoryItems),
@@ -450,10 +459,10 @@ export function CreateStockTransferForm({
   const itemStatusLookup = React.useMemo(
     () =>
       buildItemCatalogStatusLookup({
-        catalogItems: itemsQuery.data?.items ?? [],
+        catalogItems: itemsCatalog.items,
         inventoryItems,
       }),
-    [inventoryItems, itemsQuery.data?.items]
+    [inventoryItems, itemsCatalog.items]
   );
 
   const facilityOptions = React.useMemo(
@@ -466,19 +475,19 @@ export function CreateStockTransferForm({
   );
 
   const itemComboboxGroups = React.useMemo(
-    () => stockAdjustmentItemComboboxGroups(itemsQuery.data?.items ?? []),
-    [itemsQuery.data?.items]
+    () => stockAdjustmentItemComboboxGroups(itemsCatalog.items),
+    [itemsCatalog.items]
   );
 
   const catalogsLoading =
-    facilitiesQuery.isLoading || itemsQuery.isLoading || inventoryLoading;
+    facilitiesQuery.isLoading || itemsCatalog.isLoading || inventoryLoading;
 
   const handleCancel = React.useCallback(() => {
-    if (embeddedInDialog) {
+    if (draftSession) {
       clearStockTransferDraft();
     }
     onCancel();
-  }, [embeddedInDialog, onCancel]);
+  }, [draftSession, onCancel]);
 
   const watchedLines = useWatch({ control, name: "lines" }) ?? [];
   const exceedsSourceOnHand = React.useMemo(
@@ -490,6 +499,13 @@ export function CreateStockTransferForm({
       ),
     [defaultSourceFacilityId, onHandLookup, watchedLines]
   );
+
+  const saveDisabled =
+    isSubmitting || catalogsLoading || exceedsSourceOnHand;
+
+  React.useEffect(() => {
+    onSaveDisabledChange?.(saveDisabled);
+  }, [onSaveDisabledChange, saveDisabled]);
 
   const onSubmit = handleSubmit(
     async (values) => {
@@ -584,7 +600,8 @@ export function CreateStockTransferForm({
     <Button
       type="submit"
       variant="saveSubmit"
-      disabled={isSubmitting || catalogsLoading || exceedsSourceOnHand}
+      size={showInlineActions ? "default" : "sm"}
+      disabled={saveDisabled}
       title={
         exceedsSourceOnHand ? STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE : undefined
       }
@@ -602,9 +619,9 @@ export function CreateStockTransferForm({
 
   const formFields = (
     <section className="flex flex-col gap-3">
-      <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-        Transfer items
-      </p>
+        <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+          Transfer items
+        </p>
       {exceedsSourceOnHand ? (
         <p
           role="alert"
@@ -740,7 +757,7 @@ export function CreateStockTransferForm({
               />
             }
           >
-            Cancel
+            Back
           </DialogClose>
           {saveButton}
         </DialogFooter>
@@ -750,20 +767,29 @@ export function CreateStockTransferForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)}>
-      <h2 className="text-xl font-semibold tracking-tight">New Transfer</h2>
-      <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
+      {showFormTitle ? (
+        <h2 className="text-xl font-semibold tracking-tight">New Transfer</h2>
+      ) : null}
+      <form
+        id={formId}
+        className="flex flex-col gap-6"
+        onSubmit={onSubmit}
+        noValidate
+      >
         {formFields}
-        <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isSubmitting}
-            onClick={handleCancel}
-          >
-            Cancel
-          </Button>
-          {saveButton}
-        </div>
+        {showInlineActions ? (
+          <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={handleCancel}
+            >
+              Back
+            </Button>
+            {saveButton}
+          </div>
+        ) : null}
       </form>
     </div>
   );

@@ -127,7 +127,7 @@ export function DashboardScreen({
         header={
           <AppHeader
             brand={
-              <AppWordmark className="max-md:text-base leading-none max-md:tracking-normal">
+              <AppWordmark>
                 <span className="md:hidden">Arkah</span>
                 <span className="hidden md:inline">Arkah Lighting</span>
               </AppWordmark>

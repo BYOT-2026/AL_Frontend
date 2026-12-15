@@ -4,7 +4,10 @@ import {
   isMasterModuleNavId,
   moduleNavOptionsFor,
 } from "@/features/dashboard/lib/module-nav-options";
-import { BUYING_SUPPLIERS_ROUTE } from "@/lib/routes/master-routes";
+import {
+  BUYING_GRNS_ROUTE,
+  BUYING_SUPPLIERS_ROUTE,
+} from "@/lib/routes/master-routes";
 
 describe("module-nav-options", () => {
   it("recognises master module ids", () => {
@@ -12,12 +15,14 @@ describe("module-nav-options", () => {
     expect(isMasterModuleNavId("overview")).toBe(false);
   });
 
-  it("gates suppliers flyout on suppliers.manage", () => {
+  it("gates GRN and suppliers flyout on manage keys", () => {
     const buying = moduleNavOptionsFor("buying");
-    expect(buying.some((item) => item.href === BUYING_SUPPLIERS_ROUTE)).toBe(
-      true
+    const grn = buying.find((item) => item.href === BUYING_GRNS_ROUTE);
+    const suppliers = buying.find(
+      (item) => item.href === BUYING_SUPPLIERS_ROUTE
     );
-    expect(buying[0]?.permission).toBe("suppliers.manage");
+    expect(grn?.permission).toBe("grn.manage");
+    expect(suppliers?.permission).toBe("suppliers.manage");
   });
 
   it("gates facilities behind facilities.manage", () => {

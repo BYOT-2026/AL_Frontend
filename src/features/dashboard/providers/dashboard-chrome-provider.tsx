@@ -3,6 +3,9 @@
 import * as React from "react";
 
 export type DashboardChrome = {
+  /** Replaces the last breadcrumb segment label (e.g. GRN number on detail). */
+  breadcrumbLastLabel?: string;
+  /** Rendered after the registry breadcrumb trail (e.g. save status badges). */
   title?: React.ReactNode;
   actions?: React.ReactNode;
 };
@@ -23,7 +26,11 @@ export function DashboardChromeProvider({
   const [chrome, setChromeState] = React.useState<DashboardChrome>({});
   const setChrome = React.useCallback((next: DashboardChrome) => {
     setChromeState((prev) => {
-      if (prev.title === next.title && prev.actions === next.actions) {
+      if (
+        prev.title === next.title &&
+        prev.actions === next.actions &&
+        prev.breadcrumbLastLabel === next.breadcrumbLastLabel
+      ) {
         return prev;
       }
       return next;
@@ -60,12 +67,16 @@ export function useDashboardChromeState() {
  * Render once per page so the rail chrome stays mounted across routes.
  * Memoize `actions` in the page when they depend on state.
  */
-export function DashboardChrome({ title, actions }: DashboardChrome) {
+export function DashboardChrome({
+  title,
+  actions,
+  breadcrumbLastLabel,
+}: DashboardChrome) {
   const { setChrome } = useDashboardChromeContext();
 
   React.useLayoutEffect(() => {
-    setChrome({ title, actions });
-  }, [title, actions, setChrome]);
+    setChrome({ title, actions, breadcrumbLastLabel });
+  }, [title, actions, breadcrumbLastLabel, setChrome]);
 
   return null;
 }

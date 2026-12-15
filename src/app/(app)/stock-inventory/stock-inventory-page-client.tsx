@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { toast } from "sonner";
-
 import { ListActiveDisabledStatusFilter } from "@/components/shared/list-active-disabled-status-filter";
 import { ContentArea, PageContainer } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
@@ -30,19 +28,13 @@ import {
   type InventoryListStatusView,
   type InventoryPageTab,
 } from "@/features/inventory/model/inventory-page-url";
-import { useItemsList } from "@/features/item/hooks/use-items-list";
-import { CreateStockAdjustmentDialog } from "@/features/stock-adjustment/components/create-stock-adjustment-dialog";
 import { StockAdjustmentsListScreen } from "@/features/stock-adjustment/components/stock-adjustments-list-screen";
 import { stockAdjustmentMatchesSearch } from "@/features/stock-adjustment/model/stock-adjustment-list-search";
-import type { StockAdjustmentBatchResult } from "@/features/stock-adjustment/api/create-stock-adjustments-batch";
-import { useCreateStockAdjustmentsBatch } from "@/features/stock-adjustment/hooks/use-create-stock-adjustments-batch";
 import { useStockAdjustmentsList } from "@/features/stock-adjustment/hooks/use-stock-adjustments-list";
-import { CreateStockTransferDialog } from "@/features/stock-transfer/components/create-stock-transfer-dialog";
-import type { StockTransferBatchResult } from "@/features/stock-transfer/api/create-stock-transfers-batch";
 import { StockTransfersListScreen } from "@/features/stock-transfer/components/stock-transfers-list-screen";
-import { useCreateStockTransfersBatch } from "@/features/stock-transfer/hooks/use-create-stock-transfers-batch";
 import { stockTransferMatchesSearch } from "@/features/stock-transfer/model/stock-transfer-list-search";
 import { useStockTransfersList } from "@/features/stock-transfer/hooks/use-stock-transfers-list";
+import { useItemsList } from "@/features/item/hooks/use-items-list";
 import { buildInventoryFacilityColumnsFromItems } from "@/lib/inventory/inventory-facility-columns";
 import {
   mergeInventoryWithStockCatalog,
@@ -50,8 +42,10 @@ import {
 } from "@/lib/inventory/merge-inventory-catalog";
 import { isApiError } from "@/lib/api/errors";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
-import { clearStockAdjustmentDraft } from "@/features/stock-adjustment/lib/stock-adjustment-draft-session";
-import { clearStockTransferDraft } from "@/features/stock-transfer/lib/stock-transfer-draft-session";
+import {
+  STOCK_INVENTORY_ADJUSTMENTS_NEW_ROUTE,
+  STOCK_INVENTORY_TRANSFERS_NEW_ROUTE,
+} from "@/lib/routes/master-routes";
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 350;
 
@@ -62,10 +56,6 @@ export function StockInventoryPageClient() {
   const showStockTabGroup = showInventoryStockTabGroup(hasPermission);
   const canCreateAdjustment = canCreateStockAdjustment(hasPermission);
   const canCreateTransfer = canCreateStockTransfer(hasPermission);
-  const createAdjustmentsBatch = useCreateStockAdjustmentsBatch();
-  const createTransfersBatch = useCreateStockTransfersBatch();
-  const [adjustmentDialogOpen, setAdjustmentDialogOpen] = React.useState(false);
-  const [transferDialogOpen, setTransferDialogOpen] = React.useState(false);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -173,36 +163,6 @@ export function StockInventoryPageClient() {
     offset,
     enabled: canViewTransfersTab && activeTab === "transfers",
   });
-
-  const stockWriteDialogOpen = adjustmentDialogOpen || transferDialogOpen;
-
-  const stockWriteInventoryQuery = useInventoryList({
-    limit: 100,
-    offset: 0,
-    enabled: stockWriteDialogOpen,
-  });
-
-  const stockWriteCatalogQuery = useItemsList({
-    limit: 100,
-    offset: 0,
-    is_stock_item: true,
-    enabled:
-      stockWriteDialogOpen &&
-      stockWriteInventoryQuery.isSuccess &&
-      !stockWriteInventoryQuery.isError,
-  });
-
-  const stockWriteInventoryItems = React.useMemo(
-    () =>
-      mergeInventoryWithStockCatalog(
-        stockWriteInventoryQuery.data?.items ?? [],
-        stockWriteCatalogQuery.data?.items ?? []
-      ),
-    [
-      stockWriteInventoryQuery.data?.items,
-      stockWriteCatalogQuery.data?.items,
-    ]
-  );
 
   const onTabChange = React.useCallback(
     (value: string) => {
@@ -345,7 +305,7 @@ export function StockInventoryPageClient() {
           type="button"
           size="sm"
           variant="saveSubmit"
-          onClick={() => setAdjustmentDialogOpen(true)}
+          onClick={() => router.push(STOCK_INVENTORY_ADJUSTMENTS_NEW_ROUTE)}
         >
           + New Adjustment
         </Button>
@@ -357,78 +317,14 @@ export function StockInventoryPageClient() {
           type="button"
           size="sm"
           variant="saveSubmit"
-          onClick={() => setTransferDialogOpen(true)}
+          onClick={() => router.push(STOCK_INVENTORY_TRANSFERS_NEW_ROUTE)}
         >
           + New Transfer
         </Button>
       );
     }
     return undefined;
-  }, [activeTab, canCreateAdjustment, canCreateTransfer]);
-
-  const handleBatchComplete = React.useCallback(
-    (results: StockAdjustmentBatchResult[]) => {
-      const successCount = results.filter((row) => row.kind === "success").length;
-      const errorCount = results.filter((row) => row.kind === "error").length;
-      if (successCount > 0 && errorCount === 0) {
-        toast.success(
-          successCount === 1
-            ? "Adjustment created"
-            : `${successCount} adjustments created`
-        );
-        clearStockAdjustmentDraft();
-        setAdjustmentDialogOpen(false);
-        replacePageUrl({ tab: "adjustments", page: 1 });
-        return;
-      }
-      if (successCount > 0 && errorCount > 0) {
-        toast.warning(
-          `${successCount} saved, ${errorCount} failed. Fix the rows marked below and save again.`
-        );
-        return;
-      }
-      if (errorCount > 0) {
-        toast.error(
-          errorCount === 1
-            ? "Adjustment failed"
-            : `${errorCount} adjustments failed`
-        );
-      }
-    },
-    [replacePageUrl]
-  );
-
-  const handleTransferBatchComplete = React.useCallback(
-    (results: StockTransferBatchResult[]) => {
-      const successCount = results.filter((row) => row.kind === "success").length;
-      const errorCount = results.filter((row) => row.kind === "error").length;
-      if (successCount > 0 && errorCount === 0) {
-        toast.success(
-          successCount === 1
-            ? "Transfer created"
-            : `${successCount} transfers created`
-        );
-        clearStockTransferDraft();
-        setTransferDialogOpen(false);
-        replacePageUrl({ tab: "transfers", page: 1 });
-        return;
-      }
-      if (successCount > 0 && errorCount > 0) {
-        toast.warning(
-          `${successCount} saved, ${errorCount} failed. Fix the rows marked below and save again.`
-        );
-        return;
-      }
-      if (errorCount > 0) {
-        toast.error(
-          errorCount === 1
-            ? "Transfer failed"
-            : `${errorCount} transfers failed`
-        );
-      }
-    },
-    [replacePageUrl]
-  );
+  }, [activeTab, canCreateAdjustment, canCreateTransfer, router]);
 
   const inventoryListTabContent = (
     <>
@@ -491,40 +387,6 @@ export function StockInventoryPageClient() {
   return (
     <>
       <DashboardChrome actions={headerActions} />
-      {canCreateAdjustment ? (
-        <CreateStockAdjustmentDialog
-          open={adjustmentDialogOpen}
-          onOpenChange={setAdjustmentDialogOpen}
-          inventoryItems={stockWriteInventoryItems}
-          inventoryLoading={
-            stockWriteInventoryQuery.isLoading ||
-            (stockWriteInventoryItems.length === 0 &&
-              stockWriteCatalogQuery.isLoading)
-          }
-          isSubmitting={createAdjustmentsBatch.isPending}
-          onSubmitBatch={async ({ entries }) =>
-            createAdjustmentsBatch.mutateAsync({ entries })
-          }
-          onBatchComplete={handleBatchComplete}
-        />
-      ) : null}
-      {canCreateTransfer ? (
-        <CreateStockTransferDialog
-          open={transferDialogOpen}
-          onOpenChange={setTransferDialogOpen}
-          inventoryItems={stockWriteInventoryItems}
-          inventoryLoading={
-            stockWriteInventoryQuery.isLoading ||
-            (stockWriteInventoryItems.length === 0 &&
-              stockWriteCatalogQuery.isLoading)
-          }
-          isSubmitting={createTransfersBatch.isPending}
-          onSubmitBatch={async ({ entries }) =>
-            createTransfersBatch.mutateAsync({ entries })
-          }
-          onBatchComplete={handleTransferBatchComplete}
-        />
-      ) : null}
       <PageContainer>
         <ContentArea className="gap-6">
           {showStockTabGroup ? (

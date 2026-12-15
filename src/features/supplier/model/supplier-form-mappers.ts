@@ -71,6 +71,6 @@ export function toSupplierUpdateRequest(
 ): SupplierUpdateRequest {
   return {
     ...toSupplierCreateRequest(values),
-    status: values.status,
+    status: parseMasterActiveDisabledStatus(values.status),
   };
 }

@@ -209,7 +209,7 @@ export function AvatarCropDialog({
             onClick={() => onOpenChange(false)}
             disabled={applying}
           >
-            Cancel
+            Back
           </Button>
           <Button
             type="button"

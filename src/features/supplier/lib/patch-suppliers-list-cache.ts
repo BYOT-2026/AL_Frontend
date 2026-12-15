@@ -3,11 +3,11 @@ import type { Supplier } from "@/features/supplier/model/supplier.types";
 import type { QueryClient } from "@tanstack/react-query";
 import { createQueryKey } from "@/lib/query/query-keys";
 
-/** Merge fields after PATCH when the API response omits them (e.g. `status`). */
+/** Merge supplier fields into every cached list page (e.g. after PATCH). */
 export function patchSuppliersListCache(
   queryClient: QueryClient,
   supplierId: string,
-  patch: Partial<Supplier>
+  patch: Partial<Supplier> | Supplier
 ): void {
   queryClient.setQueriesData(
     { queryKey: createQueryKey("suppliers", "list"), exact: false },

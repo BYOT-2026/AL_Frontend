@@ -13,6 +13,15 @@ export function formatInventoryQtyForDisplay(
   return trimmed.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 }
 
+/** Editable form fields: strip trailing zeros; empty stays empty. */
+export function formatInventoryQtyForFormInput(
+  qty: string | null | undefined
+): string {
+  if (qty == null || qty.trim() === "") return "";
+  const display = formatInventoryQtyForDisplay(qty);
+  return display === "—" ? qty.trim() : display;
+}
+
 /** Signed delta for lists and read-only views (`+2`, `-1.5`, `0`). */
 export function formatSignedInventoryQtyForDisplay(
   qty: string | null | undefined

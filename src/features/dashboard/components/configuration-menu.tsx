@@ -26,6 +26,7 @@ import {
   CONFIGURATION_OPTIONS,
   type ConfigurationOptionId,
 } from "@/features/dashboard/lib/configuration-options";
+import { MobileNavMenuSheet } from "@/features/dashboard/components/mobile-nav-menu-sheet";
 import {
   glassMenuContentClass,
   glassMenuPillClass,
@@ -69,35 +70,52 @@ export function ConfigurationMenu({
     onOpenChange?.(open);
   };
 
+  const configTriggerButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size={layout === "bottom-tab" ? "default" : "icon"}
+      aria-label="Configuration"
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        layout === "rail" && sidebarRailIconClass,
+        layout === "rail" && active && sidebarRailIconActiveClass,
+        layout === "bottom-tab" && MOBILE_TAB_BUTTON_CLASS,
+        layout === "bottom-tab" &&
+          active &&
+          "bg-muted/80 text-foreground font-semibold",
+        className
+      )}
+    >
+      <Settings
+        className={cn("shrink-0", layout === "bottom-tab" ? "size-5" : "h-5 w-5")}
+        aria-hidden
+      />
+      {layout === "bottom-tab" ? (
+        <span className="max-w-[5rem] truncate text-center">Config</span>
+      ) : null}
+    </Button>
+  );
+
+  if (layout === "bottom-tab") {
+    return (
+      <MobileNavMenuSheet
+        open={menuOpen}
+        onOpenChange={handleOpenChange}
+        title="Configuration"
+        trigger={configTriggerButton}
+        items={CONFIGURATION_OPTIONS.map((option) => ({
+          id: option.id,
+          label: option.label,
+          permission: CONFIGURATION_OPTION_PERMISSIONS[option.id],
+          onSelect: () => onSelectOption?.(option.id),
+        }))}
+      />
+    );
+  }
+
   const configTrigger = (
-    <DropdownMenuTrigger
-      render={
-        <Button
-          type="button"
-          variant="ghost"
-          size={layout === "bottom-tab" ? "default" : "icon"}
-          aria-label="Configuration"
-          aria-current={active ? "page" : undefined}
-          className={cn(
-            layout === "rail" && sidebarRailIconClass,
-            layout === "rail" && active && sidebarRailIconActiveClass,
-            layout === "bottom-tab" && MOBILE_TAB_BUTTON_CLASS,
-            layout === "bottom-tab" &&
-              active &&
-              "bg-muted/80 text-foreground font-semibold",
-            className
-          )}
-        >
-          <Settings
-            className={cn("shrink-0", layout === "bottom-tab" ? "size-5" : "h-5 w-5")}
-            aria-hidden
-          />
-          {layout === "bottom-tab" ? (
-            <span className="max-w-[5rem] truncate text-center">Config</span>
-          ) : null}
-        </Button>
-      }
-    />
+    <DropdownMenuTrigger render={configTriggerButton} />
   );
 
   return (

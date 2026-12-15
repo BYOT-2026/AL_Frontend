@@ -194,13 +194,17 @@ export function SearchableSelect({
                   {hasOptions && <CommandSeparator />}
                   <CommandGroup>
                     <CommandItem
-                      value="__footer_action__"
+                      value={
+                        typeof footerAction.label === "string"
+                          ? footerAction.label
+                          : "__footer_action__"
+                      }
                       selectionIndicator={false}
                       onSelect={() => {
                         setOpen(false);
                         footerAction.onSelect();
                       }}
-                      className="text-primary font-medium"
+                      className="text-primary font-medium [&>span]:overflow-visible [&>span]:whitespace-normal [&>span]:text-clip"
                     >
                       {footerAction.label}
                     </CommandItem>

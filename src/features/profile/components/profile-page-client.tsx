@@ -77,16 +77,12 @@ export function ProfilePageClient() {
   const [isDirty, setIsDirty] = React.useState(false);
 
   const headerTitle = React.useMemo(
-    () => (
-      <span className="inline-flex items-center gap-2">
-        <span>General / Profile</span>
-        {isDirty ? (
-          <StatusBadge status="Not saved" tone="warning" compact />
-        ) : (
-          <StatusBadge status="Saved" tone="success" compact />
-        )}
-      </span>
-    ),
+    () =>
+      isDirty ? (
+        <StatusBadge status="Not saved" tone="warning" compact />
+      ) : (
+        <StatusBadge status="Saved" tone="success" compact />
+      ),
     [isDirty]
   );
 

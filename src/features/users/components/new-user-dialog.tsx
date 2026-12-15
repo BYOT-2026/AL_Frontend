@@ -286,7 +286,7 @@ export function NewUserDialog({
               render={<Button type="button" variant="outline" />}
               disabled={isSubmitting}
             >
-              Cancel
+              Back
             </DialogClose>
             <Button
               type="submit"

@@ -2230,6 +2230,8 @@ export interface components {
             gst_type: string | null;
             /** Pan */
             pan: string | null;
+            /** Status */
+            status: string;
             /**
              * Created At
              * Format: date-time
@@ -2263,6 +2265,8 @@ export interface components {
             gst_type?: ("regular" | "unregistered") | null;
             /** Pan */
             pan?: string | null;
+            /** Status */
+            status?: ("active" | "disabled") | null;
         };
         /** TempItemCreateRequest */
         TempItemCreateRequest: {

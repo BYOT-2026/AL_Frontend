@@ -87,12 +87,9 @@ export function SupplierDialog({
     formState: { errors, isSubmitting },
   } = form;
 
-  const wasOpenRef = React.useRef(false);
   React.useEffect(() => {
-    if (open && !wasOpenRef.current) {
-      reset(defaultValues);
-    }
-    wasOpenRef.current = open;
+    if (!open) return;
+    reset(defaultValues);
   }, [open, defaultValues, reset]);
 
   const onSubmit = handleSubmit(
@@ -342,7 +339,7 @@ export function SupplierDialog({
             <DialogClose
               render={<Button type="button" variant="outline" disabled={isSubmitting} />}
             >
-              Cancel
+              Back
             </DialogClose>
             <Button type="submit" variant="saveSubmit" disabled={isSubmitting}>
               {mode === "create" ? "Create supplier" : "Save changes"}

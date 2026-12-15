@@ -145,8 +145,14 @@ export function ItemCombobox({
               }}
               className="text-primary hover:text-primary h-8 w-full justify-start gap-1.5 px-2 text-sm font-medium"
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              {createLabel}
+              {createLabel.startsWith("+") ? (
+                createLabel
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  {createLabel}
+                </>
+              )}
             </Button>
           </div>
         ) : null}

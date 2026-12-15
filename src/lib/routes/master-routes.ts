@@ -2,6 +2,8 @@
 
 export const STOCK_ITEMS_ROUTE = "/stock-items";
 export const STOCK_INVENTORY_ROUTE = "/stock-inventory";
+export const STOCK_INVENTORY_ADJUSTMENTS_NEW_ROUTE = `${STOCK_INVENTORY_ROUTE}/adjustments/new`;
+export const STOCK_INVENTORY_TRANSFERS_NEW_ROUTE = `${STOCK_INVENTORY_ROUTE}/transfers/new`;
 export const STOCK_FACILITIES_ROUTE = "/stock-facilities";
 
 export const CRM_MOCKS_ROUTE = "/crm-mocks";
@@ -10,6 +12,12 @@ export const CRM_LEADS_ROUTE = "/crm-leads";
 export const SELLING_CUSTOMERS_ROUTE = "/selling-customers";
 
 export const BUYING_SUPPLIERS_ROUTE = "/buying-suppliers";
+export const BUYING_GRNS_ROUTE = "/buying-grns";
+export const BUYING_GRNS_NEW_ROUTE = `${BUYING_GRNS_ROUTE}/new`;
+
+export function buyingGrnDetailRoute(grnId: string): string {
+  return `${BUYING_GRNS_ROUTE}/${grnId}`;
+}
 
 export const MASTER_APP_ROUTES = [
   STOCK_ITEMS_ROUTE,
@@ -19,6 +27,7 @@ export const MASTER_APP_ROUTES = [
   CRM_LEADS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
+  BUYING_GRNS_ROUTE,
 ] as const;
 
 export type MasterAppRoute = (typeof MASTER_APP_ROUTES)[number];
@@ -61,7 +70,9 @@ export function masterModuleNavIdForPath(
   }
   if (
     pathname === BUYING_SUPPLIERS_ROUTE ||
-    pathname.startsWith(`${BUYING_SUPPLIERS_ROUTE}/`)
+    pathname.startsWith(`${BUYING_SUPPLIERS_ROUTE}/`) ||
+    pathname === BUYING_GRNS_ROUTE ||
+    pathname.startsWith(`${BUYING_GRNS_ROUTE}/`)
   ) {
     return "buying";
   }

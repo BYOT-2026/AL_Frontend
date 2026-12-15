@@ -327,7 +327,7 @@ export function CustomerDialog({
             <DialogClose
               render={<Button type="button" variant="outline" disabled={isSubmitting} />}
             >
-              Cancel
+              Back
             </DialogClose>
             <Button type="submit" variant="saveSubmit" disabled={isSubmitting}>
               {mode === "create"

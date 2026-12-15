@@ -33,13 +33,13 @@ import {
   dropdownSettingTypeLabel,
   type DropdownSettingType,
 } from "@/lib/settings/dropdown-setting-types";
+import { settingValueInputSchema } from "@/lib/settings/setting-value";
 import { formatBrandForDisplay } from "@/lib/masters/brand/brand-name";
 import {
   formatAdjustmentTagForDisplay,
   isProtectedAdjustmentTag,
 } from "@/lib/settings/adjustment-tag-setting";
 import { formatGstRateForDisplay } from "@/lib/masters/format-gst-rate";
-import { settingValueInputSchema } from "@/lib/settings/setting-value";
 import { cn } from "@/lib/utils";
 
 export function ConfigurationSettingsScreen() {
@@ -118,9 +118,7 @@ export function ConfigurationSettingsScreen() {
 
   const openValueEdit = (setting: Setting) => {
     setValueEdit(setting);
-    setEditDraft(
-      formatSettingValueForDisplay(selectedType, setting.value)
-    );
+    setEditDraft(formatSettingValueForDisplay(selectedType, setting.value));
     setEditError(null);
   };
 
@@ -141,8 +139,7 @@ export function ConfigurationSettingsScreen() {
       return;
     }
     const unchanged =
-      parsed.data ===
-      formatSettingValueForDisplay(selectedType, valueEdit.value);
+      parsed.data === formatSettingValueForDisplay(selectedType, valueEdit.value);
     if (unchanged) {
       closeValueEdit();
       return;
@@ -211,7 +208,7 @@ export function ConfigurationSettingsScreen() {
         <ContentArea className="gap-4">
           <div className="border-border/60 grid min-h-72 grid-cols-1 overflow-hidden rounded-lg border md:grid-cols-[minmax(10rem,12rem)_1fr]">
             <nav
-              aria-label="Dropdown types"
+              aria-label="Setting types"
               className="border-border/60 flex flex-col gap-1 border-b p-2 md:border-b-0 md:border-r"
             >
               {DROPDOWN_SETTING_TYPES.map((type) => (
@@ -333,7 +330,7 @@ export function ConfigurationSettingsScreen() {
                   disabled={isEditSaving}
                   onClick={closeValueEdit}
                 >
-                  Cancel
+                  Back
                 </Button>
                 <Button
                   type="submit"

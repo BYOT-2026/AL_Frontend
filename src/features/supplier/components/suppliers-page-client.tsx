@@ -11,6 +11,7 @@ import { createSupplier } from "@/features/supplier/api/create-supplier";
 import { updateSupplierById } from "@/features/supplier/api/update-supplier";
 import { SupplierDialog } from "@/features/supplier/components/supplier-dialog";
 import { SuppliersScreen } from "@/features/supplier/components/suppliers-screen";
+import { useSupplier } from "@/features/supplier/hooks/use-supplier";
 import { useSuppliersList } from "@/features/supplier/hooks/use-suppliers-list";
 import { patchSuppliersListCache } from "@/features/supplier/lib/patch-suppliers-list-cache";
 import {
@@ -87,25 +88,38 @@ export function SuppliersPageClient() {
     });
   }, [queryClient]);
 
+  const editSupplierId =
+    editOpen && editSupplier ? editSupplier.id : "";
+
+  const editSupplierQuery = useSupplier({
+    supplierId: editSupplierId,
+    enabled: canManage && editOpen && editSupplierId.length > 0,
+  });
+
   const openEdit = React.useCallback((supplier: Supplier) => {
     setEditSupplier(supplier);
     setEditOpen(true);
   }, []);
 
-  const editSupplierFormDefaults = React.useMemo(
-    () => (editSupplier ? supplierToFormValues(editSupplier) : undefined),
-    [editSupplier]
-  );
+  const editSupplierFormDefaults = React.useMemo(() => {
+    const source = editSupplierQuery.data ?? editSupplier;
+    return source ? supplierToFormValues(source) : undefined;
+  }, [editSupplier, editSupplierQuery.data]);
 
   const listItems = listQuery.data?.items ?? [];
   const suppliersForTable = React.useMemo(() => {
     const wantDisabled = urlState.statusView === "disabled";
     return listItems.filter((row) => {
-      const disabled =
+      const isDisabled =
         parseMasterActiveDisabledStatus(row.status) === "disabled";
-      return wantDisabled ? disabled : !disabled;
+      return wantDisabled ? isDisabled : !isDisabled;
     });
   }, [listItems, urlState.statusView]);
+
+  const suppliersTotal =
+    suppliersForTable.length !== listItems.length
+      ? suppliersForTable.length
+      : (listQuery.data?.total ?? 0);
 
   if (!canManage) {
     return null;
@@ -136,7 +150,7 @@ export function SuppliersPageClient() {
         isError={listQuery.isError}
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
-        total={listQuery.data?.total ?? 0}
+        total={suppliersTotal}
         offset={listQuery.data?.offset ?? offset}
         limit={listQuery.data?.limit ?? PAGE_SIZE}
         onPageChange={(nextOffset) =>
@@ -173,6 +187,7 @@ export function SuppliersPageClient() {
               onOpenChange={setEditOpen}
               mode="edit"
               defaultValues={editSupplierFormDefaults ?? SUPPLIER_FORM_DEFAULTS}
+              uniquenessIgnoreName={editSupplier.name}
               onSubmitForm={async (values) => {
                 try {
                   const body = toSupplierUpdateRequest(values);
@@ -180,17 +195,32 @@ export function SuppliersPageClient() {
                     editSupplier.id,
                     body
                   );
-                  await invalidateList();
-                  if (body.status != null) {
-                    patchSuppliersListCache(queryClient, editSupplier.id, {
-                      status: updated.status,
-                    });
-                  }
-                  setEditSupplier((current) =>
-                    current?.id === editSupplier.id
-                      ? { ...current, status: updated.status }
-                      : current
+                  await queryClient.refetchQueries({
+                    queryKey: createQueryKey("suppliers", "list"),
+                    exact: false,
+                  });
+                  patchSuppliersListCache(
+                    queryClient,
+                    editSupplier.id,
+                    updated
                   );
+                  queryClient.setQueryData(
+                    createQueryKey(
+                      "suppliers",
+                      "detail",
+                      editSupplier.id
+                    ),
+                    updated
+                  );
+                  const nextStatus = body.status;
+                  if (nextStatus === "disabled" && urlState.statusView === "active") {
+                    replaceListUrl({ statusView: "disabled", page: 1 });
+                  } else if (
+                    nextStatus === "active" &&
+                    urlState.statusView === "disabled"
+                  ) {
+                    replaceListUrl({ statusView: "active", page: 1 });
+                  }
                   toast.success("Supplier updated");
                 } catch (error) {
                   toast.error("Could not update supplier", {

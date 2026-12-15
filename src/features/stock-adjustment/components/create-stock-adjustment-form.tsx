@@ -14,8 +14,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
-import { DatePicker } from "@/components/ui/date-picker";
-import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import {
   ItemCombobox,
@@ -42,7 +40,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { listAllFacilities } from "@/features/facility/api/list-all-facilities";
-import { useItemsList } from "@/features/item/hooks/use-items-list";
+import { useStockWriteItemsCatalog } from "@/features/item/hooks/use-stock-write-items-catalog";
 import { formatItemStatus } from "@/features/item/model/format-item-status";
 import { useAdjustmentTagOptions } from "@/features/stock-adjustment/hooks/use-adjustment-tag-options";
 import type { StockAdjustmentBatchResult } from "@/features/stock-adjustment/api/create-stock-adjustments-batch";
@@ -66,8 +64,6 @@ import {
   stockAdjustmentBatchFormSchema,
   stockAdjustmentBatchHasInvalidAfterQty,
   stockAdjustmentLineToCreateRequest,
-  formatIsoDateLocal,
-  parseIsoDateLocal,
   type StockAdjustmentBatchFormValues,
 } from "@/features/stock-adjustment/model/stock-adjustment-batch.schema";
 import type { InventoryItem } from "@/features/inventory/model/inventory.types";
@@ -95,9 +91,17 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
+export const CREATE_STOCK_ADJUSTMENT_FORM_ID = "create-stock-adjustment-form";
+
 export type CreateStockAdjustmentFormProps = {
   className?: string;
+  formId?: string;
   embeddedInDialog?: boolean;
+  /** When true, autosave form state to session storage (create route). */
+  persistDraftSession?: boolean;
+  showFormTitle?: boolean;
+  /** When false, Back/Save render in AppHeader via `form` + `formId`. */
+  showInlineActions?: boolean;
   catalogsEnabled?: boolean;
   inventoryItems: InventoryItem[];
   inventoryLoading?: boolean;
@@ -108,6 +112,7 @@ export type CreateStockAdjustmentFormProps = {
     entries: { index: number; request: StockAdjustmentCreateRequest }[];
   }) => Promise<StockAdjustmentBatchResult[]>;
   onBatchComplete?: (results: StockAdjustmentBatchResult[]) => void;
+  onSaveDisabledChange?: (disabled: boolean) => void;
 };
 
 const STOCK_WRITE_DRAFT_DEBOUNCE_MS = 400;
@@ -453,7 +458,11 @@ function AdjustmentLineCells({
 
 export function CreateStockAdjustmentForm({
   className,
+  formId = CREATE_STOCK_ADJUSTMENT_FORM_ID,
   embeddedInDialog = false,
+  persistDraftSession,
+  showFormTitle = !embeddedInDialog,
+  showInlineActions = !embeddedInDialog,
   catalogsEnabled = true,
   inventoryItems,
   inventoryLoading = false,
@@ -461,7 +470,9 @@ export function CreateStockAdjustmentForm({
   isSubmitting = false,
   onSubmitBatch,
   onBatchComplete,
+  onSaveDisabledChange,
 }: CreateStockAdjustmentFormProps) {
+  const draftSession = persistDraftSession ?? embeddedInDialog;
   const [apiErrorsByIndex, setApiErrorsByIndex] = React.useState<
     Record<number, string>
   >({});
@@ -472,11 +483,7 @@ export function CreateStockAdjustmentForm({
     enabled: catalogsEnabled,
   });
 
-  const itemsQuery = useItemsList({
-    is_stock_item: true,
-    limit: 100,
-    enabled: catalogsEnabled,
-  });
+  const itemsCatalog = useStockWriteItemsCatalog(catalogsEnabled);
 
   const adjustmentTagsQuery = useAdjustmentTagOptions({
     enabled: catalogsEnabled,
@@ -505,7 +512,7 @@ export function CreateStockAdjustmentForm({
   });
 
   React.useEffect(() => {
-    if (embeddedInDialog) {
+    if (draftSession) {
       const draft = readStockAdjustmentDraft();
       if (draft) {
         reset(draft);
@@ -514,16 +521,16 @@ export function CreateStockAdjustmentForm({
     }
     if (!defaultFacilityId) return;
     reset(stockAdjustmentBatchFormDefaults(defaultFacilityId));
-  }, [defaultFacilityId, embeddedInDialog, reset]);
+  }, [defaultFacilityId, draftSession, reset]);
 
   const watchedForm = useWatch({ control });
   React.useEffect(() => {
-    if (!embeddedInDialog || isSubmitting) return;
+    if (!draftSession || isSubmitting) return;
     const handle = window.setTimeout(() => {
       writeStockAdjustmentDraft(getValues());
     }, STOCK_WRITE_DRAFT_DEBOUNCE_MS);
     return () => window.clearTimeout(handle);
-  }, [embeddedInDialog, getValues, isSubmitting, watchedForm]);
+  }, [draftSession, getValues, isSubmitting, watchedForm]);
 
   const onHandLookup = React.useMemo(
     () => buildInventoryOnHandLookup(inventoryItems),
@@ -533,10 +540,10 @@ export function CreateStockAdjustmentForm({
   const itemStatusLookup = React.useMemo(
     () =>
       buildItemCatalogStatusLookup({
-        catalogItems: itemsQuery.data?.items ?? [],
+        catalogItems: itemsCatalog.items,
         inventoryItems,
       }),
-    [inventoryItems, itemsQuery.data?.items]
+    [inventoryItems, itemsCatalog.items]
   );
 
   const facilityOptions = React.useMemo(
@@ -549,28 +556,35 @@ export function CreateStockAdjustmentForm({
   );
 
   const itemComboboxGroups = React.useMemo(
-    () => stockAdjustmentItemComboboxGroups(itemsQuery.data?.items ?? []),
-    [itemsQuery.data?.items]
+    () => stockAdjustmentItemComboboxGroups(itemsCatalog.items),
+    [itemsCatalog.items]
   );
 
   const catalogsLoading =
     facilitiesQuery.isLoading ||
-    itemsQuery.isLoading ||
+    itemsCatalog.isLoading ||
     adjustmentTagsQuery.isLoading ||
     inventoryLoading;
 
   const handleCancel = React.useCallback(() => {
-    if (embeddedInDialog) {
+    if (draftSession) {
       clearStockAdjustmentDraft();
     }
     onCancel();
-  }, [embeddedInDialog, onCancel]);
+  }, [draftSession, onCancel]);
 
   const watchedLines = useWatch({ control, name: "lines" }) ?? [];
   const hasInvalidAfterQty = React.useMemo(
     () => stockAdjustmentBatchHasInvalidAfterQty(watchedLines),
     [watchedLines]
   );
+
+  const saveDisabled =
+    isSubmitting || catalogsLoading || hasInvalidAfterQty;
+
+  React.useEffect(() => {
+    onSaveDisabledChange?.(saveDisabled);
+  }, [onSaveDisabledChange, saveDisabled]);
 
   const onSubmit = handleSubmit(
     async (values) => {
@@ -628,7 +642,6 @@ export function CreateStockAdjustmentForm({
           failedByOriginalIndex.has(index)
         );
         reset({
-          adjustmentDate: values.adjustmentDate,
           lines:
             remainingLines.length > 0
               ? remainingLines
@@ -659,7 +672,8 @@ export function CreateStockAdjustmentForm({
     <Button
       type="submit"
       variant="saveSubmit"
-      disabled={isSubmitting || catalogsLoading || hasInvalidAfterQty}
+      size={showInlineActions ? "default" : "sm"}
+      disabled={saveDisabled}
       title={
         hasInvalidAfterQty
           ? STOCK_ADJUSTMENT_AFTER_QTY_INVALID_MESSAGE
@@ -679,32 +693,6 @@ export function CreateStockAdjustmentForm({
 
   const formFields = (
     <>
-        <FormField
-          label="Adjustment Date"
-          htmlFor="adjustment-date"
-          required
-          error={errors.adjustmentDate?.message}
-        >
-          <Controller
-            control={control}
-            name="adjustmentDate"
-            render={({ field }) => (
-              <DatePicker
-                id="adjustment-date"
-                className="max-w-xs"
-                date={parseIsoDateLocal(field.value)}
-                onChange={(next) =>
-                  field.onChange(next ? formatIsoDateLocal(next) : "")
-                }
-                disabled={isSubmitting}
-                placeholder="Pick adjustment date"
-                aria-label="Adjustment date"
-                calendarLabel="Choose adjustment date"
-              />
-            )}
-          />
-        </FormField>
-
         <section className="flex flex-col gap-3">
           <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
             Adjustment items
@@ -883,7 +871,7 @@ export function CreateStockAdjustmentForm({
               />
             }
           >
-            Cancel
+            Back
           </DialogClose>
           {saveAdjustmentsButton}
         </DialogFooter>
@@ -893,20 +881,29 @@ export function CreateStockAdjustmentForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)}>
-      <h2 className="text-xl font-semibold tracking-tight">New Adjustment</h2>
-      <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
+      {showFormTitle ? (
+        <h2 className="text-xl font-semibold tracking-tight">New Adjustment</h2>
+      ) : null}
+      <form
+        id={formId}
+        className="flex flex-col gap-6"
+        onSubmit={onSubmit}
+        noValidate
+      >
         {formFields}
-        <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isSubmitting}
-            onClick={handleCancel}
-          >
-            Cancel
-          </Button>
-          {saveAdjustmentsButton}
-        </div>
+        {showInlineActions ? (
+          <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting}
+              onClick={handleCancel}
+            >
+              Back
+            </Button>
+            {saveAdjustmentsButton}
+          </div>
+        ) : null}
       </form>
     </div>
   );

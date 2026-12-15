@@ -2,8 +2,18 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatInventoryDeferredQtyForDisplay,
+  formatInventoryQtyForFormInput,
   formatSignedInventoryQtyForDisplay,
 } from "@/lib/inventory/format-inventory-qty";
+
+describe("formatInventoryQtyForFormInput", () => {
+  it("strips trailing zeros for editable qty fields", () => {
+    expect(formatInventoryQtyForFormInput("4.000")).toBe("4");
+    expect(formatInventoryQtyForFormInput("2.5")).toBe("2.5");
+    expect(formatInventoryQtyForFormInput("")).toBe("");
+    expect(formatInventoryQtyForFormInput(null)).toBe("");
+  });
+});
 
 describe("formatSignedInventoryQtyForDisplay", () => {
   it("prefixes positive deltas with +", () => {

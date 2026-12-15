@@ -55,7 +55,7 @@ describe("ConfigurationSettingsScreen", () => {
 
   it("shows type nav, add form, and pill actions", () => {
     renderSettingsScreen();
-    expect(screen.getByRole("navigation", { name: "Dropdown types" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Setting types" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Brand (1 values)" })
     ).toBeInTheDocument();
@@ -94,6 +94,7 @@ describe("ConfigurationSettingsScreen", () => {
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
 
     expect(mockUpdateSettingById).toHaveBeenCalledWith("s1", {
+      type: "brand",
       value: "Arkah Lighting",
     });
   });

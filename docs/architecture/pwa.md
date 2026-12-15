@@ -1,6 +1,6 @@
 # Progressive Web App (PWA)
 
-Arkah Lighting ships as an installable PWA for **phone** (~390px, e.g. iPhone 16), **tablet**, and **laptop/desktop** (1440px+).
+Arkah Lighting ships as an installable PWA for **phone** first (**393×852** CSS px, iPhone 16 portrait — see `MOBILE_LAYOUT_REFERENCE_WIDTH_PX` in `src/lib/layout/mobile-layout.ts`), then **tablet** (`md`, 768px+), and **laptop/desktop** (1440px+).
 
 ## Install and shell
 
@@ -20,7 +20,7 @@ Arkah Lighting ships as an installable PWA for **phone** (~390px, e.g. iPhone 16
 
 ## Layout breakpoints
 
-- **Mobile (`max-md`):** full-width content, bottom tab bar (modules + configuration + account), compact “Arkah” wordmark, visible header page title, login prioritizes sign-in (hero hidden). Lists use horizontal scroll inside glass tables — not card layouts.
+- **Mobile (default, &lt;768px):** layout and typography are authored for **iPhone 16 width** first; wider breakpoints only add space (stacked header actions, equal-width header buttons, bottom tab bar, compact “Arkah” wordmark). Lists use horizontal scroll inside glass tables — not card layouts.
 - **Tablet/desktop (`md+`):** left icon rail (`w-16`), flyout inset `md:ml-14 lg:ml-24`, full “Arkah Lighting” wordmark.
 - **Tables:** `min-width` on table + `overflow-x` on `.surface-table-glass`.
 

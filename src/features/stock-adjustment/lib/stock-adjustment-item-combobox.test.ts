@@ -45,4 +45,16 @@ describe("stockAdjustmentItemComboboxGroups", () => {
       },
     ]);
   });
+
+  it("puts disabled stock items in a Disabled group", () => {
+    const disabled: Item = {
+      ...baseItem,
+      id: "33333333-3333-4333-8333-333333333333",
+      skuName: "Retired SKU",
+      status: "disabled",
+    };
+    const groups = stockAdjustmentItemComboboxGroups([baseItem, disabled]);
+    expect(groups.map((group) => group.label)).toEqual(["Items", "Disabled"]);
+    expect(groups[1]?.items[0]?.itemName).toBe("Retired SKU");
+  });
 });

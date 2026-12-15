@@ -46,6 +46,10 @@ export function statusToneFor(status: string): StatusTone {
     return "purple";
   }
 
+  if (s === "amended") {
+    return "warning";
+  }
+
   if (
     s === "submitted" ||
     s === "open" ||

@@ -103,8 +103,8 @@ function DashboardAppLayoutInner({
   });
 
   const headerTitle = React.useMemo(
-    () => resolveAppHeaderTitle(pathname, chrome.title),
-    [pathname, chrome.title]
+    () => resolveAppHeaderTitle(pathname, chrome),
+    [pathname, chrome]
   );
 
   const showAccountIdentity = profile.isHydrated && Boolean(profile.username);

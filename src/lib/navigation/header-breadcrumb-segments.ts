@@ -1,0 +1,157 @@
+import { CONFIGURATION_SETTINGS_ROUTE } from "@/lib/routes/configuration-routes";
+import {
+  BUYING_GRNS_ROUTE,
+  CRM_LEADS_ROUTE,
+  SELLING_CUSTOMERS_ROUTE,
+  STOCK_INVENTORY_ROUTE,
+} from "@/lib/routes/master-routes";
+import type { AppHeaderBreadcrumbSegment } from "@/components/shared/app-header-breadcrumb";
+import {
+  APP_PAGE_REGISTRY,
+  type AppPageRegistryEntry,
+} from "@/lib/navigation/app-page-registry";
+
+const GROUP_LANDING_HREF: Record<string, string> = {
+  General: "/dashboard",
+  CRM: CRM_LEADS_ROUTE,
+  Buying: BUYING_GRNS_ROUTE,
+  Selling: SELLING_CUSTOMERS_ROUTE,
+  Stock: STOCK_INVENTORY_ROUTE,
+  Configuration: CONFIGURATION_SETTINGS_ROUTE,
+};
+
+type NestedSuffixRule = {
+  suffix: string;
+  extra: readonly { label: string }[];
+  parentHref?: string;
+};
+
+const NESTED_SUFFIX_BY_PAGE_ID: Record<string, NestedSuffixRule[]> = {
+  "stock-inventory": [
+    {
+      suffix: "/adjustments/new",
+      extra: [{ label: "New Adjustment" }],
+      parentHref: `${STOCK_INVENTORY_ROUTE}?tab=adjustments`,
+    },
+    {
+      suffix: "/transfers/new",
+      extra: [{ label: "New Transfer" }],
+      parentHref: `${STOCK_INVENTORY_ROUTE}?tab=transfers`,
+    },
+  ],
+  "buying-grns": [
+    {
+      suffix: "/new",
+      extra: [{ label: "New" }],
+      parentHref: BUYING_GRNS_ROUTE,
+    },
+  ],
+};
+
+const BUYING_GRN_ID_REMAINDER =
+  /^\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function buyingGrnDetailBreadcrumb(
+  remainder: string
+): AppHeaderBreadcrumbSegment[] | null {
+  if (!BUYING_GRN_ID_REMAINDER.test(remainder)) {
+    return null;
+  }
+  return [
+    { label: "Buying", href: BUYING_GRNS_ROUTE },
+    { label: "GRN", href: BUYING_GRNS_ROUTE },
+    { label: "Details" },
+  ];
+}
+
+function normalizePathname(pathname: string): string {
+  const path = pathname.split("?")[0]?.split("#")[0] ?? pathname;
+  return path.endsWith("/") && path.length > 1 ? path.slice(0, -1) : path;
+}
+
+function findRegistryPageForPath(
+  path: string
+): { page: AppPageRegistryEntry; remainder: string } | null {
+  const matches = APP_PAGE_REGISTRY.filter(
+    (entry) => path === entry.href || path.startsWith(`${entry.href}/`)
+  ).sort((a, b) => b.href.length - a.href.length);
+
+  const page = matches[0];
+  if (!page) {
+    return null;
+  }
+  const remainder =
+    path === page.href ? "" : path.slice(page.href.length);
+  return { page, remainder };
+}
+
+function findNestedSuffix(
+  pageId: string,
+  remainder: string
+): NestedSuffixRule | null {
+  if (!remainder) {
+    return null;
+  }
+  const rules = NESTED_SUFFIX_BY_PAGE_ID[pageId];
+  if (!rules) {
+    return null;
+  }
+  return rules.find((rule) => rule.suffix === remainder) ?? null;
+}
+
+function segmentsForRegistryPage(
+  page: AppPageRegistryEntry,
+  linkPageLabel: boolean,
+  pageHref?: string
+): AppHeaderBreadcrumbSegment[] {
+  const groupHref = GROUP_LANDING_HREF[page.group];
+  const segments: AppHeaderBreadcrumbSegment[] = [
+    groupHref
+      ? { label: page.group, href: groupHref }
+      : { label: page.group },
+  ];
+
+  if (linkPageLabel) {
+    segments.push({
+      label: page.label,
+      href: pageHref ?? page.href,
+    });
+  } else {
+    segments.push({ label: page.label });
+  }
+
+  return segments;
+}
+
+/** Breadcrumb segments for the app header; null when the route is not in the registry. */
+export function headerBreadcrumbSegmentsForPathname(
+  pathname: string
+): AppHeaderBreadcrumbSegment[] | null {
+  const path = normalizePathname(pathname);
+  const match = findRegistryPageForPath(path);
+  if (!match) {
+    return null;
+  }
+
+  const { page, remainder } = match;
+
+  if (page.id === "buying-grns" && remainder) {
+    const grnDetail = buyingGrnDetailBreadcrumb(remainder);
+    if (grnDetail) {
+      return grnDetail;
+    }
+  }
+
+  const nested = findNestedSuffix(page.id, remainder);
+
+  if (nested) {
+    const base = segmentsForRegistryPage(
+      page,
+      true,
+      nested.parentHref ?? page.href
+    );
+    return [...base, ...nested.extra.map((row) => ({ label: row.label }))];
+  }
+
+  return segmentsForRegistryPage(page, remainder.length > 0);
+}

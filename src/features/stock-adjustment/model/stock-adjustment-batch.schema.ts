@@ -99,11 +99,6 @@ export const stockAdjustmentLineSchema = z
 
 export const stockAdjustmentBatchFormSchema = z
   .object({
-    adjustmentDate: z
-      .string()
-      .trim()
-      .min(1, "Adjustment date is required")
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date"),
     lines: z.array(stockAdjustmentLineSchema).min(1),
   })
   .superRefine((values, ctx) => {
@@ -230,46 +225,11 @@ export function stockAdjustmentLineToCreateRequest(
   return { ok: true, request: parsed.data };
 }
 
-/** Calendar date as `YYYY-MM-DD` in local timezone (form + validation wire). */
-export function formatIsoDateLocal(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
-export function parseIsoDateLocal(value: string): Date | undefined {
-  const trimmed = value.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return undefined;
-  const [year, month, day] = trimmed.split("-").map((part) => Number(part));
-  if (
-    !Number.isFinite(year) ||
-    !Number.isFinite(month) ||
-    !Number.isFinite(day)
-  ) {
-    return undefined;
-  }
-  const date = new Date(year, month - 1, day);
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
-    return undefined;
-  }
-  return date;
-}
-
-export function todayIsoDateLocal(): string {
-  return formatIsoDateLocal(new Date());
-}
-
 export function stockAdjustmentBatchFormDefaults(
   defaultFacilityId = "",
   lineCount = 1
 ): StockAdjustmentBatchFormValues {
   return {
-    adjustmentDate: todayIsoDateLocal(),
     lines: Array.from({ length: lineCount }, () =>
       createEmptyStockAdjustmentLine(defaultFacilityId)
     ),

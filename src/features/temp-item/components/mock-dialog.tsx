@@ -276,7 +276,7 @@ export function MockDialog({
                     <Button type="button" variant="outline" disabled={isSubmitting} />
                   }
                 >
-                  Cancel
+                  Back
                 </DialogClose>
                 <Button type="submit" variant="saveSubmit" disabled={isSubmitting}>
                   {mode === "create" ? "Create mock" : "Save changes"}

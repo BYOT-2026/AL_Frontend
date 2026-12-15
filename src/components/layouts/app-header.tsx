@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  */
 export const BRAND_RAIL_ALIGN_CLASS = "pl-[calc(2rem-0.5ch)]";
 
-/** V8 header chrome: brand aligned to sidebar rail, gap-6, min-h brand area. */
+/** Mobile-first shell header (~393px iPhone 16); `md:` lays out for tablet/desktop. */
 export function AppHeader({
   brand,
   title,
@@ -23,29 +23,37 @@ export function AppHeader({
   return (
     <header
       className={cn(
-        "relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 px-4 sm:gap-4 sm:pr-8",
+        "relative z-20 flex w-full shrink-0 flex-col gap-2 px-4",
+        "md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4",
         "md:pl-[calc(2rem-0.5ch)] md:pr-8",
         className
       )}
     >
-      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-6">
-        <div className="inline-flex min-h-11 shrink-0 items-center sm:min-h-[52px]">
+      <div className="flex w-full min-w-0 items-center gap-2 md:flex-1 md:gap-6">
+        <div className="inline-flex min-h-11 shrink-0 items-center md:min-h-[52px]">
           {brand}
         </div>
         {title ? (
           <>
             <span
-              className="bg-border/80 h-5 w-px shrink-0 sm:h-6 sm:bg-white/30"
+              className="bg-border/80 h-5 w-px shrink-0 md:h-6 md:bg-white/30"
               aria-hidden="true"
             />
-            <div className="text-foreground/90 min-w-0 flex-1 truncate text-sm font-medium tracking-tight sm:text-lg">
+            <div className="text-foreground flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm font-medium tracking-tight md:text-lg">
               {title}
             </div>
           </>
         ) : null}
       </div>
       {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+        <div
+          className={cn(
+            "flex w-full flex-wrap items-stretch gap-2",
+            "[&_button]:min-h-9 [&_button]:min-w-0 [&_button]:flex-1 [&_button]:px-2 [&_button]:text-xs",
+            "md:w-auto md:items-center md:justify-end",
+            "md:[&_button]:flex-none md:[&_button]:px-3 md:[&_button]:text-sm"
+          )}
+        >
           {actions}
         </div>
       ) : null}
@@ -63,7 +71,8 @@ export function AppWordmark({
   return (
     <span
       className={cn(
-        "text-foreground text-lg font-bold tracking-tight drop-shadow-[0_2px_8px_rgba(99,102,241,0.12)] sm:text-2xl dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]",
+        "text-foreground text-base font-bold leading-none tracking-normal drop-shadow-[0_2px_8px_rgba(99,102,241,0.12)]",
+        "md:text-lg md:tracking-tight lg:text-2xl dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]",
         className
       )}
     >

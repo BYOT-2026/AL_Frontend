@@ -305,7 +305,7 @@ export function SettingDropdownSelect({
                 <DialogClose
                   render={<Button type="button" variant="outline" disabled={isCreating} />}
                 >
-                  Cancel
+                  Back
                 </DialogClose>
                 <Button
                   type="button"

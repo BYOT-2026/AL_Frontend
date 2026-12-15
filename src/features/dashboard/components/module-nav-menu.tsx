@@ -21,6 +21,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { MobileNavMenuSheet } from "@/features/dashboard/components/mobile-nav-menu-sheet";
 import type { ModuleNavOption } from "@/features/dashboard/lib/module-nav-options";
 import {
   glassMenuContentClass,
@@ -69,35 +70,52 @@ export function ModuleNavMenu({
     onOpenChange?.(open);
   };
 
+  const triggerButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size={layout === "bottom-tab" ? "default" : "icon"}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        layout === "rail" && sidebarRailIconClass,
+        layout === "rail" && active && sidebarRailIconActiveClass,
+        layout === "bottom-tab" && MOBILE_TAB_BUTTON_CLASS,
+        layout === "bottom-tab" &&
+          active &&
+          "bg-muted/80 text-foreground font-semibold",
+        className
+      )}
+    >
+      <Icon
+        className={cn("shrink-0", layout === "bottom-tab" ? "size-5" : "h-5 w-5")}
+        aria-hidden
+      />
+      {layout === "bottom-tab" ? (
+        <span className="max-w-[5rem] truncate text-center">{label}</span>
+      ) : null}
+    </Button>
+  );
+
+  if (layout === "bottom-tab") {
+    return (
+      <MobileNavMenuSheet
+        open={menuOpen}
+        onOpenChange={handleOpenChange}
+        title={label}
+        trigger={triggerButton}
+        items={options.map((option) => ({
+          id: option.id,
+          label: option.label,
+          permission: option.permission,
+          onSelect: () => onNavigate?.(option.href),
+        }))}
+      />
+    );
+  }
+
   const trigger = (
-    <DropdownMenuTrigger
-      render={
-        <Button
-          type="button"
-          variant="ghost"
-          size={layout === "bottom-tab" ? "default" : "icon"}
-          aria-label={label}
-          aria-current={active ? "page" : undefined}
-          className={cn(
-            layout === "rail" && sidebarRailIconClass,
-            layout === "rail" && active && sidebarRailIconActiveClass,
-            layout === "bottom-tab" && MOBILE_TAB_BUTTON_CLASS,
-            layout === "bottom-tab" &&
-              active &&
-              "bg-muted/80 text-foreground font-semibold",
-            className
-          )}
-        >
-          <Icon
-            className={cn("shrink-0", layout === "bottom-tab" ? "size-5" : "h-5 w-5")}
-            aria-hidden
-          />
-          {layout === "bottom-tab" ? (
-            <span className="max-w-[5rem] truncate text-center">{label}</span>
-          ) : null}
-        </Button>
-      }
-    />
+    <DropdownMenuTrigger render={triggerButton} />
   );
 
   return (

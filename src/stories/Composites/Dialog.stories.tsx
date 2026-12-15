@@ -55,7 +55,7 @@ export const WithFooter: Story = {
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose render={<Button variant="outline">Cancel</Button>} />
+          <DialogClose render={<Button variant="outline">Back</Button>} />
           <Button>Save</Button>
         </DialogFooter>
       </DialogContent>
