@@ -7,6 +7,7 @@ import {
   enquiryFinalItemRequestSchema,
   enquiryGetItemResponseDtoSchema,
   enquiryGetResponseDtoSchema,
+  enquiryMediaFileDtoSchema,
   enquiryItemCreateRequestSchema,
   enquiryItemEditRequestSchema,
   enquiryItemResponseDtoSchema,
@@ -108,6 +109,7 @@ const OPENAPI_KEYS = {
     "status",
     "updated_at",
   ],
+  MediaFileResponse: ["filename", "type", "url"],
   EnquiryGetResponse: [
     "backup_executive",
     "created_at",
@@ -117,7 +119,7 @@ const OPENAPI_KEYS = {
     "id",
     "items",
     "lead_id",
-    "media_urls",
+    "media_files",
     "mobile_number",
     "reason",
     "ref_name",
@@ -200,6 +202,7 @@ describe("enquiry Zod schemas match OpenAPI property keys", () => {
     expectKeys(enquiryItemResponseDtoSchema, "EnquiryItemResponse");
     expectKeys(enquiryGetItemResponseDtoSchema, "EnquiryGetItemResponse");
     expectKeys(enquiryResponseDtoSchema, "EnquiryResponse");
+    expectKeys(enquiryMediaFileDtoSchema, "MediaFileResponse");
     expectKeys(enquiryGetResponseDtoSchema, "EnquiryGetResponse");
     expectKeys(enquiryDetailResponseDtoSchema, "EnquiryDetailResponse");
     expectKeys(enquiryListItemResponseDtoSchema, "EnquiryListItemResponse");

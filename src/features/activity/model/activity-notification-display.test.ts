@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  formatActivityNotificationTitle,
+  groupActivitiesForNotifications,
+} from "@/features/activity/model/activity-notification-display";
+import type { Activity } from "@/features/activity/model/activity.types";
+
+const activity = (overrides: Partial<Activity>): Activity => ({
+  id: "11111111-1111-4111-8111-111111111111",
+  via: "Call",
+  date: "2026-12-16",
+  time: "10:40:00",
+  remarks: "yfjgfjh",
+  type: "follow_up",
+  status: "scheduled",
+  documentNumber: "QTN-001",
+  referenceId: "22222222-2222-4222-8222-222222222222",
+  reason: "Quotation",
+  createdAt: "",
+  updatedAt: "",
+  ...overrides,
+});
+
+describe("formatActivityNotificationTitle", () => {
+  it("matches reference follow-up phrasing", () => {
+    expect(formatActivityNotificationTitle(activity({}))).toBe(
+      "Call Follow-up Scheduled"
+    );
+  });
+});
+
+describe("groupActivitiesForNotifications", () => {
+  it("groups by reference and counts follow-ups", () => {
+    const groups = groupActivitiesForNotifications([
+      activity({}),
+      activity({
+        id: "33333333-3333-4333-8333-333333333333",
+        type: "interaction",
+        status: "success",
+      }),
+    ]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.documentNumber).toBe("QTN-001");
+    expect(groups[0]?.stageLabel).toBe("Quotation");
+    expect(groups[0]?.followUpCount).toBe(1);
+    expect(groups[0]?.items).toHaveLength(2);
+  });
+});

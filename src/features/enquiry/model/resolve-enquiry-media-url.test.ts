@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { resetPublicEnvCache } from "@/config/env";
 import {
+  enquiryMediaDisplayLabel,
+  enquiryMediaKindFromFile,
   enquiryMediaKindFromUrl,
   enquiryMediaLabelFromUrl,
   resolveEnquiryMediaUrl,
@@ -62,6 +64,32 @@ describe("enquiryMediaKindFromUrl", () => {
     expect(enquiryMediaKindFromUrl("/x/export.csv")).toBe("spreadsheet");
     expect(enquiryMediaKindFromUrl("/x/spec.docx")).toBe("document");
     expect(enquiryMediaKindFromUrl("/x/data.bin")).toBe("unknown");
+  });
+});
+
+describe("enquiryMediaDisplayLabel", () => {
+  it("prefers the uploaded filename over the storage object name", () => {
+    expect(
+      enquiryMediaDisplayLabel(
+        {
+          url: "https://storage.test/enquiry-media/uuid.xlsx",
+          fileName: "Customer BOQ Dec 2026.xlsx",
+        },
+        0
+      )
+    ).toBe("Customer BOQ Dec 2026.xlsx");
+  });
+});
+
+describe("enquiryMediaKindFromFile", () => {
+  it("uses the API media type before the storage path", () => {
+    expect(
+      enquiryMediaKindFromFile({
+        url: "/enquiry-media/deadbeef",
+        mediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        fileName: "report.xlsx",
+      })
+    ).toBe("spreadsheet");
   });
 });
 

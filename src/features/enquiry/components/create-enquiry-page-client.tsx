@@ -60,7 +60,7 @@ import {
   type EnquiryDetailTab,
   parseEnquiryDetailTab,
 } from "@/features/enquiry/model/enquiry-detail-tab";
-import { enquiryMediaLabelFromUrl } from "@/features/enquiry/model/resolve-enquiry-media-url";
+import { enquiryMediaDisplayLabel } from "@/features/enquiry/model/resolve-enquiry-media-url";
 import {
   enquiryDetailToFormValues,
   enquiryFormLinesWithPostedManualIds,
@@ -209,15 +209,15 @@ export function CreateEnquiryPageClient({
       : undefined;
 
   React.useEffect(() => {
-    const urls = enquiryDetail?.mediaUrls ?? [];
-    if (urls.length === 0) return;
-    const firstUrl = urls[0]?.trim();
-    if (!firstUrl) return;
+    const files = enquiryDetail?.mediaFiles ?? [];
+    if (files.length === 0) return;
+    const first = files[0];
+    if (!first?.url.trim()) return;
     setRequirementsFileName((current) => {
       if (current?.trim()) return current;
-      return enquiryMediaLabelFromUrl(firstUrl, 0);
+      return enquiryMediaDisplayLabel(first, 0);
     });
-  }, [enquiryDetail?.mediaUrls]);
+  }, [enquiryDetail?.mediaFiles]);
 
   React.useEffect(() => {
     if (enquiryIdFromRoute) return;
@@ -974,7 +974,7 @@ export function CreateEnquiryPageClient({
         onDirtyChange={setIsDirty}
         onEditParty={readOnly ? undefined : onEditParty}
         onNewLead={readOnly ? undefined : () => setCreateLeadOpen(true)}
-        requirementMediaUrls={enquiryDetail?.mediaUrls ?? []}
+        requirementMediaFiles={enquiryDetail?.mediaFiles ?? []}
         requirementsPendingPreviewName={requirementsFileName}
         requirementsUploadPending={requirementsUploadPending}
         onRequirementsFileSelected={

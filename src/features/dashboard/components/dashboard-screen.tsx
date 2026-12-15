@@ -74,6 +74,8 @@ export type DashboardScreenProps = {
   onNavigate?: (href: string) => void;
   /** Opens the global page search command palette. */
   onSearch?: () => void;
+  /** Opens the activities notifications dialog. */
+  onNotificationsOpen?: () => void;
 };
 
 /**
@@ -97,6 +99,7 @@ export function DashboardScreen({
   onConfigurationSelect,
   onNavigate,
   onSearch,
+  onNotificationsOpen,
 }: DashboardScreenProps) {
   const [accountMenuOpen, setAccountMenuOpen] = React.useState(false);
   const [configurationOpen, setConfigurationOpen] = React.useState(false);
@@ -183,6 +186,7 @@ export function DashboardScreen({
                       size="icon"
                       aria-label="Notifications"
                       className={sidebarRailIconClass}
+                      onClick={() => onNotificationsOpen?.()}
                     >
                       <Bell className="h-5 w-5" aria-hidden />
                     </Button>
@@ -259,6 +263,7 @@ export function DashboardScreen({
                 size="icon"
                 aria-label="Notifications"
                 className={MOBILE_BOTTOM_NAV_ICON_BUTTON_CLASS}
+                onClick={() => onNotificationsOpen?.()}
               >
                 <Bell className="size-5" aria-hidden />
               </Button>

@@ -20,7 +20,7 @@ export function resolveApiBaseUrl(): string {
 }
 
 /**
- * `media_urls` and similar fields may return absolute API URLs. In dev proxy
+ * Enquiry `media_files[].url` and similar fields may return absolute API URLs. In dev proxy
  * mode, rewrite them to same-origin `/api/...` paths so `fetch` and `<img>`
  * send session cookies instead of tripping cross-origin restrictions.
  */

@@ -1,4 +1,5 @@
 import { ENQUIRY_API } from "@/features/enquiry/api/endpoints";
+import { adaptEnquiryGetPayloadForParse } from "@/features/enquiry/model/adapt-enquiry-get-payload";
 import {
   enquiryGetResponseDtoSchema,
   normalizeEnquiryGet,
@@ -11,7 +12,9 @@ export async function getEnquiryById(enquiryId: string): Promise<EnquiryDetail> 
   const api = createAppApiClient();
   const { data } = await api.get<unknown>(ENQUIRY_API.byId(enquiryId));
 
-  const parsed = enquiryGetResponseDtoSchema.safeParse(data);
+  const parsed = enquiryGetResponseDtoSchema.safeParse(
+    adaptEnquiryGetPayloadForParse(data)
+  );
   if (!parsed.success) {
     throw createApiError({
       category: "unexpected",

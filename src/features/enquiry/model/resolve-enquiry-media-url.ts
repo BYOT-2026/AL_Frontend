@@ -1,6 +1,7 @@
+import type { EnquiryMediaFile } from "@/features/enquiry/model/enquiry.types";
 import { resolveEnquiryMediaHref } from "@/lib/api/media-asset-proxy";
 
-/** Browser URL for enquiry `media_urls` (API paths, API origin, or proxied storage). */
+/** Browser URL for enquiry media `url` (API paths, API origin, or proxied storage). */
 export function resolveEnquiryMediaUrl(raw: string): string {
   return resolveEnquiryMediaHref(raw);
 }
@@ -11,6 +12,24 @@ export type EnquiryMediaKind =
   | "spreadsheet"
   | "document"
   | "unknown";
+
+function mediaKindFromMime(mediaType: string): EnquiryMediaKind | null {
+  const token = mediaType.trim().toLowerCase();
+  if (token === "") return null;
+  if (token.startsWith("image/")) return "image";
+  if (token === "application/pdf") return "pdf";
+  if (
+    token === "text/csv" ||
+    token === "application/vnd.ms-excel" ||
+    token.includes("spreadsheet")
+  ) {
+    return "spreadsheet";
+  }
+  if (token.includes("word") || token === "application/msword") {
+    return "document";
+  }
+  return null;
+}
 
 function mediaKindFromPath(path: string): EnquiryMediaKind | null {
   const lower = path.toLowerCase();
@@ -34,6 +53,26 @@ export function enquiryMediaKindFromUrl(
     if (fromLabel) return fromLabel;
   }
   return "unknown";
+}
+
+export function enquiryMediaDisplayLabel(
+  file: Pick<EnquiryMediaFile, "url" | "fileName">,
+  index: number
+): string {
+  const uploadedName = file.fileName?.trim() ?? "";
+  if (uploadedName !== "") return uploadedName;
+  return enquiryMediaLabelFromUrl(file.url, index);
+}
+
+export function enquiryMediaKindFromFile(
+  file: Pick<EnquiryMediaFile, "url" | "mediaType" | "fileName">,
+  resolvedHref?: string
+): EnquiryMediaKind {
+  const fromMime = mediaKindFromMime(file.mediaType);
+  if (fromMime) return fromMime;
+  const href = resolvedHref ?? file.url;
+  const label = file.fileName?.trim() ?? "";
+  return enquiryMediaKindFromUrl(href, label || undefined);
 }
 
 export function enquiryMediaLabelFromUrl(url: string, index: number): string {

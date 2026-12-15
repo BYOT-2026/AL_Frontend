@@ -5,9 +5,10 @@ import { ChevronDown, FileText } from "lucide-react";
 
 import { EnquirySpreadsheetMediaPreview } from "@/features/enquiry/components/enquiry-spreadsheet-media-preview";
 import { Button } from "@/components/ui/button";
+import type { EnquiryMediaFile } from "@/features/enquiry/model/enquiry.types";
 import {
-  enquiryMediaKindFromUrl,
-  enquiryMediaLabelFromUrl,
+  enquiryMediaDisplayLabel,
+  enquiryMediaKindFromFile,
   resolveEnquiryMediaUrl,
   type EnquiryMediaKind,
 } from "@/features/enquiry/model/resolve-enquiry-media-url";
@@ -21,17 +22,19 @@ type ResolvedEnquiryMedia = {
   kind: EnquiryMediaKind;
 };
 
-function resolveMediaList(mediaUrls: readonly string[]): ResolvedEnquiryMedia[] {
-  return mediaUrls
-    .map((raw, index) => {
-      const href = resolveEnquiryMediaUrl(raw);
+function resolveMediaList(
+  mediaFiles: readonly EnquiryMediaFile[]
+): ResolvedEnquiryMedia[] {
+  return mediaFiles
+    .map((file, index) => {
+      const href = resolveEnquiryMediaUrl(file.url);
       if (href === "") return null;
-      const label = enquiryMediaLabelFromUrl(raw, index);
+      const label = enquiryMediaDisplayLabel(file, index);
       return {
-        key: `${index}:${raw}`,
+        key: `${index}:${file.url}`,
         label,
         href,
-        kind: enquiryMediaKindFromUrl(href, label),
+        kind: enquiryMediaKindFromFile(file, href),
       };
     })
     .filter((row): row is ResolvedEnquiryMedia => row !== null);
@@ -59,8 +62,8 @@ const MEDIA_FRAME_HEIGHT_CLASS: Record<EnquiryMediaPreviewLayout, string> = {
 };
 
 type EnquiryMediaPreviewProps = {
-  mediaUrls?: readonly string[];
-  /** Local file name when upload succeeded but `media_urls` is still empty. */
+  mediaFiles?: readonly EnquiryMediaFile[];
+  /** Local file name when upload succeeded but GET `media_files` is not loaded yet. */
   pendingFileName?: string | null;
   /** Shown in the card header (e.g. attach requirement control). */
   headerActions?: React.ReactNode;
@@ -144,7 +147,7 @@ function InlineMediaPreview({
 }
 
 export function EnquiryMediaPreview({
-  mediaUrls = [],
+  mediaFiles = [],
   pendingFileName = null,
   headerActions,
   layout = "default",
@@ -152,7 +155,7 @@ export function EnquiryMediaPreview({
   className,
 }: EnquiryMediaPreviewProps) {
   const viewport = MEDIA_VIEWPORT_CLASS[layout];
-  const items = React.useMemo(() => resolveMediaList(mediaUrls), [mediaUrls]);
+  const items = React.useMemo(() => resolveMediaList(mediaFiles), [mediaFiles]);
   const pendingLabel = pendingFileName?.trim() ?? "";
   const [activeIndex, setActiveIndex] = React.useState(0);
   const stackedLayout = useMatchMedia("(max-width: 1023px)");
@@ -251,7 +254,7 @@ export function EnquiryMediaPreview({
                 <FileText className="size-8 opacity-60" aria-hidden />
                 <p className="font-medium text-foreground">{pendingLabel}</p>
                 <p className="text-xs">
-                  Preview when the server returns media URLs.
+                  Preview when the server returns media files.
                 </p>
               </div>
             ) : (

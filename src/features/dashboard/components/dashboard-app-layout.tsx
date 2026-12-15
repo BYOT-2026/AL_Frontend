@@ -4,6 +4,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 
+import { ActivityNotificationsDialog } from "@/features/activity/components/activity-notifications-dialog";
 import { AppSearchCommand } from "@/components/shared/app-search-command";
 import { RequireAuth } from "@/features/auth/components/require-auth";
 import { useAuth } from "@/features/auth/providers/auth-provider";
@@ -103,6 +104,7 @@ function DashboardAppLayoutInner({
   );
 
   const [searchOpen, setSearchOpen] = React.useState(false);
+  const [notificationsOpen, setNotificationsOpen] = React.useState(false);
 
   useToggleSearchShortcut(() => {
     setSearchOpen((open) => !open);
@@ -129,11 +131,16 @@ function DashboardAppLayoutInner({
         onOpenChange={setSearchOpen}
         onNavigate={navigate}
       />
+      <ActivityNotificationsDialog
+        open={notificationsOpen}
+        onOpenChange={setNotificationsOpen}
+      />
       <DashboardScreen
       headerTitle={headerTitle}
       headerActions={chrome.actions}
       activeNavId={activeNavId}
       onSearch={() => setSearchOpen(true)}
+      onNotificationsOpen={() => setNotificationsOpen(true)}
       username={showAccountIdentity ? profile.username : ""}
       firstName={showAccountIdentity ? profile.firstName : ""}
       lastName={showAccountIdentity ? profile.lastName : ""}

@@ -43,6 +43,7 @@ import {
   type EnquiryPartyOption,
 } from "@/features/enquiry/components/enquiry-party-select";
 import { EnquiryMediaPreview } from "@/features/enquiry/components/enquiry-media-preview";
+import type { EnquiryMediaFile } from "@/features/enquiry/model/enquiry.types";
 import { EnquiryRequirementsAttachToolbar } from "@/features/enquiry/components/enquiry-requirements-attach-toolbar";
 import { EnquiryRequirementsKpiCards } from "@/features/enquiry/components/enquiry-requirements-kpi-cards";
 import {
@@ -152,8 +153,8 @@ export type CreateEnquiryScreenProps = {
   activityDocumentNumber?: string | null;
   activityStageLabel?: string | null;
   activityQueriesEnabled?: boolean;
-  requirementMediaUrls?: readonly string[];
-  /** Shown when a file was attached but GET `media_urls` is not loaded yet. */
+  requirementMediaFiles?: readonly EnquiryMediaFile[];
+  /** Shown when a file was attached but GET `media_files` is not loaded yet. */
   requirementsPendingPreviewName?: string | null;
   requirementsUploadPending?: boolean;
   onRequirementsFileSelected?: (file: File) => void | Promise<void>;
@@ -189,7 +190,7 @@ export const CreateEnquiryScreen = React.forwardRef<
     onEditParty,
     onNewLead,
     quickLinks = [],
-    requirementMediaUrls = [],
+    requirementMediaFiles = [],
     requirementsPendingPreviewName = null,
     requirementsUploadPending = false,
     onRequirementsFileSelected,
@@ -475,7 +476,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                       "min-w-0 w-full self-start",
                       ENQUIRY_MEDIA_PREVIEW_STICKY_CLASS
                     )}
-                    mediaUrls={requirementMediaUrls}
+                    mediaFiles={requirementMediaFiles}
                     pendingFileName={requirementsPendingPreviewName}
                     headerActions={
                       draftEditable ? (

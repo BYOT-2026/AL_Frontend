@@ -42,11 +42,17 @@ const enquiryHeaderWireSchema = {
   updated_at: z.string(),
 };
 
+export const enquiryMediaFileDtoSchema = z.object({
+  url: z.string(),
+  type: z.string(),
+  filename: z.string().nullable(),
+});
+
 export const enquiryGetResponseDtoSchema = z.object({
   ...enquiryHeaderWireSchema,
   ref_name: z.string(),
   items: z.array(enquiryGetItemResponseDtoSchema),
-  media_urls: z.array(z.string()),
+  media_files: z.array(enquiryMediaFileDtoSchema),
 });
 
 export const enquiryDetailResponseDtoSchema = z.object({
@@ -239,9 +245,15 @@ export type Enquiry = {
   updatedAt: string;
 };
 
+export type EnquiryMediaFile = {
+  url: string;
+  mediaType: string;
+  fileName: string | null;
+};
+
 export type EnquiryDetail = Enquiry & {
   items: EnquiryItem[];
-  mediaUrls: string[];
+  mediaFiles: EnquiryMediaFile[];
 };
 
 export type EnquiryCreateRequest = z.infer<typeof enquiryCreateRequestSchema>;
@@ -363,13 +375,23 @@ export function normalizeEnquiryListItem(
   };
 }
 
+function normalizeMediaFile(
+  dto: z.infer<typeof enquiryMediaFileDtoSchema>
+): EnquiryMediaFile {
+  return {
+    url: dto.url,
+    mediaType: dto.type,
+    fileName: dto.filename,
+  };
+}
+
 export function normalizeEnquiryDetail(
   dto: z.infer<typeof enquiryDetailResponseDtoSchema>
 ): EnquiryDetail {
   return {
     ...normalizeEnquiryHeaderBase(dto),
     items: dto.items.map(normalizeItem),
-    mediaUrls: [],
+    mediaFiles: [],
   };
 }
 
@@ -379,7 +401,7 @@ export function normalizeEnquiryGet(
   return {
     ...normalizeEnquiryHeaderBase(dto),
     items: dto.items.map(normalizeGetItem),
-    mediaUrls: dto.media_urls,
+    mediaFiles: dto.media_files.map(normalizeMediaFile),
   };
 }
 
