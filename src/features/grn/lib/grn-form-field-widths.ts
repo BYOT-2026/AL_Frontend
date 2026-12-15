@@ -1,9 +1,6 @@
 import type { ItemComboboxGroup } from "@/components/erp/item-combobox";
 import type { GrnFormLineValues } from "@/features/grn/model/grn-form.schema";
-import {
-  formatIsoDateLocal,
-  parseIsoDateLocal,
-} from "@/features/grn/model/grn-form.schema";
+import { parseIsoDateLocal } from "@/features/grn/model/grn-form.schema";
 import { grnFieldWidthCh } from "@/features/grn/model/grn-form-field-width";
 import { stripGrnInvoiceEanEocFromText } from "@/features/grn/model/grn-invoice-identifiers";
 
@@ -33,7 +30,7 @@ export function grnSupplierFieldWidths(input: {
       ?.label ?? "";
   const parsedInvoiceDate = parseIsoDateLocal(input.invoiceDate);
   const invoiceDateLabel = parsedInvoiceDate
-    ? formatIsoDateLocal(parsedInvoiceDate)
+    ? parsedInvoiceDate.toLocaleDateString(undefined, { dateStyle: "medium" })
     : input.invoiceDate;
 
   return {
@@ -51,9 +48,9 @@ export function grnSupplierFieldWidths(input: {
       [input.supplierInvoiceNo, "e.g. INV-2401"],
       { floor: 12, cap: 42 }
     ),
-    invoiceDate: grnFieldWidthCh([invoiceDateLabel], {
-      floor: 12,
-      cap: 20,
+    invoiceDate: grnFieldWidthCh([invoiceDateLabel, "Pick a date"], {
+      floor: 14,
+      cap: 22,
     }),
   };
 }

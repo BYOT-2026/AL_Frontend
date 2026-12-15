@@ -119,10 +119,16 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
   const headerPending =
     isSaving || isSubmitting || grnHydrating || cancelGrnMutation.isPending;
 
+  const newGrnFormKey = React.useId();
+
   React.useEffect(() => {
     if (grnIdFromRoute) {
       setGrnId(grnIdFromRoute);
+      return;
     }
+    setGrnId(null);
+    setIsDirty(false);
+    idempotencyKeyRef.current = createGrnIdempotencyKey();
   }, [grnIdFromRoute]);
 
   const suppliersQuery = useSuppliersList({
@@ -178,9 +184,9 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
   );
 
   const initialValues = React.useMemo(() => {
-    if (!grnQuery.data) return undefined;
+    if (!grnIdFromRoute || !grnQuery.data) return undefined;
     return grnDetailToFormValues(grnQuery.data);
-  }, [grnQuery.data]);
+  }, [grnIdFromRoute, grnQuery.data]);
 
   const isDraft =
     !grnIdFromRoute || grnQuery.data?.status?.toLowerCase() === "draft";
@@ -478,7 +484,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
     );
   }
 
-  const formKey = grnIdFromRoute ?? defaultFacilityId ?? "new";
+  const formKey = grnIdFromRoute ?? newGrnFormKey;
 
   return (
     <>

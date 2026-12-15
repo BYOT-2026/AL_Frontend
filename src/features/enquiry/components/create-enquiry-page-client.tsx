@@ -154,6 +154,7 @@ export function CreateEnquiryPageClient({
   const activeTab = parseEnquiryDetailTab(searchParams.get("tab"));
   const queryClient = useQueryClient();
   const formRef = React.useRef<CreateEnquiryScreenHandle>(null);
+  const newEnquiryFormKey = React.useId();
   /** Set only while creating on `/new` before the router moves to `/{id}`. */
   const [pendingEnquiryId, setPendingEnquiryId] = React.useState<string | null>(
     null
@@ -948,7 +949,7 @@ export function CreateEnquiryPageClient({
         breadcrumbLastLabel={breadcrumbLastLabel}
       />
       <CreateEnquiryScreen
-        key={enquiryIdFromRoute ?? "new"}
+        key={enquiryIdFromRoute ?? newEnquiryFormKey}
         ref={formRef}
         activeTab={activeTab}
         onTabChange={setEnquiryTab}

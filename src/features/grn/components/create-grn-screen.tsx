@@ -133,6 +133,9 @@ const GRN_SUPPLIER_COL = {
   invoiceDate: "whitespace-nowrap",
 } as const;
 
+/** Supplier / invoice fields — left-aligned labels and controls (not default center). */
+const GRN_SUPPLIER_FIELD_ALIGN_CLASS = "text-left";
+
 /** Submitted GRNs use a disabled fieldset; override default muted disabled styles so data stays readable. */
 const GRN_REVIEW_FIELDSET_CLASS =
   "opacity-100 disabled:opacity-100 [&_input:disabled]:!opacity-100 [&_input:disabled]:bg-transparent [&_input:disabled]:text-foreground dark:[&_input:disabled]:bg-transparent [&_button:disabled]:!opacity-100 [&_button:disabled]:text-foreground [&_[role=combobox]]:!opacity-100 [&_[role=combobox]]:text-foreground [&_[data-slot=input-group]]:!opacity-100 [&_[data-slot=input-group]:has(:disabled)]:!opacity-100 [&_[data-slot=input-group]:has(:disabled)]:bg-transparent dark:[&_[data-slot=input-group]:has(:disabled)]:bg-transparent [&_[data-slot=input-group-control]:disabled]:!opacity-100 [&_[data-slot=input-group-control]:disabled]:text-foreground [&_[data-slot=input-group-addon]]:!opacity-100";
@@ -237,8 +240,12 @@ export const CreateGrnScreen = React.forwardRef<
   React.useEffect(() => {
     if (initialValues) {
       reset(initialValues);
+      return;
     }
-  }, [initialValues, reset]);
+    if (!readOnly) {
+      reset(grnFormDefaults(defaultFacilityId));
+    }
+  }, [defaultFacilityId, initialValues, readOnly, reset]);
 
   const extractInvoice = useExtractGrnInvoice();
   const [attachedFileName, setAttachedFileName] = React.useState<string | null>(
@@ -526,13 +533,21 @@ export const CreateGrnScreen = React.forwardRef<
                     </TableHead>
                   ) : null}
                   <TableHead
-                    className={cn(GRN_TABLE_HEAD_CLASS, GRN_SUPPLIER_COL.supplier)}
+                    className={cn(
+                      GRN_TABLE_HEAD_CLASS,
+                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
+                      GRN_SUPPLIER_COL.supplier
+                    )}
                   >
                     Supplier
                     <GrnRequiredColumnMarker />
                   </TableHead>
                   <TableHead
-                    className={cn(GRN_TABLE_HEAD_CLASS, GRN_SUPPLIER_COL.invoiceNo)}
+                    className={cn(
+                      GRN_TABLE_HEAD_CLASS,
+                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
+                      GRN_SUPPLIER_COL.invoiceNo
+                    )}
                   >
                     Invoice Number
                     <GrnRequiredColumnMarker />
@@ -540,6 +555,7 @@ export const CreateGrnScreen = React.forwardRef<
                   <TableHead
                     className={cn(
                       GRN_TABLE_HEAD_CLASS,
+                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
                       GRN_SUPPLIER_COL.invoiceDate
                     )}
                   >
@@ -598,6 +614,7 @@ export const CreateGrnScreen = React.forwardRef<
                   <TableCell
                     className={cn(
                       LINE_CONTROL_CELL_CLASS,
+                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
                       GRN_SUPPLIER_COL.supplier
                     )}
                   >
@@ -635,6 +652,7 @@ export const CreateGrnScreen = React.forwardRef<
                   <TableCell
                     className={cn(
                       LINE_CONTROL_CELL_CLASS,
+                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
                       GRN_SUPPLIER_COL.invoiceNo
                     )}
                   >
@@ -657,10 +675,14 @@ export const CreateGrnScreen = React.forwardRef<
                   <TableCell
                     className={cn(
                       LINE_CONTROL_CELL_CLASS,
+                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
                       GRN_SUPPLIER_COL.invoiceDate
                     )}
                   >
-                    <GrnDynamicFieldWrap widthCh={supplierFieldWidths.invoiceDate}>
+                    <GrnDynamicFieldWrap
+                      widthCh={supplierFieldWidths.invoiceDate}
+                      className="justify-start"
+                    >
                       <Controller
                         control={control}
                         name="invoiceDate"
