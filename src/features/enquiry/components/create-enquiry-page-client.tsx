@@ -71,6 +71,7 @@ import {
   enquiryLineIsNewManualItemMaster,
   enquiryItemsToFormLines,
 } from "@/features/enquiry/model/enquiry-form-mappers";
+import { validateEnquiryRequirementsFile } from "@/features/enquiry/model/validate-enquiry-requirements-file";
 import {
   defaultSalesExecutiveIdForAuthUser,
   ENQUIRY_FORM_DEFAULTS,
@@ -745,6 +746,12 @@ export function CreateEnquiryPageClient({
         return;
       }
 
+      const fileCheck = await validateEnquiryRequirementsFile(file);
+      if (!fileCheck.ok) {
+        toast.error(fileCheck.title, { description: fileCheck.description });
+        return;
+      }
+
       setRequirementsFileName(file.name);
       setRequirementsUploadPending(true);
       const readingToastId = toast.loading("Reading requirements…");
@@ -982,6 +989,16 @@ export function CreateEnquiryPageClient({
               }
         }
         onEditLineItem={readOnly ? undefined : onEditLineItem}
+        activityReferenceId={enquiryDetail?.referenceId ?? null}
+        activityDocumentNumber={
+          enquiryDetail?.enquiryNumber
+            ? formatEnquiryNumberForDisplay(enquiryDetail.enquiryNumber)
+            : null
+        }
+        activityStageLabel="Enquiry"
+        activityQueriesEnabled={
+          activeTab === "activity" && Boolean(enquiryDetail?.referenceId)
+        }
       />
       <MockDialog
         open={mockCreateOpen}

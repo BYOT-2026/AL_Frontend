@@ -46,7 +46,7 @@ describe("stockAdjustmentItemComboboxGroups", () => {
     ]);
   });
 
-  it("puts disabled stock items in a Disabled group", () => {
+  it("lists disabled stock items in the same group as active items", () => {
     const disabled: Item = {
       ...baseItem,
       id: "33333333-3333-4333-8333-333333333333",
@@ -54,7 +54,10 @@ describe("stockAdjustmentItemComboboxGroups", () => {
       status: "disabled",
     };
     const groups = stockAdjustmentItemComboboxGroups([baseItem, disabled]);
-    expect(groups.map((group) => group.label)).toEqual(["Items", "Disabled"]);
-    expect(groups[1]?.items[0]?.itemName).toBe("Retired SKU");
+    expect(groups.map((group) => group.label)).toEqual(["Items"]);
+    expect(groups[0]?.items.map((item) => item.itemName)).toEqual([
+      "COB Warm White 12W",
+      "Retired SKU",
+    ]);
   });
 });

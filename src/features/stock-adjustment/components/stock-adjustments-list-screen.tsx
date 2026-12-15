@@ -24,10 +24,6 @@ import {
 import type { StockAdjustment } from "@/features/stock-adjustment/model/stock-adjustment.types";
 import { formatItemStatus } from "@/features/item/model/format-item-status";
 import { formatSignedInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
-import {
-  resolveItemStatusForStockOpsListRow,
-  type ItemCatalogStatusLookup,
-} from "@/lib/inventory/item-catalog-status-lookup";
 import { isZeroInventoryQty } from "@/lib/inventory/inventory-qty-math";
 import { formatAdjustmentTagForDisplay } from "@/lib/settings/adjustment-tag-setting";
 import {
@@ -43,7 +39,6 @@ import { cn } from "@/lib/utils";
 
 const ADJUSTMENT_TABLE_COLUMNS = 9;
 
-const EMPTY_ITEM_STATUS_LOOKUP: ItemCatalogStatusLookup = new Map();
 
 export type StockAdjustmentsListScreenProps = {
   className?: string;
@@ -59,7 +54,6 @@ export type StockAdjustmentsListScreenProps = {
   offset?: number;
   limit?: number;
   onPageChange?: (offset: number) => void;
-  itemStatusLookup?: ItemCatalogStatusLookup;
 };
 
 function qtyDeltaToneClass(qtyDelta: string): string {
@@ -85,7 +79,6 @@ export function StockAdjustmentsListScreen({
   offset = 0,
   limit = 50,
   onPageChange,
-  itemStatusLookup,
 }: StockAdjustmentsListScreenProps) {
   const canPrev = offset > 0;
   const canNext = offset + limit < total;
@@ -190,13 +183,7 @@ export function StockAdjustmentsListScreen({
                           </div>
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
-                          {formatItemStatus(
-                            resolveItemStatusForStockOpsListRow(
-                              row.itemId,
-                              row.itemStatus,
-                              itemStatusLookup ?? EMPTY_ITEM_STATUS_LOOKUP
-                            )
-                          )}
+                          {formatItemStatus(row.itemStatus)}
                         </TableCell>
                         <TableCell
                           className="max-w-[10rem] truncate whitespace-nowrap"

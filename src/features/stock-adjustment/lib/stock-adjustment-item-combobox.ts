@@ -3,7 +3,6 @@ import type {
   ItemComboboxOption,
 } from "@/components/erp/item-combobox";
 import type { Item } from "@/features/item/model/item.types";
-import { parseMasterActiveDisabledStatus } from "@/lib/masters/master-record-status";
 
 export function itemToStockAdjustmentComboboxOption(item: Item): ItemComboboxOption {
   return {
@@ -24,24 +23,10 @@ export function itemToStockAdjustmentComboboxOption(item: Item): ItemComboboxOpt
 export function stockAdjustmentItemComboboxGroups(
   items: Item[]
 ): ItemComboboxGroup[] {
-  const stockItems = items.filter((item) => item.isStockItem !== false);
-  const activeItems = stockItems
-    .filter(
-      (item) => parseMasterActiveDisabledStatus(item.status) !== "disabled"
-    )
-    .map(itemToStockAdjustmentComboboxOption);
-  const disabledItems = stockItems
-    .filter(
-      (item) => parseMasterActiveDisabledStatus(item.status) === "disabled"
-    )
+  const stockItems = items
+    .filter((item) => item.isStockItem !== false)
     .map(itemToStockAdjustmentComboboxOption);
 
-  const groups: ItemComboboxGroup[] = [];
-  if (activeItems.length > 0) {
-    groups.push({ label: "Items", items: activeItems });
-  }
-  if (disabledItems.length > 0) {
-    groups.push({ label: "Disabled", items: disabledItems });
-  }
-  return groups;
+  if (stockItems.length === 0) return [];
+  return [{ label: "Items", items: stockItems }];
 }

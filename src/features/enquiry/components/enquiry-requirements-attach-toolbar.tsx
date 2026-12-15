@@ -5,10 +5,8 @@ import { Loader2, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  ENQUIRY_REQUIREMENTS_ATTACH_ACCEPT,
-  isEnquiryRequirementsAttachAllowed,
-} from "@/features/enquiry/model/enquiry-requirements-attach";
+import { ENQUIRY_REQUIREMENTS_ATTACH_ACCEPT } from "@/features/enquiry/model/enquiry-requirements-attach";
+import { validateEnquiryRequirementsFile } from "@/features/enquiry/model/validate-enquiry-requirements-file";
 import { cn } from "@/lib/utils";
 
 export function EnquiryRequirementsAttachToolbar({
@@ -42,20 +40,20 @@ export function EnquiryRequirementsAttachToolbar({
       const file = event.target.files?.[0];
       event.target.value = "";
       if (!file) return;
-      if (!isEnquiryRequirementsAttachAllowed(file)) {
-        toast.error("Unsupported file type", {
-          description:
-            "Use an image, PDF, Excel (.xls, .xlsx), or Word document (.doc, .docx).",
+      void (async () => {
+        const fileCheck = await validateEnquiryRequirementsFile(file);
+        if (!fileCheck.ok) {
+          toast.error(fileCheck.title, { description: fileCheck.description });
+          return;
+        }
+        if (onFileSelected) {
+          onFileSelected(file);
+          return;
+        }
+        toast.message("Attach file", {
+          description: "Enquiry attachment upload is not wired yet.",
         });
-        return;
-      }
-      if (onFileSelected) {
-        onFileSelected(file);
-        return;
-      }
-      toast.message("Attach file", {
-        description: "Enquiry attachment upload is not wired yet.",
-      });
+      })();
     },
     [onFileSelected]
   );

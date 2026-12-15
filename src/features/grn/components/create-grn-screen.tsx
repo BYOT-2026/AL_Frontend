@@ -115,6 +115,13 @@ const GRN_TABLE_HEAD_CLASS =
   "text-center text-xs font-medium whitespace-nowrap first:text-left nth-[2]:text-left md:text-sm";
 const LINE_CONTROL_CELL_CLASS =
   "py-2 text-center align-middle first:text-left nth-[2]:text-left";
+/** Supplier / invoice header — all columns left (capture cols break ERP “first two” rule). */
+const GRN_SUPPLIER_TABLE_HEAD_CLASS =
+  "text-left text-xs font-medium whitespace-nowrap md:text-sm";
+const GRN_SUPPLIER_CELL_CLASS = "py-2 align-middle text-left";
+const GRN_SUPPLIER_TABLE_LAYOUT_CLASS =
+  "[&_[data-slot=table-head]]:text-left [&_[data-slot=table-cell]]:text-left";
+const GRN_LINE_ITEM_ALIGN_CLASS = "text-left";
 const GRN_LINE_COL = {
   serial: "w-12 min-w-12 whitespace-nowrap",
   extractedName: "whitespace-normal",
@@ -133,9 +140,6 @@ const GRN_SUPPLIER_COL = {
   invoiceDate: "whitespace-nowrap",
 } as const;
 
-/** Supplier / invoice fields — left-aligned labels and controls (not default center). */
-const GRN_SUPPLIER_FIELD_ALIGN_CLASS = "text-left";
-
 /** Submitted GRNs use a disabled fieldset; override default muted disabled styles so data stays readable. */
 const GRN_REVIEW_FIELDSET_CLASS =
   "opacity-100 disabled:opacity-100 [&_input:disabled]:!opacity-100 [&_input:disabled]:bg-transparent [&_input:disabled]:text-foreground dark:[&_input:disabled]:bg-transparent [&_button:disabled]:!opacity-100 [&_button:disabled]:text-foreground [&_[role=combobox]]:!opacity-100 [&_[role=combobox]]:text-foreground [&_[data-slot=input-group]]:!opacity-100 [&_[data-slot=input-group]:has(:disabled)]:!opacity-100 [&_[data-slot=input-group]:has(:disabled)]:bg-transparent dark:[&_[data-slot=input-group]:has(:disabled)]:bg-transparent [&_[data-slot=input-group-control]:disabled]:!opacity-100 [&_[data-slot=input-group-control]:disabled]:text-foreground [&_[data-slot=input-group-addon]]:!opacity-100";
@@ -144,12 +148,22 @@ function grnTableClassName(
   variant: "supplier" | "lines",
   withInvoiceCapture: boolean
 ) {
-  const minWidth = withInvoiceCapture
-    ? variant === "supplier"
-      ? "min-w-0"
-      : "min-w-0"
-    : "min-w-[36rem]";
-  return cn(ERP_DATA_TABLE_CLASS, minWidth, "w-full table-auto");
+  const minWidth = withInvoiceCapture ? "min-w-0" : "min-w-[36rem]";
+  if (variant === "supplier") {
+    return cn(
+      ERP_DATA_TABLE_CLASS,
+      minWidth,
+      "w-full",
+      withInvoiceCapture ? "table-fixed" : "table-auto",
+      GRN_SUPPLIER_TABLE_LAYOUT_CLASS
+    );
+  }
+  return cn(
+    ERP_DATA_TABLE_CLASS,
+    minWidth,
+    "w-full",
+    withInvoiceCapture ? "table-fixed" : "table-auto"
+  );
 }
 
 function grnDynamicFieldStyle(
@@ -510,12 +524,21 @@ export const CreateGrnScreen = React.forwardRef<
               className={supplierTableClass}
               aria-label="Supplier and invoice header"
             >
+              {showSupplierInvoiceColumn ? (
+                <colgroup>
+                  <col className="w-[min(16rem,28%)]" />
+                  <col className="w-28" />
+                  <col />
+                  <col className="w-[min(11rem,22%)]" />
+                  <col className="w-36" />
+                </colgroup>
+              ) : null}
               <TableHeader>
                 <TableRow>
                   {showSupplierInvoiceColumn ? (
                     <TableHead
                       className={cn(
-                        GRN_TABLE_HEAD_CLASS,
+                        GRN_SUPPLIER_TABLE_HEAD_CLASS,
                         GRN_SUPPLIER_COL.invoiceSupplier
                       )}
                     >
@@ -525,7 +548,7 @@ export const CreateGrnScreen = React.forwardRef<
                   {showSupplierInvoiceColumn ? (
                     <TableHead
                       className={cn(
-                        GRN_TABLE_HEAD_CLASS,
+                        GRN_SUPPLIER_TABLE_HEAD_CLASS,
                         GRN_SUPPLIER_COL.status
                       )}
                     >
@@ -534,8 +557,7 @@ export const CreateGrnScreen = React.forwardRef<
                   ) : null}
                   <TableHead
                     className={cn(
-                      GRN_TABLE_HEAD_CLASS,
-                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
+                      GRN_SUPPLIER_TABLE_HEAD_CLASS,
                       GRN_SUPPLIER_COL.supplier
                     )}
                   >
@@ -544,8 +566,7 @@ export const CreateGrnScreen = React.forwardRef<
                   </TableHead>
                   <TableHead
                     className={cn(
-                      GRN_TABLE_HEAD_CLASS,
-                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
+                      GRN_SUPPLIER_TABLE_HEAD_CLASS,
                       GRN_SUPPLIER_COL.invoiceNo
                     )}
                   >
@@ -554,8 +575,7 @@ export const CreateGrnScreen = React.forwardRef<
                   </TableHead>
                   <TableHead
                     className={cn(
-                      GRN_TABLE_HEAD_CLASS,
-                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
+                      GRN_SUPPLIER_TABLE_HEAD_CLASS,
                       GRN_SUPPLIER_COL.invoiceDate
                     )}
                   >
@@ -569,7 +589,7 @@ export const CreateGrnScreen = React.forwardRef<
                   {showSupplierInvoiceColumn ? (
                     <TableCell
                       className={cn(
-                        LINE_CONTROL_CELL_CLASS,
+                        GRN_SUPPLIER_CELL_CLASS,
                         GRN_SUPPLIER_COL.invoiceSupplier,
                         "whitespace-normal"
                       )}
@@ -588,7 +608,7 @@ export const CreateGrnScreen = React.forwardRef<
                   {showSupplierInvoiceColumn ? (
                     <TableCell
                       className={cn(
-                        LINE_CONTROL_CELL_CLASS,
+                        GRN_SUPPLIER_CELL_CLASS,
                         GRN_SUPPLIER_COL.status
                       )}
                     >
@@ -613,8 +633,7 @@ export const CreateGrnScreen = React.forwardRef<
                   ) : null}
                   <TableCell
                     className={cn(
-                      LINE_CONTROL_CELL_CLASS,
-                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
+                      GRN_SUPPLIER_CELL_CLASS,
                       GRN_SUPPLIER_COL.supplier
                     )}
                   >
@@ -651,8 +670,7 @@ export const CreateGrnScreen = React.forwardRef<
                   </TableCell>
                   <TableCell
                     className={cn(
-                      LINE_CONTROL_CELL_CLASS,
-                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
+                      GRN_SUPPLIER_CELL_CLASS,
                       GRN_SUPPLIER_COL.invoiceNo
                     )}
                   >
@@ -674,8 +692,7 @@ export const CreateGrnScreen = React.forwardRef<
                   </TableCell>
                   <TableCell
                     className={cn(
-                      LINE_CONTROL_CELL_CLASS,
-                      GRN_SUPPLIER_FIELD_ALIGN_CLASS,
+                      GRN_SUPPLIER_CELL_CLASS,
                       GRN_SUPPLIER_COL.invoiceDate
                     )}
                   >
@@ -729,6 +746,18 @@ export const CreateGrnScreen = React.forwardRef<
             ) : null}
             <div className={GRN_TABLE_SHELL_CLASS}>
               <Table className={linesTableClass} aria-label="GRN lines">
+                {showLineInvoiceColumns ? (
+                  <colgroup>
+                    <col className="w-12" />
+                    <col className="w-[min(11rem,22%)]" />
+                    <col className="w-24" />
+                    <col className="w-28" />
+                    <col />
+                    <col className="w-28" />
+                    <col className="w-[min(11rem,18%)]" />
+                    <col className="w-[4.5rem]" />
+                  </colgroup>
+                ) : null}
                 <TableHeader>
                   <TableRow>
                     <TableSerialHead className={GRN_LINE_COL.serial} />
@@ -760,7 +789,11 @@ export const CreateGrnScreen = React.forwardRef<
                       </TableHead>
                     ) : null}
                     <TableHead
-                      className={cn(GRN_TABLE_HEAD_CLASS, GRN_LINE_COL.item)}
+                      className={cn(
+                        GRN_TABLE_HEAD_CLASS,
+                        GRN_LINE_COL.item,
+                        showLineInvoiceColumns && GRN_LINE_ITEM_ALIGN_CLASS
+                      )}
                     >
                       <GrnDynamicFieldWrap
                         widthCh={lineFieldWidths.item}
@@ -789,7 +822,11 @@ export const CreateGrnScreen = React.forwardRef<
                       </GrnDynamicFieldWrap>
                     </TableHead>
                     <TableHead
-                      className={cn(GRN_TABLE_HEAD_CLASS, GRN_LINE_COL.facility)}
+                      className={cn(
+                        GRN_TABLE_HEAD_CLASS,
+                        GRN_LINE_COL.facility,
+                        showLineInvoiceColumns && GRN_LINE_ITEM_ALIGN_CLASS
+                      )}
                     >
                       <GrnDynamicFieldWrap widthCh={lineFieldWidths.facility}>
                         Facility
@@ -903,7 +940,8 @@ export const CreateGrnScreen = React.forwardRef<
                         <TableCell
                           className={cn(
                             LINE_CONTROL_CELL_CLASS,
-                            GRN_LINE_COL.item
+                            GRN_LINE_COL.item,
+                            showLineInvoiceColumns && GRN_LINE_ITEM_ALIGN_CLASS
                           )}
                         >
                           <GrnDynamicFieldWrap
@@ -995,7 +1033,8 @@ export const CreateGrnScreen = React.forwardRef<
                         <TableCell
                           className={cn(
                             LINE_CONTROL_CELL_CLASS,
-                            GRN_LINE_COL.facility
+                            GRN_LINE_COL.facility,
+                            showLineInvoiceColumns && GRN_LINE_ITEM_ALIGN_CLASS
                           )}
                         >
                           <GrnDynamicFieldWrap widthCh={lineFieldWidths.facility}>

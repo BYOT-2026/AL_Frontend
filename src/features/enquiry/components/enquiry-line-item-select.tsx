@@ -51,6 +51,7 @@ export function EnquiryLineItemSelect({
   onCreateMock,
   onEditLineItem,
   editDisabled = false,
+  disabled = false,
 }: {
   value: string;
   onValueChange: (value: string) => void;
@@ -61,6 +62,7 @@ export function EnquiryLineItemSelect({
   onCreateMock?: () => void;
   onEditLineItem?: () => void;
   editDisabled?: boolean;
+  disabled?: boolean;
 }) {
   const catalogKey = value.trim();
   const catalogKind = parseCatalogItemKey(catalogKey).kind;
@@ -87,8 +89,9 @@ export function EnquiryLineItemSelect({
         groups={groups}
         placeholder={placeholder}
         className={cn("h-8", ENQUIRY_LINE_ITEM_ROW_LAYOUT.combobox)}
-        onCreateOptional={onCreateMock}
+        onCreateOptional={disabled ? undefined : onCreateMock}
         createLabel="+ New Mock"
+        disabled={disabled}
       />
       {onEditLineItem ? (
         <Button

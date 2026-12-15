@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pickStockAdjustmentReferenceWire } from "@/features/stock-adjustment/model/stock-adjustment-reference";
 import { apiIdSchema } from "@/lib/api/id";
 import { formatStockOpsDocumentId } from "@/lib/inventory/format-stock-ops-document-id";
+import { pickItemStatusFromStockOpsListWire } from "@/lib/inventory/stock-ops-list-item-status";
 
 export const stockAdjustmentTagWireSchema = z.string().trim().min(1).max(100);
 
@@ -39,6 +40,8 @@ export const stockAdjustmentResponseDtoSchema = z
     facility_name: nullableDisplayString,
     created_by_name: nullableDisplayString,
     item_status: nullableDisplayString,
+    /** Item master status when API uses `status` instead of `item_status`. */
+    status: nullableDisplayString,
   })
   .passthrough();
 
@@ -98,7 +101,9 @@ export function normalizeStockAdjustment(
     uom: dto.uom ?? null,
     facilityName: dto.facility_name?.trim() ? dto.facility_name.trim() : null,
     createdByName: dto.created_by_name?.trim() ? dto.created_by_name.trim() : null,
-    itemStatus: dto.item_status?.trim() ? dto.item_status.trim() : null,
+    itemStatus: pickItemStatusFromStockOpsListWire(
+      dto as Record<string, unknown>
+    ),
   };
 }
 

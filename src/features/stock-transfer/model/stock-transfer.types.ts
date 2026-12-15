@@ -3,6 +3,7 @@ import { z } from "zod";
 import { pickStockTransferReferenceWire } from "@/features/stock-transfer/model/stock-transfer-reference";
 import { apiIdSchema } from "@/lib/api/id";
 import { formatStockOpsDocumentId } from "@/lib/inventory/format-stock-ops-document-id";
+import { pickItemStatusFromStockOpsListWire } from "@/lib/inventory/stock-ops-list-item-status";
 
 const nullableDisplayString = z.string().nullable().optional();
 
@@ -27,6 +28,7 @@ export const stockTransferResponseDtoSchema = z
     destination_facility_name: nullableDisplayString,
     created_by_name: nullableDisplayString,
     item_status: nullableDisplayString,
+    status: nullableDisplayString,
   })
   .passthrough();
 
@@ -88,7 +90,9 @@ export function normalizeStockTransfer(
       ? dto.destination_facility_name.trim()
       : null,
     createdByName: dto.created_by_name?.trim() ? dto.created_by_name.trim() : null,
-    itemStatus: dto.item_status?.trim() ? dto.item_status.trim() : null,
+    itemStatus: pickItemStatusFromStockOpsListWire(
+      dto as Record<string, unknown>
+    ),
   };
 }
 

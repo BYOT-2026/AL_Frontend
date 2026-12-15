@@ -1,6 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import { updateRoleRequestSchema } from "@/features/roles/types/role-mutation.types";
+import {
+  createRoleRequestSchema,
+  updateRoleRequestSchema,
+} from "@/features/roles/types/role-mutation.types";
+
+describe("createRoleRequestSchema", () => {
+  it("allows an empty permissions list", () => {
+    expect(
+      createRoleRequestSchema.parse({
+        code: "sales_rep",
+        name: "Sales rep",
+        permissions: [],
+      })
+    ).toEqual({
+      code: "sales_rep",
+      name: "Sales rep",
+      permissions: [],
+      superior_roles: [],
+    });
+  });
+});
 
 describe("updateRoleRequestSchema", () => {
   it("allows name and superior_roles without permissions", () => {

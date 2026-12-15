@@ -1,66 +1,83 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent } from "storybook/test";
 import { ActivityTimeline } from "@/components/erp/activity-timeline";
+import {
+  activityToChainItemView,
+  groupActivitiesForChain,
+} from "@/features/activity/model/activity-display";
+import type { Activity } from "@/features/activity/model/activity.types";
 
-const items = [
+const activities: Activity[] = [
   {
     id: "1",
-    author: "Asha",
-    action: "Call",
-    interactionType: "Call" as const,
-    dateLabel: "12 Mar 2026",
-    timeLabel: "10:15",
-    note: "Customer requested warmer CCT options.",
-    outcome: "Success" as const,
+    via: "Call",
+    date: "2026-10-26",
+    time: "14:00:00",
+    remarks: "Call today afternoon 2:00PM",
+    type: "interaction",
+    status: "failure",
+    documentNumber: "ENQ-001",
+    referenceId: "22222222-2222-4222-8222-222222222222",
+    reason: "Enquiry",
+    createdAt: "",
+    updatedAt: "",
   },
   {
     id: "2",
-    author: "Ravi",
-    action: "Mail",
-    interactionType: "Mail" as const,
-    dateLabel: "11 Mar 2026",
-    timeLabel: "16:40",
-    note: "Sent revised quotation.",
-  },
-  {
-    id: "3",
-    author: "Meera Krishnamurthy",
-    action: "Visit",
-    interactionType: "Visit" as const,
-    dateLabel: "10 Mar 2026",
-    timeLabel: "09:05",
-    note: "On-site survey for lobby retrofit covering track lights, emergency exit signage, and driver spare stock availability across two warehouses with follow-up required.",
-    outcome: "Failure" as const,
+    via: "Chat",
+    date: "2026-09-16",
+    time: "10:30:00",
+    remarks: "Follow up on quote",
+    type: "follow_up",
+    status: "scheduled",
+    documentNumber: "ENQ-001",
+    referenceId: "22222222-2222-4222-8222-222222222222",
+    reason: "Enquiry",
+    createdAt: "",
+    updatedAt: "",
   },
 ];
+
+const storyActor = {
+  imageUrl: null,
+  initials: "AK",
+  displayName: "Adarsh Kumar",
+  username: "adarsh",
+};
 
 const meta = {
   title: "ERP Components/ActivityTimeline",
   component: ActivityTimeline,
   args: {
-    onAddNote: fn(),
-    items,
+    groups: groupActivitiesForChain(activities, {
+      defaultActor: storyActor,
+      documentStageLabel: "Enquiry",
+    }),
   },
 } satisfies Meta<typeof ActivityTimeline>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {
-  play: async ({ canvas, args }) => {
-    await userEvent.type(canvas.getByRole("textbox"), "Follow up next week");
-    await userEvent.click(canvas.getByRole("button", { name: "Add note" }));
-    await expect(args.onAddNote).toHaveBeenCalled();
-  },
-};
+export const Default: Story = {};
 
-export const Empty: Story = { args: { items: [] } };
+export const Empty: Story = { args: { groups: [] } };
 
-export const LongContent: Story = {
-  args: { items: [items[2]] },
-};
-
-export const FailureOutcome: Story = {
+export const LongRemarks: Story = {
   args: {
-    items: items.filter((item) => item.outcome === "Failure"),
+    groups: [
+      {
+        dateKey: "2026-09-15",
+        dateLabel: "15 Sep 2026",
+        items: [
+          activityToChainItemView(
+            {
+              ...activities[0]!,
+              remarks:
+                "On-site survey for lobby retrofit covering track lights, emergency exit signage, and driver spare stock availability across two warehouses with follow-up required.",
+            },
+            storyActor
+          ),
+        ],
+      },
+    ],
   },
 };

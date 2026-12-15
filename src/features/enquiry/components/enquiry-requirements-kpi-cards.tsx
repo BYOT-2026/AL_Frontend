@@ -2,9 +2,10 @@ import type { EnquiryRequirementQtySummary } from "@/features/enquiry/model/enqu
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
 import { cn } from "@/lib/utils";
 
-function formatKpiQty(value: number): string {
-  if (!Number.isFinite(value) || value === 0) return "0";
-  return formatInventoryQtyForDisplay(String(value));
+function formatKpiQty(value: string): string {
+  const trimmed = value.trim();
+  if (trimmed === "" || trimmed === "0") return "0";
+  return formatInventoryQtyForDisplay(trimmed);
 }
 
 function formatKpiCount(value: number): string {

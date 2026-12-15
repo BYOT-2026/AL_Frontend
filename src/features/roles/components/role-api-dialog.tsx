@@ -29,7 +29,7 @@ const roleApiFormSchema = z.object({
         "Use a role name that starts with a letter (letters, digits, spaces, or underscores).",
     }
   ),
-  permissions: z.array(z.string()).min(1, "Select at least one permission"),
+  permissions: z.array(z.string().min(1)),
   superiorRoles: z.array(z.string()),
   status: z.enum(["active", "disabled"]).optional(),
 });

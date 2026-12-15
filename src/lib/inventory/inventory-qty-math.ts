@@ -59,6 +59,28 @@ export function isZeroInventoryQty(
   return milli === 0n;
 }
 
+export function isPositiveInventoryQty(
+  qty: string | number | null | undefined
+): boolean {
+  const milli = parseSignedQtyToMilli(qty);
+  return milli !== null && milli > 0n;
+}
+
+/** Sum inventory qty strings without IEEE-754 rounding; returns wire-format qty or null. */
+export function sumInventoryQtyStrings(
+  values: readonly (string | undefined)[]
+): string | null {
+  let total = 0n;
+  let sawQty = false;
+  for (const raw of values) {
+    const milli = parseSignedQtyToMilli(raw ?? "");
+    if (milli === null) continue;
+    sawQty = true;
+    total += milli;
+  }
+  return sawQty ? formatMilliQty(total) : null;
+}
+
 export function isNegativeInventoryQty(
   qty: string | number | null | undefined
 ): boolean {

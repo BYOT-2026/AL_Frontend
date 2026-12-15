@@ -1,4 +1,8 @@
 import type { EnquiryLineFormValues } from "@/features/enquiry/model/enquiry-form.schema";
+import {
+  isPositiveInventoryQty,
+  sumInventoryQtyStrings,
+} from "@/lib/inventory/inventory-qty-math";
 
 export function enquiryLineHasRequirementCapture(
   line: EnquiryLineFormValues | undefined
@@ -34,10 +38,13 @@ export type EnquiryRequirementQtySummary = {
   totalItemCount: number;
   matchedItemCount: number;
   unmatchedItemCount: number;
-  extractedQty: number;
-  requirementQty: number;
-  excludedQty: number;
+  /** Display / KPI totals — wire-format strings (no JS number rounding). */
+  extractedQty: string;
+  requirementQty: string;
+  excludedQty: string;
 };
+
+const ZERO_QTY = "0";
 
 export function summarizeEnquiryRequirementQty(
   lines: EnquiryLineFormValues[]
@@ -45,26 +52,24 @@ export function summarizeEnquiryRequirementQty(
   let totalItemCount = 0;
   let matchedItemCount = 0;
   let unmatchedItemCount = 0;
-  let extractedQty = 0;
-  let requirementQty = 0;
-  let excludedQty = 0;
+  const extractedQtyParts: string[] = [];
+  const requirementQtyParts: string[] = [];
+  const excludedQtyParts: string[] = [];
 
   for (const line of lines) {
     if ((line.catalogItemKey?.trim() ?? "") !== "") {
       totalItemCount += 1;
     }
 
-    const extractLineQty = parseDisplayQty(
-      line.extractedQty?.trim() || undefined
-    );
-    const requirementLineQty = parseDisplayQty(line.qty);
+    const extractLineQty = line.extractedQty?.trim() || undefined;
+    const requirementLineQty = line.qty.trim() || undefined;
 
     if (isEnquiryRequirementLineUnmatched(line)) {
       unmatchedItemCount += 1;
       const excludedLineQty = extractLineQty ?? requirementLineQty;
-      if (excludedLineQty != null) {
-        extractedQty += excludedLineQty;
-        excludedQty += excludedLineQty;
+      if (excludedLineQty) {
+        extractedQtyParts.push(excludedLineQty);
+        excludedQtyParts.push(excludedLineQty);
       }
       continue;
     }
@@ -73,14 +78,18 @@ export function summarizeEnquiryRequirementQty(
       matchedItemCount += 1;
     }
 
-    if (extractLineQty != null) {
-      extractedQty += extractLineQty;
-    } else if (requirementLineQty != null) {
-      extractedQty += requirementLineQty;
+    if (extractLineQty) {
+      extractedQtyParts.push(extractLineQty);
+    } else if (requirementLineQty) {
+      extractedQtyParts.push(requirementLineQty);
     }
 
-    if ((line.catalogItemKey?.trim() ?? "") && requirementLineQty != null) {
-      requirementQty += requirementLineQty;
+    if (
+      (line.catalogItemKey?.trim() ?? "") &&
+      requirementLineQty &&
+      isPositiveInventoryQty(requirementLineQty)
+    ) {
+      requirementQtyParts.push(requirementLineQty);
     }
   }
 
@@ -88,14 +97,8 @@ export function summarizeEnquiryRequirementQty(
     totalItemCount,
     matchedItemCount,
     unmatchedItemCount,
-    extractedQty,
-    requirementQty,
-    excludedQty,
+    extractedQty: sumInventoryQtyStrings(extractedQtyParts) ?? ZERO_QTY,
+    requirementQty: sumInventoryQtyStrings(requirementQtyParts) ?? ZERO_QTY,
+    excludedQty: sumInventoryQtyStrings(excludedQtyParts) ?? ZERO_QTY,
   };
-}
-
-function parseDisplayQty(raw: string | undefined): number | null {
-  if (raw == null || raw.trim() === "") return null;
-  const value = Number(raw.trim());
-  return Number.isFinite(value) ? value : null;
 }

@@ -22,6 +22,7 @@ import {
 } from "@/components/shared/document-quick-links-rail";
 import { RemarksText } from "@/components/shared/remarks-table-cell";
 import { Button } from "@/components/ui/button";
+import { DocumentActivityTimelineTab } from "@/features/activity/components/document-activity-timeline-tab";
 import { EmptyState } from "@/components/ui/empty-state";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
@@ -107,9 +108,18 @@ const ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS =
 /** Main fields and KPIs stop left of the quick-links column (`xl:w-44`). */
 const ENQUIRY_QUICK_LINKS_INSET_CLASS = "xl:pr-48";
 
+/**
+ * Tabs + KPI row on Requirements (~`mt-4` + KPI grid). Other tabs use this as a
+ * min-height on the rail only so the vertical rule length matches—no spacer in flow.
+ */
+const ENQUIRY_QUICK_LINKS_BAND_MIN_HEIGHT_CLASS =
+  "xl:min-h-[8.25rem] md:min-h-[8.5rem] min-h-[8.75rem]";
+
 /** In-flow beside tabs + KPIs only (scrolls with the page; not viewport-fixed). */
-const ENQUIRY_QUICK_LINKS_RAIL_CLASS =
-  "absolute top-0 right-0 z-10 hidden h-full self-stretch xl:flex";
+const ENQUIRY_QUICK_LINKS_RAIL_CLASS = cn(
+  "absolute top-0 right-0 z-10 hidden h-full self-stretch xl:flex",
+  ENQUIRY_QUICK_LINKS_BAND_MIN_HEIGHT_CLASS
+);
 
 /** Page scroll; media stays pinned beside the table on lg+. */
 const ENQUIRY_REQ_WORKSPACE_CLASS =
@@ -147,6 +157,10 @@ export type CreateEnquiryScreenProps = {
   onEditParty?: () => void;
   onNewLead?: () => void;
   quickLinks?: DocumentQuickLink[];
+  activityReferenceId?: string | null;
+  activityDocumentNumber?: string | null;
+  activityStageLabel?: string | null;
+  activityQueriesEnabled?: boolean;
   requirementMediaUrls?: readonly string[];
   /** Shown when a file was attached but GET `media_urls` is not loaded yet. */
   requirementsPendingPreviewName?: string | null;
@@ -190,6 +204,10 @@ export const CreateEnquiryScreen = React.forwardRef<
     onRequirementsFileSelected,
     onCreateMock,
     onEditLineItem,
+    activityReferenceId = null,
+    activityDocumentNumber = null,
+    activityStageLabel = null,
+    activityQueriesEnabled = false,
   },
   ref
 ) {
@@ -712,6 +730,8 @@ export const CreateEnquiryScreen = React.forwardRef<
                                         onValueChange={itemField.onChange}
                                         groups={itemComboboxGroups}
                                         loading={itemsCatalogLoading}
+                                        disabled={!draftEditable}
+                                        editDisabled={!draftEditable}
                                         placeholderWhenUnmatched={
                                           isUnmatched
                                             ? "Map to item master…"
@@ -811,9 +831,12 @@ export const CreateEnquiryScreen = React.forwardRef<
 
             <TabsContent value="activity" className="relative min-w-0">
               <section className={cn("min-w-0", ENQUIRY_QUICK_LINKS_INSET_CLASS)}>
-                <EmptyState
-                  title="No activity yet"
-                  description="Timeline entries will appear after the enquiry is submitted."
+                <DocumentActivityTimelineTab
+                  referenceId={activityReferenceId}
+                  documentNumber={activityDocumentNumber}
+                  stageLabel={activityStageLabel}
+                  readOnly={readOnly}
+                  enabled={activityQueriesEnabled}
                 />
               </section>
             </TabsContent>

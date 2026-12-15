@@ -43,6 +43,7 @@ export function ItemCombobox({
   placeholder = "Search items...",
   onCreateOptional,
   createLabel = "Create item",
+  disabled = false,
 }: {
   value: string;
   onValueChange: (value: string) => void;
@@ -51,6 +52,7 @@ export function ItemCombobox({
   placeholder?: string;
   onCreateOptional?: () => void;
   createLabel?: string;
+  disabled?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -86,6 +88,7 @@ export function ItemCombobox({
       items={groups}
       open={open}
       onOpenChange={(nextOpen) => {
+        if (disabled) return;
         setOpen(nextOpen);
         if (!nextOpen) setQuery("");
       }}
@@ -102,6 +105,7 @@ export function ItemCombobox({
     >
       <ComboboxInput
         placeholder={placeholder}
+        disabled={disabled}
         className={`border-border/60 !bg-background/35 ${className ?? ""}`}
       />
       <ComboboxContent className="surface-portal border-border/60 shadow-xl">

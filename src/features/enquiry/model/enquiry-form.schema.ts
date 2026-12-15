@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import { sanitizePositiveInventoryQtyInput } from "@/lib/inventory/inventory-qty-math";
+import {
+  isPositiveInventoryQty,
+  sanitizePositiveInventoryQtyInput,
+} from "@/lib/inventory/inventory-qty-math";
 
 export function isValidEnquiryPartyValue(value: string): boolean {
   return parseEnquiryPartyValue(value) !== null;
@@ -71,13 +74,12 @@ export const enquirySubmitFormSchema = enquiryFormSchema.superRefine(
   }
     const hasCompleteLine = data.lines.some((line) => {
       const key = line.catalogItemKey?.trim() ?? "";
-      const qty = line.qty.trim();
-      return key !== "" && qty !== "";
+      return key !== "" && isPositiveInventoryQty(line.qty);
     });
     if (!hasCompleteLine) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: "Add at least one item with quantity",
+        message: "Add at least one item with quantity greater than zero",
         path: ["lines"],
       });
     }
