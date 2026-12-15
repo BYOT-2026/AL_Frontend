@@ -29,6 +29,11 @@ export function CreateStockTransferPageClient() {
   const createBatch = useCreateStockTransfersBatch();
   const { items, isLoading } = useStockWriteInventory(canCreate);
   const [saveDisabled, setSaveDisabled] = React.useState(true);
+  const newTransferFormKey = React.useId();
+
+  React.useLayoutEffect(() => {
+    clearStockTransferDraft();
+  }, []);
 
   const returnToTransfersTab = React.useCallback(() => {
     router.push(
@@ -121,7 +126,7 @@ export function CreateStockTransferPageClient() {
       <PageContainer>
         <ContentArea>
           <CreateStockTransferForm
-            persistDraftSession
+            key={newTransferFormKey}
             showFormTitle={false}
             showInlineActions={false}
             catalogsEnabled

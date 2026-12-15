@@ -27,6 +27,11 @@ export function CreateStockAdjustmentPageClient() {
   const createBatch = useCreateStockAdjustmentsBatch();
   const { items, isLoading } = useStockWriteInventory(canCreate);
   const [saveDisabled, setSaveDisabled] = React.useState(true);
+  const newAdjustmentFormKey = React.useId();
+
+  React.useLayoutEffect(() => {
+    clearStockAdjustmentDraft();
+  }, []);
 
   const returnToAdjustmentsTab = React.useCallback(() => {
     router.push(
@@ -119,7 +124,7 @@ export function CreateStockAdjustmentPageClient() {
       <PageContainer>
         <ContentArea>
           <CreateStockAdjustmentForm
-            persistDraftSession
+            key={newAdjustmentFormKey}
             showFormTitle={false}
             showInlineActions={false}
             catalogsEnabled
