@@ -153,8 +153,9 @@ export const ERP_TABLE_ITEM_DETAILS_CELL_CLASS = "text-left whitespace-normal";
 export const ERP_TABLE_ITEM_DETAILS_INNER_CLASS =
   "flex min-w-0 flex-col items-start gap-0.5 text-left";
 
+/** Full-width loading / empty rows — override table `first:text-left` on colspan cells. */
 export const EMPTY_TABLE_CELL_CLASS =
-  "h-24 text-center text-sm text-muted-foreground";
+  "h-24 text-center text-sm text-muted-foreground first:text-center nth-[2]:text-center";
 
 /** Users / Roles table row actions — fixed width so Edit and View align. */
 export const TABLE_ROW_ACTION_BUTTON_CLASS =
