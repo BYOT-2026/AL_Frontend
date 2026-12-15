@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildItemCatalogStatusLookup,
   resolveItemCatalogStatus,
+  resolveItemStatusForStockOpsListRow,
 } from "@/lib/inventory/item-catalog-status-lookup";
 
 describe("item catalog status lookup", () => {
@@ -23,6 +24,18 @@ describe("item catalog status lookup", () => {
       ],
     });
     expect(resolveItemCatalogStatus(lookup, "a")).toBe("disabled");
+  });
+
+  it("prefers API item status on stock ops list rows", () => {
+    const lookup = buildItemCatalogStatusLookup({
+      catalogItems: [{ id: "c", status: "active" }],
+    });
+    expect(
+      resolveItemStatusForStockOpsListRow("c", "disabled", lookup)
+    ).toBe("disabled");
+    expect(resolveItemStatusForStockOpsListRow("c", null, lookup)).toBe(
+      "active"
+    );
   });
 
   it("falls back to inventory when catalog missing", () => {

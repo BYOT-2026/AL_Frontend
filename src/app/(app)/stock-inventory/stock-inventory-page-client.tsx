@@ -35,7 +35,9 @@ import { StockTransfersListScreen } from "@/features/stock-transfer/components/s
 import { stockTransferMatchesSearch } from "@/features/stock-transfer/model/stock-transfer-list-search";
 import { useStockTransfersList } from "@/features/stock-transfer/hooks/use-stock-transfers-list";
 import { useItemsList } from "@/features/item/hooks/use-items-list";
+import { useStockWriteItemsCatalog } from "@/features/item/hooks/use-stock-write-items-catalog";
 import { buildInventoryFacilityColumnsFromItems } from "@/lib/inventory/inventory-facility-columns";
+import { buildItemCatalogStatusLookup } from "@/lib/inventory/item-catalog-status-lookup";
 import {
   mergeInventoryWithStockCatalog,
   mergedInventoryListTotal,
@@ -149,6 +151,18 @@ export function StockInventoryPageClient() {
     offset,
     enabled: canViewTransfersTab && activeTab === "transfers",
   });
+
+  const stockOpsItemCatalog = useStockWriteItemsCatalog(
+    activeTab === "adjustments" || activeTab === "transfers"
+  );
+
+  const stockOpsItemStatusLookup = React.useMemo(
+    () =>
+      buildItemCatalogStatusLookup({
+        catalogItems: stockOpsItemCatalog.items,
+      }),
+    [stockOpsItemCatalog.items]
+  );
 
   const onTabChange = React.useCallback(
     (value: string) => {
@@ -419,6 +433,7 @@ export function StockInventoryPageClient() {
                 </div>
                 <StockAdjustmentsListScreen
                   embedded
+                  itemStatusLookup={stockOpsItemStatusLookup}
                   adjustments={filteredAdjustments}
                   searchActive={adjustmentsSearchActive}
                   isLoading={adjustmentsQuery.isLoading}
@@ -458,6 +473,7 @@ export function StockInventoryPageClient() {
                 </div>
                 <StockTransfersListScreen
                   embedded
+                  itemStatusLookup={stockOpsItemStatusLookup}
                   transfers={filteredTransfers}
                   searchActive={transfersSearchActive}
                   isLoading={transfersQuery.isLoading}

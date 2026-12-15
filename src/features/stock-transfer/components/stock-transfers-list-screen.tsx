@@ -27,6 +27,10 @@ import type { StockTransfer } from "@/features/stock-transfer/model/stock-transf
 import { formatItemStatus } from "@/features/item/model/format-item-status";
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
 import {
+  resolveItemStatusForStockOpsListRow,
+  type ItemCatalogStatusLookup,
+} from "@/lib/inventory/item-catalog-status-lookup";
+import {
   EMPTY_TABLE_CELL_CLASS,
   ERP_DATA_TABLE_CLASS,
   ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
@@ -38,6 +42,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const TRANSFER_TABLE_COLUMNS = 8;
+
+const EMPTY_ITEM_STATUS_LOOKUP: ItemCatalogStatusLookup = new Map();
 
 export type StockTransfersListScreenProps = {
   className?: string;
@@ -52,6 +58,7 @@ export type StockTransfersListScreenProps = {
   offset?: number;
   limit?: number;
   onPageChange?: (offset: number) => void;
+  itemStatusLookup?: ItemCatalogStatusLookup;
 };
 
 export function StockTransfersListScreen({
@@ -67,6 +74,7 @@ export function StockTransfersListScreen({
   offset = 0,
   limit = 50,
   onPageChange,
+  itemStatusLookup,
 }: StockTransfersListScreenProps) {
   const canPrev = offset > 0;
   const canNext = offset + limit < total;
@@ -165,7 +173,13 @@ export function StockTransfersListScreen({
                           </div>
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
-                          {formatItemStatus(row.itemStatus)}
+                          {formatItemStatus(
+                            resolveItemStatusForStockOpsListRow(
+                              row.itemId,
+                              row.itemStatus,
+                              itemStatusLookup ?? EMPTY_ITEM_STATUS_LOOKUP
+                            )
+                          )}
                         </TableCell>
                         <TableCell
                           className="max-w-[16rem] whitespace-nowrap"
