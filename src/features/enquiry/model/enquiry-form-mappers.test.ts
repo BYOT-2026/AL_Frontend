@@ -1,0 +1,357 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  enquiryBackupExecutiveWire,
+  enquiryFormToCreateRequest,
+  enquiryFormToSubmitRequest,
+  enquiryFormLinesWithPostedManualIds,
+  enquiryFormToAddItemCreates,
+  enquiryFormToUpdateItemsWire,
+  enquiryFormToUpdateRequest,
+  enquiryItemsToFormLines,
+} from "@/features/enquiry/model/enquiry-form-mappers";
+import type { EnquiryItem } from "@/features/enquiry/model/enquiry.types";
+import { createEmptyEnquiryLine } from "@/features/enquiry/model/enquiry-form.schema";
+
+const salesId = "22222222-2222-4222-8222-222222222222";
+const backupA = "33333333-3333-4333-8333-333333333333";
+const backupB = "44444444-4444-4444-8444-444444444444";
+
+describe("enquiryBackupExecutiveWire", () => {
+  it("dedupes ids, drops sales executive, and returns null when empty", () => {
+    expect(
+      enquiryBackupExecutiveWire([backupA, backupA, salesId], salesId)
+    ).toEqual([backupA]);
+    expect(enquiryBackupExecutiveWire([], salesId)).toBeNull();
+  });
+});
+
+describe("enquiryFormToCreateRequest", () => {
+  it("sends only enquiry_date; header fields follow on PATCH", () => {
+    const body = enquiryFormToCreateRequest();
+    expect(body.enquiry_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(body.status).toBeUndefined();
+    expect(body.lead_id).toBeUndefined();
+  });
+});
+
+describe("enquiryFormToUpdateRequest", () => {
+  it("maps backup_executive to a uuid array per OpenAPI", () => {
+    const body = enquiryFormToUpdateRequest({
+      partyValue: "lead:11111111-1111-4111-8111-111111111111",
+      mobile: "9845012345",
+      partyTypeLabel: "Lead",
+      salesExecutiveId: salesId,
+      backupExecutiveIds: [backupA, backupB],
+      referredBy: "",
+      reason: "",
+      lines: [createEmptyEnquiryLine()],
+    });
+
+    expect(body.backup_executive).toEqual([backupA, backupB]);
+  });
+});
+
+const lineId = "55555555-5555-4555-8555-555555555555";
+const itemId = "33333333-3333-4333-8333-333333333333";
+const newLineClientKey = "77777777-7777-4777-8777-777777777777";
+
+describe("enquiryFormToUpdateItemsWire", () => {
+  it("maps edited lines and removed server lines for PATCH items", () => {
+    const existing: EnquiryItem[] = [
+      {
+        id: lineId,
+        lineNumber: 1,
+        extractedItemName: null,
+        extractedSkuCode: null,
+        extractedQty: null,
+        matchedItemId: itemId,
+        matchedTempItemId: null,
+        qty: "1",
+        matchingStatus: "matched",
+        isDeleted: false,
+      },
+    ];
+
+    const items = enquiryFormToUpdateItemsWire(
+      {
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "",
+        reason: "",
+        lines: [
+          {
+            clientKey: "c1",
+            serverLineId: lineId,
+            catalogItemKey: `item:${itemId}`,
+            qty: "4",
+          },
+        ],
+      },
+      existing
+    );
+
+    expect(items).toEqual([{ id: lineId, qty: "4" }]);
+
+    const removed = enquiryFormToUpdateItemsWire(
+      {
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "",
+        reason: "",
+        lines: [createEmptyEnquiryLine()],
+      },
+      existing
+    );
+
+    expect(removed).toEqual([{ id: lineId, is_deleted: true }]);
+  });
+
+  it("does not PATCH-upsert new manual item-master lines (POST instead)", () => {
+    const items = enquiryFormToUpdateItemsWire(
+      {
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "",
+        reason: "",
+        lines: [
+          {
+            clientKey: newLineClientKey,
+            catalogItemKey: `item:${itemId}`,
+            qty: "3",
+          },
+        ],
+      },
+      []
+    );
+
+    expect(items).toBeUndefined();
+  });
+
+  it("does not PATCH lines that only have a client key (POST manual lines first)", () => {
+    const items = enquiryFormToUpdateItemsWire(
+      {
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "",
+        reason: "",
+        lines: [
+          {
+            clientKey: newLineClientKey,
+            catalogItemKey: `temp:${itemId}`,
+            qty: "1",
+          },
+        ],
+      },
+      []
+    );
+
+    expect(items).toBeUndefined();
+  });
+
+  it("keeps POST-created lines when server ids are wired before PATCH", () => {
+    const createdLineId = "88888888-8888-4888-8888-888888888888";
+    const lines = enquiryFormLinesWithPostedManualIds(
+      [
+        {
+          clientKey: newLineClientKey,
+          catalogItemKey: `item:${itemId}`,
+          qty: "3",
+        },
+      ],
+      [{ clientKey: newLineClientKey, serverLineId: createdLineId }]
+    );
+
+    const items = enquiryFormToUpdateItemsWire(
+      {
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "",
+        reason: "",
+        lines,
+      },
+      [{ id: createdLineId, lineNumber: 1, extractedItemName: null, extractedSkuCode: null, extractedQty: null, matchedItemId: itemId, matchedTempItemId: null, qty: "3", matchingStatus: "matched", isDeleted: false }]
+    );
+
+    expect(items).toBeUndefined();
+  });
+
+  it("maps new manual item-master lines to POST create bodies", () => {
+    expect(
+      enquiryFormToAddItemCreates({
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "",
+        reason: "",
+        lines: [
+          {
+            clientKey: newLineClientKey,
+            catalogItemKey: `item:${itemId}`,
+            qty: "3",
+          },
+        ],
+      })
+    ).toEqual([{ matched_item_id: itemId, qty: "3" }]);
+  });
+
+  it("maps new manual mock lines to POST create bodies", () => {
+    const tempId = "66666666-6666-4666-8666-666666666666";
+    expect(
+      enquiryFormToAddItemCreates({
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "",
+        reason: "",
+        lines: [
+          {
+            clientKey: newLineClientKey,
+            catalogItemKey: `temp:${tempId}`,
+            qty: "2",
+          },
+        ],
+      })
+    ).toEqual([{ matched_temp_item_id: tempId, qty: "2" }]);
+  });
+});
+
+describe("enquiryFormToUpdateRequest — line PATCH", () => {
+  it("includes items on PATCH when lines changed", () => {
+    const body = enquiryFormToUpdateRequest(
+      {
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "Partner",
+        reason: "",
+        lines: [
+          {
+            clientKey: "c1",
+            serverLineId: lineId,
+            catalogItemKey: `item:${itemId}`,
+            qty: "2",
+          },
+        ],
+      },
+      {
+        existingItems: [
+          {
+            id: lineId,
+            lineNumber: 1,
+            extractedItemName: null,
+            extractedSkuCode: null,
+            extractedQty: null,
+            matchedItemId: itemId,
+            matchedTempItemId: null,
+            qty: "1",
+            matchingStatus: "matched",
+            isDeleted: false,
+          },
+        ],
+      }
+    );
+
+    expect(body.mobile_number).toBe("9845012345");
+    expect(body.referred_by).toBe("Partner");
+    expect(body.items).toEqual([{ id: lineId, qty: "2" }]);
+  });
+});
+
+describe("enquiryItemsToFormLines", () => {
+  it("maps upload response items including extracted fields", () => {
+    const lines = enquiryItemsToFormLines([
+      {
+        id: lineId,
+        lineNumber: 1,
+        extractedItemName: "LED Panel 24W",
+        extractedSkuCode: "SKU-1",
+        extractedQty: "10",
+        matchedItemId: null,
+        matchedTempItemId: null,
+        qty: null,
+        matchingStatus: "unmatched",
+        isDeleted: false,
+      },
+      {
+        id: "66666666-6666-4666-8666-666666666666",
+        lineNumber: 2,
+        extractedItemName: null,
+        extractedSkuCode: null,
+        extractedQty: null,
+        matchedItemId: itemId,
+        matchedTempItemId: null,
+        qty: "2.000",
+        matchingStatus: "matched",
+        isDeleted: false,
+      },
+    ]);
+
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toMatchObject({
+      serverLineId: lineId,
+      qty: "10",
+      extractedQty: "10",
+      extractedItemName: "LED Panel 24W",
+      matchingStatus: "unmatched",
+    });
+    expect(lines[0].catalogItemKey).toBeUndefined();
+    expect(lines[1]).toMatchObject({
+      catalogItemKey: `item:${itemId}`,
+      qty: "2",
+    });
+  });
+});
+
+describe("enquiryFormToSubmitRequest", () => {
+  it("maps catalog item keys to wire payload", () => {
+    const line = createEmptyEnquiryLine();
+    const payload = enquiryFormToSubmitRequest({
+      partyValue: "lead:11111111-1111-4111-8111-111111111111",
+      mobile: "9845012345",
+      partyTypeLabel: "Lead",
+      salesExecutiveId: salesId,
+      backupExecutiveIds: [],
+      referredBy: "",
+      reason: "",
+      lines: [
+        {
+          ...line,
+          serverLineId: lineId,
+          catalogItemKey: `item:${itemId}`,
+          qty: "4",
+        },
+      ],
+    });
+
+    expect(payload.items).toEqual([
+      {
+        id: lineId,
+        matched_item_id: "33333333-3333-4333-8333-333333333333",
+        matched_temp_item_id: null,
+        qty: "4",
+      },
+    ]);
+  });
+});

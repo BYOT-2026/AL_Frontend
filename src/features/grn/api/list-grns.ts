@@ -16,6 +16,43 @@ export type GrnListPage = {
   total: number;
 };
 
+/** Backend caps each list request at 100 rows. */
+export const GRN_LIST_API_MAX_LIMIT = 100;
+
+/** Max GRNs loaded for client-side list search (supplier name, etc.). */
+export const GRN_LIST_SEARCH_SCAN_MAX_ITEMS = 500;
+
+/** Paginates at `GRN_LIST_API_MAX_LIMIT` until scan cap or list end. */
+export async function listGrnsForSearchScan(
+  query: Pick<ListGrnsQuery, "status">
+): Promise<GrnListPage> {
+  const items: GrnDetail[] = [];
+  let offset = 0;
+  let total = 0;
+
+  while (items.length < GRN_LIST_SEARCH_SCAN_MAX_ITEMS) {
+    const page = await listGrns({
+      ...query,
+      limit: GRN_LIST_API_MAX_LIMIT,
+      offset,
+    });
+    total = page.total;
+    items.push(...page.items);
+    if (page.items.length === 0 || items.length >= total) {
+      break;
+    }
+    offset += page.items.length;
+  }
+
+  const scanned = items.slice(0, GRN_LIST_SEARCH_SCAN_MAX_ITEMS);
+  return {
+    items: scanned,
+    limit: scanned.length,
+    offset: 0,
+    total,
+  };
+}
+
 export async function listGrns(query: ListGrnsQuery = {}): Promise<GrnListPage> {
   const params = listGrnsQuerySchema.parse(query);
   const api = createAppApiClient();

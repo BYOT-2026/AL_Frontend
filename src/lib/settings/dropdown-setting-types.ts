@@ -4,18 +4,28 @@
  */
 export const DROPDOWN_SETTING_TYPES = [
   "brand",
+  "country",
+  "gst_applicability",
   "gst_rate",
+  "state",
+  "taxability_type",
   "units",
   "adjustment_tag",
+  "reason_code",
 ] as const;
 
 export type DropdownSettingType = (typeof DROPDOWN_SETTING_TYPES)[number];
 
 export const DROPDOWN_SETTING_TYPE = {
   brand: "brand",
+  country: "country",
+  gstApplicability: "gst_applicability",
   gstRate: "gst_rate",
+  state: "state",
+  taxabilityType: "taxability_type",
   units: "units",
   adjustmentTag: "adjustment_tag",
+  reasonCode: "reason_code",
 } as const satisfies Record<string, DropdownSettingType>;
 
 export function isDropdownSettingType(value: string): value is DropdownSettingType {
@@ -26,12 +36,22 @@ export function dropdownSettingTypeLabel(type: DropdownSettingType): string {
   switch (type) {
     case "brand":
       return "Brand";
+    case "country":
+      return "Country";
+    case "gst_applicability":
+      return "GST applicability";
     case "gst_rate":
       return "GST rate";
+    case "state":
+      return "State";
+    case "taxability_type":
+      return "Taxability type";
     case "units":
       return "Units";
     case "adjustment_tag":
       return "Adjustment tag";
+    case "reason_code":
+      return "Reason code";
     default: {
       const _exhaustive: never = type;
       return _exhaustive;

@@ -82,22 +82,6 @@ describe("refineGstPartyForm", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects an invalid state when registered in India", () => {
-    const result = parseWithRefine({
-      ...base,
-      gstType: "regular",
-      gstin: "29AAAAA0000A1Z5",
-      address: "Line 1",
-      state: "KA",
-      pincode: "560001",
-      country: "India",
-    });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues.some((i) => i.path[0] === "state")).toBe(true);
-    }
-  });
-
   it("passes when registered and fields are filled", () => {
     const result = parseWithRefine({
       gstType: "regular",

@@ -31,5 +31,6 @@ describe("stockAdjustmentMatchesSearch", () => {
     expect(stockAdjustmentMatchesSearch(row, "store 1", ctx)).toBe(true);
     expect(stockAdjustmentMatchesSearch(row, "bulb", ctx)).toBe(true);
     expect(stockAdjustmentMatchesSearch(row, "ada", ctx)).toBe(true);
+    expect(stockAdjustmentMatchesSearch(row, "store bulb", ctx)).toBe(true);
   });
 });

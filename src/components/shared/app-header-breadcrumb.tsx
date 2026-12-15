@@ -3,6 +3,7 @@
 import Link from "next/link";
 import * as React from "react";
 
+import { DOCUMENT_HEADER_STATUS_BADGES_CLASS } from "@/components/shared/document-header-status-badges";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -28,7 +29,7 @@ export function AppHeaderBreadcrumb({
 }) {
   if (segments.length === 0) {
     return trailing ? (
-      <span className={cn("inline-flex items-center gap-2", className)}>
+      <span className={cn(DOCUMENT_HEADER_STATUS_BADGES_CLASS, className)}>
         {trailing}
       </span>
     ) : null;
@@ -39,12 +40,13 @@ export function AppHeaderBreadcrumb({
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 max-w-full items-center gap-2",
+        "flex min-w-0 max-w-full flex-row flex-wrap items-center gap-x-2 gap-y-1.5",
         className
       )}
     >
-      <Breadcrumb className="min-w-0">
-        <BreadcrumbList className="text-foreground min-w-0 flex-nowrap items-baseline gap-0 text-sm font-medium tracking-tight sm:text-lg">
+      <div className="max-w-full min-w-0 overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch]">
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList className="text-foreground w-max max-w-none flex-nowrap items-baseline gap-0 text-sm font-medium tracking-tight sm:text-base md:text-lg">
           {segments.map((segment, index) => {
             const isLast = index === lastIndex;
             const href = segment.href;
@@ -74,9 +76,12 @@ export function AppHeaderBreadcrumb({
               </BreadcrumbItem>
             );
           })}
-        </BreadcrumbList>
-      </Breadcrumb>
-      {trailing}
+          </BreadcrumbList>
+        </Breadcrumb>
+      </div>
+      {trailing ? (
+        <span className={DOCUMENT_HEADER_STATUS_BADGES_CLASS}>{trailing}</span>
+      ) : null}
     </span>
   );
 }

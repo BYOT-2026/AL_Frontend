@@ -64,7 +64,7 @@ export function FacilitiesScreen({
       <ContentArea className="gap-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <ListSearchInput
-            className="max-w-none min-w-0 w-full sm:max-w-md sm:flex-1"
+            className="h-8 min-w-0 w-full flex-1 basis-[12rem] max-w-none sm:max-w-md"
             placeholder="Search facilities…"
             aria-label="Search facilities"
             value={searchQuery}

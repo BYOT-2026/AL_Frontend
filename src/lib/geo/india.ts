@@ -81,10 +81,10 @@ export function partyCountryFromApi(
 }
 
 export function partyStateWhenCountryChanges(
-  nextCountry: PartyCountry,
+  nextCountry: string,
   currentState: string
 ): string {
-  if (nextCountry === PARTY_COUNTRY_OTHER) {
+  if (nextCountry.trim() === PARTY_COUNTRY_OTHER) {
     return PARTY_STATE_OTHER;
   }
   if (currentState.trim() === PARTY_STATE_OTHER) {
@@ -104,5 +104,5 @@ export function isValidPartyState(state: string, country: string): boolean {
   if (country === PARTY_COUNTRY_OTHER) {
     return trimmedState === PARTY_STATE_OTHER;
   }
-  return isIndianState(trimmedState);
+  return trimmedState.length > 0;
 }

@@ -56,6 +56,8 @@ describe("itemFormSchema stock rules", () => {
     expect(paths).toContain("brand");
     expect(paths).toContain("skuCode");
     expect(paths).toContain("hsn");
+    expect(paths).toContain("gstApplicability");
+    expect(paths).toContain("taxabilityType");
     expect(paths).toContain("gstRate");
   });
 
@@ -82,6 +84,8 @@ describe("itemFormSchema stock rules", () => {
     if (parsed.success) return;
     const paths = parsed.error.issues.map((issue) => issue.path[0]);
     expect(paths).toContain("hsn");
+    expect(paths).toContain("gstApplicability");
+    expect(paths).toContain("taxabilityType");
     expect(paths).toContain("gstRate");
     expect(paths).not.toContain("uom");
   });

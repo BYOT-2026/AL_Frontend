@@ -29,17 +29,17 @@ export function AppHeader({
         className
       )}
     >
-      <div className="flex w-full min-w-0 items-center gap-2 md:flex-1 md:gap-6">
-        <div className="inline-flex min-h-11 shrink-0 items-center md:min-h-[52px]">
+      <div className="flex w-full min-w-0 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2 md:flex-1 md:gap-6">
+        <div className="inline-flex min-h-9 shrink-0 items-center sm:min-h-11 md:min-h-[52px]">
           {brand}
         </div>
         {title ? (
           <>
             <span
-              className="bg-border/80 h-5 w-px shrink-0 md:h-6 md:bg-white/30"
+              className="bg-border/80 hidden h-5 w-px shrink-0 sm:block md:h-6 md:bg-white/30"
               aria-hidden="true"
             />
-            <div className="text-foreground flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm font-medium tracking-tight md:text-lg">
+            <div className="text-foreground flex min-w-0 w-full flex-1 flex-wrap items-center gap-2 text-sm font-medium tracking-tight md:text-lg">
               {title}
             </div>
           </>
@@ -48,10 +48,9 @@ export function AppHeader({
       {actions ? (
         <div
           className={cn(
-            "flex w-full flex-wrap items-stretch gap-2",
-            "[&_button]:min-h-9 [&_button]:min-w-0 [&_button]:flex-1 [&_button]:px-2 [&_button]:text-xs",
-            "md:w-auto md:items-center md:justify-end",
-            "md:[&_button]:flex-none md:[&_button]:px-3 md:[&_button]:text-sm"
+            "flex w-full flex-row flex-wrap items-center justify-end gap-1.5 sm:gap-2",
+            "[&_button]:min-h-9 [&_button]:min-w-0 [&_button]:flex-1 [&_button]:px-1.5 [&_button]:text-xs",
+            "md:w-auto md:[&_button]:flex-none md:[&_button]:px-3 md:[&_button]:text-sm"
           )}
         >
           {actions}

@@ -60,6 +60,7 @@ export function RolesScreen({
   onStatusViewChange,
 }: RolesScreenProps) {
   const [searchQuery, setSearchQuery] = React.useState("");
+  const deferredSearchQuery = React.useDeferredValue(searchQuery);
   const [offset, setOffset] = React.useState(0);
 
   const statusFilteredRoles = React.useMemo(
@@ -68,13 +69,13 @@ export function RolesScreen({
   );
 
   const visibleRoles = React.useMemo(
-    () => filterRolesBySearch(statusFilteredRoles, searchQuery),
-    [statusFilteredRoles, searchQuery]
+    () => filterRolesBySearch(statusFilteredRoles, deferredSearchQuery),
+    [statusFilteredRoles, deferredSearchQuery]
   );
 
   React.useEffect(() => {
     setOffset(0);
-  }, [searchQuery, roles, statusView]);
+  }, [deferredSearchQuery, roles, statusView]);
 
   React.useEffect(() => {
     if (offset > 0 && offset >= visibleRoles.length) {

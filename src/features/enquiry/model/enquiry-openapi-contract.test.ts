@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+
+import {
+  enquiryCreateRequestSchema,
+  enquiryDetailResponseDtoSchema,
+  enquiryFinalItemRequestSchema,
+  enquiryGetItemResponseDtoSchema,
+  enquiryGetResponseDtoSchema,
+  enquiryItemCreateRequestSchema,
+  enquiryItemEditRequestSchema,
+  enquiryItemResponseDtoSchema,
+  enquiryItemsRequestSchema,
+  enquiryListItemResponseDtoSchema,
+  enquiryListResponseDtoSchema,
+  enquiryLookupResponseDtoSchema,
+  enquiryResponseDtoSchema,
+  enquiryUpdateRequestSchema,
+  requirementUploadResponseDtoSchema,
+} from "@/features/enquiry/model/enquiry.types";
+
+/** Property keys from `GET http://localhost:8080/openapi.json` (enquiry-related). */
+const OPENAPI_KEYS = {
+  EnquiryCreateRequest: [
+    "backup_executive",
+    "customer_id",
+    "enquiry_date",
+    "lead_id",
+    "mobile_number",
+    "reason",
+    "referred_by",
+    "sales_executive",
+    "status",
+  ],
+  EnquiryUpdateRequest: [
+    "backup_executive",
+    "customer_id",
+    "enquiry_date",
+    "items",
+    "lead_id",
+    "mobile_number",
+    "reason",
+    "referred_by",
+    "sales_executive",
+    "status",
+  ],
+  EnquiryItemEditRequest: [
+    "id",
+    "is_deleted",
+    "matched_item_id",
+    "matched_temp_item_id",
+    "qty",
+  ],
+  EnquiryItemCreateRequest: [
+    "matched_item_id",
+    "matched_temp_item_id",
+    "qty",
+  ],
+  EnquiryFinalItemRequest: [
+    "id",
+    "matched_item_id",
+    "matched_temp_item_id",
+    "qty",
+  ],
+  EnquiryItemsRequest: ["items"],
+  EnquiryItemResponse: [
+    "extracted_item_name",
+    "extracted_qty",
+    "extracted_sku_code",
+    "id",
+    "is_deleted",
+    "line_number",
+    "matched_item_id",
+    "matched_temp_item_id",
+    "matching_status",
+    "qty",
+  ],
+  EnquiryGetItemResponse: [
+    "brand",
+    "extracted_item_name",
+    "extracted_qty",
+    "extracted_sku_code",
+    "id",
+    "is_deleted",
+    "item_type",
+    "line_number",
+    "matched_item_id",
+    "matched_temp_item_id",
+    "matching_status",
+    "qty",
+    "type_of_supply",
+    "uom",
+  ],
+  EnquiryResponse: [
+    "backup_executive",
+    "created_at",
+    "customer_id",
+    "enquiry_date",
+    "enquiry_number",
+    "id",
+    "lead_id",
+    "mobile_number",
+    "reason",
+    "ref_name",
+    "reference_id",
+    "referred_by",
+    "sales_executive",
+    "status",
+    "updated_at",
+  ],
+  EnquiryGetResponse: [
+    "backup_executive",
+    "created_at",
+    "customer_id",
+    "enquiry_date",
+    "enquiry_number",
+    "id",
+    "items",
+    "lead_id",
+    "media_urls",
+    "mobile_number",
+    "reason",
+    "ref_name",
+    "reference_id",
+    "referred_by",
+    "sales_executive",
+    "status",
+    "updated_at",
+  ],
+  EnquiryDetailResponse: [
+    "backup_executive",
+    "created_at",
+    "customer_id",
+    "enquiry_date",
+    "enquiry_number",
+    "id",
+    "items",
+    "lead_id",
+    "mobile_number",
+    "reason",
+    "ref_name",
+    "reference_id",
+    "referred_by",
+    "sales_executive",
+    "status",
+    "updated_at",
+  ],
+  EnquiryListItemResponse: [
+    "backup_executive",
+    "backup_executive_names",
+    "created_at",
+    "customer_id",
+    "customer_name",
+    "enquiry_date",
+    "enquiry_number",
+    "id",
+    "lead_id",
+    "lead_name",
+    "mobile_number",
+    "reason",
+    "reference_id",
+    "referred_by",
+    "sales_executive",
+    "sales_executive_name",
+    "status",
+    "updated_at",
+  ],
+  EnquiryListResponse: ["items", "limit", "offset", "total"],
+  RequirementUploadResponse: [
+    "extraction_id",
+    "items",
+    "status",
+    "timed_out",
+  ],
+  EnquiryLookupResponse: ["enquiry_number", "id"],
+} as const;
+
+function schemaKeys(schema: z.ZodType): string[] {
+  if (schema instanceof z.ZodObject) {
+    return Object.keys(schema.shape).sort();
+  }
+  throw new Error("Expected ZodObject");
+}
+
+function expectKeys(schema: z.ZodType, openapiName: keyof typeof OPENAPI_KEYS) {
+  expect(schemaKeys(schema)).toEqual([...OPENAPI_KEYS[openapiName]].sort());
+}
+
+describe("enquiry Zod schemas match OpenAPI property keys", () => {
+  it("request bodies", () => {
+    expectKeys(enquiryCreateRequestSchema, "EnquiryCreateRequest");
+    expectKeys(enquiryUpdateRequestSchema, "EnquiryUpdateRequest");
+    expectKeys(enquiryItemEditRequestSchema, "EnquiryItemEditRequest");
+    expectKeys(enquiryItemCreateRequestSchema, "EnquiryItemCreateRequest");
+    expectKeys(enquiryFinalItemRequestSchema, "EnquiryFinalItemRequest");
+    expectKeys(enquiryItemsRequestSchema, "EnquiryItemsRequest");
+  });
+
+  it("responses", () => {
+    expectKeys(enquiryItemResponseDtoSchema, "EnquiryItemResponse");
+    expectKeys(enquiryGetItemResponseDtoSchema, "EnquiryGetItemResponse");
+    expectKeys(enquiryResponseDtoSchema, "EnquiryResponse");
+    expectKeys(enquiryGetResponseDtoSchema, "EnquiryGetResponse");
+    expectKeys(enquiryDetailResponseDtoSchema, "EnquiryDetailResponse");
+    expectKeys(enquiryListItemResponseDtoSchema, "EnquiryListItemResponse");
+    expectKeys(enquiryListResponseDtoSchema, "EnquiryListResponse");
+    expectKeys(requirementUploadResponseDtoSchema, "RequirementUploadResponse");
+    expectKeys(enquiryLookupResponseDtoSchema, "EnquiryLookupResponse");
+  });
+});

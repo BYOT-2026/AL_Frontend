@@ -8,6 +8,12 @@ export const STOCK_FACILITIES_ROUTE = "/stock-facilities";
 
 export const CRM_MOCKS_ROUTE = "/crm-mocks";
 export const CRM_LEADS_ROUTE = "/crm-leads";
+export const CRM_ENQUIRIES_ROUTE = "/crm-enquiries";
+export const CRM_ENQUIRIES_NEW_ROUTE = `${CRM_ENQUIRIES_ROUTE}/new`;
+
+export function crmEnquiryDetailRoute(enquiryId: string): string {
+  return `${CRM_ENQUIRIES_ROUTE}/${encodeURIComponent(enquiryId)}`;
+}
 
 export const SELLING_CUSTOMERS_ROUTE = "/selling-customers";
 
@@ -25,6 +31,7 @@ export const MASTER_APP_ROUTES = [
   STOCK_FACILITIES_ROUTE,
   CRM_MOCKS_ROUTE,
   CRM_LEADS_ROUTE,
+  CRM_ENQUIRIES_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
   BUYING_GRNS_ROUTE,
@@ -58,7 +65,9 @@ export function masterModuleNavIdForPath(
     pathname === CRM_MOCKS_ROUTE ||
     pathname.startsWith(`${CRM_MOCKS_ROUTE}/`) ||
     pathname === CRM_LEADS_ROUTE ||
-    pathname.startsWith(`${CRM_LEADS_ROUTE}/`)
+    pathname.startsWith(`${CRM_LEADS_ROUTE}/`) ||
+    pathname === CRM_ENQUIRIES_ROUTE ||
+    pathname.startsWith(`${CRM_ENQUIRIES_ROUTE}/`)
   ) {
     return "crm";
   }

@@ -20,7 +20,7 @@ const ADJUSTMENT_TAG_COPY: SettingDropdownSelectCopy = {
   searchPlaceholder: "Search tags…",
   emptyText: "No matching tags.",
   noOptionsText: "No tags yet.",
-  createFooterLabel: "+ New tag",
+  createFooterLabel: "+ New Tag",
   createDialogTitle: "New adjustment tag",
   createFieldLabel: "Tag name",
   createSubmitLabel: "Add tag",

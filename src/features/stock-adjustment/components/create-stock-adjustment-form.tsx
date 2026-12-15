@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, X } from "lucide-react";
+import { toast } from "sonner";
 import {
   Controller,
   useFieldArray,
@@ -25,13 +26,6 @@ import {
   type AdjustmentTagSelectContext,
 } from "@/features/stock-adjustment/components/adjustment-tag-select";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
@@ -39,8 +33,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { createFacility } from "@/features/facility/api/create-facility";
 import { listAllFacilities } from "@/features/facility/api/list-all-facilities";
+import { FacilityDialog } from "@/features/facility/components/facility-dialog";
+import { FacilitySearchableSelect } from "@/features/facility/components/facility-searchable-select";
+import { FACILITY_FORM_DEFAULTS } from "@/features/facility/model/facility-form.schema";
+import { toFacilityCreateRequest } from "@/features/facility/model/facility-form-mappers";
+import { useAuth } from "@/features/auth/providers/auth-provider";
+import { createItem } from "@/features/item/api/create-item";
+import { ItemDialog } from "@/features/item/components/item-dialog";
 import { useStockWriteItemsCatalog } from "@/features/item/hooks/use-stock-write-items-catalog";
+import { ITEM_FORM_DEFAULTS } from "@/features/item/model/item-form.schema";
+import { toItemCreateRequest } from "@/features/item/model/item-form-mappers";
 import { formatItemStatus } from "@/features/item/model/format-item-status";
 import { useAdjustmentTagOptions } from "@/features/stock-adjustment/hooks/use-adjustment-tag-options";
 import type { StockAdjustmentBatchResult } from "@/features/stock-adjustment/api/create-stock-adjustments-batch";
@@ -89,6 +93,8 @@ import {
   GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
+import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { parseMasterActiveDisabledStatus } from "@/lib/masters/master-record-status";
 import { cn } from "@/lib/utils";
 
 export const CREATE_STOCK_ADJUSTMENT_FORM_ID = "create-stock-adjustment-form";
@@ -182,6 +188,11 @@ function AdjustmentLineCells({
   apiError,
   defaultFacilityId,
   setValue,
+  facilitiesLoading,
+  canCreateFacility,
+  onCreateFacilityForLine,
+  canCreateItem,
+  onCreateItemForLine,
 }: {
   index: number;
   control: ReturnType<typeof useForm<StockAdjustmentBatchFormValues>>["control"];
@@ -196,6 +207,11 @@ function AdjustmentLineCells({
   apiError?: string;
   defaultFacilityId: string;
   setValue: UseFormSetValue<StockAdjustmentBatchFormValues>;
+  facilitiesLoading: boolean;
+  canCreateFacility: boolean;
+  onCreateFacilityForLine: (lineIndex: number) => void;
+  canCreateItem: boolean;
+  onCreateItemForLine: (lineIndex: number) => void;
 }) {
   const itemId = useWatch({ control, name: `lines.${index}.itemId` }) ?? "";
   const itemStatusLabel = formatItemStatus(
@@ -276,6 +292,10 @@ function AdjustmentLineCells({
                 groups={itemComboboxGroups}
                 placeholder="Search items…"
                 className="h-8 w-full min-w-0"
+                onCreateOptional={
+                  canCreateItem ? () => onCreateItemForLine(index) : undefined
+                }
+                createLabel="+ New Item"
               />
             )}
           />
@@ -311,29 +331,17 @@ function AdjustmentLineCells({
                 field.value.trim() !== ""
                   ? field.value
                   : defaultFacilityId;
-              const facilityLabel = facilityOptions.find(
-                (option) => option.value === selectedFacilityId
-              )?.label;
-
               return (
-                <Select
-                  value={selectedFacilityId || null}
+                <FacilitySearchableSelect
+                  value={selectedFacilityId}
                   onValueChange={field.onChange}
-                  disabled={facilityOptions.length === 0}
-                >
-                  <SelectTrigger size="default" className="h-8 w-full min-w-0">
-                    <SelectValue placeholder="Location">
-                      {facilityLabel ?? null}
-                    </SelectValue>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {facilityOptions.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  options={facilityOptions}
+                  loading={facilitiesLoading}
+                  placeholder="Location"
+                  canCreate={canCreateFacility}
+                  onCreateNew={() => onCreateFacilityForLine(index)}
+                  aria-invalid={Boolean(lineErrors?.facilityId)}
+                />
               );
             }}
           />
@@ -473,6 +481,16 @@ export function CreateStockAdjustmentForm({
   onSaveDisabledChange,
 }: CreateStockAdjustmentFormProps) {
   const draftSession = persistDraftSession ?? embeddedInDialog;
+  const { hasPermission } = useAuth();
+  const queryClient = useQueryClient();
+  const canCreateFacility = hasPermission("facilities.manage");
+  const canCreateItem = catalogsEnabled;
+  const [facilityCreateLineIndex, setFacilityCreateLineIndex] = React.useState<
+    number | null
+  >(null);
+  const [itemCreateLineIndex, setItemCreateLineIndex] = React.useState<
+    number | null
+  >(null);
   const [apiErrorsByIndex, setApiErrorsByIndex] = React.useState<
     Record<number, string>
   >({});
@@ -548,10 +566,16 @@ export function CreateStockAdjustmentForm({
 
   const facilityOptions = React.useMemo(
     () =>
-      (facilitiesQuery.data ?? []).map((facility) => ({
-        value: facility.id,
-        label: facility.name,
-      })),
+      (facilitiesQuery.data ?? [])
+        .filter(
+          (facility) =>
+            parseMasterActiveDisabledStatus(facility.status) !== "disabled"
+        )
+        .map((facility) => ({
+          value: facility.id,
+          label: facility.name,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
     [facilitiesQuery.data]
   );
 
@@ -785,6 +809,11 @@ export function CreateStockAdjustmentForm({
                       apiError={apiErrorsByIndex[index]}
                       defaultFacilityId={defaultFacilityId}
                       setValue={setValue}
+                      facilitiesLoading={facilitiesQuery.isLoading}
+                      canCreateFacility={canCreateFacility}
+                      onCreateFacilityForLine={setFacilityCreateLineIndex}
+                      canCreateItem={canCreateItem}
+                      onCreateItemForLine={setItemCreateLineIndex}
                     />
                     <TableCell
                       className={cn(
@@ -840,71 +869,159 @@ export function CreateStockAdjustmentForm({
     </>
   );
 
+  const invalidateItemsCatalog = React.useCallback(async () => {
+    await queryClient.invalidateQueries({
+      queryKey: createQueryKey("items", "list"),
+    });
+    await Promise.all([
+      itemsCatalog.activeQuery.refetch(),
+      itemsCatalog.disabledQuery.refetch(),
+    ]);
+  }, [
+    itemsCatalog.activeQuery,
+    itemsCatalog.disabledQuery,
+    queryClient,
+  ]);
+
+  const itemCreateDialog = canCreateItem ? (
+    <ItemDialog
+      open={itemCreateLineIndex !== null}
+      onOpenChange={(open) => {
+        if (!open) setItemCreateLineIndex(null);
+      }}
+      mode="create"
+      defaultValues={ITEM_FORM_DEFAULTS}
+      onSubmitForm={async (values) => {
+        try {
+          const created = await createItem(
+            toItemCreateRequest({
+              ...values,
+              isStockItem: true,
+            })
+          );
+          await invalidateItemsCatalog();
+          if (itemCreateLineIndex !== null) {
+            setValue(`lines.${itemCreateLineIndex}.itemId`, created.id, {
+              shouldDirty: true,
+            });
+          }
+          setItemCreateLineIndex(null);
+          toast.success("Item created");
+        } catch (error) {
+          toast.error("Could not create item", {
+            description: userFacingApiMessage(error),
+          });
+          throw error;
+        }
+      }}
+    />
+  ) : null;
+
+  const facilityCreateDialog = canCreateFacility ? (
+    <FacilityDialog
+      open={facilityCreateLineIndex !== null}
+      onOpenChange={(open) => {
+        if (!open) setFacilityCreateLineIndex(null);
+      }}
+      mode="create"
+      defaultValues={FACILITY_FORM_DEFAULTS}
+      onSubmitForm={async (values) => {
+        try {
+          const created = await createFacility(toFacilityCreateRequest(values));
+          await queryClient.invalidateQueries({
+            queryKey: createQueryKey("facilities", "all"),
+          });
+          await facilitiesQuery.refetch();
+          if (facilityCreateLineIndex !== null) {
+            setValue(`lines.${facilityCreateLineIndex}.facilityId`, created.id, {
+              shouldDirty: true,
+            });
+          }
+          setFacilityCreateLineIndex(null);
+          toast.success("Facility created");
+        } catch (error) {
+          toast.error("Could not create facility", {
+            description: userFacingApiMessage(error),
+          });
+          throw error;
+        }
+      }}
+    />
+  ) : null;
+
   if (embeddedInDialog) {
     return (
-      <form
-        className={cn("flex min-h-0 flex-col", className)}
-        onSubmit={onSubmit}
-        noValidate
-      >
-        <div
-          className={cn(
-            "scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6",
-            DIALOG_FOCUS_SCROLL_CLASS
-          )}
+      <>
+        <form
+          className={cn("flex min-h-0 flex-col", className)}
+          onSubmit={onSubmit}
+          noValidate
         >
-          <div className="flex flex-col gap-6">{formFields}</div>
-        </div>
-        <DialogFooter
-          className={cn(
-            GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
-            "mt-0 gap-2 mx-0 mb-0 shrink-0 px-4 sm:px-6"
-          )}
+          <div
+            className={cn(
+              "scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6",
+              DIALOG_FOCUS_SCROLL_CLASS
+            )}
+          >
+            <div className="flex flex-col gap-6">{formFields}</div>
+          </div>
+          <DialogFooter
+            className={cn(
+              GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
+              "mt-0 gap-2 mx-0 mb-0 shrink-0 px-4 sm:px-6"
+            )}
+          >
+            <DialogClose
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isSubmitting}
+                  onClick={handleCancel}
+                />
+              }
+            >
+              Back
+            </DialogClose>
+            {saveAdjustmentsButton}
+          </DialogFooter>
+        </form>
+        {itemCreateDialog}
+        {facilityCreateDialog}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className={cn("flex flex-col gap-6", className)}>
+        {showFormTitle ? (
+          <h2 className="text-xl font-semibold tracking-tight">New Adjustment</h2>
+        ) : null}
+        <form
+          id={formId}
+          className="flex flex-col gap-6"
+          onSubmit={onSubmit}
+          noValidate
         >
-          <DialogClose
-            render={
+          {formFields}
+          {showInlineActions ? (
+            <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
               <Button
                 type="button"
                 variant="outline"
                 disabled={isSubmitting}
                 onClick={handleCancel}
-              />
-            }
-          >
-            Back
-          </DialogClose>
-          {saveAdjustmentsButton}
-        </DialogFooter>
-      </form>
-    );
-  }
-
-  return (
-    <div className={cn("flex flex-col gap-6", className)}>
-      {showFormTitle ? (
-        <h2 className="text-xl font-semibold tracking-tight">New Adjustment</h2>
-      ) : null}
-      <form
-        id={formId}
-        className="flex flex-col gap-6"
-        onSubmit={onSubmit}
-        noValidate
-      >
-        {formFields}
-        {showInlineActions ? (
-          <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              onClick={handleCancel}
-            >
-              Back
-            </Button>
-            {saveAdjustmentsButton}
-          </div>
-        ) : null}
-      </form>
-    </div>
+              >
+                Back
+              </Button>
+              {saveAdjustmentsButton}
+            </div>
+          ) : null}
+        </form>
+      </div>
+      {itemCreateDialog}
+      {facilityCreateDialog}
+    </>
   );
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   catalogSkuListResponseDtoSchema,
+  catalogTaxabilityTypeSchema,
   normalizeCatalogSku,
 } from "@/lib/masters/catalog-sku-api.schema";
 
@@ -40,5 +41,11 @@ describe("catalogSkuListResponseDtoSchema", () => {
     const row = normalizeCatalogSku(parsed.data.items[0]!);
     expect(row.skuName).toBe("Sample SKU");
     expect(row.gstRate).toBe("18");
+  });
+});
+
+describe("catalogTaxabilityTypeSchema", () => {
+  it("includes exempt", () => {
+    expect(catalogTaxabilityTypeSchema.parse("exempt")).toBe("exempt");
   });
 });

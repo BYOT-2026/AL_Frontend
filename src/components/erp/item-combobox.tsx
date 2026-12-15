@@ -14,6 +14,7 @@ import {
   ComboboxLabel,
   ComboboxList,
 } from "@/components/ui/combobox";
+import { dropdownGroupSectionStyles } from "@/lib/ui/dropdown-group-section";
 
 export type ItemComboboxOption = {
   id: string;
@@ -105,9 +106,13 @@ export function ItemCombobox({
       />
       <ComboboxContent className="surface-portal border-border/60 shadow-xl">
         <ComboboxList>
-          {filteredGroups.map((group) => (
+          {filteredGroups.map((group, groupIndex) => {
+            const section = dropdownGroupSectionStyles(group.label, groupIndex);
+            return (
             <ComboboxGroup key={group.label} items={group.items}>
-              <ComboboxLabel>{group.label}</ComboboxLabel>
+              <ComboboxLabel className={section.labelClassName}>
+                {group.label}
+              </ComboboxLabel>
               <ComboboxCollection>
                 {(item: ItemComboboxOption) => (
                   <ComboboxItem key={item.id} value={item}>
@@ -130,7 +135,8 @@ export function ItemCombobox({
                 )}
               </ComboboxCollection>
             </ComboboxGroup>
-          ))}
+            );
+          })}
         </ComboboxList>
         {onCreateOptional ? (
           <div className="border-border/60 border-t p-1">

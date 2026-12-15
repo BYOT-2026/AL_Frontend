@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Paperclip } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +30,7 @@ import {
   GLASS_TABLE_SHELL_CLASS,
   PRICE_LIST_FLOATING_PANEL_CLASS,
 } from "@/lib/status-styles";
+import { haystackMatchesListSearch } from "@/lib/search/list-haystack-search";
 import { cn } from "@/lib/utils";
 
 export type PriceListRow = {
@@ -87,6 +90,7 @@ export function PriceListDrawer({
   footer?: React.ReactNode;
 }) {
   const [query, setQuery] = React.useState("");
+  const deferredQuery = React.useDeferredValue(query);
 
   React.useEffect(() => {
     if (!open) {
@@ -95,22 +99,21 @@ export function PriceListDrawer({
   }, [open]);
 
   const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return rows;
+    if (!deferredQuery.trim()) return rows;
     return rows.filter((row) =>
-      [
-        row.itemName,
-        row.partNumber,
-        row.brand,
-        row.uom,
-        row.dlpLabel,
-        priceListItemDetailsMeta(row),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q)
+      haystackMatchesListSearch(
+        [
+          row.itemName,
+          row.partNumber,
+          row.brand,
+          row.uom,
+          row.dlpLabel,
+          priceListItemDetailsMeta(row),
+        ].join(" "),
+        deferredQuery
+      )
     );
-  }, [rows, query]);
+  }, [rows, deferredQuery]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -203,11 +206,24 @@ export function PriceListDrawer({
           </div>
         </div>
 
-        <DialogFooter className="mx-0 mb-0 shrink-0 border-t border-border/60 bg-transparent px-4 py-3 sm:flex-row sm:justify-end">
-          {footer}
-          <DialogClose render={<Button type="button" variant="outline" />}>
-            Close
-          </DialogClose>
+        <DialogFooter className="mx-0 mb-0 shrink-0 border-t border-border/60 bg-transparent px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toast.info("Attach is not available yet — the backend team will wire this up.");
+            }}
+          >
+            <Paperclip className="size-4" aria-hidden />
+            Attach Price List
+          </Button>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {footer}
+            <DialogClose render={<Button type="button" variant="outline" />}>
+              Close
+            </DialogClose>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

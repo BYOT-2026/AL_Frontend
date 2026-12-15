@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  enquiryBackupExecutivesDisplayName,
+  enquiryPartyDisplayName,
+  enquirySalesExecutiveDisplayName,
+} from "@/features/enquiry/model/enquiry-display";
+import type { Enquiry } from "@/features/enquiry/model/enquiry.types";
+
+const listRow = {
+  refName: null,
+  leadName: "Acme Lead",
+  customerName: null,
+  salesExecutiveName: "Alex Rep",
+} satisfies Pick<Enquiry, "refName" | "leadName" | "customerName" | "salesExecutiveName">;
+
+describe("enquiry display helpers", () => {
+  it("prefers lead or customer name on list rows", () => {
+    expect(enquiryPartyDisplayName(listRow)).toBe("Acme Lead");
+    expect(
+      enquiryPartyDisplayName({
+        refName: "Legacy Ref",
+        leadName: null,
+        customerName: "Customer Co",
+      })
+    ).toBe("Customer Co");
+  });
+
+  it("uses API sales executive name", () => {
+    expect(enquirySalesExecutiveDisplayName(listRow)).toBe("Alex Rep");
+  });
+
+  it("joins backup executive names", () => {
+    expect(
+      enquiryBackupExecutivesDisplayName({
+        backupExecutiveNames: ["Sam Backup", "Jordan Lee"],
+      })
+    ).toBe("Sam Backup, Jordan Lee");
+    expect(
+      enquiryBackupExecutivesDisplayName({ backupExecutiveNames: null })
+    ).toBe("—");
+  });
+});

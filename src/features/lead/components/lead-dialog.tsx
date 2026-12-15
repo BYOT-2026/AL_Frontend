@@ -36,7 +36,6 @@ import {
 import { isRegisteredGstType } from "@/lib/forms/gst-party-form-validation";
 import { focusFirstError } from "@/lib/forms/focus";
 import {
-  isPartyCountry,
   partyStateWhenCountryChanges,
 } from "@/lib/geo/india";
 import { sanitizeMobileDigitsInput } from "@/lib/forms/validation";
@@ -314,13 +313,11 @@ export function LeadDialog({
                           value={field.value ?? ""}
                           onValueChange={(next) => {
                             field.onChange(next);
-                            if (isPartyCountry(next)) {
-                              setValue(
-                                "state",
-                                partyStateWhenCountryChanges(next, getValues("state")),
-                                { shouldValidate: false }
-                              );
-                            }
+                            setValue(
+                              "state",
+                              partyStateWhenCountryChanges(next, getValues("state")),
+                              { shouldValidate: false }
+                            );
                           }}
                         />
                       )}

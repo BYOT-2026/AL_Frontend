@@ -9,7 +9,10 @@ import {
 } from "@/features/settings/model/setting.types";
 import { createAppApiClient } from "@/lib/api/client";
 import { createApiError } from "@/lib/api/errors";
-import { formatGstRateForDisplay } from "@/lib/masters/format-gst-rate";
+import {
+  compareGstRatesForDisplaySort,
+  formatGstRateForDisplay,
+} from "@/lib/masters/format-gst-rate";
 import { DROPDOWN_SETTING_TYPE } from "@/lib/settings/dropdown-setting-types";
 
 export type SettingListPage = {
@@ -88,5 +91,9 @@ export async function listActiveSettingValues(type: string): Promise<string[]> {
         : value
     )
     .filter((value) => value.length > 0)
-    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+    .sort((a, b) =>
+      type === DROPDOWN_SETTING_TYPE.gstRate
+        ? compareGstRatesForDisplaySort(a, b)
+        : a.localeCompare(b, undefined, { sensitivity: "base" })
+    );
 }

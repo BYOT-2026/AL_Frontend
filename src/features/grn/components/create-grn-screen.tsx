@@ -35,9 +35,9 @@ import {
   grnSupplierFieldWidths,
 } from "@/features/grn/lib/grn-form-field-widths";
 import {
-  sanitizeGrnInvoicePartNumber,
-  stripGrnInvoiceEanEocFromText,
-} from "@/features/grn/model/grn-invoice-identifiers";
+  grnLinesShowInvoiceCaptureColumns,
+  viewGrnInvoiceLine,
+} from "@/features/grn/model/grn-invoice-line-view";
 import {
   grnLineHasInvoiceCapture,
   summarizeGrnInvoiceQty,
@@ -171,31 +171,6 @@ function GrnRequiredColumnMarker() {
   return <span className="text-destructive"> *</span>;
 }
 
-function grnFormHasLineInvoiceCapture(lines: GrnFormLineValues[]): boolean {
-  return lines.some(grnLineHasInvoiceCapture);
-}
-
-function viewGrnCaptureLine(lineValues: GrnFormLineValues | undefined) {
-  const hasCapture = grnLineHasInvoiceCapture(lineValues);
-  const isUnmatched = Boolean(
-    lineValues && grnLineHasInvoiceCapture(lineValues) && !lineValues.itemId.trim()
-  );
-  return {
-    isUnmatched,
-    extractedName: stripGrnInvoiceEanEocFromText(
-      lineValues?.invoiceLabel?.trim() ?? ""
-    ),
-    extractedInvoiceQty: lineValues?.invoiceQty?.trim() ?? "",
-    lineMatchStatus: !hasCapture
-      ? null
-      : isUnmatched
-        ? ("unmatched" as const)
-        : ("matched" as const),
-    partNumber:
-      sanitizeGrnInvoicePartNumber(lineValues?.supplierCode) ?? "",
-  };
-}
-
 export const CreateGrnScreen = React.forwardRef<
   CreateGrnScreenHandle,
   CreateGrnScreenProps
@@ -288,7 +263,7 @@ export const CreateGrnScreen = React.forwardRef<
   );
 
   const showSupplierInvoiceColumn = Boolean(extractedSupplierName?.trim());
-  const showLineInvoiceColumns = grnFormHasLineInvoiceCapture(watchedLines);
+  const showLineInvoiceColumns = grnLinesShowInvoiceCaptureColumns(watchedLines);
   const showInvoiceCaptureSummary =
     showSupplierInvoiceColumn || showLineInvoiceColumns;
   const supplierTableClass = grnTableClassName(
@@ -485,7 +460,7 @@ export const CreateGrnScreen = React.forwardRef<
       <ContentArea className="w-full min-w-0 flex-1 gap-6">
         <form
           id={formId}
-          className="border-border/60 flex w-full min-w-0 flex-col gap-6 rounded-lg border p-4 sm:p-6"
+          className="flex w-full min-w-0 flex-col gap-6"
           onSubmit={onFormSubmit}
         >
           <fieldset
@@ -786,7 +761,7 @@ export const CreateGrnScreen = React.forwardRef<
                       extractedInvoiceQty,
                       partNumber,
                       lineMatchStatus,
-                    } = viewGrnCaptureLine(lineValues);
+                    } = viewGrnInvoiceLine(lineValues);
                     return (
                       <TableRow key={field.id}>
                         {showLineInvoiceColumns ? (
@@ -845,14 +820,18 @@ export const CreateGrnScreen = React.forwardRef<
                             {lineMatchStatus ? (
                               <StatusBadge
                                 status={
-                                  lineMatchStatus === "matched"
-                                    ? "Matched"
-                                    : "Unmatched"
+                                  lineMatchStatus === "manual"
+                                    ? "Manual Entry"
+                                    : lineMatchStatus === "matched"
+                                      ? "Matched"
+                                      : "Unmatched"
                                 }
                                 tone={
-                                  lineMatchStatus === "matched"
-                                    ? "success"
-                                    : "warning"
+                                  lineMatchStatus === "manual"
+                                    ? "info"
+                                    : lineMatchStatus === "matched"
+                                      ? "success"
+                                      : "warning"
                                 }
                                 compact
                               />

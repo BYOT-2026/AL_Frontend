@@ -2,24 +2,31 @@
 
 import * as React from "react";
 
-import { SearchableSelect } from "@/components/ui/searchable-select";
 import {
-  INDIAN_STATES,
-  isIndianState,
+  SettingDropdownSelect,
+  type SettingDropdownSelectCopy,
+} from "@/components/shared/setting-dropdown-select";
+import {
   isPartyCountry,
   PARTY_COUNTRY_INDIA,
   PARTY_COUNTRY_OTHER,
   PARTY_STATE_OTHER,
 } from "@/lib/geo/india";
+import { DROPDOWN_SETTING_TYPE } from "@/lib/settings/dropdown-setting-types";
 
-const INDIAN_STATE_OPTIONS = INDIAN_STATES.map((state) => ({
-  value: state,
-  label: state,
-}));
-
-const OTHER_STATE_OPTION = {
-  value: PARTY_STATE_OTHER,
-  label: PARTY_STATE_OTHER,
+const PARTY_STATE_COPY: SettingDropdownSelectCopy = {
+  selectPlaceholder: "Select state",
+  loadingPlaceholder: "Loading states…",
+  searchPlaceholder: "Search states…",
+  emptyText: "No matching states.",
+  noOptionsText: "No states yet.",
+  createFooterLabel: "+ New State",
+  createDialogTitle: "New state",
+  createFieldLabel: "State",
+  createSubmitLabel: "Add state",
+  createErrorTitle: "Could not add state",
+  valueExistsMessage: "This state already exists",
+  valueRequiredMessage: "Enter a state",
 };
 
 export type IndianStateSelectProps = {
@@ -31,50 +38,51 @@ export type IndianStateSelectProps = {
   "aria-invalid"?: boolean;
 };
 
+/**
+ * State field — active `GET /api/v1/settings?type=state` values.
+ * When country is Other, only the "Other" state option is shown.
+ */
 export function IndianStateSelect({
   id,
   country,
   value,
   onValueChange,
-  placeholder = "Select state",
+  placeholder = PARTY_STATE_COPY.selectPlaceholder,
   "aria-invalid": ariaInvalid,
 }: IndianStateSelectProps) {
-  const options = React.useMemo(() => {
-    if (country === PARTY_COUNTRY_OTHER) {
-      return [OTHER_STATE_OPTION];
-    }
-
-    const trimmed = value.trim();
-    const withOther = [...INDIAN_STATE_OPTIONS, OTHER_STATE_OPTION];
-
-    if (
-      trimmed &&
-      trimmed !== PARTY_STATE_OTHER &&
-      !isIndianState(trimmed)
-    ) {
-      return [{ value: trimmed, label: trimmed }, ...withOther];
-    }
-
-    return withOther;
-  }, [country, value]);
-
   const resolvedCountry = isPartyCountry(country) ? country : PARTY_COUNTRY_INDIA;
+  const countryIsOther = resolvedCountry === PARTY_COUNTRY_OTHER;
+
+  const additionalKnownValues = React.useMemo(
+    () => (countryIsOther ? [PARTY_STATE_OTHER] : undefined),
+    [countryIsOther]
+  );
+
+  const mergeOptionValues = React.useCallback(
+    (knownValues: readonly string[], current: string) => {
+      if (countryIsOther) {
+        return [PARTY_STATE_OTHER];
+      }
+      const trimmed = current.trim();
+      if (!trimmed) return knownValues;
+      if (knownValues.includes(trimmed)) return knownValues;
+      return [...knownValues, trimmed];
+    },
+    [countryIsOther]
+  );
 
   return (
-    <SearchableSelect
+    <SettingDropdownSelect
+      type={DROPDOWN_SETTING_TYPE.state}
+      copy={{ ...PARTY_STATE_COPY, selectPlaceholder: placeholder }}
       id={id}
-      className="w-full"
-      value={value}
+      value={countryIsOther ? PARTY_STATE_OTHER : value}
       onValueChange={onValueChange}
-      options={options}
-      placeholder={placeholder}
-      searchPlaceholder={
-        resolvedCountry === PARTY_COUNTRY_OTHER
-          ? "State"
-          : "Search states…"
-      }
-      emptyText="No matching state."
       aria-invalid={ariaInvalid}
+      valueMaxLength={100}
+      allowCreate={!countryIsOther}
+      additionalKnownValues={additionalKnownValues}
+      mergeOptionValues={mergeOptionValues}
     />
   );
 }

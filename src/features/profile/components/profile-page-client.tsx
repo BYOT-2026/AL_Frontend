@@ -3,6 +3,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 
+import { DocumentHeaderStatusBadges } from "@/components/shared/document-header-status-badges";
 import { PageContentSkeleton } from "@/components/layouts/page-content-skeleton";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
@@ -11,6 +12,7 @@ import { changePassword } from "@/features/auth/api/change-password";
 import type { AuthUser } from "@/features/auth/types/auth-user.types";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import { useUnsavedChangesGuard } from "@/features/dashboard/providers/unsaved-changes-provider";
 import {
   PROFILE_FORM_ID,
   ProfileScreen,
@@ -22,6 +24,7 @@ import {
 } from "@/features/profile/providers/profile-session-provider";
 import { updateUserById } from "@/features/users/api/update-user";
 import { useUserProfile } from "@/features/users/hooks/use-user-profile";
+import { fileFromAvatarBlobUrl } from "@/features/profile/lib/pending-avatar-file";
 import { resolveProfileImageUrl } from "@/features/profile/lib/profile-image";
 import {
   joinPersonName,
@@ -75,14 +78,18 @@ export function ProfilePageClient() {
   );
   const [saveDisabled, setSaveDisabled] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
+  useUnsavedChangesGuard(isDirty);
 
   const headerTitle = React.useMemo(
-    () =>
-      isDirty ? (
-        <StatusBadge status="Not saved" tone="warning" compact />
-      ) : (
-        <StatusBadge status="Saved" tone="success" compact />
-      ),
+    () => (
+      <DocumentHeaderStatusBadges>
+        {isDirty ? (
+          <StatusBadge status="Not saved" tone="warning" compact />
+        ) : (
+          <StatusBadge status="Saved" tone="success" compact />
+        )}
+      </DocumentHeaderStatusBadges>
+    ),
     [isDirty]
   );
 
@@ -155,17 +162,35 @@ export function ProfilePageClient() {
           name: joinPersonName(values.firstName, values.lastName),
           phone: values.mobile.trim() === "" ? null : values.mobile.trim(),
         };
-        const pendingAvatar = profile.getPendingAvatarFile();
+        let pendingAvatar = profile.getPendingAvatarFile();
+        if (!pendingAvatar) {
+          pendingAvatar = await fileFromAvatarBlobUrl(profile.avatarUrl);
+        }
         const updated = await updateUserById(
           userId,
           patch,
           pendingAvatar ?? undefined
         );
-        profile.clearPendingAvatarFile();
+        const sentAvatar = Boolean(pendingAvatar);
+        const avatarDidNotPersist = sentAvatar && !updated.profileUrl;
+        if (avatarDidNotPersist) {
+          toast.warning("Profile saved", {
+            description:
+              "Your photo was not stored — the server did not return a profile URL. Check storage on the server or try again.",
+          });
+          applyUserProfileToSession(profile.hydrateFromProfile, updated);
+          setAuthUserState(getAuthUser());
+          await userQuery.refetch();
+          return false;
+        }
+
+        if (sentAvatar && updated.profileUrl) {
+          profile.clearPendingAvatarFile();
+        }
+        toast.success("Profile saved");
         applyUserProfileToSession(profile.hydrateFromProfile, updated);
         setAuthUserState(getAuthUser());
         await userQuery.refetch();
-        toast.success("Profile saved");
       } catch (error) {
         toast.error("Could not save profile", {
           description: userFacingApiMessage(error),

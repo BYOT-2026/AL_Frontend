@@ -7,22 +7,20 @@ import {
   CommandDialog,
   CommandEmpty,
   CommandGroup,
-  CommandInput,
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import { ListSearchInput } from "@/components/ui/list-search-input";
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import {
   APP_PAGE_REGISTRY,
   formatAppPagePath,
 } from "@/lib/navigation/app-page-registry";
 import { filterAppPagesForUser } from "@/lib/navigation/filter-app-pages";
-import {
-  readRecentPageHrefs,
-  rememberRecentPageHref,
-  resolveRecentPages,
-  searchAppPages,
-} from "@/lib/navigation/app-page-search";
+import { searchAppPages } from "@/lib/navigation/app-page-search";
+import { GLASS_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import { cn } from "@/lib/utils";
+
 export type AppSearchCommandProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -33,6 +31,13 @@ function PageSearchRow({ path }: { path: string }) {
   return <span className="min-w-0 flex-1 truncate">{path}</span>;
 }
 
+/** List toolbar sizing without flex-1 (cmdk root is flex-col + size-full). */
+const APP_SEARCH_INPUT_CLASS = "h-8 w-full max-w-none shrink-0";
+
+/** Top of viewport (AppHeader padding), horizontally centered without translate (blur-safe). */
+const APP_SEARCH_DIALOG_PLACEMENT_CLASS =
+  "top-[calc(env(safe-area-inset-top)+1rem)] right-0 bottom-auto left-0 mx-auto my-0 translate-x-0 translate-y-0 sm:top-[calc(env(safe-area-inset-top)+1.25rem)]";
+
 export function AppSearchCommand({
   open,
   onOpenChange,
@@ -40,14 +45,11 @@ export function AppSearchCommand({
 }: AppSearchCommandProps) {
   const { hasPermission } = useAuth();
   const [query, setQuery] = React.useState("");
-  const [recentHrefs, setRecentHrefs] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     if (!open) {
       setQuery("");
-      return;
     }
-    setRecentHrefs(readRecentPageHrefs());
   }, [open]);
 
   const visiblePages = React.useMemo(
@@ -71,15 +73,8 @@ export function AppSearchCommand({
     [visiblePages]
   );
 
-  const recentPages = React.useMemo(
-    () => resolveRecentPages(visiblePages, recentHrefs),
-    [visiblePages, recentHrefs]
-  );
-
   const navigateToPage = React.useCallback(
     (href: string) => {
-      rememberRecentPageHref(href);
-      setRecentHrefs(readRecentPageHrefs());
       onNavigate(href);
       onOpenChange(false);
     },
@@ -92,14 +87,25 @@ export function AppSearchCommand({
       onOpenChange={onOpenChange}
       title="Search pages"
       description="Filter and jump to a page in the app."
+      className={cn(
+        GLASS_DIALOG_SHELL_CLASS,
+        APP_SEARCH_DIALOG_PLACEMENT_CLASS,
+        "flex max-h-[min(60vh,24rem)] max-w-md flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
+      )}
     >
-      <Command shouldFilter={false}>
-        <CommandInput
-          placeholder="Search by page, module, or path…"
+      <Command
+        shouldFilter={false}
+        className="size-auto max-h-none gap-3 overflow-visible rounded-none bg-transparent p-3"
+      >
+        <ListSearchInput
+          className={APP_SEARCH_INPUT_CLASS}
+          placeholder="Search pages…"
+          aria-label="Search pages"
           value={query}
-          onValueChange={setQuery}
+          onChange={(event) => setQuery(event.target.value)}
+          autoFocus={open}
         />
-        <CommandList>
+        <CommandList className="max-h-[min(60vh,18rem)]">
           <CommandEmpty>No matching pages.</CommandEmpty>
 
           {isSearching ? (
@@ -109,40 +115,27 @@ export function AppSearchCommand({
                   key={page.id}
                   value={page.id}
                   onSelect={() => navigateToPage(page.href)}
-                  className="items-start py-2"
+                  selectionIndicator={false}
+                  className="rounded-lg"
                 >
                   <PageSearchRow path={formatAppPagePath(page)} />
                 </CommandItem>
               ))}
             </CommandGroup>
           ) : (
-            <>
-              {recentPages.length > 0 ? (
-                <CommandGroup heading="Recent">
-                  {recentPages.map((page) => (
-                    <CommandItem
-                      key={`recent-${page.id}`}
-                      value={`recent-${page.id}`}
-                      onSelect={() => navigateToPage(page.href)}
-                      className="items-start py-2"
-                    >
-                      <PageSearchRow path={formatAppPagePath(page)} />
-                    </CommandItem>
-                  ))}
-                </CommandGroup>
-              ) : null}
-              <CommandGroup heading="Pages">
-                {browsePages.map((page) => (
-                  <CommandItem
-                    key={page.id}
-                    value={page.id}
-                    onSelect={() => navigateToPage(page.href)}
-                  >
-                    <PageSearchRow path={formatAppPagePath(page)} />
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            </>
+            <CommandGroup heading="Pages">
+              {browsePages.map((page) => (
+                <CommandItem
+                  key={page.id}
+                  value={page.id}
+                  onSelect={() => navigateToPage(page.href)}
+                  selectionIndicator={false}
+                  className="rounded-lg"
+                >
+                  <PageSearchRow path={formatAppPagePath(page)} />
+                </CommandItem>
+              ))}
+            </CommandGroup>
           )}
         </CommandList>
       </Command>

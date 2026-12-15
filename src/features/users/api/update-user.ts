@@ -23,7 +23,8 @@ function patchToFormFields(
 }
 
 /**
- * PATCH /api/v1/users/{user_id} — JSON or multipart when `profileFile` is set.
+ * PATCH /api/v1/users/{user_id} — JSON for text fields; multipart when `profileFile`
+ * is set (`profile` file part per backend API).
  */
 export async function updateUserById(
   userId: string,

@@ -41,13 +41,13 @@ import {
   mergedInventoryListTotal,
 } from "@/lib/inventory/merge-inventory-catalog";
 import { isApiError } from "@/lib/api/errors";
+import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import {
   STOCK_INVENTORY_ADJUSTMENTS_NEW_ROUTE,
   STOCK_INVENTORY_TRANSFERS_NEW_ROUTE,
 } from "@/lib/routes/master-routes";
 const PAGE_SIZE = 50;
-const SEARCH_DEBOUNCE_MS = 350;
 
 export function StockInventoryPageClient() {
   const { hasPermission, isBootstrapping } = useAuth();
@@ -75,31 +75,11 @@ export function StockInventoryPageClient() {
   const offset = inventoryListOffset(urlState.page, PAGE_SIZE);
   const listApiStatus = inventoryListApiStatus(urlState.statusView);
 
-  const [listSearchInput, setListSearchInput] = React.useState(urlState.q);
-  const [adjustmentsSearchInput, setAdjustmentsSearchInput] = React.useState(
-    urlState.adjustmentsQ
-  );
-  const [transfersSearchInput, setTransfersSearchInput] = React.useState(
-    urlState.transfersQ
-  );
-
   React.useEffect(() => {
     if (isBootstrapping) return;
     if (activeTab === urlState.tab) return;
     replacePageUrlRef.current({ tab: activeTab, page: 1 });
   }, [activeTab, isBootstrapping, urlState.tab]);
-
-  React.useEffect(() => {
-    setListSearchInput(urlState.q);
-  }, [urlState.q]);
-
-  React.useEffect(() => {
-    setAdjustmentsSearchInput(urlState.adjustmentsQ);
-  }, [urlState.adjustmentsQ]);
-
-  React.useEffect(() => {
-    setTransfersSearchInput(urlState.transfersQ);
-  }, [urlState.transfersQ]);
 
   const replacePageUrl = React.useCallback(
     (patch: Partial<typeof urlState>) => {
@@ -112,32 +92,38 @@ export function StockInventoryPageClient() {
   const replacePageUrlRef = React.useRef(replacePageUrl);
   replacePageUrlRef.current = replacePageUrl;
 
-  React.useEffect(() => {
-    const handle = window.setTimeout(() => {
-      const trimmed = listSearchInput.trim();
-      if (trimmed === urlState.q.trim()) return;
-      replacePageUrl({ page: 1, q: trimmed });
-    }, SEARCH_DEBOUNCE_MS);
-    return () => window.clearTimeout(handle);
-  }, [listSearchInput, replacePageUrl, urlState.q]);
+  const onListSearchCommit = React.useCallback(
+    (q: string) => replacePageUrl({ page: 1, q }),
+    [replacePageUrl]
+  );
+  const onAdjustmentsSearchCommit = React.useCallback(
+    (adjustmentsQ: string) => replacePageUrl({ page: 1, adjustmentsQ }),
+    [replacePageUrl]
+  );
+  const onTransfersSearchCommit = React.useCallback(
+    (transfersQ: string) => replacePageUrl({ page: 1, transfersQ }),
+    [replacePageUrl]
+  );
 
-  React.useEffect(() => {
-    const handle = window.setTimeout(() => {
-      const trimmed = adjustmentsSearchInput.trim();
-      if (trimmed === urlState.adjustmentsQ.trim()) return;
-      replacePageUrl({ page: 1, adjustmentsQ: trimmed });
-    }, SEARCH_DEBOUNCE_MS);
-    return () => window.clearTimeout(handle);
-  }, [adjustmentsSearchInput, replacePageUrl, urlState.adjustmentsQ]);
-
-  React.useEffect(() => {
-    const handle = window.setTimeout(() => {
-      const trimmed = transfersSearchInput.trim();
-      if (trimmed === urlState.transfersQ.trim()) return;
-      replacePageUrl({ page: 1, transfersQ: trimmed });
-    }, SEARCH_DEBOUNCE_MS);
-    return () => window.clearTimeout(handle);
-  }, [transfersSearchInput, replacePageUrl, urlState.transfersQ]);
+  const { searchInput: listSearchInput, setSearchInput: setListSearchInput } =
+    useDebouncedListSearchQuery({
+      urlQ: urlState.q,
+      onCommit: onListSearchCommit,
+    });
+  const {
+    searchInput: adjustmentsSearchInput,
+    setSearchInput: setAdjustmentsSearchInput,
+  } = useDebouncedListSearchQuery({
+    urlQ: urlState.adjustmentsQ,
+    onCommit: onAdjustmentsSearchCommit,
+  });
+  const {
+    searchInput: transfersSearchInput,
+    setSearchInput: setTransfersSearchInput,
+  } = useDebouncedListSearchQuery({
+    urlQ: urlState.transfersQ,
+    onCommit: onTransfersSearchCommit,
+  });
 
   const canListFacilitiesMaster = hasPermission("facilities.manage");
   const facilityColumnsQuery = useInventoryFacilityColumns({

@@ -9,6 +9,7 @@ import {
 } from "@/features/stock-transfer/model/stock-transfer-reference";
 import type { StockTransfer } from "@/features/stock-transfer/model/stock-transfer.types";
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
+import { haystackMatchesListSearch } from "@/lib/search/list-haystack-search";
 
 export function stockTransferMatchesSearch(
   row: StockTransfer,
@@ -17,8 +18,7 @@ export function stockTransferMatchesSearch(
     listContext: StockTransferListRowContext;
   }
 ): boolean {
-  const query = rawQuery.trim().toLowerCase();
-  if (query === "") return true;
+  if (rawQuery.trim() === "") return true;
 
   const reference = formatStockTransferListReference(row, context.listContext);
   const itemDetails = stockTransferListItemDetailsFromRow(row);
@@ -43,8 +43,7 @@ export function stockTransferMatchesSearch(
     row.brand,
     row.uom,
   ]
-    .join(" ")
-    .toLowerCase();
+    .join(" ");
 
-  return haystack.includes(query);
+  return haystackMatchesListSearch(haystack, rawQuery);
 }

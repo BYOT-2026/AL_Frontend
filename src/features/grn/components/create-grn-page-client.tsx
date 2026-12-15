@@ -18,7 +18,12 @@ import {
 import { ErrorState } from "@/components/ui/error-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useRequirePermission } from "@/features/auth/hooks/use-require-permission";
+import { DocumentHeaderStatusBadges } from "@/components/shared/document-header-status-badges";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import {
+  isDocumentNavigationBlocked,
+  useUnsavedChangesGuard,
+} from "@/features/dashboard/providers/unsaved-changes-provider";
 import { createFacility } from "@/features/facility/api/create-facility";
 import { listAllFacilities } from "@/features/facility/api/list-all-facilities";
 import { FacilityDialog } from "@/features/facility/components/facility-dialog";
@@ -170,6 +175,13 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
   const readOnly = Boolean(grnIdFromRoute && grnQuery.data && !isDraft);
   const canEditForm = !readOnly && !grnHydrating;
 
+  const navigationBlocked = isDocumentNavigationBlocked({
+    editable: canEditForm,
+    hasPersistedId: Boolean(grnId),
+    isDirty,
+  });
+  const { confirmNavigation } = useUnsavedChangesGuard(navigationBlocked);
+
   const invalidateSuppliersList = React.useCallback(async () => {
     await queryClient.invalidateQueries({
       queryKey: createQueryKey("suppliers", "list"),
@@ -199,7 +211,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
       ? formatGrnStatus(grnQuery.data.status)
       : null;
     return (
-      <span className="flex min-w-0 flex-wrap items-center gap-2">
+      <DocumentHeaderStatusBadges>
         {workflowLabel ? (
           <StatusBadge status={workflowLabel} compact />
         ) : null}
@@ -208,7 +220,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
         ) : (
           <StatusBadge status="Saved" tone="success" compact />
         )}
-      </span>
+      </DocumentHeaderStatusBadges>
     );
   }, [grnId, isDirty, grnQuery.data?.status]);
 
@@ -220,8 +232,8 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
   }, [grnQuery.data?.grnNumber]);
 
   const onBack = React.useCallback(() => {
-    router.push(BUYING_GRNS_ROUTE);
-  }, [router]);
+    confirmNavigation(() => router.push(BUYING_GRNS_ROUTE));
+  }, [confirmNavigation, router]);
 
   const showDraftActions = Boolean(grnId) && !readOnly;
 

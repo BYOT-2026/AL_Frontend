@@ -19,6 +19,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { dropdownGroupSectionStyles } from "@/lib/ui/dropdown-group-section";
 import { cn } from "@/lib/utils";
 
 export interface SearchableOption {
@@ -129,8 +130,17 @@ export function SearchableSelect({
                 (groups ? (
                   groups
                     .filter((group) => group.options.length > 0)
-                    .map((group) => (
-                      <CommandGroup key={group.label} heading={group.label}>
+                    .map((group, groupIndex) => {
+                      const section = dropdownGroupSectionStyles(
+                        group.label,
+                        groupIndex
+                      );
+                      return (
+                      <CommandGroup
+                        key={group.label}
+                        heading={group.label}
+                        className={section.commandGroupClassName}
+                      >
                         {group.options.map((option) => (
                           <CommandItem
                             key={option.value}
@@ -149,7 +159,8 @@ export function SearchableSelect({
                           </CommandItem>
                         ))}
                       </CommandGroup>
-                    ))
+                      );
+                    })
                 ) : (
                   <CommandGroup>
                     {options.map((option) => (

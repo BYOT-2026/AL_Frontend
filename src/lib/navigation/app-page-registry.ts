@@ -6,6 +6,7 @@ import {
 import {
   BUYING_GRNS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
+  CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
@@ -69,6 +70,13 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     href: CRM_LEADS_ROUTE,
     group: "CRM",
     keywords: ["prospects", "pipeline", "sales"],
+  },
+  {
+    id: "crm-enquiries",
+    label: "Enquiry",
+    href: CRM_ENQUIRIES_ROUTE,
+    group: "CRM",
+    keywords: ["enquiry", "requirements", "sales pipeline"],
   },
   {
     id: "buying-suppliers",

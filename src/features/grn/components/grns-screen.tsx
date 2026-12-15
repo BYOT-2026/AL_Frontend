@@ -84,7 +84,7 @@ export function GrnsScreen({
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
             <ListSearchInput
               className="h-8 min-w-0 w-full flex-1 basis-[12rem] max-w-none sm:max-w-md"
-              placeholder="Search GRNs…"
+              placeholder="Search ID, supplier, invoice…"
               aria-label="Search GRNs"
               value={searchQuery}
               onChange={(event) => onSearchQueryChange?.(event.target.value)}

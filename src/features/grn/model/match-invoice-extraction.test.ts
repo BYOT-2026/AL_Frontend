@@ -131,4 +131,48 @@ describe("applyInvoiceExtraction", () => {
     expect(result.values.supplierMatchStatus).toBe("matched");
     expect(result.values.extractedSupplierName).toBe("Acme");
   });
+
+  it("keeps manual lines when invoice capture is applied afterward", () => {
+    const result = applyInvoiceExtraction({
+      extraction: {
+        supplierName: null,
+        invoiceNumber: "INV-2",
+        invoiceDate: null,
+        lines: [
+          {
+            description: "Invoice line",
+            supplierCode: null,
+            quantity: "1",
+          },
+        ],
+      },
+      supplierOptions: [],
+      stockItems: [item({ skuName: "Invoice line" })],
+      defaultFacilityId: "f1",
+      previous: {
+        ...grnFormDefaults("f1"),
+        supplierId: "s-manual",
+        lines: [
+          {
+            itemId: "99999999-9999-4999-8999-999999999999",
+            facilityId: "f1",
+            qty: "3",
+          },
+          {
+            itemId: "",
+            facilityId: "f1",
+            qty: "",
+          },
+        ],
+      },
+    });
+
+    expect(result.values.lines).toHaveLength(2);
+    expect(result.values.lines[0]?.itemId).toBe(
+      "99999999-9999-4999-8999-999999999999"
+    );
+    expect(result.values.lines[0]?.qty).toBe("3");
+    expect(result.values.lines[0]?.invoiceLabel).toBeUndefined();
+    expect(result.values.lines[1]?.invoiceLabel).toBe("Invoice line");
+  });
 });

@@ -2,6 +2,7 @@ import type { PermissionKey } from "@/lib/permissions";
 import {
   BUYING_GRNS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
+  CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
@@ -30,6 +31,11 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
       id: "crm-leads",
       label: "Leads",
       href: CRM_LEADS_ROUTE,
+    },
+    {
+      id: "crm-enquiries",
+      label: "Enquiry",
+      href: CRM_ENQUIRIES_ROUTE,
     },
   ],
   buying: [

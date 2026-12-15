@@ -14,6 +14,7 @@ import {
   toggleModulePermissionKeys,
   togglePermissionKeys,
 } from "@/features/roles/model/group-permissions-by-module";
+import { haystackMatchesListSearch } from "@/lib/search/list-haystack-search";
 import { cn } from "@/lib/utils";
 
 /** Left-rail summary: every permission currently checked on the role. */
@@ -46,6 +47,7 @@ export function RolePermissionsPicker({
 }: RolePermissionsPickerProps) {
   const checkboxesLocked = disabled || permissionsReadOnly;
   const [searchQuery, setSearchQuery] = React.useState("");
+  const deferredSearchQuery = React.useDeferredValue(searchQuery);
   const [activeModuleId, setActiveModuleId] = React.useState<string | null>(
     ALL_PERMISSIONS_MODULE_ID
   );
@@ -56,8 +58,8 @@ export function RolePermissionsPicker({
   );
 
   const navGroups = React.useMemo(
-    () => filterPermissionModuleGroups(groups, { search: searchQuery }),
-    [groups, searchQuery]
+    () => filterPermissionModuleGroups(groups, { search: deferredSearchQuery }),
+    [groups, deferredSearchQuery]
   );
 
   const allPermissionKeys = React.useMemo(
@@ -68,14 +70,15 @@ export function RolePermissionsPicker({
   const activeGroup = React.useMemo(() => {
     if (activeModuleId === ALL_PERMISSIONS_MODULE_ID) {
       const byKey = new Map(permissions.map((item) => [item.key, item]));
-      const search = searchQuery.trim().toLowerCase();
       const items = value
         .map((key) => byKey.get(key))
         .filter((item): item is PermissionItem => Boolean(item))
         .filter((item) => {
-          if (!search) return true;
-          const haystack = `${item.key} ${item.description}`.toLowerCase();
-          return haystack.includes(search);
+          if (!deferredSearchQuery.trim()) return true;
+          return haystackMatchesListSearch(
+            `${item.key} ${item.description}`,
+            deferredSearchQuery
+          );
         })
         .sort((a, b) => a.key.localeCompare(b.key));
       return {
@@ -93,7 +96,7 @@ export function RolePermissionsPicker({
       return navGroups.find((group) => group.moduleId === activeModuleId) ?? null;
     }
     return navGroups[0] ?? null;
-  }, [activeModuleId, navGroups, permissions, searchQuery, value]);
+  }, [activeModuleId, deferredSearchQuery, navGroups, permissions, value]);
 
   React.useEffect(() => {
     if (activeModuleId === ALL_PERMISSIONS_MODULE_ID) return;

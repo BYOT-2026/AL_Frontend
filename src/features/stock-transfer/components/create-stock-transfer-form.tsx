@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Plus, X } from "lucide-react";
+import { toast } from "sonner";
 import {
   Controller,
   useFieldArray,
@@ -19,13 +20,6 @@ import {
   type ItemComboboxGroup,
 } from "@/components/erp/item-combobox";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   Table,
   TableBody,
   TableCell,
@@ -33,8 +27,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useAuth } from "@/features/auth/providers/auth-provider";
+import { createFacility } from "@/features/facility/api/create-facility";
 import { listAllFacilities } from "@/features/facility/api/list-all-facilities";
+import { FacilityDialog } from "@/features/facility/components/facility-dialog";
+import { FacilitySearchableSelect } from "@/features/facility/components/facility-searchable-select";
+import { FACILITY_FORM_DEFAULTS } from "@/features/facility/model/facility-form.schema";
+import { toFacilityCreateRequest } from "@/features/facility/model/facility-form-mappers";
+import { createItem } from "@/features/item/api/create-item";
+import { ItemDialog } from "@/features/item/components/item-dialog";
 import { useStockWriteItemsCatalog } from "@/features/item/hooks/use-stock-write-items-catalog";
+import { ITEM_FORM_DEFAULTS } from "@/features/item/model/item-form.schema";
+import { toItemCreateRequest } from "@/features/item/model/item-form-mappers";
 import { formatItemStatus } from "@/features/item/model/format-item-status";
 import type { StockTransferBatchResult } from "@/features/stock-transfer/api/create-stock-transfers-batch";
 import type { StockTransferCreateRequest } from "@/features/stock-transfer/model/stock-transfer.types";
@@ -70,6 +74,8 @@ import {
   type ItemCatalogStatusLookup,
 } from "@/lib/inventory/item-catalog-status-lookup";
 import { sanitizePositiveInventoryQtyInput } from "@/lib/inventory/inventory-qty-math";
+import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { parseMasterActiveDisabledStatus } from "@/lib/masters/master-record-status";
 import { createQueryKey } from "@/lib/query/query-keys";
 import {
   DIALOG_FOCUS_SCROLL_CLASS,
@@ -127,43 +133,38 @@ function RequiredMark() {
   return <span className="text-destructive"> *</span>;
 }
 
+type StockTransferFacilityField = "sourceFacilityId" | "destinationFacilityId";
+
 function FacilitySelectCell({
   value,
   onChange,
   options,
   placeholder,
-  disabled,
+  loading,
   invalid,
+  canCreateFacility,
+  onCreateNew,
 }: {
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
   placeholder: string;
-  disabled?: boolean;
+  loading?: boolean;
   invalid?: boolean;
+  canCreateFacility: boolean;
+  onCreateNew?: () => void;
 }) {
-  const label = options.find((option) => option.value === value)?.label;
   return (
-    <Select
-      value={value || null}
+    <FacilitySearchableSelect
+      value={value}
       onValueChange={onChange}
-      disabled={disabled || options.length === 0}
-    >
-      <SelectTrigger
-        size="default"
-        className="h-8 w-full min-w-0"
-        aria-invalid={invalid}
-      >
-        <SelectValue placeholder={placeholder}>{label ?? null}</SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      options={options}
+      loading={loading}
+      placeholder={placeholder}
+      canCreate={canCreateFacility}
+      onCreateNew={onCreateNew}
+      aria-invalid={invalid}
+    />
   );
 }
 
@@ -179,6 +180,11 @@ function TransferLineCells({
   apiError,
   defaultSourceFacilityId,
   defaultDestinationFacilityId,
+  facilitiesLoading,
+  canCreateFacility,
+  onCreateFacilityForLine,
+  canCreateItem,
+  onCreateItemForLine,
 }: {
   index: number;
   control: ReturnType<typeof useForm<StockTransferBatchFormValues>>["control"];
@@ -193,6 +199,14 @@ function TransferLineCells({
   apiError?: string;
   defaultSourceFacilityId: string;
   defaultDestinationFacilityId: string;
+  facilitiesLoading: boolean;
+  canCreateFacility: boolean;
+  onCreateFacilityForLine: (
+    lineIndex: number,
+    field: StockTransferFacilityField
+  ) => void;
+  canCreateItem: boolean;
+  onCreateItemForLine: (lineIndex: number) => void;
 }) {
   const itemId = useWatch({ control, name: `lines.${index}.itemId` }) ?? "";
   const itemStatusLabel = formatItemStatus(
@@ -242,6 +256,10 @@ function TransferLineCells({
                 groups={itemComboboxGroups}
                 placeholder="Search items…"
                 className="h-8 w-full min-w-0"
+                onCreateOptional={
+                  canCreateItem ? () => onCreateItemForLine(index) : undefined
+                }
+                createLabel="+ New Item"
               />
             )}
           />
@@ -270,7 +288,12 @@ function TransferLineCells({
                 onChange={field.onChange}
                 options={facilityOptions}
                 placeholder="From"
+                loading={facilitiesLoading}
                 invalid={Boolean(lineErrors?.sourceFacilityId)}
+                canCreateFacility={canCreateFacility}
+                onCreateNew={() =>
+                  onCreateFacilityForLine(index, "sourceFacilityId")
+                }
               />
             )}
           />
@@ -296,7 +319,12 @@ function TransferLineCells({
                 onChange={field.onChange}
                 options={facilityOptions}
                 placeholder="To"
+                loading={facilitiesLoading}
                 invalid={Boolean(lineErrors?.destinationFacilityId)}
+                canCreateFacility={canCreateFacility}
+                onCreateNew={() =>
+                  onCreateFacilityForLine(index, "destinationFacilityId")
+                }
               />
             )}
           />
@@ -379,6 +407,17 @@ export function CreateStockTransferForm({
   onSaveDisabledChange,
 }: CreateStockTransferFormProps) {
   const draftSession = persistDraftSession ?? embeddedInDialog;
+  const { hasPermission } = useAuth();
+  const queryClient = useQueryClient();
+  const canCreateFacility = hasPermission("facilities.manage");
+  const canCreateItem = catalogsEnabled;
+  const [facilityCreateTarget, setFacilityCreateTarget] = React.useState<{
+    lineIndex: number;
+    field: StockTransferFacilityField;
+  } | null>(null);
+  const [itemCreateLineIndex, setItemCreateLineIndex] = React.useState<
+    number | null
+  >(null);
   const [apiErrorsByIndex, setApiErrorsByIndex] = React.useState<
     Record<number, string>
   >({});
@@ -412,6 +451,7 @@ export function CreateStockTransferForm({
     handleSubmit,
     reset,
     getValues,
+    setValue,
     formState: { errors },
   } = form;
 
@@ -467,10 +507,16 @@ export function CreateStockTransferForm({
 
   const facilityOptions = React.useMemo(
     () =>
-      facilities.map((facility) => ({
-        value: facility.id,
-        label: facility.name,
-      })),
+      facilities
+        .filter(
+          (facility) =>
+            parseMasterActiveDisabledStatus(facility.status) !== "disabled"
+        )
+        .map((facility) => ({
+          value: facility.id,
+          label: facility.name,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label)),
     [facilities]
   );
 
@@ -679,6 +725,13 @@ export function CreateStockTransferForm({
                   apiError={apiErrorsByIndex[index]}
                   defaultSourceFacilityId={defaultSourceFacilityId}
                   defaultDestinationFacilityId={defaultDestinationFacilityId}
+                  facilitiesLoading={facilitiesQuery.isLoading}
+                  canCreateFacility={canCreateFacility}
+                  onCreateFacilityForLine={(lineIndex, field) =>
+                    setFacilityCreateTarget({ lineIndex, field })
+                  }
+                  canCreateItem={canCreateItem}
+                  onCreateItemForLine={setItemCreateLineIndex}
                 />
                 <TableCell className={cn(bodyCell, col.actions)}>
                   <div
@@ -726,71 +779,161 @@ export function CreateStockTransferForm({
     </section>
   );
 
+  const invalidateItemsCatalog = React.useCallback(async () => {
+    await queryClient.invalidateQueries({
+      queryKey: createQueryKey("items", "list"),
+    });
+    await Promise.all([
+      itemsCatalog.activeQuery.refetch(),
+      itemsCatalog.disabledQuery.refetch(),
+    ]);
+  }, [
+    itemsCatalog.activeQuery,
+    itemsCatalog.disabledQuery,
+    queryClient,
+  ]);
+
+  const itemCreateDialog = canCreateItem ? (
+    <ItemDialog
+      open={itemCreateLineIndex !== null}
+      onOpenChange={(open) => {
+        if (!open) setItemCreateLineIndex(null);
+      }}
+      mode="create"
+      defaultValues={ITEM_FORM_DEFAULTS}
+      onSubmitForm={async (values) => {
+        try {
+          const created = await createItem(
+            toItemCreateRequest({
+              ...values,
+              isStockItem: true,
+            })
+          );
+          await invalidateItemsCatalog();
+          if (itemCreateLineIndex !== null) {
+            setValue(`lines.${itemCreateLineIndex}.itemId`, created.id, {
+              shouldDirty: true,
+            });
+          }
+          setItemCreateLineIndex(null);
+          toast.success("Item created");
+        } catch (error) {
+          toast.error("Could not create item", {
+            description: userFacingApiMessage(error),
+          });
+          throw error;
+        }
+      }}
+    />
+  ) : null;
+
+  const facilityCreateDialog = canCreateFacility ? (
+    <FacilityDialog
+      open={facilityCreateTarget !== null}
+      onOpenChange={(open) => {
+        if (!open) setFacilityCreateTarget(null);
+      }}
+      mode="create"
+      defaultValues={FACILITY_FORM_DEFAULTS}
+      onSubmitForm={async (values) => {
+        try {
+          const created = await createFacility(toFacilityCreateRequest(values));
+          await queryClient.invalidateQueries({
+            queryKey: createQueryKey("facilities", "all"),
+          });
+          await facilitiesQuery.refetch();
+          if (facilityCreateTarget) {
+            setValue(
+              `lines.${facilityCreateTarget.lineIndex}.${facilityCreateTarget.field}`,
+              created.id,
+              { shouldDirty: true }
+            );
+          }
+          setFacilityCreateTarget(null);
+          toast.success("Facility created");
+        } catch (error) {
+          toast.error("Could not create facility", {
+            description: userFacingApiMessage(error),
+          });
+          throw error;
+        }
+      }}
+    />
+  ) : null;
+
   if (embeddedInDialog) {
     return (
-      <form
-        className={cn("flex min-h-0 flex-col", className)}
-        onSubmit={onSubmit}
-        noValidate
-      >
-        <div
-          className={cn(
-            "scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6",
-            DIALOG_FOCUS_SCROLL_CLASS
-          )}
+      <>
+        <form
+          className={cn("flex min-h-0 flex-col", className)}
+          onSubmit={onSubmit}
+          noValidate
         >
-          <div className="flex flex-col gap-6">{formFields}</div>
-        </div>
-        <DialogFooter
-          className={cn(
-            GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
-            "mt-0 gap-2 mx-0 mb-0 shrink-0 px-4 sm:px-6"
-          )}
+          <div
+            className={cn(
+              "scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6",
+              DIALOG_FOCUS_SCROLL_CLASS
+            )}
+          >
+            <div className="flex flex-col gap-6">{formFields}</div>
+          </div>
+          <DialogFooter
+            className={cn(
+              GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
+              "mt-0 gap-2 mx-0 mb-0 shrink-0 px-4 sm:px-6"
+            )}
+          >
+            <DialogClose
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isSubmitting}
+                  onClick={handleCancel}
+                />
+              }
+            >
+              Back
+            </DialogClose>
+            {saveButton}
+          </DialogFooter>
+        </form>
+        {itemCreateDialog}
+        {facilityCreateDialog}
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className={cn("flex flex-col gap-6", className)}>
+        {showFormTitle ? (
+          <h2 className="text-xl font-semibold tracking-tight">New Transfer</h2>
+        ) : null}
+        <form
+          id={formId}
+          className="flex flex-col gap-6"
+          onSubmit={onSubmit}
+          noValidate
         >
-          <DialogClose
-            render={
+          {formFields}
+          {showInlineActions ? (
+            <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
               <Button
                 type="button"
                 variant="outline"
                 disabled={isSubmitting}
                 onClick={handleCancel}
-              />
-            }
-          >
-            Back
-          </DialogClose>
-          {saveButton}
-        </DialogFooter>
-      </form>
-    );
-  }
-
-  return (
-    <div className={cn("flex flex-col gap-6", className)}>
-      {showFormTitle ? (
-        <h2 className="text-xl font-semibold tracking-tight">New Transfer</h2>
-      ) : null}
-      <form
-        id={formId}
-        className="flex flex-col gap-6"
-        onSubmit={onSubmit}
-        noValidate
-      >
-        {formFields}
-        {showInlineActions ? (
-          <div className="border-border/60 flex flex-wrap items-center justify-end gap-2 border-t pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={isSubmitting}
-              onClick={handleCancel}
-            >
-              Back
-            </Button>
-            {saveButton}
-          </div>
-        ) : null}
-      </form>
-    </div>
+              >
+                Back
+              </Button>
+              {saveButton}
+            </div>
+          ) : null}
+        </form>
+      </div>
+      {itemCreateDialog}
+      {facilityCreateDialog}
+    </>
   );
 }

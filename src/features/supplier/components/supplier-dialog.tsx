@@ -39,7 +39,6 @@ import {
 } from "@/features/supplier/model/supplier-name-uniqueness";
 import { isRegisteredGstType } from "@/lib/forms/gst-party-form-validation";
 import {
-  isPartyCountry,
   partyStateWhenCountryChanges,
 } from "@/lib/geo/india";
 import { focusFirstError } from "@/lib/forms/focus";
@@ -310,13 +309,11 @@ export function SupplierDialog({
                       value={field.value ?? ""}
                       onValueChange={(next) => {
                         field.onChange(next);
-                        if (isPartyCountry(next)) {
-                          setValue(
-                            "state",
-                            partyStateWhenCountryChanges(next, getValues("state")),
-                            { shouldValidate: false }
-                          );
-                        }
+                        setValue(
+                          "state",
+                          partyStateWhenCountryChanges(next, getValues("state")),
+                          { shouldValidate: false }
+                        );
                       }}
                     />
                   )}

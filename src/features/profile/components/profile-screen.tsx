@@ -64,7 +64,9 @@ export type ProfileScreenProps = {
   avatarUrl?: string | null;
   /** Form id for an external header Save button (`form` attribute). */
   formId?: string;
-  onSaveProfile?: (values: ProfileFormValues) => void | Promise<void>;
+  onSaveProfile?: (
+    values: ProfileFormValues
+  ) => void | Promise<void | boolean>;
   onAvatarChange?: (file: File) => void | Promise<void>;
   /** Called on Save when the reset-password field is open and strong. */
   onResetPassword?: (newPassword: string) => void | Promise<void>;
@@ -174,7 +176,8 @@ export function ProfileScreen({
       setResetPasswordOpen(false);
     }
     try {
-      await onSaveProfile?.(values);
+      const saved = await onSaveProfile?.(values);
+      if (saved === false) return;
     } catch {
       return;
     }

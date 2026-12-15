@@ -59,7 +59,7 @@ export const userProfileUpdateRequestSchema = z
   .object({
     name: z.string().trim().min(1).max(200).optional(),
     phone: z.string().max(32).nullable().optional(),
-    /** JSON data-URL avatar — prefer multipart `profile` file when uploading. */
+    /** JSON `profile` is not used for My Profile — send multipart `profile` file instead. */
     profile: z.string().min(1).optional(),
     role: z.string().optional(),
     status: z.enum(["active", "disabled"]).optional(),

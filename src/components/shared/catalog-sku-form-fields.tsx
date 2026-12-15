@@ -2,9 +2,11 @@
 
 import * as React from "react";
 import type { Control, FieldErrors, UseFormRegister } from "react-hook-form";
-import { Controller } from "react-hook-form";
+import { Controller, useWatch } from "react-hook-form";
 
 import { CatalogBrandSelect } from "@/components/shared/catalog-brand-select";
+import { CatalogGstApplicabilitySelect } from "@/components/shared/catalog-gst-applicability-select";
+import { CatalogTaxabilityTypeSelect } from "@/components/shared/catalog-taxability-type-select";
 import {
   SettingDropdownSelect,
   type SettingDropdownSelectCopy,
@@ -21,6 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { CatalogSkuFormValues } from "@/lib/masters/catalog-sku-form.schema";
+import { CATALOG_SKU_CODE_MAX_LENGTH } from "@/lib/masters/catalog-sku-form.schema";
 
 export type CatalogSkuFormFieldsVariant = "full" | "core" | "optional";
 
@@ -47,7 +50,7 @@ const UNITS_COPY: SettingDropdownSelectCopy = {
   searchPlaceholder: "Search units…",
   emptyText: "No matching units.",
   noOptionsText: "No units yet.",
-  createFooterLabel: "+ New unit",
+  createFooterLabel: "+ New Unit",
   createDialogTitle: "New unit",
   createFieldLabel: "Unit",
   createSubmitLabel: "Add unit",
@@ -62,7 +65,7 @@ const GST_RATE_COPY: SettingDropdownSelectCopy = {
   searchPlaceholder: "Search GST rates…",
   emptyText: "No matching rates.",
   noOptionsText: "No GST rates yet.",
-  createFooterLabel: "+ New GST rate",
+  createFooterLabel: "+ New GST Rate",
   createDialogTitle: "New GST rate",
   createFieldLabel: "GST rate",
   createSubmitLabel: "Add rate",
@@ -88,6 +91,8 @@ export function CatalogSkuFormFields({
   const showOptional = variant === "full" || variant === "optional";
   const showBrandPartInCore = variant === "full" && isStockItem;
   const showBrandPartInOptional = variant !== "full" && isStockItem;
+  const skuCodeValue = useWatch({ control, name: "skuCode" }) ?? "";
+  const skuCodeCharCount = skuCodeValue.length;
 
   const brandPartFields = (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -118,7 +123,19 @@ export function CatalogSkuFormFields({
         error={errors.skuCode?.message}
         className="min-w-0"
       >
-        <Input id={`${idPrefix}-sku-code`} {...register("skuCode")} />
+        <Input
+          id={`${idPrefix}-sku-code`}
+          maxLength={CATALOG_SKU_CODE_MAX_LENGTH}
+          aria-describedby={`${idPrefix}-sku-code-count`}
+          {...register("skuCode")}
+        />
+        <p
+          id={`${idPrefix}-sku-code-count`}
+          className="text-muted-foreground mt-1 text-xs tabular-nums"
+          aria-live="polite"
+        >
+          {skuCodeCharCount} / {CATALOG_SKU_CODE_MAX_LENGTH} characters
+        </p>
       </FormField>
     </div>
   );
@@ -238,6 +255,7 @@ export function CatalogSkuFormFields({
         <FormField
           label="GST applicability"
           htmlFor={`${idPrefix}-gst-applicability`}
+          required={itemTaxFieldsRequired}
           error={errors.gstApplicability?.message}
           className="min-w-0"
         >
@@ -245,29 +263,12 @@ export function CatalogSkuFormFields({
             control={control}
             name="gstApplicability"
             render={({ field }) => (
-              <Select
-                value={field.value || null}
-                onValueChange={(next) => field.onChange(next ?? "")}
-              >
-                <SelectTrigger
-                  id={`${idPrefix}-gst-applicability`}
-                  className="h-8 w-full"
-                >
-                  <SelectValue placeholder="Not set">
-                    {field.value === "applicable"
-                      ? "Applicable"
-                      : field.value === "not applicable"
-                        ? "Not applicable"
-                        : null}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent align="start" side="bottom" sideOffset={4}>
-                  <SelectGroup>
-                    <SelectItem value="applicable">Applicable</SelectItem>
-                    <SelectItem value="not applicable">Not applicable</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <CatalogGstApplicabilitySelect
+                id={`${idPrefix}-gst-applicability`}
+                value={field.value ?? ""}
+                onValueChange={field.onChange}
+                aria-invalid={Boolean(errors.gstApplicability)}
+              />
             )}
           />
         </FormField>
@@ -276,6 +277,7 @@ export function CatalogSkuFormFields({
         <FormField
           label="Taxability type"
           htmlFor={`${idPrefix}-taxability-type`}
+          required={itemTaxFieldsRequired}
           error={errors.taxabilityType?.message}
           className="min-w-0"
         >
@@ -283,29 +285,12 @@ export function CatalogSkuFormFields({
             control={control}
             name="taxabilityType"
             render={({ field }) => (
-              <Select
-                value={field.value || null}
-                onValueChange={(next) => field.onChange(next ?? "")}
-              >
-                <SelectTrigger
-                  id={`${idPrefix}-taxability-type`}
-                  className="h-8 w-full"
-                >
-                  <SelectValue placeholder="Not set">
-                    {field.value === "taxable"
-                      ? "Taxable"
-                      : field.value === "non-taxable"
-                        ? "Non-taxable"
-                        : null}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent align="start" side="bottom" sideOffset={4}>
-                  <SelectGroup>
-                    <SelectItem value="taxable">Taxable</SelectItem>
-                    <SelectItem value="non-taxable">Non-taxable</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <CatalogTaxabilityTypeSelect
+                id={`${idPrefix}-taxability-type`}
+                value={field.value ?? ""}
+                onValueChange={field.onChange}
+                aria-invalid={Boolean(errors.taxabilityType)}
+              />
             )}
           />
         </FormField>

@@ -1,10 +1,11 @@
 import type { InvoiceExtraction } from "@/features/grn/model/invoice-extraction.schema";
-import type {
-  GrnFormLineValues,
-  GrnFormValues,
+import {
+  createEmptyGrnLine,
+  type GrnFormLineValues,
+  type GrnFormValues,
 } from "@/features/grn/model/grn-form.schema";
-import { createEmptyGrnLine } from "@/features/grn/model/grn-form.schema";
 import { grnEligibleStockItems } from "@/features/grn/lib/grn-item-combobox";
+import { grnLineHasInvoiceCapture } from "@/features/grn/model/grn-invoice-qty-summary";
 import {
   sanitizeGrnInvoicePartNumber,
   stripGrnInvoiceEanEocFromText,
@@ -57,7 +58,7 @@ export function applyInvoiceExtraction(
 
   const lines =
     linesFromInvoice.length > 0
-      ? linesFromInvoice
+      ? mergeManualLinesWithInvoiceCapture(previous.lines, linesFromInvoice)
       : previous.lines.length > 0
         ? previous.lines
         : [createEmptyGrnLine(defaultFacilityId)];
@@ -82,6 +83,23 @@ export function applyInvoiceExtraction(
     matchedLineCount,
     unmatchedLineCount,
   };
+}
+
+/** Manual rows (no OCR metadata) entered before invoice capture — keep them above invoice lines. */
+function mergeManualLinesWithInvoiceCapture(
+  previousLines: GrnFormLineValues[],
+  linesFromInvoice: GrnFormLineValues[]
+): GrnFormLineValues[] {
+  const manualLines = previousLines.filter(
+    (line) =>
+      !grnLineHasInvoiceCapture(line) &&
+      line.itemId.trim() !== "" &&
+      line.qty.trim() !== ""
+  );
+  if (manualLines.length === 0) {
+    return linesFromInvoice;
+  }
+  return [...manualLines, ...linesFromInvoice];
 }
 
 function buildLinesFromExtraction(

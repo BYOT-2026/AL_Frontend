@@ -63,6 +63,18 @@ export function superRefineItemStockCatalogFields(
   }
 
   requireNonEmptyField(data.hsn, "hsn", "HSN is required", ctx);
+  requireNonEmptyField(
+    data.gstApplicability,
+    "gstApplicability",
+    "GST applicability is required",
+    ctx
+  );
+  requireNonEmptyField(
+    data.taxabilityType,
+    "taxabilityType",
+    "Taxability type is required",
+    ctx
+  );
   requireNonEmptyField(data.gstRate, "gstRate", "GST rate is required", ctx);
 }
 

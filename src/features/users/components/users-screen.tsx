@@ -72,10 +72,11 @@ export function UsersScreen({
   onStatusViewChange,
 }: UsersScreenProps) {
   const [searchQuery, setSearchQuery] = React.useState("");
+  const deferredSearchQuery = React.useDeferredValue(searchQuery);
 
   const visibleUsers = React.useMemo(
-    () => filterUsersBySearch(users, searchQuery, roles),
-    [users, searchQuery, roles]
+    () => filterUsersBySearch(users, deferredSearchQuery, roles),
+    [users, deferredSearchQuery, roles]
   );
 
   const canPrev = offset > 0;

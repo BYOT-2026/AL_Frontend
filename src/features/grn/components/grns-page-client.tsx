@@ -1,19 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { useRequirePermission } from "@/features/auth/hooks/use-require-permission";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { GrnsScreen } from "@/features/grn/components/grns-screen";
+import { listGrnsForSearchScan } from "@/features/grn/api/list-grns";
 import { useGrnsList } from "@/features/grn/hooks/use-grns-list";
 import { getGrnById } from "@/features/grn/api/get-grn";
 import {
   grnDetailQueryKey,
   seedGrnDetailQueryCache,
 } from "@/features/grn/lib/grn-detail-query-cache";
+import { grnMatchesListSearch } from "@/features/grn/model/grn-list-search";
 import {
   grnsListApiStatus,
   grnsListOffset,
@@ -21,11 +23,12 @@ import {
   parseGrnsListUrl,
   type GrnsListStatusFilter,
 } from "@/features/grn/model/grns-list-url";
+import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
+import { createQueryKey } from "@/lib/query/query-keys";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { BUYING_GRNS_NEW_ROUTE } from "@/lib/routes/master-routes";
 
 const PAGE_SIZE = 50;
-const SEARCH_DEBOUNCE_MS = 350;
 
 export function GrnsPageClient() {
   const canManage = useRequirePermission("grn.manage");
@@ -38,13 +41,9 @@ export function GrnsPageClient() {
     () => parseGrnsListUrl(searchParams),
     [searchParams]
   );
+  const committedQ = urlState.q.trim();
+  const searchActive = committedQ.length > 0;
   const offset = grnsListOffset(urlState.page, PAGE_SIZE);
-
-  const [searchInput, setSearchInput] = React.useState(urlState.q);
-
-  React.useEffect(() => {
-    setSearchInput(urlState.q);
-  }, [urlState.q]);
 
   const replaceListUrl = React.useCallback(
     (patch: Partial<typeof urlState>) => {
@@ -54,21 +53,61 @@ export function GrnsPageClient() {
     [pathname, router, urlState]
   );
 
-  React.useEffect(() => {
-    const handle = window.setTimeout(() => {
-      if (searchInput.trim() === urlState.q.trim()) return;
-      replaceListUrl({ page: 1, q: searchInput.trim() });
-    }, SEARCH_DEBOUNCE_MS);
-    return () => window.clearTimeout(handle);
-  }, [replaceListUrl, searchInput, urlState.q]);
+  const onSearchCommit = React.useCallback(
+    (q: string) => replaceListUrl({ page: 1, q }),
+    [replaceListUrl]
+  );
 
-  const listQuery = useGrnsList({
+  const { searchInput, setSearchInput } = useDebouncedListSearchQuery({
+    urlQ: urlState.q,
+    onCommit: onSearchCommit,
+  });
+
+  const listStatus = grnsListApiStatus(urlState.statusView);
+
+  const browseQuery = useGrnsList({
     limit: PAGE_SIZE,
     offset,
-    status: grnsListApiStatus(urlState.statusView),
-    q: urlState.q || undefined,
-    enabled: canManage,
+    status: listStatus,
+    enabled: canManage && !searchActive,
   });
+
+  const searchScanQuery = useQuery({
+    queryKey: createQueryKey("grns", "list-search-scan", { status: listStatus }),
+    enabled: canManage && searchActive,
+    queryFn: () => listGrnsForSearchScan({ status: listStatus }),
+  });
+
+  const listQuery = searchActive ? searchScanQuery : browseQuery;
+
+  const listPresentation = React.useMemo(() => {
+    const items = listQuery.data?.items ?? [];
+    if (!searchActive) {
+      return {
+        grns: items,
+        total: listQuery.data?.total ?? 0,
+        offset: listQuery.data?.offset ?? offset,
+        limit: listQuery.data?.limit ?? PAGE_SIZE,
+      };
+    }
+    const filtered = items.filter((grn) => grnMatchesListSearch(grn, committedQ));
+    const pageOffset = grnsListOffset(urlState.page, PAGE_SIZE);
+    return {
+      grns: filtered.slice(pageOffset, pageOffset + PAGE_SIZE),
+      total: filtered.length,
+      offset: pageOffset,
+      limit: PAGE_SIZE,
+    };
+  }, [
+    committedQ,
+    listQuery.data?.items,
+    listQuery.data?.limit,
+    listQuery.data?.offset,
+    listQuery.data?.total,
+    offset,
+    searchActive,
+    urlState.page,
+  ]);
 
   React.useEffect(() => {
     const items = listQuery.data?.items;
@@ -98,16 +137,16 @@ export function GrnsPageClient() {
         }
       />
       <GrnsScreen
-        grns={listQuery.data?.items ?? []}
+        grns={listPresentation.grns}
         searchQuery={searchInput}
         onSearchQueryChange={setSearchInput}
         isLoading={listQuery.isLoading}
         isError={listQuery.isError}
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
-        total={listQuery.data?.total ?? 0}
-        offset={listQuery.data?.offset ?? offset}
-        limit={listQuery.data?.limit ?? PAGE_SIZE}
+        total={listPresentation.total}
+        offset={listPresentation.offset}
+        limit={listPresentation.limit}
         onPageChange={(nextOffset) =>
           replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
         }

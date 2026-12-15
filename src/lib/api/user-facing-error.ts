@@ -53,6 +53,18 @@ const CODE_MESSAGES: Record<string, string> = {
     "A permission cannot be both granted and revoked.",
   STORAGE_NOT_CONFIGURED: "Object storage is not configured.",
   STORAGE_UPLOAD_FAILED: "Could not upload the profile image.",
+  UNSUPPORTED_MEDIA_TYPE:
+    "Use a PDF, Word, Excel, image, or text file for requirements.",
+  FILE_TOO_LARGE: "The file is larger than 50 MB.",
+  EXTRACTION_FAILED:
+    "Could not read items from the file. Try another document or contact support.",
+  EXTRACTION_NOT_CONFIGURED:
+    "Requirement extraction is not configured on the server.",
+  ENQUIRY_NOT_DRAFT:
+    "This enquiry is no longer a draft. You cannot add lines this way.",
+  ENQUIRY_ALREADY_CONVERTED: "This enquiry was already submitted.",
+  INVALID_ENQUIRY_ITEM:
+    "One or more lines could not be saved. Check item and quantity.",
 };
 
 function messageForCode(code: string | undefined): string | undefined {

@@ -1,0 +1,282 @@
+"use client";
+
+import * as React from "react";
+import { FileText } from "lucide-react";
+
+import { EnquirySpreadsheetMediaPreview } from "@/features/enquiry/components/enquiry-spreadsheet-media-preview";
+import { Button } from "@/components/ui/button";
+import {
+  enquiryMediaKindFromUrl,
+  enquiryMediaLabelFromUrl,
+  resolveEnquiryMediaUrl,
+  type EnquiryMediaKind,
+} from "@/features/enquiry/model/resolve-enquiry-media-url";
+import { cn } from "@/lib/utils";
+
+type ResolvedEnquiryMedia = {
+  key: string;
+  label: string;
+  href: string;
+  kind: EnquiryMediaKind;
+};
+
+function resolveMediaList(mediaUrls: readonly string[]): ResolvedEnquiryMedia[] {
+  return mediaUrls
+    .map((raw, index) => {
+      const href = resolveEnquiryMediaUrl(raw);
+      if (href === "") return null;
+      const label = enquiryMediaLabelFromUrl(raw, index);
+      return {
+        key: `${index}:${raw}`,
+        label,
+        href,
+        kind: enquiryMediaKindFromUrl(href, label),
+      };
+    })
+    .filter((row): row is ResolvedEnquiryMedia => row !== null);
+}
+
+type EnquiryMediaPreviewLayout = "default" | "aside";
+
+const MEDIA_VIEWPORT_CLASS: Record<
+  EnquiryMediaPreviewLayout,
+  { box: string; media: string }
+> = {
+  default: {
+    box: "min-h-48",
+    media: "max-h-[min(28rem,55vh)]",
+  },
+  aside: {
+    box: "min-h-44 max-h-[min(32rem,62dvh)]",
+    media: "max-h-[min(30rem,58dvh)]",
+  },
+};
+
+const MEDIA_FRAME_HEIGHT_CLASS: Record<EnquiryMediaPreviewLayout, string> = {
+  default: "h-[min(28rem,55vh)]",
+  aside: "h-[min(30rem,58dvh)]",
+};
+
+type EnquiryMediaPreviewProps = {
+  mediaUrls?: readonly string[];
+  /** Local file name when upload succeeded but `media_urls` is still empty. */
+  pendingFileName?: string | null;
+  /** Shown in the card header (e.g. attach requirement control). */
+  headerActions?: React.ReactNode;
+  /** Narrow column beside the requirements table (shorter viewport + internal scroll). */
+  layout?: EnquiryMediaPreviewLayout;
+  className?: string;
+};
+
+function InlineMediaPreview({
+  item,
+  layout,
+}: {
+  item: ResolvedEnquiryMedia;
+  layout: EnquiryMediaPreviewLayout;
+}) {
+  const mediaClass = MEDIA_VIEWPORT_CLASS[layout].media;
+
+  if (item.kind === "image") {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- authenticated API media URL
+      <img
+        src={item.href}
+        alt={item.label}
+        className={cn(mediaClass, "h-auto w-full object-contain")}
+      />
+    );
+  }
+
+  if (item.kind === "pdf") {
+    return (
+      <iframe
+        title={item.label}
+        src={item.href}
+        className={cn(
+          mediaClass,
+          MEDIA_FRAME_HEIGHT_CLASS[layout],
+          "bg-background w-full rounded-md border"
+        )}
+      />
+    );
+  }
+
+  if (item.kind === "spreadsheet") {
+    return (
+      <EnquirySpreadsheetMediaPreview
+        href={item.href}
+        label={item.label}
+        embedScroll={layout !== "aside"}
+        className={
+          layout === "aside"
+            ? cn("w-full min-w-full", MEDIA_FRAME_HEIGHT_CLASS.aside)
+            : undefined
+        }
+      />
+    );
+  }
+
+  if (item.kind === "document") {
+    return (
+      <iframe
+        title={item.label}
+        src={item.href}
+        className={cn(
+          mediaClass,
+          MEDIA_FRAME_HEIGHT_CLASS[layout],
+          "bg-background w-full rounded-md border"
+        )}
+      />
+    );
+  }
+
+  return (
+    <div className="text-muted-foreground flex flex-col items-center gap-2 px-2 text-sm">
+      <FileText className="size-8 opacity-60" aria-hidden />
+      <p className="line-clamp-3 font-medium text-foreground">{item.label}</p>
+      <p>Preview is not available for this file type.</p>
+    </div>
+  );
+}
+
+export function EnquiryMediaPreview({
+  mediaUrls = [],
+  pendingFileName = null,
+  headerActions,
+  layout = "default",
+  className,
+}: EnquiryMediaPreviewProps) {
+  const viewport = MEDIA_VIEWPORT_CLASS[layout];
+  const items = React.useMemo(() => resolveMediaList(mediaUrls), [mediaUrls]);
+  const pendingLabel = pendingFileName?.trim() ?? "";
+  const [activeIndex, setActiveIndex] = React.useState(0);
+
+  React.useEffect(() => {
+    setActiveIndex((index) =>
+      items.length === 0 ? 0 : Math.min(index, items.length - 1)
+    );
+  }, [items.length]);
+
+  const active = items[activeIndex] ?? items[0] ?? null;
+  const spreadsheetFillsGrayFrame =
+    active?.kind === "spreadsheet" && layout === "default";
+
+  return (
+    <section
+      className={cn(
+        "border-border/60 bg-background/40 flex min-h-0 flex-col gap-3 overflow-hidden rounded-xl border p-4",
+        className
+      )}
+      aria-label="Media preview"
+    >
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+        <h3 className="text-sm font-semibold">Media Preview</h3>
+        {headerActions ? (
+          <div className="flex shrink-0 items-center">{headerActions}</div>
+        ) : null}
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden overscroll-y-contain">
+        <div
+          className={cn(
+            "border-border/50 flex min-h-0 flex-col overflow-hidden rounded-lg border bg-background",
+            viewport.box
+          )}
+        >
+          <div
+            className={cn(
+              "flex min-h-0 flex-1",
+              layout === "default" && "bg-muted/35 p-2",
+              spreadsheetFillsGrayFrame ? "overflow-hidden" : "overflow-auto",
+              active?.kind === "spreadsheet"
+                ? "w-full items-stretch justify-start"
+                : layout === "aside"
+                  ? "items-stretch justify-start p-0"
+                  : "items-center justify-center"
+            )}
+          >
+            {active ? (
+              <InlineMediaPreview item={active} layout={layout} />
+            ) : pendingLabel !== "" ? (
+              <div className="text-muted-foreground flex flex-col items-center gap-2 p-4 text-center text-sm">
+                <FileText className="size-8 opacity-60" aria-hidden />
+                <p className="font-medium text-foreground">{pendingLabel}</p>
+                <p className="text-xs">
+                  Preview when the server returns media URLs.
+                </p>
+              </div>
+            ) : (
+              <p className="text-muted-foreground px-4 text-sm">
+                No source file attached.
+              </p>
+            )}
+          </div>
+
+          {items.length > 1 ? (
+            <div className="border-border/50 flex shrink-0 items-center justify-between gap-2 border-t px-1 py-1.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled={activeIndex <= 0}
+                onClick={() => setActiveIndex((index) => Math.max(0, index - 1))}
+              >
+                Previous
+              </Button>
+              <span className="text-muted-foreground text-xs tabular-nums">
+                {activeIndex + 1} / {items.length}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                disabled={activeIndex >= items.length - 1}
+                onClick={() =>
+                  setActiveIndex((index) =>
+                    Math.min(items.length - 1, index + 1)
+                  )
+                }
+              >
+                Next
+              </Button>
+            </div>
+          ) : null}
+        </div>
+
+        {items.length > 1 ? (
+          <ul className="flex flex-col gap-1" aria-label="Attached files">
+            {items.map((item, index) => {
+              const selected = index === activeIndex;
+              return (
+                <li key={item.key}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveIndex(index)}
+                    className={cn(
+                      "flex w-full min-w-0 items-center gap-2 rounded-md border px-2 py-1.5 text-left text-xs transition-colors",
+                      selected
+                        ? "border-border bg-background font-medium"
+                        : "border-transparent bg-transparent text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                    )}
+                    aria-current={selected ? "true" : undefined}
+                  >
+                    <FileText className="size-3.5 shrink-0" aria-hidden />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : active ? (
+          <p
+            className="text-muted-foreground shrink-0 truncate text-xs"
+            title={active.label}
+          >
+            {active.label}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}

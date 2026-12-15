@@ -7,6 +7,7 @@ import { formatStockAdjustmentListReference } from "@/features/stock-adjustment/
 import type { StockAdjustmentListRowContext } from "@/features/stock-adjustment/model/stock-adjustment-reference";
 import type { StockAdjustment } from "@/features/stock-adjustment/model/stock-adjustment.types";
 import { formatSignedInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
+import { haystackMatchesListSearch } from "@/lib/search/list-haystack-search";
 import { formatAdjustmentTagForDisplay } from "@/lib/settings/adjustment-tag-setting";
 
 export function stockAdjustmentMatchesSearch(
@@ -16,8 +17,7 @@ export function stockAdjustmentMatchesSearch(
     listContext: StockAdjustmentListRowContext;
   }
 ): boolean {
-  const query = rawQuery.trim().toLowerCase();
-  if (query === "") return true;
+  if (rawQuery.trim() === "") return true;
 
   const reference = formatStockAdjustmentListReference(
     row,
@@ -47,8 +47,7 @@ export function stockAdjustmentMatchesSearch(
     row.brand,
     row.uom,
   ]
-    .join(" ")
-    .toLowerCase();
+    .join(" ");
 
-  return haystack.includes(query);
+  return haystackMatchesListSearch(haystack, rawQuery);
 }

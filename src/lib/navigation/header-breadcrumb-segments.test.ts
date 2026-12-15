@@ -4,9 +4,12 @@ import { headerBreadcrumbSegmentsForPathname } from "@/lib/navigation/header-bre
 import {
   BUYING_GRNS_NEW_ROUTE,
   BUYING_GRNS_ROUTE,
+  CRM_ENQUIRIES_NEW_ROUTE,
+  CRM_ENQUIRIES_ROUTE,
   STOCK_INVENTORY_ADJUSTMENTS_NEW_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_INVENTORY_TRANSFERS_NEW_ROUTE,
+  crmEnquiryDetailRoute,
 } from "@/lib/routes/master-routes";
 
 describe("headerBreadcrumbSegmentsForPathname", () => {
@@ -52,6 +55,39 @@ describe("headerBreadcrumbSegmentsForPathname", () => {
     expect(
       headerBreadcrumbSegmentsForPathname(BUYING_GRNS_NEW_ROUTE)?.[1]?.href
     ).toBe(BUYING_GRNS_ROUTE);
+  });
+
+  it("links enquiry list under CRM", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(CRM_ENQUIRIES_ROUTE)?.map(
+        (row) => row.label
+      )
+    ).toEqual(["CRM", "Enquiry"]);
+  });
+
+  it("appends enquiry create under CRM", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(CRM_ENQUIRIES_NEW_ROUTE)?.map(
+        (row) => row.label
+      )
+    ).toEqual(["CRM", "Enquiry", "New"]);
+    expect(
+      headerBreadcrumbSegmentsForPathname(CRM_ENQUIRIES_NEW_ROUTE)?.[1]?.href
+    ).toBe(CRM_ENQUIRIES_ROUTE);
+  });
+
+  it("appends enquiry detail placeholder for UUID routes", () => {
+    const enquiryId = "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11";
+    expect(
+      headerBreadcrumbSegmentsForPathname(
+        crmEnquiryDetailRoute(enquiryId)
+      )?.map((row) => row.label)
+    ).toEqual(["CRM", "Enquiry", "Details"]);
+    expect(
+      headerBreadcrumbSegmentsForPathname(
+        crmEnquiryDetailRoute(enquiryId)
+      )?.[1]?.href
+    ).toBe(CRM_ENQUIRIES_ROUTE);
   });
 
   it("returns null for unknown routes", () => {

@@ -1,4 +1,5 @@
 import type { PermissionItem } from "@/features/roles/types/permission-api.types";
+import { haystackMatchesListSearch } from "@/lib/search/list-haystack-search";
 
 export type PermissionModuleGroup = {
   moduleId: string;
@@ -41,8 +42,8 @@ export function groupPermissionsByModule(
 }
 
 function permissionMatchesSearch(item: PermissionItem, query: string): boolean {
-  const haystack = `${item.key} ${item.description}`.toLowerCase();
-  return haystack.includes(query);
+  const haystack = `${item.key} ${item.description}`;
+  return haystackMatchesListSearch(haystack, query);
 }
 
 export function filterPermissionModuleGroups(

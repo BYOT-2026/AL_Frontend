@@ -1,0 +1,56 @@
+import type {
+  ItemComboboxGroup,
+  ItemComboboxOption,
+} from "@/components/erp/item-combobox";
+import type { Item } from "@/features/item/model/item.types";
+import type { TempItem } from "@/features/temp-item/model/temp-item.types";
+import { toCatalogItemKey } from "@/features/enquiry/model/enquiry-form.schema";
+import {
+  isActiveLeadOrMock,
+  parseMasterActiveDisabledStatus,
+} from "@/lib/masters/master-record-status";
+
+function stockItemToOption(item: Item): ItemComboboxOption {
+  return {
+    id: toCatalogItemKey("item", item.id),
+    itemName: item.skuName,
+    itemCode: item.skuCode?.trim() ? item.skuCode : undefined,
+    brand: item.brand?.trim() ? item.brand : undefined,
+    itemGroup: item.itemType?.trim() || undefined,
+    uom: item.uom?.trim() ? item.uom : undefined,
+    maintainStock: item.isStockItem !== false,
+  };
+}
+
+function tempItemToOption(item: TempItem): ItemComboboxOption {
+  return {
+    id: toCatalogItemKey("temp", item.id),
+    itemName: item.skuName,
+    itemCode: item.skuCode?.trim() ? item.skuCode : undefined,
+    brand: item.brand?.trim() ? item.brand : undefined,
+    itemGroup: item.itemType?.trim() || undefined,
+    maintainStock: false,
+  };
+}
+
+export function enquiryItemComboboxGroups(
+  items: readonly Item[],
+  tempItems: readonly TempItem[]
+): ItemComboboxGroup[] {
+  const stock = items
+    .filter(
+      (item) =>
+        item.isStockItem !== false &&
+        parseMasterActiveDisabledStatus(item.status) !== "disabled"
+    )
+    .map(stockItemToOption);
+
+  const mocks = tempItems
+    .filter((item) => isActiveLeadOrMock(item.status))
+    .map(tempItemToOption);
+
+  const groups: ItemComboboxGroup[] = [];
+  if (stock.length > 0) groups.push({ label: "Items", items: stock });
+  if (mocks.length > 0) groups.push({ label: "Mocks", items: mocks });
+  return groups;
+}

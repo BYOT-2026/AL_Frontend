@@ -31,11 +31,11 @@ import {
 } from "@/features/item/model/item-form.schema";
 import type { Item } from "@/features/item/model/item.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
 
 const PAGE_SIZE = 50;
-const SEARCH_DEBOUNCE_MS = 350;
 
 export function ItemsPageClient() {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
@@ -50,15 +50,10 @@ export function ItemsPageClient() {
   );
   const offset = itemsListOffset(urlState.page, PAGE_SIZE);
 
-  const [searchInput, setSearchInput] = React.useState(urlState.q);
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editItem, setEditItem] = React.useState<Item | null>(null);
   const [priceListOpen, setPriceListOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    setSearchInput(urlState.q);
-  }, [urlState.q]);
 
   const replaceListUrl = React.useCallback(
     (patch: Partial<typeof urlState>) => {
@@ -68,13 +63,15 @@ export function ItemsPageClient() {
     [pathname, router, urlState]
   );
 
-  React.useEffect(() => {
-    const handle = window.setTimeout(() => {
-      if (searchInput.trim() === urlState.q.trim()) return;
-      replaceListUrl({ page: 1, q: searchInput.trim() });
-    }, SEARCH_DEBOUNCE_MS);
-    return () => window.clearTimeout(handle);
-  }, [replaceListUrl, searchInput, urlState.q]);
+  const onSearchCommit = React.useCallback(
+    (q: string) => replaceListUrl({ page: 1, q }),
+    [replaceListUrl]
+  );
+
+  const { searchInput, setSearchInput } = useDebouncedListSearchQuery({
+    urlQ: urlState.q,
+    onCommit: onSearchCommit,
+  });
 
   const listQuery = useItemsList({
     limit: PAGE_SIZE,

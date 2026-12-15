@@ -1,3 +1,4 @@
+import { listSearchTokens } from "@/lib/search/list-haystack-search";
 import { userStatusMatchesSearchToken } from "@/features/users/model/format-user-status";
 import { resolveRoleDisplayName } from "@/features/users/model/resolve-role-display-name";
 import type { RoleOption } from "@/features/users/types/role-option";
@@ -59,10 +60,8 @@ export function filterUsersBySearch(
   query: string,
   roles: readonly RoleOption[] = []
 ): UserListItem[] {
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) return users;
-
-  const tokens = normalized.split(/\s+/).filter(Boolean);
+  const tokens = listSearchTokens(query);
+  if (tokens.length === 0) return users;
 
   return users.filter((user) =>
     tokens.every((token) => userMatchesToken(user, roles, token))

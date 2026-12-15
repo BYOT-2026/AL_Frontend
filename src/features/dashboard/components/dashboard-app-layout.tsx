@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 
 import { AppSearchCommand } from "@/components/shared/app-search-command";
 import { RequireAuth } from "@/features/auth/components/require-auth";
@@ -12,6 +12,10 @@ import {
   DashboardChromeProvider,
   useDashboardChromeState,
 } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import {
+  UnsavedChangesProvider,
+  useGuardedNavigate,
+} from "@/features/dashboard/providers/unsaved-changes-provider";
 import { resolveAvatarInitials } from "@/features/profile/lib/avatar-display";
 import { resolveProfileImageUrl } from "@/features/profile/lib/profile-image";
 import { useProfileSession } from "@/features/profile/providers/profile-session-provider";
@@ -39,7 +43,9 @@ export function DashboardAppLayout({
   return (
     <RequireAuth>
       <DashboardChromeProvider key={user?.id ?? "signed-out"}>
-        <DashboardAppLayoutInner>{children}</DashboardAppLayoutInner>
+        <UnsavedChangesProvider>
+          <DashboardAppLayoutInner>{children}</DashboardAppLayoutInner>
+        </UnsavedChangesProvider>
       </DashboardChromeProvider>
     </RequireAuth>
   );
@@ -51,7 +57,6 @@ function DashboardAppLayoutInner({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const queryClient = useQueryClient();
   const { user: authUser } = useAuth();
   const profile = useProfileSession();
@@ -89,11 +94,12 @@ function DashboardAppLayoutInner({
         ? "overview"
         : undefined));
 
+  const tryNavigateTo = useGuardedNavigate();
   const navigate = React.useCallback(
     (href: string) => {
-      router.push(href);
+      tryNavigateTo(href);
     },
-    [router]
+    [tryNavigateTo]
   );
 
   const [searchOpen, setSearchOpen] = React.useState(false);

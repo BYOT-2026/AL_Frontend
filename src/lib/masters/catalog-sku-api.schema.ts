@@ -9,7 +9,20 @@ export const catalogGstApplicabilitySchema = z.enum([
   "applicable",
   "not applicable",
 ]);
-export const catalogTaxabilityTypeSchema = z.enum(["taxable", "non-taxable"]);
+export const catalogTaxabilityTypeSchema = z.enum([
+  "taxable",
+  "non-taxable",
+  "exempt",
+]);
+
+export type CatalogTaxabilityType = z.infer<typeof catalogTaxabilityTypeSchema>;
+
+export const catalogTaxabilityTypeLabels: Record<CatalogTaxabilityType, string> =
+  {
+    taxable: "Taxable",
+    "non-taxable": "Non-taxable",
+    exempt: "Exempt",
+  };
 
 const optionalText = (max: number) =>
   z
@@ -74,8 +87,8 @@ export const catalogSkuCreateRequestSchema = z.object({
   gst_rate: optionalMoneyWire,
   item_type: catalogItemTypeSchema.nullable().optional(),
   dlp: optionalMoneyWire,
-  gst_applicability: catalogGstApplicabilitySchema.nullable().optional(),
-  taxability_type: catalogTaxabilityTypeSchema.nullable().optional(),
+  gst_applicability: optionalText(50),
+  taxability_type: optionalText(50),
   type_of_supply: catalogSupplyTypeSchema.nullable().optional(),
 });
 

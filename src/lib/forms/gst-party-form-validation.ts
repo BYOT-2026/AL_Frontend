@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import {
   DEFAULT_COUNTRY,
-  isPartyCountry,
   isValidPartyState,
   PARTY_COUNTRY_OTHER,
 } from "@/lib/geo/india";
@@ -69,42 +68,25 @@ export function refinePartyStateCountry(
   data: { state: string; country: string },
   ctx: z.RefinementCtx
 ): void {
-  const country = data.country?.trim() ?? "";
-  if (country && !isPartyCountry(country)) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Select India or Other",
-      path: ["country"],
-    });
-  }
-
   const state = data.state?.trim() ?? "";
   if (!state) {
     return;
   }
 
-  const countryForState = country || DEFAULT_COUNTRY;
+  const countryForState = data.country?.trim() || DEFAULT_COUNTRY;
   if (!isValidPartyState(state, countryForState)) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       message:
         countryForState === PARTY_COUNTRY_OTHER
           ? 'State must be "Other" when country is Other'
-          : "Select a valid state or Other",
+          : "Select a state",
       path: ["state"],
     });
   }
 }
 
-export function partyCountryForWire(
-  country: string | undefined
-): typeof DEFAULT_COUNTRY | typeof PARTY_COUNTRY_OTHER {
+export function partyCountryForWire(country: string | undefined): string | null {
   const trimmed = country?.trim() ?? "";
-  if (trimmed === PARTY_COUNTRY_OTHER) {
-    return PARTY_COUNTRY_OTHER;
-  }
-  if (isPartyCountry(trimmed)) {
-    return trimmed;
-  }
-  return DEFAULT_COUNTRY;
+  return trimmed === "" ? null : trimmed;
 }

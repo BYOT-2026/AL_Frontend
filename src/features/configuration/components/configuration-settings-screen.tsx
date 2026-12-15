@@ -22,6 +22,9 @@ import { Input } from "@/components/ui/input";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { createSetting } from "@/features/settings/api/create-setting";
 import { ensureDefaultAdjustmentTags } from "@/features/settings/api/ensure-default-adjustment-tags";
+import { ensureDefaultEnquiryCancelReasons } from "@/features/settings/api/ensure-default-enquiry-cancel-reasons";
+import { ensureDefaultCatalogTaxSettings } from "@/features/settings/api/ensure-default-catalog-tax-settings";
+import { ensureDefaultPartyGeoSettings } from "@/features/settings/api/ensure-default-party-geo-settings";
 import { updateSettingById } from "@/features/settings/api/update-setting";
 import { useSettingsList } from "@/features/settings/hooks/use-settings-list";
 import type { Setting } from "@/features/settings/model/setting.types";
@@ -40,6 +43,10 @@ import {
   isProtectedAdjustmentTag,
 } from "@/lib/settings/adjustment-tag-setting";
 import { formatGstRateForDisplay } from "@/lib/masters/format-gst-rate";
+import {
+  formatGstApplicabilityForDisplay,
+  formatTaxabilityTypeForDisplay,
+} from "@/lib/settings/catalog-tax-setting";
 import { cn } from "@/lib/utils";
 
 export function ConfigurationSettingsScreen() {
@@ -73,9 +80,36 @@ export function ConfigurationSettingsScreen() {
   }, [selectedType]);
 
   React.useEffect(() => {
-    if (selectedType !== DROPDOWN_SETTING_TYPE.adjustmentTag) return;
+    const seedableTypes: DropdownSettingType[] = [
+      DROPDOWN_SETTING_TYPE.adjustmentTag,
+      DROPDOWN_SETTING_TYPE.reasonCode,
+      DROPDOWN_SETTING_TYPE.country,
+      DROPDOWN_SETTING_TYPE.state,
+      DROPDOWN_SETTING_TYPE.gstApplicability,
+      DROPDOWN_SETTING_TYPE.taxabilityType,
+    ];
+    if (!seedableTypes.includes(selectedType)) {
+      return;
+    }
     if (!listQuery.isSuccess || listQuery.data.total > 0) return;
-    void ensureDefaultAdjustmentTags()
+
+    const ensure = (): Promise<boolean> => {
+      if (selectedType === DROPDOWN_SETTING_TYPE.adjustmentTag) {
+        return ensureDefaultAdjustmentTags();
+      }
+      if (selectedType === DROPDOWN_SETTING_TYPE.reasonCode) {
+        return ensureDefaultEnquiryCancelReasons();
+      }
+      if (
+        selectedType === DROPDOWN_SETTING_TYPE.country ||
+        selectedType === DROPDOWN_SETTING_TYPE.state
+      ) {
+        return ensureDefaultPartyGeoSettings(selectedType);
+      }
+      return ensureDefaultCatalogTaxSettings(selectedType);
+    };
+
+    void ensure()
       .then((seeded) => {
         if (seeded) return invalidate();
       })
@@ -206,7 +240,7 @@ export function ConfigurationSettingsScreen() {
       <DashboardChrome title="Settings" />
       <PageContainer>
         <ContentArea className="gap-4">
-          <div className="border-border/60 grid min-h-72 grid-cols-1 overflow-hidden rounded-lg border md:grid-cols-[minmax(10rem,12rem)_1fr]">
+          <div className="border-border/60 grid max-h-[min(calc(100dvh-10rem),42rem)] min-h-72 grid-cols-1 overflow-hidden rounded-lg border md:grid-cols-[minmax(10rem,12rem)_1fr]">
             <nav
               aria-label="Setting types"
               className="border-border/60 flex flex-col gap-1 border-b p-2 md:border-b-0 md:border-r"
@@ -226,7 +260,7 @@ export function ConfigurationSettingsScreen() {
               ))}
             </nav>
 
-            <div className="flex min-h-0 flex-col gap-6 p-4">
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden p-4">
               <form
                 className="flex flex-col gap-3 sm:flex-row sm:items-end"
                 onSubmit={(event) => void onAddValue(event)}
@@ -277,6 +311,7 @@ export function ConfigurationSettingsScreen() {
                 </ErrorState>
               ) : (
                 <SettingValuesPills
+                  className="min-h-0 flex-1"
                   settingType={selectedType}
                   items={items}
                   isLoading={listQuery.isLoading}
@@ -401,10 +436,17 @@ function formatSettingValueForDisplay(
   if (settingType === DROPDOWN_SETTING_TYPE.adjustmentTag) {
     return formatAdjustmentTagForDisplay(value);
   }
+  if (settingType === DROPDOWN_SETTING_TYPE.gstApplicability) {
+    return formatGstApplicabilityForDisplay(value);
+  }
+  if (settingType === DROPDOWN_SETTING_TYPE.taxabilityType) {
+    return formatTaxabilityTypeForDisplay(value);
+  }
   return value;
 }
 
 function SettingValuesPills({
+  className,
   settingType,
   items,
   isLoading,
@@ -412,6 +454,7 @@ function SettingValuesPills({
   onToggle,
   onEdit,
 }: {
+  className?: string;
   settingType: DropdownSettingType;
   items: Setting[];
   isLoading: boolean;
@@ -423,7 +466,12 @@ function SettingValuesPills({
   const disabledItems = items.filter((item) => item.status === "disabled");
 
   return (
-    <div className="grid min-h-40 grid-cols-1 gap-4 sm:grid-cols-2">
+    <div
+      className={cn(
+        "grid min-h-0 grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2",
+        className
+      )}
+    >
       <ValuesPillBucket
         title="Active"
         settingType={settingType}
@@ -465,7 +513,7 @@ function ValuesPillBucket({
 }) {
   return (
     <section
-      className="border-border/60 flex min-h-36 flex-col gap-2 rounded-lg border p-3"
+      className="border-border/60 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg border p-3"
       aria-label={`${title} values`}
     >
       <div className="flex items-baseline justify-between gap-2">
@@ -482,7 +530,7 @@ function ValuesPillBucket({
           Loading…
         </p>
       ) : (
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto overscroll-contain">
           {items.map((setting) => {
             const isActive = setting.status === "active";
             const isUpdating = updatingId === setting.id;

@@ -34,12 +34,12 @@ import {
 } from "@/features/lead/model/leads-list-url";
 import type { Lead } from "@/features/lead/model/lead.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { isActiveLeadOrMock } from "@/lib/masters/master-record-status";
 
 const PAGE_SIZE = 50;
-const SEARCH_DEBOUNCE_MS = 350;
 
 export function LeadsPageClient() {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
@@ -54,7 +54,6 @@ export function LeadsPageClient() {
   );
   const offset = leadsListOffset(urlState.page, PAGE_SIZE);
 
-  const [searchInput, setSearchInput] = React.useState(urlState.q);
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editLead, setEditLead] = React.useState<Lead | null>(null);
@@ -66,10 +65,6 @@ export function LeadsPageClient() {
     null
   );
 
-  React.useEffect(() => {
-    setSearchInput(urlState.q);
-  }, [urlState.q]);
-
   const replaceListUrl = React.useCallback(
     (patch: Partial<typeof urlState>) => {
       const next = { ...urlState, ...patch };
@@ -78,13 +73,15 @@ export function LeadsPageClient() {
     [pathname, router, urlState]
   );
 
-  React.useEffect(() => {
-    const handle = window.setTimeout(() => {
-      if (searchInput.trim() === urlState.q.trim()) return;
-      replaceListUrl({ page: 1, q: searchInput.trim() });
-    }, SEARCH_DEBOUNCE_MS);
-    return () => window.clearTimeout(handle);
-  }, [replaceListUrl, searchInput, urlState.q]);
+  const onSearchCommit = React.useCallback(
+    (q: string) => replaceListUrl({ page: 1, q }),
+    [replaceListUrl]
+  );
+
+  const { searchInput, setSearchInput } = useDebouncedListSearchQuery({
+    urlQ: urlState.q,
+    onCommit: onSearchCommit,
+  });
 
   const listQuery = useLeadsList({
     limit: PAGE_SIZE,

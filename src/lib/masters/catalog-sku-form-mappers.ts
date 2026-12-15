@@ -1,11 +1,7 @@
 import type { CatalogSkuFormValues } from "@/lib/masters/catalog-sku-form.schema";
 import { brandNameToWire } from "@/lib/masters/brand/brand-name";
 import { catalogMoneyToWire } from "@/lib/masters/format-catalog-money";
-import {
-  catalogGstApplicabilitySchema,
-  catalogItemTypeSchema,
-  catalogTaxabilityTypeSchema,
-} from "@/lib/masters/catalog-sku-api.schema";
+import { catalogItemTypeSchema } from "@/lib/masters/catalog-sku-api.schema";
 
 export function emptyCatalogFieldToNull(
   value: string | undefined
@@ -54,18 +50,16 @@ export function resolveIsStockItemFromApi(record: {
 
 export function catalogGstApplicabilityToWire(
   value: CatalogSkuFormValues["gstApplicability"]
-): "applicable" | "not applicable" | null {
-  if (!value) return null;
-  const parsed = catalogGstApplicabilitySchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+): string | null {
+  const trimmed = value?.trim() ?? "";
+  return trimmed === "" ? null : trimmed;
 }
 
 export function catalogTaxabilityTypeToWire(
   value: CatalogSkuFormValues["taxabilityType"]
-): "taxable" | "non-taxable" | null {
-  if (!value) return null;
-  const parsed = catalogTaxabilityTypeSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
+): string | null {
+  const trimmed = value?.trim() ?? "";
+  return trimmed === "" ? null : trimmed;
 }
 
 export type CatalogSkuWireFields = {
@@ -77,8 +71,8 @@ export type CatalogSkuWireFields = {
   gst_rate: string | null;
   dlp: string | null;
   item_type: "accessory" | "product" | null;
-  gst_applicability: "applicable" | "not applicable" | null;
-  taxability_type: "taxable" | "non-taxable" | null;
+  gst_applicability: string | null;
+  taxability_type: string | null;
 };
 
 /** Form/display values → API request body (wire shapes). */
@@ -115,12 +109,6 @@ export function catalogSkuFromRecord(record: {
     record.itemType === "accessory" || record.itemType === "product"
       ? record.itemType
       : "";
-  const gstApplicabilityParsed = catalogGstApplicabilitySchema.safeParse(
-    record.gstApplicability
-  );
-  const taxabilityTypeParsed = catalogTaxabilityTypeSchema.safeParse(
-    record.taxabilityType
-  );
   return {
     skuName: record.skuName,
     skuCode: record.skuCode ?? "",
@@ -130,11 +118,7 @@ export function catalogSkuFromRecord(record: {
     gstRate: record.gstRate ?? "",
     dlp: record.dlp ?? "",
     itemType,
-    gstApplicability: gstApplicabilityParsed.success
-      ? gstApplicabilityParsed.data
-      : "",
-    taxabilityType: taxabilityTypeParsed.success
-      ? taxabilityTypeParsed.data
-      : "",
+    gstApplicability: record.gstApplicability?.trim() ?? "",
+    taxabilityType: record.taxabilityType?.trim() ?? "",
   };
 }
