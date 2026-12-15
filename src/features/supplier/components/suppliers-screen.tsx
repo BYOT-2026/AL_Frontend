@@ -1,6 +1,12 @@
 "use client";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableActionsHead,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListActiveDisabledStatusFilter } from "@/components/shared/list-active-disabled-status-filter";
@@ -24,7 +30,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const SUPPLIER_TABLE_COLUMNS = 5;
+const SUPPLIER_TABLE_COLUMNS = 6;
 
 export type SuppliersScreenProps = {
   className?: string;
@@ -109,11 +115,12 @@ export function SuppliersScreen({
             <Table className={ERP_DATA_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
+                  <TableSerialHead />
                   <TableHead>Name</TableHead>
                   <TableHead>Mobile Number</TableHead>
                   <TableHead>GSTIN</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -130,15 +137,16 @@ export function SuppliersScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  suppliers.map((supplier) => (
+                  suppliers.map((supplier, index) => (
                     <TableRow key={supplier.id}>
+                      <TableSerialCell serial={paginatedTableSerial(offset, index)} />
                       <TableCell className="max-w-[16rem] truncate" title={supplier.name}>
                         {supplier.name}
                       </TableCell>
                       <TableCell>{supplier.phone}</TableCell>
                       <TableCell>{supplier.gstin ?? "—"}</TableCell>
                       <TableCell>{formatSupplierStatus(supplier.status)}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         <Button
                           type="button"
                           size="sm"

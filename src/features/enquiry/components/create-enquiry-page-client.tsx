@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ErrorState } from "@/components/ui/error-state";
+import { EnquiryStatusBadge } from "@/features/enquiry/components/enquiry-status-badge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuthenticatedQueriesEnabled } from "@/features/auth/hooks/use-authenticated-queries-enabled";
 import { useAuth } from "@/features/auth/providers/auth-provider";
@@ -369,10 +370,15 @@ export function CreateEnquiryPageClient({
     const isDraft =
       status == null || status === "" || isEnquiryDraftStatus(status);
     const workflowLabel = status ? formatEnquiryStatus(status) : "Draft";
+    const cancelReason = enquiryDetail?.reason ?? null;
     return (
       <DocumentHeaderStatusBadges>
         {workflowLabel !== "—" ? (
-          <StatusBadge status={workflowLabel} compact />
+          status ? (
+            <EnquiryStatusBadge status={status} reason={cancelReason} />
+          ) : (
+            <StatusBadge status="Draft" compact />
+          )
         ) : null}
         {isDraft ? (
           unsaved ? (
@@ -385,7 +391,12 @@ export function CreateEnquiryPageClient({
         ) : null}
       </DocumentHeaderStatusBadges>
     );
-  }, [activeEnquiryId, enquiryDetail?.status, isDirty]);
+  }, [
+    activeEnquiryId,
+    enquiryDetail?.reason,
+    enquiryDetail?.status,
+    isDirty,
+  ]);
 
   const breadcrumbLastLabel = React.useMemo(() => {
     const number = enquiryDetail?.enquiryNumber;

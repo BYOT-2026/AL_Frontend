@@ -12,6 +12,7 @@ import {
   useWatch,
 } from "react-hook-form";
 
+import { TableSerialCell, TableSerialHead } from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -58,9 +59,12 @@ import {
   createEmptyStockTransferLine,
   effectiveStockTransferSourceFacilityId,
   STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE,
+  STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE,
+  stockTransferActiveLineHasZeroQty,
   stockTransferBatchExceedsSourceOnHand,
   stockTransferBatchFormDefaults,
   stockTransferBatchFormSchema,
+  stockTransferBatchHasZeroQty,
   stockTransferLineExceedsSourceOnHand,
   stockTransferLineToCreateRequest,
   type StockTransferBatchFormValues,
@@ -112,12 +116,13 @@ export const CREATE_STOCK_TRANSFER_FORM_ID = "create-stock-transfer-form";
 const TABLE_CLASS = cn(ERP_DATA_TABLE_CLASS, "table-fixed min-w-[48rem]");
 
 const col = {
+  serial: "w-12 min-w-12",
   item: "w-[26%] min-w-44",
   status: "w-[8%] min-w-[5.5rem] whitespace-nowrap",
   from: "w-[13%] min-w-32",
   to: "w-[14%] min-w-32",
-  onHand: "w-[9%] min-w-[5rem] text-right",
-  qty: "w-[9%] min-w-[4.75rem] text-right",
+  onHand: "w-[9%] min-w-[5rem]",
+  qty: "w-[9%] min-w-[4.75rem]",
   remarks: "w-auto min-w-36",
   actions: "w-14",
 } as const;
@@ -125,15 +130,23 @@ const col = {
 const headClass =
   "h-auto min-h-10 whitespace-normal py-2 align-bottom text-xs leading-snug";
 const bodyCell = "align-middle py-2";
-const controlWrap = "flex min-h-8 w-full min-w-0 items-center";
+const controlWrap =
+  "flex min-h-8 w-full min-w-0 items-center justify-center";
 const numericWrap =
-  "flex min-h-8 w-full min-w-0 items-center justify-end tabular-nums";
+  "flex min-h-8 w-full min-w-0 items-center justify-center tabular-nums";
 
 function RequiredMark() {
   return <span className="text-destructive"> *</span>;
 }
 
 type StockTransferFacilityField = "sourceFacilityId" | "destinationFacilityId";
+
+function otherFacilityOptionId(
+  options: { value: string }[],
+  excludeId: string
+): string {
+  return options.find((option) => option.value !== excludeId)?.value ?? "";
+}
 
 function FacilitySelectCell({
   value,
@@ -172,6 +185,8 @@ function TransferLineCells({
   index,
   control,
   register,
+  setValue,
+  trigger,
   errors,
   itemComboboxGroups,
   facilityOptions,
@@ -189,6 +204,8 @@ function TransferLineCells({
   index: number;
   control: ReturnType<typeof useForm<StockTransferBatchFormValues>>["control"];
   register: ReturnType<typeof useForm<StockTransferBatchFormValues>>["register"];
+  setValue: ReturnType<typeof useForm<StockTransferBatchFormValues>>["setValue"];
+  trigger: ReturnType<typeof useForm<StockTransferBatchFormValues>>["trigger"];
   errors: ReturnType<
     typeof useForm<StockTransferBatchFormValues>
   >["formState"]["errors"];
@@ -214,8 +231,12 @@ function TransferLineCells({
   );
   const sourceRaw =
     useWatch({ control, name: `lines.${index}.sourceFacilityId` }) ?? "";
+  const destRaw =
+    useWatch({ control, name: `lines.${index}.destinationFacilityId` }) ?? "";
+  const sourceSelectValue = sourceRaw.trim();
+  const destSelectValue = destRaw.trim();
   const sourceId =
-    sourceRaw.trim() !== "" ? sourceRaw : defaultSourceFacilityId;
+    sourceSelectValue !== "" ? sourceSelectValue : defaultSourceFacilityId;
 
   const qty = useWatch({ control, name: `lines.${index}.qty` }) ?? "";
 
@@ -240,7 +261,16 @@ function TransferLineCells({
 
   const lineErrors = errors.lines?.[index];
   const qtyField = register(`lines.${index}.qty`);
-  const qtyInvalid = Boolean(lineErrors?.qty) || exceedsSourceOnHand;
+  const qtyIsZero = stockTransferActiveLineHasZeroQty({
+    itemId,
+    sourceFacilityId: sourceRaw,
+    destinationFacilityId: destRaw,
+    qty,
+    remarks: "",
+    idempotencyKey: "",
+  });
+  const qtyInvalid =
+    Boolean(lineErrors?.qty) || exceedsSourceOnHand || qtyIsZero;
 
   return (
     <>
@@ -282,10 +312,29 @@ function TransferLineCells({
             name={`lines.${index}.sourceFacilityId`}
             render={({ field }) => (
               <FacilitySelectCell
-                value={
-                  field.value.trim() !== "" ? field.value : defaultSourceFacilityId
-                }
-                onChange={field.onChange}
+                value={field.value}
+                onChange={(next) => {
+                  field.onChange(next);
+                  const destEffective =
+                    destSelectValue !== ""
+                      ? destSelectValue
+                      : defaultDestinationFacilityId;
+                  if (
+                    next.trim() !== "" &&
+                    next === destEffective &&
+                    destEffective.trim() !== ""
+                  ) {
+                    setValue(
+                      `lines.${index}.destinationFacilityId`,
+                      otherFacilityOptionId(facilityOptions, next),
+                      { shouldValidate: true }
+                    );
+                  }
+                  void trigger([
+                    `lines.${index}.sourceFacilityId`,
+                    `lines.${index}.destinationFacilityId`,
+                  ]);
+                }}
                 options={facilityOptions}
                 placeholder="From"
                 loading={facilitiesLoading}
@@ -311,12 +360,29 @@ function TransferLineCells({
             name={`lines.${index}.destinationFacilityId`}
             render={({ field }) => (
               <FacilitySelectCell
-                value={
-                  field.value.trim() !== ""
-                    ? field.value
-                    : defaultDestinationFacilityId
-                }
-                onChange={field.onChange}
+                value={field.value}
+                onChange={(next) => {
+                  field.onChange(next);
+                  const sourceEffective =
+                    sourceSelectValue !== ""
+                      ? sourceSelectValue
+                      : defaultSourceFacilityId;
+                  if (
+                    next.trim() !== "" &&
+                    next === sourceEffective &&
+                    sourceEffective.trim() !== ""
+                  ) {
+                    setValue(
+                      `lines.${index}.sourceFacilityId`,
+                      otherFacilityOptionId(facilityOptions, next),
+                      { shouldValidate: true }
+                    );
+                  }
+                  void trigger([
+                    `lines.${index}.sourceFacilityId`,
+                    `lines.${index}.destinationFacilityId`,
+                  ]);
+                }}
                 options={facilityOptions}
                 placeholder="To"
                 loading={facilitiesLoading}
@@ -346,7 +412,7 @@ function TransferLineCells({
             inputMode="decimal"
             autoComplete="off"
             placeholder="Qty"
-            className="h-8 w-full min-w-0 px-2 text-right tabular-nums"
+            className="h-8 w-full min-w-0 px-2 text-center tabular-nums"
             aria-invalid={qtyInvalid}
             name={qtyField.name}
             ref={qtyField.ref}
@@ -359,11 +425,8 @@ function TransferLineCells({
             }}
           />
         </div>
-        {exceedsSourceOnHand ? (
-          <p className="text-destructive mt-1 text-xs">
-            {STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE}
-          </p>
-        ) : lineErrors?.qty?.message ? (
+        {lineErrors?.qty?.message &&
+        lineErrors.qty.message !== STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE ? (
           <p className="text-destructive mt-1 text-xs">{lineErrors.qty.message}</p>
         ) : null}
       </TableCell>
@@ -382,7 +445,9 @@ function TransferLineCells({
             {lineErrors.remarks.message}
           </p>
         ) : null}
-        {apiError ? (
+        {apiError &&
+        apiError !== STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE &&
+        apiError !== STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE ? (
           <p className="text-destructive mt-1 text-xs leading-snug">{apiError}</p>
         ) : null}
       </TableCell>
@@ -452,6 +517,7 @@ export function CreateStockTransferForm({
     reset,
     getValues,
     setValue,
+    trigger,
     formState: { errors },
   } = form;
 
@@ -546,8 +612,13 @@ export function CreateStockTransferForm({
     [defaultSourceFacilityId, onHandLookup, watchedLines]
   );
 
+  const hasZeroQty = React.useMemo(
+    () => stockTransferBatchHasZeroQty(watchedLines),
+    [watchedLines]
+  );
+
   const saveDisabled =
-    isSubmitting || catalogsLoading || exceedsSourceOnHand;
+    isSubmitting || catalogsLoading || exceedsSourceOnHand || hasZeroQty;
 
   React.useEffect(() => {
     onSaveDisabledChange?.(saveDisabled);
@@ -649,7 +720,11 @@ export function CreateStockTransferForm({
       size={showInlineActions ? "default" : "sm"}
       disabled={saveDisabled}
       title={
-        exceedsSourceOnHand ? STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE : undefined
+        exceedsSourceOnHand ?
+          STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE
+        : hasZeroQty ?
+          STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE
+        : undefined
       }
     >
       {isSubmitting ? (
@@ -676,10 +751,19 @@ export function CreateStockTransferForm({
           {STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE}
         </p>
       ) : null}
+      {hasZeroQty ? (
+        <p
+          role="alert"
+          className="text-destructive border-destructive/30 bg-destructive/5 rounded-lg border px-3 py-2 text-sm"
+        >
+          {STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE}
+        </p>
+      ) : null}
       <div className={cn(GLASS_TABLE_SHELL_CLASS, "overflow-x-auto")}>
         <Table className={TABLE_CLASS}>
           <TableHeader>
             <TableRow>
+              <TableSerialHead className={cn(headClass, col.serial)} />
               <TableHead className={cn(headClass, col.item)}>
                 Item code / name
                 <RequiredMark />
@@ -713,10 +797,13 @@ export function CreateStockTransferForm({
           <TableBody>
             {fields.map((field, index) => (
               <TableRow key={field.id}>
+                <TableSerialCell serial={index + 1} />
                 <TransferLineCells
                   index={index}
                   control={control}
                   register={register}
+                  setValue={setValue}
+                  trigger={trigger}
                   errors={errors}
                   itemComboboxGroups={itemComboboxGroups}
                   facilityOptions={facilityOptions}

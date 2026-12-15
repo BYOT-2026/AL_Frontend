@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { FileText } from "lucide-react";
+import { ChevronDown, FileText } from "lucide-react";
 
 import { EnquirySpreadsheetMediaPreview } from "@/features/enquiry/components/enquiry-spreadsheet-media-preview";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import {
   resolveEnquiryMediaUrl,
   type EnquiryMediaKind,
 } from "@/features/enquiry/model/resolve-enquiry-media-url";
+import { useMatchMedia } from "@/lib/hooks/use-match-media";
 import { cn } from "@/lib/utils";
 
 type ResolvedEnquiryMedia = {
@@ -65,6 +66,8 @@ type EnquiryMediaPreviewProps = {
   headerActions?: React.ReactNode;
   /** Narrow column beside the requirements table (shorter viewport + internal scroll). */
   layout?: EnquiryMediaPreviewLayout;
+  /** Collapse preview below the `lg` breakpoint (stacked above the requirements table). */
+  collapsibleWhenStacked?: boolean;
   className?: string;
 };
 
@@ -145,12 +148,19 @@ export function EnquiryMediaPreview({
   pendingFileName = null,
   headerActions,
   layout = "default",
+  collapsibleWhenStacked = true,
   className,
 }: EnquiryMediaPreviewProps) {
   const viewport = MEDIA_VIEWPORT_CLASS[layout];
   const items = React.useMemo(() => resolveMediaList(mediaUrls), [mediaUrls]);
   const pendingLabel = pendingFileName?.trim() ?? "";
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const stackedLayout = useMatchMedia("(max-width: 1023px)");
+  const canCollapse = collapsibleWhenStacked && stackedLayout;
+  const [previewExpanded, setPreviewExpanded] = React.useState(false);
+  const previewBodyId = React.useId();
+  const hasPreviewSource = items.length > 0 || pendingLabel !== "";
+  const showPreviewBody = !canCollapse || previewExpanded;
 
   React.useEffect(() => {
     setActiveIndex((index) =>
@@ -170,14 +180,52 @@ export function EnquiryMediaPreview({
       )}
       aria-label="Media preview"
     >
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold">Media Preview</h3>
-        {headerActions ? (
-          <div className="flex shrink-0 items-center">{headerActions}</div>
+      <div className="flex shrink-0 flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 flex-1 items-center gap-1">
+            {canCollapse ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                className="shrink-0"
+                aria-expanded={previewExpanded}
+                aria-controls={previewBodyId}
+                onClick={() => setPreviewExpanded((open) => !open)}
+              >
+                <ChevronDown
+                  className={cn(
+                    "size-4 transition-transform duration-200",
+                    previewExpanded && "rotate-180"
+                  )}
+                  aria-hidden
+                />
+                <span className="sr-only">
+                  {previewExpanded ? "Collapse" : "Expand"} media preview
+                </span>
+              </Button>
+            ) : null}
+            <h3 className="text-sm font-semibold">Media Preview</h3>
+          </div>
+          {headerActions ? (
+            <div className="flex shrink-0 items-center">{headerActions}</div>
+          ) : null}
+        </div>
+        {canCollapse && hasPreviewSource && !previewExpanded ? (
+          <p
+            className="text-muted-foreground min-w-0 truncate pl-9 text-xs"
+            title={active?.label ?? pendingLabel}
+          >
+            {active?.label ?? pendingLabel}
+          </p>
         ) : null}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden overscroll-y-contain">
+      {showPreviewBody ? (
+      <div
+        id={previewBodyId}
+        className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden overscroll-y-contain"
+      >
         <div
           className={cn(
             "border-border/50 flex min-h-0 flex-col overflow-hidden rounded-lg border bg-background",
@@ -277,6 +325,7 @@ export function EnquiryMediaPreview({
           </p>
         ) : null}
       </div>
+      ) : null}
     </section>
   );
 }

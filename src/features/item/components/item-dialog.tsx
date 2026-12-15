@@ -137,21 +137,23 @@ export function ItemDialog({
                 />
               }
             />
-            {isStockItem ? (
+            {isStockItem || mode === "edit" ? (
               <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
-                <FormField
-                  label="DLP"
-                  htmlFor="item-dlp"
-                  error={errors.dlp?.message}
-                  className="min-w-0"
-                >
-                  <Input
-                    id="item-dlp"
-                    inputMode="decimal"
-                    className="tabular-nums"
-                    {...register("dlp")}
-                  />
-                </FormField>
+                {isStockItem ? (
+                  <FormField
+                    label="DLP"
+                    htmlFor="item-dlp"
+                    error={errors.dlp?.message}
+                    className="min-w-0"
+                  >
+                    <Input
+                      id="item-dlp"
+                      inputMode="decimal"
+                      className="tabular-nums"
+                      {...register("dlp")}
+                    />
+                  </FormField>
+                ) : null}
                 {mode === "edit" ? (
                   <FormField label="Status" htmlFor="item-status" className="min-w-0">
                     <Controller
@@ -169,21 +171,6 @@ export function ItemDialog({
                   </FormField>
                 ) : null}
               </div>
-            ) : mode === "edit" ? (
-              <FormField label="Status" htmlFor="item-status" className="max-w-md min-w-0">
-                <Controller
-                  control={control}
-                  name="status"
-                  render={({ field }) => (
-                    <ItemStatusToggle
-                      id="item-status"
-                      value={field.value ?? "active"}
-                      onValueChange={field.onChange}
-                      disabled={isSubmitting}
-                    />
-                  )}
-                />
-              </FormField>
             ) : null}
           </section>
 

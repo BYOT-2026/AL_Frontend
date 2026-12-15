@@ -29,7 +29,11 @@ import { formatAdjustmentTagForDisplay } from "@/lib/settings/adjustment-tag-set
 import {
   EMPTY_TABLE_CELL_CLASS,
   ERP_DATA_TABLE_CLASS,
+  ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
+  ERP_TABLE_ITEM_DETAILS_HEAD_CLASS,
+  ERP_TABLE_ITEM_DETAILS_INNER_CLASS,
   GLASS_TABLE_SHELL_CLASS,
+  REMARKS_TABLE_HEAD_CLASS,
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
@@ -101,16 +105,16 @@ export function StockAdjustmentsListScreen({
               <TableHeader>
                 <TableRow>
                   <TableHead className="whitespace-nowrap">ID</TableHead>
-                  <TableHead>Item details</TableHead>
+                  <TableHead className={ERP_TABLE_ITEM_DETAILS_HEAD_CLASS}>
+                    Item details
+                  </TableHead>
                   <TableHead className="whitespace-nowrap">Item status</TableHead>
                   <TableHead className="whitespace-nowrap">Facility</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">
-                    Delta
-                  </TableHead>
+                  <TableHead className="whitespace-nowrap">Delta</TableHead>
                   <TableHead className="whitespace-nowrap">
                     Adjustment tag
                   </TableHead>
-                  <TableHead>Remarks</TableHead>
+                  <TableHead className={REMARKS_TABLE_HEAD_CLASS}>Remarks</TableHead>
                   <TableHead className="whitespace-nowrap">Created by</TableHead>
                   <TableHead className="whitespace-nowrap">Date</TableHead>
                 </TableRow>
@@ -156,8 +160,13 @@ export function StockAdjustmentsListScreen({
                         <TableCell className="font-mono text-xs whitespace-nowrap">
                           {formatStockAdjustmentListReference(row, listContext)}
                         </TableCell>
-                        <TableCell className="max-w-[18rem] whitespace-normal">
-                          <div className="flex min-w-0 flex-col gap-0.5">
+                        <TableCell
+                          className={cn(
+                            ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
+                            "max-w-[18rem]"
+                          )}
+                        >
+                          <div className={ERP_TABLE_ITEM_DETAILS_INNER_CLASS}>
                             <span
                               className="truncate font-medium"
                               title={itemDetails.title}
@@ -183,7 +192,7 @@ export function StockAdjustmentsListScreen({
                         </TableCell>
                         <TableCell
                           className={cn(
-                            "text-right tabular-nums whitespace-nowrap",
+                            "tabular-nums whitespace-nowrap",
                             qtyDeltaToneClass(row.qtyDelta)
                           )}
                         >

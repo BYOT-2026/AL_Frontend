@@ -5,6 +5,12 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableActionsHead,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { ListSearchInput } from "@/components/ui/list-search-input";
 import {
   Table,
@@ -28,7 +34,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const ROLE_TABLE_COLUMNS = 4;
+const ROLE_TABLE_COLUMNS = 5;
 /** Matches users list page size; roles API returns all items — paginate client-side. */
 const ROLES_PAGE_SIZE = 50;
 
@@ -143,10 +149,11 @@ export function RolesScreen({
             <Table className={ERP_DATA_TABLE_CLASS}>
             <TableHeader>
               <TableRow>
+                <TableSerialHead />
                 <TableHead>Role</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Permissions</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableActionsHead />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -173,12 +180,13 @@ export function RolesScreen({
                   </TableCell>
                 </TableRow>
               ) : (
-                paginatedRoles.map((role) => (
+                paginatedRoles.map((role, index) => (
                   <TableRow key={role.id}>
+                    <TableSerialCell serial={paginatedTableSerial(offset, index)} />
                     <TableCell>{role.name}</TableCell>
                     <TableCell>{formatUserStatus(role.status)}</TableCell>
                     <TableCell>{role.permissions.length}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell>
                       {onEditRole ? (
                         <Button
                           type="button"

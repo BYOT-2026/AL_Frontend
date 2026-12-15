@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE,
+  STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE,
+  stockTransferActiveLineHasZeroQty,
   stockTransferBatchFormSchema,
+  stockTransferFacilitySelectOptions,
   stockTransferLineExceedsSourceOnHand,
+  stockTransferLineSchema,
   stockTransferLineToCreateRequest,
 } from "@/features/stock-transfer/model/stock-transfer-batch.schema";
 
@@ -49,6 +53,23 @@ describe("stockTransferLineToCreateRequest", () => {
     expect(built.ok).toBe(false);
   });
 
+  it("rejects zero transfer qty", () => {
+    const line = {
+      itemId: ITEM,
+      sourceFacilityId: SOURCE,
+      destinationFacilityId: DEST,
+      qty: "0",
+      remarks: "Zero",
+      idempotencyKey: IDEM,
+    };
+    expect(stockTransferActiveLineHasZeroQty(line)).toBe(true);
+    const built = stockTransferLineToCreateRequest(line, "10");
+    expect(built.ok).toBe(false);
+    if (!built.ok) {
+      expect(built.message).toBe(STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE);
+    }
+  });
+
   it("rejects transfer qty greater than source on hand", () => {
     const line = {
       itemId: ITEM,
@@ -63,6 +84,65 @@ describe("stockTransferLineToCreateRequest", () => {
     expect(built.ok).toBe(false);
     if (!built.ok) {
       expect(built.message).toBe(STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE);
+    }
+  });
+});
+
+describe("stockTransferFacilitySelectOptions", () => {
+  const options = [
+    { value: "a", label: "Warehouse 1" },
+    { value: "b", label: "Warehouse 2" },
+  ];
+
+  it("excludes the other facility but keeps the current selection visible", () => {
+    expect(stockTransferFacilitySelectOptions(options, "a", "b")).toEqual([
+      { value: "b", label: "Warehouse 2" },
+    ]);
+    expect(stockTransferFacilitySelectOptions(options, "b", "a")).toEqual([
+      { value: "a", label: "Warehouse 1" },
+    ]);
+  });
+
+  it("includes current value even when it matches the excluded id", () => {
+    expect(stockTransferFacilitySelectOptions(options, "a", "a")).toEqual(
+      options
+    );
+  });
+});
+
+describe("stockTransferLineSchema", () => {
+  it("flags zero qty on an active line", () => {
+    const result = stockTransferLineSchema.safeParse({
+      itemId: ITEM,
+      sourceFacilityId: SOURCE,
+      destinationFacilityId: DEST,
+      qty: "0",
+      remarks: "x",
+      idempotencyKey: IDEM,
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.path[0] === "qty")).toBe(true);
+      expect(
+        result.error.issues.find((i) => i.path[0] === "qty")?.message
+      ).toBe(STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE);
+    }
+  });
+
+  it("flags matching source and destination on both fields", () => {
+    const result = stockTransferLineSchema.safeParse({
+      itemId: ITEM,
+      sourceFacilityId: SOURCE,
+      destinationFacilityId: SOURCE,
+      qty: "1",
+      remarks: "x",
+      idempotencyKey: IDEM,
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const paths = result.error.issues.map((i) => i.path[0]);
+      expect(paths).toContain("sourceFacilityId");
+      expect(paths).toContain("destinationFacilityId");
     }
   });
 });

@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+import { GSTIN_CHARACTER_LENGTH } from "@/lib/forms/gst-party-form-validation";
+import { PAN_CHARACTER_LENGTH } from "@/lib/forms/pan-form-validation";
+
 /**
  * Reusable Zod primitives for forms.
  * Keep business schemas inside feature modules — nothing IAM-specific here.
@@ -52,6 +55,22 @@ export const optionalMobileDigits = (
 
 export function sanitizeMobileDigitsInput(value: string): string {
   return value.replace(/\D/g, "").slice(0, 10);
+}
+
+/** Uppercase alphanumeric only, capped at GSTIN length. */
+export function sanitizeGstinInput(value: string): string {
+  return value
+    .replace(/[^0-9a-zA-Z]/g, "")
+    .toUpperCase()
+    .slice(0, GSTIN_CHARACTER_LENGTH);
+}
+
+/** Uppercase alphanumeric only, capped at PAN length. */
+export function sanitizePanInput(value: string): string {
+  return value
+    .replace(/[^0-9a-zA-Z]/g, "")
+    .toUpperCase()
+    .slice(0, PAN_CHARACTER_LENGTH);
 }
 
 /**

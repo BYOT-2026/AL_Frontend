@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ListSearchInput } from "@/components/ui/list-search-input";
+import { TableSerialCell, TableSerialHead } from "@/components/shared/table-serial-column";
 import {
   Table,
   TableBody,
@@ -27,6 +28,9 @@ import { inventoryItemDetailsMetaLine } from "@/features/inventory/model/invento
 import {
   EMPTY_TABLE_CELL_CLASS,
   ERP_DATA_TABLE_CLASS,
+  ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
+  ERP_TABLE_ITEM_DETAILS_HEAD_CLASS,
+  ERP_TABLE_ITEM_DETAILS_INNER_CLASS,
   GLASS_TABLE_SHELL_CLASS,
   PRICE_LIST_FLOATING_PANEL_CLASS,
 } from "@/lib/status-styles";
@@ -42,7 +46,7 @@ export type PriceListRow = {
   dlpLabel: string;
 };
 
-const PRICE_LIST_TABLE_COLUMNS = 2;
+const PRICE_LIST_TABLE_COLUMNS = 3;
 
 /** Floating right panel (~30vw), inset from edges (V8 price list reference). */
 export const PRICE_LIST_PANEL_CLASS = cn(
@@ -146,10 +150,11 @@ export function PriceListDrawer({
             <Table className={cn(ERP_DATA_TABLE_CLASS, "min-w-0")}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Item details</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">
-                    DLP
+                  <TableSerialHead />
+                  <TableHead className={ERP_TABLE_ITEM_DETAILS_HEAD_CLASS}>
+                    Item details
                   </TableHead>
+                  <TableHead className="whitespace-nowrap">DLP</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -174,12 +179,18 @@ export function PriceListDrawer({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filtered.map((row) => {
+                  filtered.map((row, index) => {
                     const meta = priceListItemDetailsMeta(row);
                     return (
                       <TableRow key={row.id}>
-                        <TableCell className="max-w-[12rem] whitespace-normal">
-                          <div className="flex min-w-0 flex-col gap-0.5">
+                        <TableSerialCell serial={index + 1} />
+                        <TableCell
+                          className={cn(
+                            ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
+                            "max-w-[12rem]"
+                          )}
+                        >
+                          <div className={ERP_TABLE_ITEM_DETAILS_INNER_CLASS}>
                             <span
                               className="truncate font-medium"
                               title={row.itemName}
@@ -194,7 +205,7 @@ export function PriceListDrawer({
                             </span>
                           </div>
                         </TableCell>
-                        <TableCell className="text-right tabular-nums whitespace-nowrap">
+                        <TableCell className="tabular-nums whitespace-nowrap">
                           {row.dlpLabel}
                         </TableCell>
                       </TableRow>

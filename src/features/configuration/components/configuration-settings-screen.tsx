@@ -240,10 +240,20 @@ export function ConfigurationSettingsScreen() {
       <DashboardChrome title="Settings" />
       <PageContainer>
         <ContentArea className="gap-4">
-          <div className="border-border/60 grid max-h-[min(calc(100dvh-10rem),42rem)] min-h-72 grid-cols-1 overflow-hidden rounded-lg border md:grid-cols-[minmax(10rem,12rem)_1fr]">
+          <div
+            className={cn(
+              "border-border/60 grid grid-cols-1 rounded-lg border",
+              "max-md:overflow-visible",
+              "md:max-h-[min(calc(100dvh-10rem),42rem)] md:min-h-72 md:grid-cols-[minmax(10rem,12rem)_1fr] md:overflow-hidden"
+            )}
+          >
             <nav
               aria-label="Setting types"
-              className="border-border/60 flex flex-col gap-1 border-b p-2 md:border-b-0 md:border-r"
+              className={cn(
+                "border-border/60 gap-1.5 p-2",
+                "flex snap-x snap-mandatory flex-row overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch]",
+                "border-b md:snap-none md:flex-col md:overflow-visible md:border-b-0 md:border-r"
+              )}
             >
               {DROPDOWN_SETTING_TYPES.map((type) => (
                 <SettingTypeNavItem
@@ -260,9 +270,9 @@ export function ConfigurationSettingsScreen() {
               ))}
             </nav>
 
-            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden p-4">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-3 sm:gap-6 sm:p-4 max-md:overflow-visible">
               <form
-                className="flex flex-col gap-3 sm:flex-row sm:items-end"
+                className="flex w-full flex-col gap-3 sm:flex-row sm:items-end"
                 onSubmit={(event) => void onAddValue(event)}
               >
                 <FormField
@@ -289,7 +299,7 @@ export function ConfigurationSettingsScreen() {
                   size="sm"
                   variant="saveSubmit"
                   disabled={isSaving || !newValue.trim()}
-                  className="shrink-0 sm:mb-0.5"
+                  className="h-9 w-full shrink-0 sm:mb-0.5 sm:w-auto"
                 >
                   Add
                 </Button>
@@ -407,13 +417,16 @@ function SettingTypeNavItem({
       }
       onClick={onClick}
       className={cn(
-        "h-auto min-h-8 w-full justify-between gap-2 px-2.5 py-2 text-left whitespace-normal",
+        "h-auto min-h-9 justify-between gap-2 px-3 py-2 text-left",
+        "w-max max-w-[min(100%,14rem)] shrink-0 snap-start whitespace-nowrap md:w-full md:max-w-none md:shrink md:whitespace-normal",
         active
           ? "border-ring bg-background/70 text-foreground ring-ring ring-1 ring-inset"
           : "text-muted-foreground hover:text-foreground"
       )}
     >
-      <span className="min-w-0 flex-1 text-sm leading-snug">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-sm leading-snug md:overflow-visible md:whitespace-normal">
+        {label}
+      </span>
       {count !== undefined ? (
         <span className="text-muted-foreground shrink-0 text-[0.65rem] tabular-nums">
           {count}
@@ -513,7 +526,7 @@ function ValuesPillBucket({
 }) {
   return (
     <section
-      className="border-border/60 flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg border p-3"
+      className="border-border/60 flex min-h-[10rem] flex-1 flex-col gap-2 overflow-hidden rounded-lg border p-3 md:min-h-0"
       aria-label={`${title} values`}
     >
       <div className="flex items-baseline justify-between gap-2">
@@ -530,7 +543,7 @@ function ValuesPillBucket({
           Loading…
         </p>
       ) : (
-        <ul className="flex min-h-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto overscroll-contain">
+        <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain md:max-h-none">
           {items.map((setting) => {
             const isActive = setting.status === "active";
             const isUpdating = updatingId === setting.id;
@@ -545,48 +558,59 @@ function ValuesPillBucket({
 
             return (
               <li key={setting.id}>
-                <Badge
-                  variant={isActive ? "secondary" : "outline"}
+                <div
                   className={cn(
-                    "h-auto max-w-full gap-1 py-1 pr-1 pl-2.5 text-sm font-normal",
-                    !isActive && "text-muted-foreground opacity-80"
+                    "border-border/60 bg-background/40 flex w-full min-w-0 flex-col gap-2 rounded-md border px-3 py-2.5",
+                    "sm:flex-row sm:items-center sm:justify-between sm:gap-3",
+                    !isActive && "opacity-85"
                   )}
                 >
-                  <span className="max-w-[10rem] truncate">{displayValue}</span>
-                  {isProtectedTag ? (
-                    <span
-                      className="text-muted-foreground inline-flex shrink-0 items-center px-1"
-                      title="System tag — cannot be edited or disabled"
-                      aria-label={`${displayValue} is a protected system tag`}
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    <Badge
+                      variant={isActive ? "secondary" : "outline"}
+                      className="h-6 max-w-full shrink-0 font-normal"
                     >
-                      <Shield className="size-3.5" aria-hidden />
-                    </span>
-                  ) : (
-                    <span className="flex shrink-0 items-center gap-0.5">
-                      <button
+                      <span className="max-w-[min(100%,12rem)] truncate sm:max-w-[16rem]">
+                        {displayValue}
+                      </span>
+                    </Badge>
+                    {isProtectedTag ? (
+                      <span
+                        className="text-muted-foreground inline-flex shrink-0 items-center"
+                        title="System tag — cannot be edited or disabled"
+                        aria-label={`${displayValue} is a protected system tag`}
+                      >
+                        <Shield className="size-3.5" aria-hidden />
+                      </span>
+                    ) : null}
+                  </div>
+                  {isProtectedTag ? null : (
+                    <div className="flex w-full shrink-0 gap-2 sm:w-auto">
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         disabled={isUpdating}
                         aria-label={`Edit ${displayValue}`}
-                        className="text-muted-foreground hover:text-foreground rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium uppercase transition-colors disabled:opacity-50"
+                        className="h-8 min-h-8 flex-1 px-2 text-xs sm:flex-none sm:text-sm"
                         onClick={() => onEdit(setting)}
                       >
                         Edit
-                      </button>
-                      <button
+                      </Button>
+                      <Button
                         type="button"
+                        variant="outline"
+                        size="sm"
                         disabled={isUpdating}
                         aria-label={`${toggleLabel} ${displayValue}`}
-                        className={cn(
-                          "text-muted-foreground hover:text-foreground rounded-md px-1.5 py-0.5 text-[0.65rem] font-medium uppercase transition-colors disabled:opacity-50",
-                          isActive ? "bg-background/60" : "bg-muted"
-                        )}
+                        className="h-8 min-h-8 flex-1 px-2 text-xs sm:flex-none sm:text-sm"
                         onClick={() => void onToggle(setting)}
                       >
                         {isUpdating ? "…" : toggleLabel}
-                      </button>
-                    </span>
+                      </Button>
+                    </div>
                   )}
-                </Badge>
+                </div>
               </li>
             );
           })}

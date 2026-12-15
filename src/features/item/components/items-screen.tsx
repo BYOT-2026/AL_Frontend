@@ -1,6 +1,12 @@
 "use client";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableActionsHead,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListActiveDisabledStatusFilter } from "@/components/shared/list-active-disabled-status-filter";
@@ -29,7 +35,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const ITEM_TABLE_COLUMNS = 8;
+const ITEM_TABLE_COLUMNS = 9;
 
 export type ItemsScreenProps = {
   className?: string;
@@ -116,6 +122,7 @@ export function ItemsScreen({
             <Table className={ERP_DATA_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
+                  <TableSerialHead />
                   <TableHead>SKU name</TableHead>
                   <TableHead>Units</TableHead>
                   <TableHead>Brand</TableHead>
@@ -123,7 +130,7 @@ export function ItemsScreen({
                   <TableHead>Goods Type</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="tabular-nums">DLP</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -140,8 +147,9 @@ export function ItemsScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  items.map((item) => (
+                  items.map((item, index) => (
                     <TableRow key={item.id}>
+                      <TableSerialCell serial={paginatedTableSerial(offset, index)} />
                       <TableCell className="max-w-[14rem] truncate" title={item.skuName}>
                         {item.skuName}
                       </TableCell>
@@ -157,7 +165,7 @@ export function ItemsScreen({
                       </TableCell>
                       <TableCell>{formatItemStatus(item.status)}</TableCell>
                       <TableCell className="tabular-nums">{item.dlp ?? "—"}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         <Button
                           type="button"
                           size="sm"

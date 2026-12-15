@@ -33,6 +33,12 @@ export function isEnquirySubmittedStatus(status: string | null | undefined): boo
   return (status ?? "").trim().toLowerCase() === "converted";
 }
 
+export function isEnquiryCancelledStatus(
+  status: string | null | undefined
+): boolean {
+  return (status ?? "").trim().toLowerCase() === "cancelled";
+}
+
 export function formatEnquiryMatchingStatus(
   status: string | null | undefined
 ): string {

@@ -1,6 +1,11 @@
 "use client";
 
 import { ContentArea } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -23,11 +28,14 @@ import { formatMasterActiveDisabledStatus } from "@/lib/masters/master-record-st
 import {
   EMPTY_TABLE_CELL_CLASS,
   ERP_DATA_TABLE_CLASS,
+  ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
+  ERP_TABLE_ITEM_DETAILS_HEAD_CLASS,
+  ERP_TABLE_ITEM_DETAILS_INNER_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const INVENTORY_FIXED_COLUMNS = 3;
+const INVENTORY_FIXED_COLUMNS = 4;
 
 export type InventoryListScreenProps = {
   className?: string;
@@ -107,18 +115,21 @@ export function InventoryListScreen({
             <Table className={ERP_DATA_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Item details</TableHead>
+                  <TableSerialHead />
+                  <TableHead className={ERP_TABLE_ITEM_DETAILS_HEAD_CLASS}>
+                    Item details
+                  </TableHead>
                   <TableHead>Status</TableHead>
                   {facilityColumns.map((column) => (
                     <TableHead
                       key={column.facilityId}
-                      className="max-w-[8rem] truncate text-right"
+                      className="max-w-[8rem] truncate"
                       title={column.name}
                     >
                       {column.name}
                     </TableHead>
                   ))}
-                  <TableHead className="text-right">Total Qty</TableHead>
+                  <TableHead>Total Qty</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -145,10 +156,16 @@ export function InventoryListScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  items.map((item) => (
+                  items.map((item, index) => (
                     <TableRow key={item.itemId}>
-                      <TableCell className="max-w-[18rem] whitespace-normal">
-                        <div className="flex min-w-0 flex-col gap-0.5">
+                      <TableSerialCell serial={paginatedTableSerial(offset, index)} />
+                      <TableCell
+                        className={cn(
+                          ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
+                          "max-w-[18rem]"
+                        )}
+                      >
+                        <div className={ERP_TABLE_ITEM_DETAILS_INNER_CLASS}>
                           <span
                             className="truncate font-medium"
                             title={item.itemName}
@@ -169,7 +186,7 @@ export function InventoryListScreen({
                       {facilityColumns.map((column) => (
                         <TableCell
                           key={column.facilityId}
-                          className="text-right tabular-nums"
+                          className="tabular-nums"
                         >
                           {onHandAtFacilityId(
                             item.facilities,
@@ -177,7 +194,7 @@ export function InventoryListScreen({
                           )}
                         </TableCell>
                       ))}
-                      <TableCell className="text-right tabular-nums font-medium">
+                      <TableCell className="tabular-nums font-medium">
                         {formatInventoryQtyForDisplay(item.total)}
                       </TableCell>
                     </TableRow>

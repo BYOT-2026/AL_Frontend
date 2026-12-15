@@ -5,6 +5,7 @@ import {
   customerStatusSchema,
 } from "@/features/customer/model/customer.types";
 import { refineGstPartyForm } from "@/lib/forms/gst-party-form-validation";
+import { refinePanWhenPresent } from "@/lib/forms/pan-form-validation";
 import { DEFAULT_COUNTRY } from "@/lib/geo/india";
 
 const customerFormFieldsSchema = z.object({
@@ -28,7 +29,10 @@ const customerFormFieldsSchema = z.object({
 });
 
 export const customerFormSchema = customerFormFieldsSchema.superRefine(
-  refineGstPartyForm
+  (data, ctx) => {
+    refineGstPartyForm(data, ctx);
+    refinePanWhenPresent(data.pan, ctx);
+  }
 );
 
 export type CustomerFormValues = z.infer<typeof customerFormSchema>;

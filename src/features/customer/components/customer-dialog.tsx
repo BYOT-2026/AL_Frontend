@@ -4,6 +4,8 @@ import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
+import { GstinFormInput } from "@/components/shared/gstin-form-input";
+import { PanFormInput } from "@/components/shared/pan-form-input";
 import { IndianStateSelect } from "@/components/shared/indian-state-select";
 import { PartyCountrySelect } from "@/components/shared/party-country-select";
 import { SectionHeader } from "@/components/layouts/page";
@@ -78,6 +80,7 @@ export function CustomerDialog({
     reset,
     setValue,
     getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = form;
 
@@ -99,6 +102,8 @@ export function CustomerDialog({
   );
 
   const phoneField = register("phone");
+  const gstinField = register("gstin");
+  const panField = register("pan");
   const gstType = useWatch({ control, name: "gstType" });
   const country = useWatch({ control, name: "country" });
   const gstRegistered = isRegisteredGstType(gstType);
@@ -231,7 +236,11 @@ export function CustomerDialog({
                 error={errors.gstin?.message}
                 className="min-w-0"
               >
-                <Input id="customer-gstin" {...register("gstin")} />
+                <GstinFormInput
+                  id="customer-gstin"
+                  field={gstinField}
+                  trigger={trigger}
+                />
               </FormField>
             </div>
             <FormField
@@ -312,7 +321,11 @@ export function CustomerDialog({
                 error={errors.pan?.message}
                 className="min-w-0"
               >
-                <Input id="customer-pan" {...register("pan")} />
+                <PanFormInput
+                  id="customer-pan"
+                  field={panField}
+                  trigger={trigger}
+                />
               </FormField>
             </div>
           </section>

@@ -1,6 +1,12 @@
 "use client";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableActionsHead,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListActiveConvertedStatusFilter } from "@/components/shared/list-active-converted-status-filter";
@@ -30,7 +36,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const MOCK_TABLE_COLUMNS = 8;
+const MOCK_TABLE_COLUMNS = 9;
 
 export type MocksScreenProps = {
   className?: string;
@@ -119,6 +125,7 @@ export function MocksScreen({
             <Table className={ERP_DATA_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
+                  <TableSerialHead />
                   <TableHead>SKU name</TableHead>
                   <TableHead>Units</TableHead>
                   <TableHead>Brand</TableHead>
@@ -126,7 +133,7 @@ export function MocksScreen({
                   <TableHead>Goods Type</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead className="tabular-nums">DLP</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -143,8 +150,9 @@ export function MocksScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  mocks.map((mock) => (
+                  mocks.map((mock, index) => (
                     <TableRow key={mock.id}>
+                      <TableSerialCell serial={paginatedTableSerial(offset, index)} />
                       <TableCell className="max-w-[14rem] truncate" title={mock.skuName}>
                         {mock.skuName}
                       </TableCell>
@@ -160,7 +168,7 @@ export function MocksScreen({
                       </TableCell>
                       <TableCell>{formatMockStatus(mock.status)}</TableCell>
                       <TableCell className="tabular-nums">{mock.dlp ?? "—"}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         {isActiveLeadOrMock(mock.status) ? (
                           <Button
                             type="button"

@@ -25,6 +25,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { GstinFormInput } from "@/components/shared/gstin-form-input";
+import { PanFormInput } from "@/components/shared/pan-form-input";
 import { IndianStateSelect } from "@/components/shared/indian-state-select";
 import { PartyCountrySelect } from "@/components/shared/party-country-select";
 import { leadFormHasOptionalValues } from "@/features/lead/model/lead-form-helpers";
@@ -81,6 +83,7 @@ export function LeadDialog({
     reset,
     setValue,
     getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = form;
 
@@ -108,6 +111,8 @@ export function LeadDialog({
   );
 
   const phoneField = register("phone");
+  const gstinField = register("gstin");
+  const panField = register("pan");
   const gstType = useWatch({ control, name: "gstType" });
   const country = useWatch({ control, name: "country" });
   const gstRegistered = isRegisteredGstType(gstType);
@@ -248,7 +253,11 @@ export function LeadDialog({
                     error={errors.gstin?.message}
                     className="min-w-0"
                   >
-                    <Input id="lead-gstin" {...register("gstin")} />
+                    <GstinFormInput
+                      id="lead-gstin"
+                      field={gstinField}
+                      trigger={trigger}
+                    />
                   </FormField>
                 </div>
                 <FormField
@@ -329,7 +338,11 @@ export function LeadDialog({
                     error={errors.pan?.message}
                     className="min-w-0"
                   >
-                    <Input id="lead-pan" {...register("pan")} />
+                    <PanFormInput
+                      id="lead-pan"
+                      field={panField}
+                      trigger={trigger}
+                    />
                   </FormField>
                 </div>
               </div>

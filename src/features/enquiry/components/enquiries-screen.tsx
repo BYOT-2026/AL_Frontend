@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 
+import { TableActionsHead } from "@/components/shared/table-serial-column";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListSearchInput } from "@/components/ui/list-search-input";
-import { StatusBadge } from "@/components/ui/status-badge";
+import { EnquiryListStatusCell } from "@/features/enquiry/components/enquiry-list-status-cell";
 import {
   Table,
   TableBody,
@@ -25,7 +26,6 @@ import type { Enquiry } from "@/features/enquiry/model/enquiry.types";
 import {
   formatEnquiryDate,
   formatEnquiryNumberForDisplay,
-  formatEnquiryStatus,
   isEnquiryDraftStatus,
 } from "@/features/enquiry/model/format-enquiry-status";
 import { crmEnquiryDetailRoute } from "@/lib/routes/master-routes";
@@ -131,7 +131,7 @@ export function EnquiriesScreen({
                 <TableHead>Sales executive</TableHead>
                 <TableHead>Backup executive</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableActionsHead />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -160,7 +160,6 @@ export function EnquiriesScreen({
                   const numberLabel = formatEnquiryNumberForDisplay(
                     row.enquiryNumber
                   );
-                  const statusLabel = formatEnquiryStatus(row.status);
                   const partyLabel = enquiryPartyDisplayName(row);
                   const salesExecutiveName = enquirySalesExecutiveDisplayName(
                     row,
@@ -203,14 +202,13 @@ export function EnquiriesScreen({
                         {backupExecutiveLabel}
                       </TableCell>
                       <TableCell>
-                        <StatusBadge status={statusLabel} compact />
+                        <EnquiryListStatusCell enquiry={row} />
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         <Link
                           href={crmEnquiryDetailRoute(row.id)}
                           className={ENQUIRY_ROW_ACTION_LINK_CLASS}
-                          onMouseEnter={() => onPrefetchEnquiry?.(row.id)}
-                          onFocus={() => onPrefetchEnquiry?.(row.id)}
+                          onClick={() => onPrefetchEnquiry?.(row.id)}
                         >
                           {isEnquiryDraftStatus(row.status) ? "Edit" : "View"}
                         </Link>

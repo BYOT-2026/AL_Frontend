@@ -57,9 +57,18 @@ import {
 } from "@/features/grn/model/grn-form-mappers";
 import type { GrnFormValues } from "@/features/grn/model/grn-form.schema";
 import { createItem } from "@/features/item/api/create-item";
+import { updateItemById } from "@/features/item/api/update-item";
 import { ItemDialog } from "@/features/item/components/item-dialog";
-import { ITEM_FORM_DEFAULTS } from "@/features/item/model/item-form.schema";
-import { toItemCreateRequest } from "@/features/item/model/item-form-mappers";
+import {
+  ITEM_FORM_DEFAULTS,
+  type ItemFormValues,
+} from "@/features/item/model/item-form.schema";
+import {
+  itemToFormValues,
+  toItemCreateRequest,
+  toItemUpdateRequest,
+} from "@/features/item/model/item-form-mappers";
+import type { Item } from "@/features/item/model/item.types";
 import { createSupplier } from "@/features/supplier/api/create-supplier";
 import { SupplierDialog } from "@/features/supplier/components/supplier-dialog";
 import { useSuppliersList } from "@/features/supplier/hooks/use-suppliers-list";
@@ -94,6 +103,9 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
   const [supplierCreateOpen, setSupplierCreateOpen] = React.useState(false);
   const [itemCreateOpen, setItemCreateOpen] = React.useState(false);
   const [itemCreateLineIndex, setItemCreateLineIndex] = React.useState(0);
+  const [editGrnLineItem, setEditGrnLineItem] = React.useState<Item | null>(
+    null
+  );
   const [facilityCreateOpen, setFacilityCreateOpen] = React.useState(false);
   const [facilityCreateLineIndex, setFacilityCreateLineIndex] =
     React.useState(0);
@@ -193,6 +205,31 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
       queryKey: createQueryKey("facilities", "all"),
     });
   }, [queryClient]);
+
+  const onEditLineItem = React.useCallback(
+    (lineIndex: number) => {
+      const lines = grnFormRef.current?.getValues().lines ?? [];
+      const itemId = lines[lineIndex]?.itemId?.trim() ?? "";
+      if (!itemId) {
+        toast.error("Select an item first");
+        return;
+      }
+      const item = grnStockItems.find((row) => row.id === itemId) ?? null;
+      if (!item) {
+        toast.error("Could not load item", {
+          description: "Try refreshing the page or re-select the line item.",
+        });
+        return;
+      }
+      setEditGrnLineItem(item);
+    },
+    [grnStockItems]
+  );
+
+  const editGrnLineItemFormDefaults = React.useMemo((): ItemFormValues => {
+    if (!editGrnLineItem) return ITEM_FORM_DEFAULTS;
+    return itemToFormValues(editGrnLineItem);
+  }, [editGrnLineItem]);
 
   const invalidateGrnStockCatalog = React.useCallback(async () => {
     await Promise.all([
@@ -484,6 +521,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
               }
             : undefined
         }
+        onEditLineItem={canEditForm ? onEditLineItem : undefined}
         onCreateFacility={
           canEditForm
             ? (lineIndex) => {
@@ -547,6 +585,33 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
               }
             }}
           />
+          {editGrnLineItem ? (
+            <ItemDialog
+              open={Boolean(editGrnLineItem)}
+              onOpenChange={(open) => {
+                if (!open) setEditGrnLineItem(null);
+              }}
+              mode="edit"
+              defaultValues={editGrnLineItemFormDefaults}
+              onSubmitForm={async (values) => {
+                try {
+                  await updateItemById(
+                    editGrnLineItem.id,
+                    toItemUpdateRequest(values)
+                  );
+                  await invalidateGrnStockCatalog();
+                  await stockItemsCatalog.refetch();
+                  setEditGrnLineItem(null);
+                  toast.success("Item updated");
+                } catch (error) {
+                  toast.error("Could not update item", {
+                    description: userFacingApiMessage(error),
+                  });
+                  throw error;
+                }
+              }}
+            />
+          ) : null}
           <FacilityDialog
             open={facilityCreateOpen}
             onOpenChange={setFacilityCreateOpen}

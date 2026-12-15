@@ -13,6 +13,7 @@ import {
   type UseFormSetValue,
 } from "react-hook-form";
 
+import { TableSerialCell, TableSerialHead } from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -130,12 +131,13 @@ const STOCK_ADJUSTMENT_ITEMS_TABLE_CLASS = cn(
 
 /** Shared column widths so headers and cells stay aligned. */
 const adjustmentLineCol = {
+  serial: "w-12 min-w-12",
   item: "w-[24%] min-w-44",
   status: "w-[8%] min-w-[5.5rem] whitespace-nowrap",
   location: "w-[11%] min-w-32",
-  before: "w-[9%] min-w-[5.75rem] text-right",
-  after: "w-[7%] min-w-[4.75rem] text-right",
-  adjustment: "w-[8%] min-w-[5rem] text-right",
+  before: "w-[9%] min-w-[5.75rem]",
+  after: "w-[7%] min-w-[4.75rem]",
+  adjustment: "w-[8%] min-w-[5rem]",
   destination: "w-[12%] min-w-32",
   remarks: "w-auto min-w-36",
   actions: "w-14",
@@ -146,9 +148,10 @@ const adjustmentLineHeadClass =
 
 /** Keeps inputs, selects, and read-only qty cells on one baseline per row. */
 const adjustmentLineBodyCellClass = "align-middle py-2";
-const adjustmentLineControlClass = "flex min-h-8 w-full min-w-0 items-center";
+const adjustmentLineControlClass =
+  "flex min-h-8 w-full min-w-0 items-center justify-center";
 const adjustmentLineNumericControlClass =
-  "flex min-h-8 w-full min-w-0 items-center justify-end tabular-nums";
+  "flex min-h-8 w-full min-w-0 items-center justify-center tabular-nums";
 
 function RequiredColumnMarker() {
   return <span className="text-destructive"> *</span>;
@@ -373,7 +376,7 @@ function AdjustmentLineCells({
             inputMode="decimal"
             autoComplete="off"
             placeholder="Qty"
-            className="h-8 w-full min-w-0 px-2 text-right tabular-nums"
+            className="h-8 w-full min-w-0 px-2 text-center tabular-nums"
             aria-invalid={Boolean(lineErrors?.actualQty)}
             name={actualQtyField.name}
             ref={actualQtyField.ref}
@@ -733,6 +736,9 @@ export function CreateStockAdjustmentForm({
             <Table className={STOCK_ADJUSTMENT_ITEMS_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
+                  <TableSerialHead
+                    className={cn(adjustmentLineHeadClass, adjustmentLineCol.serial)}
+                  />
                   <TableHead
                     className={cn(adjustmentLineHeadClass, adjustmentLineCol.item)}
                   >
@@ -797,6 +803,7 @@ export function CreateStockAdjustmentForm({
               <TableBody>
                 {fields.map((field, index) => (
                   <TableRow key={field.id}>
+                    <TableSerialCell serial={index + 1} />
                     <AdjustmentLineCells
                       index={index}
                       control={control}

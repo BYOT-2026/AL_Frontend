@@ -1,6 +1,12 @@
 "use client";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableActionsHead,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListActiveDisabledStatusFilter } from "@/components/shared/list-active-disabled-status-filter";
@@ -24,7 +30,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const CUSTOMER_TABLE_COLUMNS = 5;
+const CUSTOMER_TABLE_COLUMNS = 6;
 
 export type CustomersScreenProps = {
   className?: string;
@@ -109,11 +115,12 @@ export function CustomersScreen({
             <Table className={ERP_DATA_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
+                  <TableSerialHead />
                   <TableHead>Customer Name</TableHead>
                   <TableHead>Mobile Number</TableHead>
                   <TableHead>GSTIN</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -130,15 +137,16 @@ export function CustomersScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  customers.map((customer) => (
+                  customers.map((customer, index) => (
                     <TableRow key={customer.id}>
+                      <TableSerialCell serial={paginatedTableSerial(offset, index)} />
                       <TableCell className="max-w-[12rem] truncate" title={customer.name}>
                         {customer.name}
                       </TableCell>
                       <TableCell>{customer.phone}</TableCell>
                       <TableCell>{customer.gstin ?? "—"}</TableCell>
                       <TableCell>{formatCustomerStatus(customer.status)}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         <Button
                           type="button"
                           size="sm"

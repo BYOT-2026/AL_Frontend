@@ -51,7 +51,7 @@ export function dropdownSettingTypeLabel(type: DropdownSettingType): string {
     case "adjustment_tag":
       return "Adjustment tag";
     case "reason_code":
-      return "Reason code";
+      return "Lost Reason code";
     default: {
       const _exhaustive: never = type;
       return _exhaustive;

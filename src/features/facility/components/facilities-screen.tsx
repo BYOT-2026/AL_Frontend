@@ -1,6 +1,12 @@
 "use client";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableActionsHead,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListSearchInput } from "@/components/ui/list-search-input";
@@ -22,7 +28,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const FACILITY_TABLE_COLUMNS = 5;
+const FACILITY_TABLE_COLUMNS = 6;
 
 export type FacilitiesScreenProps = {
   className?: string;
@@ -96,11 +102,12 @@ export function FacilitiesScreen({
             <Table className={ERP_DATA_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
+                  <TableSerialHead />
                   <TableHead>Name</TableHead>
                   <TableHead>Kind</TableHead>
                   <TableHead>Phone</TableHead>
                   <TableHead>Address</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -125,8 +132,9 @@ export function FacilitiesScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  facilities.map((facility) => (
+                  facilities.map((facility, index) => (
                     <TableRow key={facility.id}>
+                      <TableSerialCell serial={paginatedTableSerial(offset, index)} />
                       <TableCell
                         className="max-w-[12rem] truncate"
                         title={facility.name}
@@ -138,7 +146,7 @@ export function FacilitiesScreen({
                       <TableCell className="max-w-[14rem] truncate" title={facility.address ?? undefined}>
                         {facility.address ?? "—"}
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         {onEditFacility ? (
                           <Button
                             type="button"

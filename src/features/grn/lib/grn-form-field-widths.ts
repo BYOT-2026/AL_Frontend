@@ -69,6 +69,7 @@ export function grnLineFieldWidths(input: {
     "Search items…",
     "Map to item master…",
     "Loading items…",
+    "Edit Item",
   ];
   const qtyLabels: string[] = [];
   const facilityLabels = ["Select facility…", "Loading…"];

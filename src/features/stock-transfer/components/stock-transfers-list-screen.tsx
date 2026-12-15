@@ -29,7 +29,11 @@ import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-q
 import {
   EMPTY_TABLE_CELL_CLASS,
   ERP_DATA_TABLE_CLASS,
+  ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
+  ERP_TABLE_ITEM_DETAILS_HEAD_CLASS,
+  ERP_TABLE_ITEM_DETAILS_INNER_CLASS,
   GLASS_TABLE_SHELL_CLASS,
+  REMARKS_TABLE_HEAD_CLASS,
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
@@ -90,13 +94,15 @@ export function StockTransfersListScreen({
               <TableHeader>
                 <TableRow>
                   <TableHead className="whitespace-nowrap">ID</TableHead>
-                  <TableHead>Item details</TableHead>
+                  <TableHead className={ERP_TABLE_ITEM_DETAILS_HEAD_CLASS}>
+                    Item details
+                  </TableHead>
                   <TableHead className="whitespace-nowrap">Item status</TableHead>
                   <TableHead className="whitespace-nowrap">Transfer path</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">
+                  <TableHead className="whitespace-nowrap">
                     Transfer quantity
                   </TableHead>
-                  <TableHead>Remarks</TableHead>
+                  <TableHead className={REMARKS_TABLE_HEAD_CLASS}>Remarks</TableHead>
                   <TableHead className="whitespace-nowrap">Created by</TableHead>
                   <TableHead className="whitespace-nowrap">Date</TableHead>
                 </TableRow>
@@ -137,8 +143,13 @@ export function StockTransfersListScreen({
                         <TableCell className="font-mono text-xs whitespace-nowrap">
                           {formatStockTransferListReference(row, listContext)}
                         </TableCell>
-                        <TableCell className="max-w-[18rem] whitespace-normal">
-                          <div className="flex min-w-0 flex-col gap-0.5">
+                        <TableCell
+                          className={cn(
+                            ERP_TABLE_ITEM_DETAILS_CELL_CLASS,
+                            "max-w-[18rem]"
+                          )}
+                        >
+                          <div className={ERP_TABLE_ITEM_DETAILS_INNER_CLASS}>
                             <span
                               className="truncate font-medium"
                               title={itemDetails.title}
@@ -160,7 +171,7 @@ export function StockTransfersListScreen({
                           className="max-w-[16rem] whitespace-nowrap"
                           title={transferPath.title}
                         >
-                          <span className="flex min-w-0 items-center gap-1.5">
+                          <span className="flex min-w-0 items-center justify-center gap-1.5">
                             <span className="truncate">
                               {transferPath.sourceName}
                             </span>
@@ -173,7 +184,7 @@ export function StockTransfersListScreen({
                             </span>
                           </span>
                         </TableCell>
-                        <TableCell className="text-right tabular-nums whitespace-nowrap font-medium">
+                        <TableCell className="tabular-nums whitespace-nowrap font-medium">
                           {formatInventoryQtyForDisplay(row.qty)}
                         </TableCell>
                         <RemarksTableCell remarks={row.reason} />

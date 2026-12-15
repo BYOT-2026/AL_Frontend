@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import { TableActionsHead } from "@/components/shared/table-serial-column";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListSearchInput } from "@/components/ui/list-search-input";
@@ -130,7 +131,7 @@ export function GrnsScreen({
                   <TableHead>Status</TableHead>
                   <TableHead className="whitespace-nowrap">Created by</TableHead>
                   <TableHead>Created on</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -185,13 +186,12 @@ export function GrnsScreen({
                           {grn.createdByName ?? "—"}
                         </TableCell>
                         <TableCell>{formatGrnDate(grn.createdAt)}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell>
                           <div className="flex justify-end gap-1">
                             <Link
                               href={buyingGrnDetailRoute(grn.id)}
                               className={GRN_ROW_ACTION_LINK_CLASS}
-                              onMouseEnter={() => onPrefetchGrn?.(grn.id)}
-                              onFocus={() => onPrefetchGrn?.(grn.id)}
+                              onClick={() => onPrefetchGrn?.(grn.id)}
                             >
                               {isDraft ? "Edit" : "View"}
                             </Link>

@@ -76,12 +76,12 @@ const ENQUIRY_REQ_TABLE_SHELL_CLASS = cn(
   "w-full max-w-full overflow-x-auto overscroll-x-contain"
 );
 const ENQUIRY_REQ_TABLE_HEAD_CLASS =
-  "align-middle text-center text-xs font-medium leading-tight md:text-sm";
+  "align-middle text-center text-xs font-medium leading-tight first:text-left nth-[2]:text-left md:text-sm";
 const ENQUIRY_REQ_TABLE_HEADER_ALIGN_CLASS =
-  "[&_[data-slot=table-head]]:align-middle [&_[data-slot=table-head]]:text-center";
+  "[&_[data-slot=table-head]]:align-middle [&_[data-slot=table-head]]:text-center [&_[data-slot=table-head]:first-child]:text-left [&_[data-slot=table-cell]:first-child]:text-left [&_[data-slot=table-head]:nth-child(2)]:text-left [&_[data-slot=table-cell]:nth-child(2)]:text-left";
 
 const ENQUIRY_REQ_LINE_CELL_CLASS =
-  "py-2 align-middle text-center";
+  "py-2 align-middle text-center first:text-left nth-[2]:text-left";
 /** ~5-digit inward qty (tabular). */
 const ENQUIRY_REQ_QTY_COL_CLASS =
   "w-[4.5rem] max-w-[4.5rem] whitespace-nowrap tabular-nums";
@@ -702,7 +702,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                                   "overflow-hidden"
                                 )}
                               >
-                                <p className="mx-auto w-full min-w-0 max-w-full">
+                                <div className="mx-auto w-full min-w-0 max-w-full">
                                   <Controller
                                     control={control}
                                     name={`lines.${index}.catalogItemKey`}
@@ -730,7 +730,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                                       />
                                     )}
                                   />
-                                </p>
+                                </div>
                               </TableCell>
                               <TableCell
                                 className={cn(

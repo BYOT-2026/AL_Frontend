@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { refineGstPartyForm } from "@/lib/forms/gst-party-form-validation";
+import { sanitizeGstinInput } from "@/lib/forms/validation";
 
 const base = {
   gstType: "",
@@ -25,6 +26,12 @@ function parseWithRefine(values: typeof base) {
     .superRefine(refineGstPartyForm)
     .safeParse(values);
 }
+
+describe("sanitizeGstinInput", () => {
+  it("uppercases letters and removes non-alphanumeric characters", () => {
+    expect(sanitizeGstinInput(" 29ab-cd!xy ")).toBe("29ABCDXY");
+  });
+});
 
 describe("refineGstPartyForm", () => {
   it("requires GST registration", () => {
@@ -92,5 +99,53 @@ describe("refineGstPartyForm", () => {
       country: "India",
     });
     expect(result.success).toBe(true);
+  });
+
+  it("rejects registered GSTIN shorter than 15 characters", () => {
+    const result = parseWithRefine({
+      ...base,
+      gstType: "regular",
+      gstin: "SHORT",
+      address: "Line 1",
+      state: "Karnataka",
+      pincode: "560001",
+      country: "India",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(
+        result.error.issues.some(
+          (i) => i.path[0] === "gstin" && i.message.includes("15")
+        )
+      ).toBe(true);
+    }
+  });
+
+  it("rejects partial GSTIN when unregistered", () => {
+    const result = parseWithRefine({
+      ...base,
+      gstType: "unregistered",
+      gstin: "PARTIAL",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.issues.some((i) => i.path[0] === "gstin")).toBe(true);
+    }
+  });
+
+  it("rejects lowercase letters in GSTIN", () => {
+    const result = parseWithRefine({
+      ...base,
+      gstType: "unregistered",
+      gstin: "29aaaaa0000a1z5",
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(
+        result.error.issues.some(
+          (i) => i.path[0] === "gstin" && i.message.includes("capital")
+        )
+      ).toBe(true);
+    }
   });
 });

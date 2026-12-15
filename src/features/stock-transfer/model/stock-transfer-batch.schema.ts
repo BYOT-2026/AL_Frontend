@@ -21,6 +21,9 @@ const positiveQtyInputPattern = /^\d+(\.\d{1,3})?$/;
 export const STOCK_TRANSFER_EXCEEDS_ON_HAND_MESSAGE =
   "Transfer quantity cannot exceed quantity on hand at the source location.";
 
+export const STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE =
+  "Quantity must be greater than zero";
+
 export const stockTransferLineSchema = z
   .object({
     itemId: z.string(),
@@ -64,10 +67,16 @@ export const stockTransferLineSchema = z
       line.sourceFacilityId.trim() !== "" &&
       line.sourceFacilityId === line.destinationFacilityId
     ) {
+      const message = "Source and destination must be different facilities";
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["destinationFacilityId"],
-        message: "Destination must differ from source",
+        message,
+      });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["sourceFacilityId"],
+        message,
       });
     }
     if (line.qty.trim() === "") {
@@ -89,7 +98,7 @@ export const stockTransferLineSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["qty"],
-        message: "Quantity must be greater than zero",
+        message: STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE,
       });
     }
     if (line.remarks.trim() === "") {
@@ -121,6 +130,24 @@ export type StockTransferBatchFormValues = z.infer<
   typeof stockTransferBatchFormSchema
 >;
 
+export type StockTransferFacilityOption = { value: string; label: string };
+
+/** Options for one facility picker — hides the other side’s facility unless it is the current value. */
+export function stockTransferFacilitySelectOptions(
+  options: StockTransferFacilityOption[],
+  excludeFacilityId: string,
+  currentFacilityId: string
+): StockTransferFacilityOption[] {
+  const exclude = excludeFacilityId.trim();
+  if (exclude === "") {
+    return options;
+  }
+  const current = currentFacilityId.trim();
+  return options.filter(
+    (option) => option.value !== exclude || option.value === current
+  );
+}
+
 export function createEmptyStockTransferLine(
   defaultSourceFacilityId = "",
   defaultDestinationFacilityId = ""
@@ -147,6 +174,22 @@ export function effectiveStockTransferSourceFacilityId(
 ): string {
   const raw = line.sourceFacilityId.trim();
   return raw !== "" ? raw : defaultSourceFacilityId.trim();
+}
+
+export function stockTransferActiveLineHasZeroQty(
+  line: StockTransferLineValues
+): boolean {
+  if (line.itemId.trim() === "") return false;
+  const qty = line.qty.trim();
+  if (qty === "") return false;
+  if (!positiveQtyInputPattern.test(qty)) return false;
+  return isZeroInventoryQty(qty);
+}
+
+export function stockTransferBatchHasZeroQty(
+  lines: StockTransferLineValues[]
+): boolean {
+  return lines.some(stockTransferActiveLineHasZeroQty);
 }
 
 export function stockTransferLineExceedsSourceOnHand(
@@ -189,8 +232,12 @@ export function stockTransferLineToCreateRequest(
   if (line.sourceFacilityId === line.destinationFacilityId) {
     return {
       ok: false,
-      message: "Destination must differ from source",
+      message: "Source and destination must be different facilities",
     };
+  }
+
+  if (stockTransferActiveLineHasZeroQty(line)) {
+    return { ok: false, message: STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE };
   }
 
   if (stockTransferLineExceedsSourceOnHand(line, sourceOnHandQty)) {

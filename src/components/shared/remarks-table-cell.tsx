@@ -44,7 +44,7 @@ export function RemarksTableCell({
     <TableCell className={cn(REMARKS_TABLE_CELL_CLASS, cellClassName)}>
       <RemarksText
         remarks={remarks}
-        className={className}
+        className={cn("block w-full text-left", className)}
         maxWidthClass={maxWidthClass}
       />
     </TableCell>

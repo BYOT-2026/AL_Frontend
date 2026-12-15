@@ -12,8 +12,13 @@ import {
 } from "react-hook-form";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
-import { ItemCombobox, type ItemComboboxGroup } from "@/components/erp/item-combobox";
+import type { ItemComboboxGroup } from "@/components/erp/item-combobox";
+import {
+  GrnLineItemColumnHeader,
+  GrnLineItemSelect,
+} from "@/features/grn/components/grn-line-item-select";
 import { RemarksText } from "@/components/shared/remarks-table-cell";
+import { TableSerialCell, TableSerialHead } from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
@@ -87,6 +92,7 @@ export type CreateGrnScreenProps = {
   onDirtyChange?: (dirty: boolean) => void;
   onCreateSupplier?: () => void;
   onCreateItem?: (lineIndex: number) => void;
+  onEditLineItem?: (lineIndex: number) => void;
   onCreateFacility?: (lineIndex: number) => void;
   onSave: (values: GrnFormValues) => Promise<void>;
   onSubmitGrn: (values: GrnFormValues) => Promise<void>;
@@ -95,6 +101,7 @@ export type CreateGrnScreenProps = {
 export type CreateGrnScreenHandle = {
   save: () => void;
   submitGrn: () => void;
+  getValues: () => GrnFormValues;
   selectSupplier: (supplierId: string) => void;
   selectLineItem: (lineIndex: number, itemId: string) => void;
   selectLineFacility: (lineIndex: number, facilityId: string) => void;
@@ -105,16 +112,18 @@ const GRN_TABLE_SHELL_CLASS = cn(
   "w-full max-w-full overflow-x-auto overscroll-x-contain"
 );
 const GRN_TABLE_HEAD_CLASS =
-  "text-xs font-medium whitespace-nowrap md:text-sm";
-const LINE_CONTROL_CELL_CLASS = "py-2 align-middle";
+  "text-center text-xs font-medium whitespace-nowrap first:text-left nth-[2]:text-left md:text-sm";
+const LINE_CONTROL_CELL_CLASS =
+  "py-2 text-center align-middle first:text-left nth-[2]:text-left";
 const GRN_LINE_COL = {
+  serial: "w-12 min-w-12 whitespace-nowrap",
   extractedName: "whitespace-normal",
-  invoiceQty: "text-right whitespace-nowrap",
+  invoiceQty: "whitespace-nowrap",
   match: "whitespace-nowrap",
   item: "",
   inwardQty: "whitespace-nowrap",
   facility: "whitespace-nowrap",
-  actions: "min-w-[4.5rem] whitespace-nowrap text-right",
+  actions: "min-w-[4.5rem] whitespace-nowrap",
 } as const;
 const GRN_SUPPLIER_COL = {
   invoiceSupplier: "whitespace-normal",
@@ -140,18 +149,26 @@ function grnTableClassName(
   return cn(ERP_DATA_TABLE_CLASS, minWidth, "w-full table-auto");
 }
 
-function grnDynamicFieldStyle(widthCh: string): React.CSSProperties {
-  return { width: widthCh, minWidth: widthCh, maxWidth: widthCh };
+function grnDynamicFieldStyle(
+  widthCh: string,
+  allowGrow = false
+): React.CSSProperties {
+  return allowGrow
+    ? { minWidth: widthCh, width: "max-content" }
+    : { width: widthCh, minWidth: widthCh, maxWidth: widthCh };
 }
 
 function GrnDynamicFieldWrap({
   widthCh,
   className,
   children,
+  allowGrow = false,
 }: {
   widthCh: string;
   className?: string;
   children: React.ReactNode;
+  /** Lets combobox + Edit Item extend past the measured ch width. */
+  allowGrow?: boolean;
 }) {
   return (
     <div
@@ -159,7 +176,7 @@ function GrnDynamicFieldWrap({
         "flex min-h-8 w-full min-w-0 items-center",
         className
       )}
-      style={grnDynamicFieldStyle(widthCh)}
+      style={grnDynamicFieldStyle(widthCh, allowGrow)}
     >
       {children}
     </div>
@@ -193,6 +210,7 @@ export const CreateGrnScreen = React.forwardRef<
     readOnly = false,
     onCreateSupplier,
     onCreateItem,
+    onEditLineItem,
     onCreateFacility,
     onDirtyChange,
     onSave,
@@ -435,11 +453,13 @@ export const CreateGrnScreen = React.forwardRef<
       submitGrn: () => {
         void runSubmit();
       },
+      getValues,
       selectSupplier: handleSupplierChange,
       selectLineItem: handleLineItemChange,
       selectLineFacility,
     }),
     [
+      getValues,
       handleLineItemChange,
       handleSupplierChange,
       runSave,
@@ -689,6 +709,7 @@ export const CreateGrnScreen = React.forwardRef<
               <Table className={linesTableClass} aria-label="GRN lines">
                 <TableHeader>
                   <TableRow>
+                    <TableSerialHead className={GRN_LINE_COL.serial} />
                     {showLineInvoiceColumns ? (
                       <TableHead
                         className={cn(
@@ -719,9 +740,17 @@ export const CreateGrnScreen = React.forwardRef<
                     <TableHead
                       className={cn(GRN_TABLE_HEAD_CLASS, GRN_LINE_COL.item)}
                     >
-                      <GrnDynamicFieldWrap widthCh={lineFieldWidths.item}>
-                        Item
-                        <GrnRequiredColumnMarker />
+                      <GrnDynamicFieldWrap
+                        widthCh={lineFieldWidths.item}
+                        allowGrow={!readOnly && Boolean(onEditLineItem)}
+                      >
+                        <GrnLineItemColumnHeader
+                          label="Item"
+                          required
+                          reserveEditSlot={
+                            !readOnly && Boolean(onEditLineItem)
+                          }
+                        />
                       </GrnDynamicFieldWrap>
                     </TableHead>
                     <TableHead
@@ -764,6 +793,13 @@ export const CreateGrnScreen = React.forwardRef<
                     } = viewGrnInvoiceLine(lineValues);
                     return (
                       <TableRow key={field.id}>
+                        <TableSerialCell
+                          serial={index + 1}
+                          className={cn(
+                            LINE_CONTROL_CELL_CLASS,
+                            GRN_LINE_COL.serial
+                          )}
+                        />
                         {showLineInvoiceColumns ? (
                           <TableCell
                             className={cn(
@@ -848,12 +884,15 @@ export const CreateGrnScreen = React.forwardRef<
                             GRN_LINE_COL.item
                           )}
                         >
-                          <GrnDynamicFieldWrap widthCh={lineFieldWidths.item}>
+                          <GrnDynamicFieldWrap
+                            widthCh={lineFieldWidths.item}
+                            allowGrow={!readOnly && Boolean(onEditLineItem)}
+                          >
                             <Controller
                               control={control}
                               name={`lines.${index}.itemId`}
                               render={({ field: itemField }) => (
-                                <ItemCombobox
+                                <GrnLineItemSelect
                                   value={itemField.value}
                                   onValueChange={(value) =>
                                     handleLineItemChange(index, value)
@@ -866,13 +905,18 @@ export const CreateGrnScreen = React.forwardRef<
                                         ? "Search items…"
                                         : "Loading items…"
                                   }
-                                  className="h-8 w-full min-w-0"
-                                  onCreateOptional={
+                                  onCreateItem={
                                     onCreateItem
                                       ? () => onCreateItem(index)
                                       : undefined
                                   }
-                                  createLabel="+ New Item"
+                                  onEditLineItem={
+                                    onEditLineItem
+                                      ? () => onEditLineItem(index)
+                                      : undefined
+                                  }
+                                  editDisabled={readOnly}
+                                  invalid={Boolean(lineErrors?.itemId)}
                                 />
                               )}
                             />
@@ -897,7 +941,7 @@ export const CreateGrnScreen = React.forwardRef<
                               className="justify-end tabular-nums"
                             >
                               <Input
-                                className="h-8 w-full min-w-0 text-right tabular-nums"
+                                className="h-8 w-full min-w-0 text-center tabular-nums"
                                 inputMode="decimal"
                                 aria-label="Quantity received"
                                 aria-required

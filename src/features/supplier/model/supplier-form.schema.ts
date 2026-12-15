@@ -3,6 +3,7 @@ import { z } from "zod";
 import { supplierGstTypeSchema } from "@/features/supplier/model/supplier.types";
 import { masterActiveDisabledStatusSchema } from "@/lib/masters/master-record-status";
 import { refineGstPartyForm } from "@/lib/forms/gst-party-form-validation";
+import { refinePanWhenPresent } from "@/lib/forms/pan-form-validation";
 import { DEFAULT_COUNTRY } from "@/lib/geo/india";
 
 const supplierFormFieldsSchema = z.object({
@@ -24,7 +25,10 @@ const supplierFormFieldsSchema = z.object({
 });
 
 export const supplierFormSchema = supplierFormFieldsSchema.superRefine(
-  refineGstPartyForm
+  (data, ctx) => {
+    refineGstPartyForm(data, ctx);
+    refinePanWhenPresent(data.pan, ctx);
+  }
 );
 
 export type SupplierFormValues = z.infer<typeof supplierFormSchema>;

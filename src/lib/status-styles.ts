@@ -134,7 +134,24 @@ export const LIST_TOOLBAR_STATUS_FILTER_TRIGGER_CLASS =
   "h-8 w-auto min-w-0 shrink-0 border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent dark:hover:bg-transparent";
 
 /** Read-only remarks / reason columns in data tables (pair with `RemarksTableCell`). */
-export const REMARKS_TABLE_CELL_CLASS = "max-w-[14rem]";
+export const REMARKS_TABLE_HEAD_CLASS = "text-left";
+
+export const REMARKS_TABLE_CELL_CLASS = "max-w-[14rem] text-left";
+
+/** Unlabeled row index column (no ID column on the table). */
+export const ERP_TABLE_SERIAL_HEAD_CLASS = "w-12 min-w-12 max-w-12";
+
+export const ERP_TABLE_SERIAL_CELL_CLASS =
+  "text-muted-foreground w-12 min-w-12 max-w-12 text-xs tabular-nums";
+
+/** Item details column — left-aligned name + meta (tables default to center). */
+export const ERP_TABLE_ITEM_DETAILS_HEAD_CLASS = "text-left";
+
+export const ERP_TABLE_ITEM_DETAILS_CELL_CLASS = "text-left whitespace-normal";
+
+/** Stacked item name + meta line inside ERP tables. */
+export const ERP_TABLE_ITEM_DETAILS_INNER_CLASS =
+  "flex min-w-0 flex-col items-start gap-0.5 text-left";
 
 export const EMPTY_TABLE_CELL_CLASS =
   "h-24 text-center text-sm text-muted-foreground";
@@ -143,15 +160,20 @@ export const EMPTY_TABLE_CELL_CLASS =
 export const TABLE_ROW_ACTION_BUTTON_CLASS =
   "min-w-[4.5rem] justify-center";
 
+/** Actions column header (no visible label). */
+export const ERP_TABLE_ACTIONS_HEAD_CLASS = "w-[4.5rem] min-w-[4.5rem]";
+
 export const GLASS_TABLE_SHELL_CLASS = "surface-table-glass";
 
 /** Inset right panel (~¼ width) — see surfaces.css `.price-list-floating-panel`. */
 export const PRICE_LIST_FLOATING_PANEL_CLASS =
   "price-list-floating-panel rounded-xl";
 
-export const ERP_DATA_TABLE_CLASS = "w-full min-w-[36rem]";
+export const ERP_DATA_TABLE_CLASS =
+  "w-full min-w-[36rem] [&_[data-slot=table-head]:first-child]:text-left [&_[data-slot=table-cell]:first-child]:text-left [&_[data-slot=table-head]:nth-child(2)]:text-left [&_[data-slot=table-cell]:nth-child(2)]:text-left";
 
-export const ERP_USERS_TABLE_CLASS = "w-full min-w-[44rem]";
+export const ERP_USERS_TABLE_CLASS =
+  "w-full min-w-[44rem] [&_[data-slot=table-head]:first-child]:text-left [&_[data-slot=table-cell]:first-child]:text-left [&_[data-slot=table-head]:nth-child(2)]:text-left [&_[data-slot=table-cell]:nth-child(2)]:text-left";
 
 /**
  * Glass dialog panel — same frost language as tables (light + dark).

@@ -31,7 +31,7 @@ describe("dropdownSettingTypeLabel", () => {
     );
     expect(dropdownSettingTypeLabel("units")).toBe("Units");
     expect(dropdownSettingTypeLabel("adjustment_tag")).toBe("Adjustment tag");
-    expect(dropdownSettingTypeLabel("reason_code")).toBe("Reason code");
+    expect(dropdownSettingTypeLabel("reason_code")).toBe("Lost Reason code");
   });
 
   it("narrows known type strings", () => {

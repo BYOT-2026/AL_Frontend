@@ -3,6 +3,12 @@
 import * as React from "react";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableActionsHead,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListSearchInput } from "@/components/ui/list-search-input";
@@ -29,7 +35,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const USER_TABLE_COLUMNS = 6;
+const USER_TABLE_COLUMNS = 7;
 
 export type UsersScreenProps = {
   className?: string;
@@ -131,12 +137,13 @@ export function UsersScreen({
             <Table className={ERP_USERS_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
+                  <TableSerialHead />
                   <TableHead>Username</TableHead>
                   <TableHead>First name</TableHead>
                   <TableHead>Last name</TableHead>
                   <TableHead>Role</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -163,8 +170,9 @@ export function UsersScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  visibleUsers.map((user) => (
+                  visibleUsers.map((user, index) => (
                     <TableRow key={user.id}>
+                      <TableSerialCell serial={paginatedTableSerial(offset, index)} />
                       <TableCell>{user.username}</TableCell>
                       <TableCell>{user.firstName}</TableCell>
                       <TableCell>{user.lastName}</TableCell>
@@ -172,7 +180,7 @@ export function UsersScreen({
                         {resolveRoleDisplayName(user.role, roles)}
                       </TableCell>
                       <TableCell>{formatUserStatus(user.status)}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         <Button
                           type="button"
                           size="sm"

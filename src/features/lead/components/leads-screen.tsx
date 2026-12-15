@@ -1,6 +1,12 @@
 "use client";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
+import {
+  paginatedTableSerial,
+  TableSerialCell,
+  TableActionsHead,
+  TableSerialHead,
+} from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
 import { ListActiveConvertedStatusFilter } from "@/components/shared/list-active-converted-status-filter";
@@ -25,7 +31,7 @@ import {
 } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
-const LEAD_TABLE_COLUMNS = 5;
+const LEAD_TABLE_COLUMNS = 6;
 
 export type LeadsScreenProps = {
   className?: string;
@@ -114,11 +120,12 @@ export function LeadsScreen({
             <Table className={ERP_DATA_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
+                  <TableSerialHead />
                   <TableHead>Name</TableHead>
                   <TableHead>Mobile</TableHead>
                   <TableHead>GSTIN</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -135,15 +142,16 @@ export function LeadsScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  leads.map((lead) => (
+                  leads.map((lead, index) => (
                     <TableRow key={lead.id}>
+                      <TableSerialCell serial={paginatedTableSerial(offset, index)} />
                       <TableCell className="max-w-[12rem] truncate" title={lead.name}>
                         {lead.name}
                       </TableCell>
                       <TableCell>{lead.phone}</TableCell>
                       <TableCell>{lead.gstin ?? "—"}</TableCell>
                       <TableCell>{formatLeadStatus(lead.status)}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell>
                         {isActiveLeadOrMock(lead.status) ? (
                           <Button
                             type="button"

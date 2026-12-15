@@ -3,9 +3,11 @@ import { z } from "zod";
 import { leadGstTypeSchema } from "@/features/lead/model/lead.types";
 import {
   refineGstPartyForm,
+  refineGstinWhenPresent,
   refinePartyStateCountry,
   REGISTERED_GST_TYPE,
 } from "@/lib/forms/gst-party-form-validation";
+import { refinePanWhenPresent } from "@/lib/forms/pan-form-validation";
 
 const leadFormFieldsSchema = z.object({
   name: z.string().trim().min(1, "Name is required").max(200),
@@ -27,9 +29,11 @@ const leadFormFieldsSchema = z.object({
 export const leadFormSchema = leadFormFieldsSchema.superRefine((data, ctx) => {
   if (data.gstType === REGISTERED_GST_TYPE) {
     refineGstPartyForm(data, ctx);
-    return;
+  } else {
+    refineGstinWhenPresent(data.gstin, ctx);
+    refinePartyStateCountry(data, ctx);
   }
-  refinePartyStateCountry(data, ctx);
+  refinePanWhenPresent(data.pan, ctx);
 });
 
 export type LeadFormValues = z.infer<typeof leadFormSchema>;

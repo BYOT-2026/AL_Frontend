@@ -109,7 +109,7 @@ export function AppSearchCommand({
           <CommandEmpty>No matching pages.</CommandEmpty>
 
           {isSearching ? (
-            <CommandGroup heading="Results">
+            <CommandGroup>
               {searchResults.map(({ page }) => (
                 <CommandItem
                   key={page.id}
@@ -123,7 +123,7 @@ export function AppSearchCommand({
               ))}
             </CommandGroup>
           ) : (
-            <CommandGroup heading="Pages">
+            <CommandGroup>
               {browsePages.map((page) => (
                 <CommandItem
                   key={page.id}

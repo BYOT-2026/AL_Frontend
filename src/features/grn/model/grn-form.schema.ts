@@ -91,6 +91,30 @@ export const grnFormSchema = z
         message: "Add at least one line with item, facility, and quantity",
       });
     }
+
+    const duplicateKeys = findGrnDuplicateItemFacilityKeys(data.lines);
+    if (duplicateKeys.size === 0) return;
+
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["lines"],
+      message: GRN_DUPLICATE_ITEM_FACILITY_MESSAGE,
+    });
+
+    data.lines.forEach((line, index) => {
+      if (!grnLineIncludedInPayload(line)) return;
+      if (!duplicateKeys.has(grnLineItemFacilityKey(line))) return;
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["lines", index, "itemId"],
+        message: GRN_DUPLICATE_ITEM_FACILITY_MESSAGE,
+      });
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["lines", index, "facilityId"],
+        message: GRN_DUPLICATE_ITEM_FACILITY_MESSAGE,
+      });
+    });
   });
 
 export type GrnFormValues = z.infer<typeof grnFormSchema>;
@@ -122,12 +146,44 @@ export function activeGrnLines(lines: GrnFormLineValues[]): GrnFormLineValues[] 
   );
 }
 
+/** Lines included when creating or updating a GRN (matches API payload rules). */
+export function grnLineIncludedInPayload(line: GrnFormLineValues): boolean {
+  const excludedUnmatched =
+    line.matchStatus === "unmatched" && line.itemId.trim() === "";
+  if (excludedUnmatched) return false;
+  if (!line.itemId.trim() || !line.facilityId.trim()) return false;
+  if (line.qty.trim() === "" || isZeroInventoryQty(line.qty)) return false;
+  return true;
+}
+
+export const GRN_DUPLICATE_ITEM_FACILITY_MESSAGE =
+  "Each item can only appear once per facility on a GRN. Combine quantities on one line or choose a different facility.";
+
+export function grnLineItemFacilityKey(line: GrnFormLineValues): string {
+  return `${line.itemId.trim()}:${line.facilityId.trim()}`;
+}
+
+export function findGrnDuplicateItemFacilityKeys(
+  lines: GrnFormLineValues[]
+): Set<string> {
+  const counts = new Map<string, number>();
+  for (const line of lines) {
+    if (!grnLineIncludedInPayload(line)) continue;
+    const key = grnLineItemFacilityKey(line);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return new Set(
+    [...counts.entries()]
+      .filter(([, count]) => count > 1)
+      .map(([key]) => key)
+  );
+}
+
 export function grnFormToApiLines(lines: GrnFormLineValues[]): GrnLineRequestDto[] {
   const apiLines: GrnLineRequestDto[] = [];
 
   for (const line of activeGrnLines(lines)) {
-    if (!line.itemId.trim() || !line.facilityId.trim()) continue;
-    if (line.qty.trim() === "" || isZeroInventoryQty(line.qty)) continue;
+    if (!grnLineIncludedInPayload(line)) continue;
     apiLines.push({
       item_id: line.itemId,
       facility_id: line.facilityId,
