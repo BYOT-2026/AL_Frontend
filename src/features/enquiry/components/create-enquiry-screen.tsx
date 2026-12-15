@@ -108,18 +108,9 @@ const ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS =
 /** Main fields and KPIs stop left of the quick-links column (`xl:w-44`). */
 const ENQUIRY_QUICK_LINKS_INSET_CLASS = "xl:pr-48";
 
-/**
- * Tabs + KPI row on Requirements (~`mt-4` + KPI grid). Other tabs use this as a
- * min-height on the rail only so the vertical rule length matches—no spacer in flow.
- */
-const ENQUIRY_QUICK_LINKS_BAND_MIN_HEIGHT_CLASS =
-  "xl:min-h-[8.25rem] md:min-h-[8.5rem] min-h-[8.75rem]";
-
-/** In-flow beside tabs + KPIs only (scrolls with the page; not viewport-fixed). */
-const ENQUIRY_QUICK_LINKS_RAIL_CLASS = cn(
-  "absolute top-0 right-0 z-10 hidden h-full self-stretch xl:flex",
-  ENQUIRY_QUICK_LINKS_BAND_MIN_HEIGHT_CLASS
-);
+/** In-flow beside tabs + KPIs; rule stops above the requirements table (`bottom-3`). */
+const ENQUIRY_QUICK_LINKS_RAIL_CLASS =
+  "absolute top-0 right-0 bottom-3 z-10 hidden xl:flex xl:min-h-[6.5rem]";
 
 /** Page scroll; media stays pinned beside the table on lg+. */
 const ENQUIRY_REQ_WORKSPACE_CLASS =
@@ -289,10 +280,10 @@ export const CreateEnquiryScreen = React.forwardRef<
               onValueChange={(value) => onTabChange?.(value as EnquiryDetailTab)}
               className="min-w-0 w-full gap-4"
             >
-            <div className="relative min-w-0 w-full">
+            <div className="relative min-w-0 w-full pb-1">
               <EnquiryQuickLinksAside links={quickLinks} />
               <div className={ENQUIRY_QUICK_LINKS_INSET_CLASS}>
-                <div className="-mx-1 min-w-0 overflow-x-auto overscroll-x-contain px-1 [-webkit-overflow-scrolling:touch]">
+                <div className="-mx-1 min-w-0  px-1">
                   <TabsList
                     variant="line"
                     className="w-max max-w-none gap-3 pr-2 sm:gap-4"
