@@ -153,9 +153,14 @@ export const ERP_TABLE_ITEM_DETAILS_CELL_CLASS = "text-left whitespace-normal";
 export const ERP_TABLE_ITEM_DETAILS_INNER_CLASS =
   "flex min-w-0 flex-col items-start gap-0.5 text-left";
 
-/** Full-width loading / empty rows — override table `first:text-left` on colspan cells. */
+/**
+ * Marker on colspan loading / empty cells. Excluded from ERP table first-column
+ * left alignment (`ERP_DATA_TABLE_CLASS`, `TableCell` defaults).
+ */
+export const ERP_TABLE_EMPTY_CELL_CLASS = "erp-table-empty-cell";
+
 export const EMPTY_TABLE_CELL_CLASS =
-  "h-24 text-center text-sm text-muted-foreground first:text-center nth-[2]:text-center";
+  "erp-table-empty-cell h-24 text-center text-sm text-muted-foreground";
 
 /** Users / Roles table row actions — fixed width so Edit and View align. */
 export const TABLE_ROW_ACTION_BUTTON_CLASS =
@@ -170,11 +175,12 @@ export const GLASS_TABLE_SHELL_CLASS = "surface-table-glass";
 export const PRICE_LIST_FLOATING_PANEL_CLASS =
   "price-list-floating-panel rounded-xl";
 
-export const ERP_DATA_TABLE_CLASS =
-  "w-full min-w-[36rem] [&_[data-slot=table-head]:first-child]:text-left [&_[data-slot=table-cell]:first-child]:text-left [&_[data-slot=table-head]:nth-child(2)]:text-left [&_[data-slot=table-cell]:nth-child(2)]:text-left";
+const ERP_TABLE_FIRST_COLUMNS_LEFT_CLASS =
+  "[&_[data-slot=table-head]:first-child:not(.erp-table-empty-cell)]:text-left [&_[data-slot=table-cell]:first-child:not(.erp-table-empty-cell)]:text-left [&_[data-slot=table-head]:nth-child(2):not(.erp-table-empty-cell)]:text-left [&_[data-slot=table-cell]:nth-child(2):not(.erp-table-empty-cell)]:text-left";
 
-export const ERP_USERS_TABLE_CLASS =
-  "w-full min-w-[44rem] [&_[data-slot=table-head]:first-child]:text-left [&_[data-slot=table-cell]:first-child]:text-left [&_[data-slot=table-head]:nth-child(2)]:text-left [&_[data-slot=table-cell]:nth-child(2)]:text-left";
+export const ERP_DATA_TABLE_CLASS = `w-full min-w-[36rem] ${ERP_TABLE_FIRST_COLUMNS_LEFT_CLASS}`;
+
+export const ERP_USERS_TABLE_CLASS = `w-full min-w-[44rem] ${ERP_TABLE_FIRST_COLUMNS_LEFT_CLASS}`;
 
 /**
  * Glass dialog panel — same frost language as tables (light + dark).
