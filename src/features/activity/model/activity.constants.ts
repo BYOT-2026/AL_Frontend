@@ -12,12 +12,13 @@ import {
 
 /**
  * Wire `type` on GET /api/v1/activities (OpenAPI: free-form string).
- * `system_log` rows are created by the server when an enquiry is saved (draft) or submitted — not via POST.
+ * `system_log` rows are created by the server (draft, submit, customer onboarded, …) — not via POST.
  */
 export const ACTIVITY_WIRE_TYPE = {
   followUp: "follow_up",
   interaction: "interaction",
   systemLog: "system_log",
+  onboarded: "onboarded",
 } as const;
 
 export const ACTIVITY_WIRE_STATUS = {
@@ -29,6 +30,12 @@ export const ACTIVITY_WIRE_STATUS = {
 /** Server-created activity rows (enquiry draft / submit) use this `via` value. */
 export const ACTIVITY_WIRE_VIA = {
   system: "system",
+} as const;
+
+/** Short `remarks` / `type` tokens from server system logs → timeline copy. */
+export const ACTIVITY_SYSTEM_LOG_REMARK_LABELS = {
+  onboarded: "Customer onboarded by Sales Executive",
+  onboarding: "Customer onboarded by Sales Executive",
 } as const;
 
 export const ACTIVITY_VIA_OPTIONS = [

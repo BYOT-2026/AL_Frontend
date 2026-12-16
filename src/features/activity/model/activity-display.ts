@@ -1,6 +1,7 @@
 import {
   ACTIVITY_CHAIN_KIND_ICON,
   ACTIVITY_WIRE_STATUS,
+  ACTIVITY_SYSTEM_LOG_REMARK_LABELS,
   ACTIVITY_WIRE_TYPE,
   ACTIVITY_WIRE_VIA,
   activityViaDisplayLabel,
@@ -66,24 +67,73 @@ function isFollowUpActivity(activity: Pick<Activity, "type">): boolean {
   return token === "followup" || token === "scheduledfollowup";
 }
 
-/** Server-authored rows: `type: system_log` or `via: system` (draft / submit). */
+/** `reason` values that name a document stage, not a system-log narrative. */
+function isDocumentStageReason(text: string): boolean {
+  const token = normalizeToken(text);
+  return (
+    token === "enquiry" ||
+    token === "quotation" ||
+    token === "salesorder" ||
+    token === "grn"
+  );
+}
+
+function systemLogKnownLabel(...candidates: (string | null | undefined)[]): string | null {
+  for (const raw of candidates) {
+    const text = raw?.trim() ?? "";
+    if (!text) continue;
+    const key = normalizeToken(text) as keyof typeof ACTIVITY_SYSTEM_LOG_REMARK_LABELS;
+    const label = ACTIVITY_SYSTEM_LOG_REMARK_LABELS[key];
+    if (label) return label;
+  }
+  return null;
+}
+
+/**
+ * Human-readable copy for server `system_log` rows (draft, submit, onboarded, …).
+ * OpenAPI stores this in `remarks`; prefer full sentences over short legacy tokens.
+ */
+export function systemLogNarrative(
+  activity: Pick<Activity, "remarks" | "reason" | "type" | "status">
+): string | null {
+  const remarks = activity.remarks?.trim() ?? "";
+  const reason = activity.reason?.trim() ?? "";
+
+  if (remarks && !isDocumentStageReason(remarks)) {
+    if (remarks.includes(" ") || remarks.length > 12) return remarks;
+  }
+  if (reason && !isDocumentStageReason(reason) && reason.includes(" ")) {
+    return reason;
+  }
+
+  const known = systemLogKnownLabel(
+    remarks,
+    reason,
+    activity.type,
+    activity.status
+  );
+  if (known) return known;
+
+  if (remarks && !isDocumentStageReason(remarks)) return remarks;
+  if (reason && !isDocumentStageReason(reason)) return reason;
+  return null;
+}
+
+/** Server-authored rows: `type: system_log`, `via: system`, or onboarded system events. */
 export function isSystemLogActivity(
   activity: Pick<Activity, "type" | "via">
 ): boolean {
-  if (
-    normalizeToken(activity.type) === normalizeToken(ACTIVITY_WIRE_TYPE.systemLog)
-  ) {
-    return true;
-  }
+  const type = normalizeToken(activity.type);
+  if (type === normalizeToken(ACTIVITY_WIRE_TYPE.systemLog)) return true;
+  if (type === "onboarded" || type === "onboarding") return true;
   return normalizeToken(activity.via) === ACTIVITY_WIRE_VIA.system;
 }
 
-/** Server-authored enquiry draft / submit rows (`type: system_log`). */
 export function formatActivitySystemLogTitle(
-  activity: Pick<Activity, "remarks" | "status">
+  activity: Pick<Activity, "remarks" | "status" | "reason" | "type">
 ): string {
-  const remarks = activity.remarks?.trim();
-  if (remarks) return remarks;
+  const narrative = systemLogNarrative(activity);
+  if (narrative) return narrative;
   const status = normalizeToken(activity.status);
   if (status === "draft") return "Enquiry drafted";
   if (status === "submitted") return "Enquiry submitted";
@@ -145,7 +195,7 @@ export function activityShowsTimelineStatus(
 }
 
 export function formatActivityKindLabel(
-  activity: Pick<Activity, "type" | "via" | "remarks" | "status">
+  activity: Pick<Activity, "type" | "via" | "remarks" | "status" | "reason">
 ): string {
   if (isSystemLogActivity(activity)) {
     return formatActivitySystemLogTitle(activity);
@@ -273,10 +323,7 @@ export function activityToChainItemView(
     icon,
     body,
     outcome,
-    remarks:
-      isSystemLog && kindLabel === formatActivitySystemLogTitle(activity)
-        ? null
-        : activity.remarks?.trim() || null,
+    remarks: isSystemLog ? null : activity.remarks?.trim() || null,
     metaRight,
     actor: isSystemLog ? ACTIVITY_SYSTEM_CHAIN_ACTOR : actor,
     canLogOutcome: activityFollowUpAwaitingOutcome(activity),

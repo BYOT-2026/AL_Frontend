@@ -583,7 +583,7 @@ export function CreateEnquiryPageClient({
       let existingItemsForPatch: EnquiryItem[] = enquiryDetail?.items ?? [];
 
       if (!saveEnquiryId) {
-        const created = await createEnquiry(enquiryFormToCreateRequest());
+        const created = await createEnquiry(enquiryFormToCreateRequest(values));
         saveEnquiryId = created.id;
         setPendingEnquiryId(created.id);
         existingItemsForPatch = created.items ?? [];

@@ -9,7 +9,7 @@ import {
 /**
  * Property keys from `GET http://localhost:8080/openapi.json` (activities).
  * `ActivityResponse.type` is an unconstrained string; the server also returns
- * `system_log` when an enquiry is drafted or submitted (not described on enquiry routes).
+ * `system_log` and related server rows (draft, submit, onboarded narrative in `remarks`).
  */
 const OPENAPI_KEYS = {
   ActivityCreateRequest: [

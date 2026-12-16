@@ -27,11 +27,25 @@ describe("enquiryBackupExecutiveWire", () => {
 });
 
 describe("enquiryFormToCreateRequest", () => {
-  it("sends only enquiry_date; header fields follow on PATCH", () => {
-    const body = enquiryFormToCreateRequest();
+  it("sends enquiry_date and header fields on create", () => {
+    const leadId = "11111111-1111-4111-8111-111111111111";
+    const body = enquiryFormToCreateRequest({
+      partyValue: `lead:${leadId}`,
+      mobile: "9845012345",
+      partyTypeLabel: "Lead",
+      salesExecutiveId: salesId,
+      backupExecutiveIds: [backupA],
+      referredBy: "Trade fair",
+      reason: "",
+      lines: [createEmptyEnquiryLine()],
+    });
     expect(body.enquiry_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect(body.status).toBeUndefined();
-    expect(body.lead_id).toBeUndefined();
+    expect(body.lead_id).toBe(leadId);
+    expect(body.customer_id).toBeNull();
+    expect(body.mobile_number).toBe("9845012345");
+    expect(body.sales_executive).toBe(salesId);
+    expect(body.backup_executive).toEqual([backupA]);
+    expect(body.referred_by).toBe("Trade fair");
   });
 });
 

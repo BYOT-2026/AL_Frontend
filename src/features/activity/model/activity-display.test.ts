@@ -7,6 +7,7 @@ import {
   activityToChainItemView,
   formatActivityKindLabel,
   formatActivitySystemLogTitle,
+  systemLogNarrative,
   groupActivitiesForChain,
   formatActivityChainDateLabel,
   isSystemLogActivity,
@@ -95,6 +96,64 @@ describe("system log activities", () => {
       isSystemLogActivity({ type: "interaction", via: "system" })
     ).toBe(true);
     expect(isSystemLogActivity({ type: "follow_up", via: "Call" })).toBe(false);
+    expect(isSystemLogActivity({ type: "onboarded", via: "Call" })).toBe(true);
+  });
+
+  it("prefers full onboarded remarks from the API", () => {
+    expect(
+      systemLogNarrative({
+        remarks: "Customer onboarded by Sales Executive",
+        reason: "Enquiry",
+      })
+    ).toBe("Customer onboarded by Sales Executive");
+
+    const onboarded = activityToChainItemView(
+      sample({
+        type: "system_log",
+        via: "System",
+        status: "success",
+        remarks: "Customer onboarded by Sales Executive",
+        reason: "Enquiry",
+      }),
+      { imageUrl: null, initials: "AB", displayName: "User", username: "user" }
+    );
+    expect(onboarded.kindLabel).toBe("Customer onboarded by Sales Executive");
+    expect(onboarded.remarks).toBeNull();
+    expect(onboarded.actor?.initials).toBe("SY");
+  });
+
+  it("falls back from legacy short remarks to reason narrative", () => {
+    expect(
+      systemLogNarrative({
+        remarks: "onboarded",
+        reason: "Customer onboarded by Sales Executive",
+        type: "interaction",
+        status: "success",
+      })
+    ).toBe("Customer onboarded by Sales Executive");
+  });
+
+  it("maps legacy onboarded remarks token when reason is only the stage", () => {
+    expect(
+      systemLogNarrative({
+        remarks: "onboarded",
+        reason: "Enquiry",
+        type: "interaction",
+        status: "success",
+      })
+    ).toBe("Customer onboarded by Sales Executive");
+
+    const view = activityToChainItemView(
+      sample({
+        type: "interaction",
+        via: "system",
+        status: "success",
+        remarks: "onboarded",
+        reason: "Enquiry",
+      }),
+      { imageUrl: null, initials: "AB", displayName: "User", username: "user" }
+    );
+    expect(view.kindLabel).toBe("Customer onboarded by Sales Executive");
   });
 
   it("renders draft and submit titles for the timeline", () => {
@@ -102,13 +161,22 @@ describe("system log activities", () => {
       formatActivitySystemLogTitle({
         remarks: "Enquiry ENQ-12 saved as draft",
         status: "success",
+        reason: null,
       })
     ).toBe("Enquiry ENQ-12 saved as draft");
     expect(
-      formatActivitySystemLogTitle({ remarks: null, status: "draft" })
+      formatActivitySystemLogTitle({
+        remarks: null,
+        status: "draft",
+        reason: null,
+      })
     ).toBe("Enquiry drafted");
     expect(
-      formatActivitySystemLogTitle({ remarks: null, status: "submitted" })
+      formatActivitySystemLogTitle({
+        remarks: null,
+        status: "submitted",
+        reason: null,
+      })
     ).toBe("Enquiry submitted");
 
     const view = activityToChainItemView(
@@ -137,7 +205,7 @@ describe("system log activities", () => {
       }),
       { imageUrl: null, initials: "AB", displayName: "User", username: "user" }
     );
-    expect(viaSystem.kindLabel).toBe("onboarding");
+    expect(viaSystem.kindLabel).toBe("Customer onboarded by Sales Executive");
     expect(viaSystem.actor?.initials).toBe("SY");
     expect(viaSystem.icon).toBe(ACTIVITY_CHAIN_KIND_ICON.systemLog);
   });

@@ -1,6 +1,6 @@
 /**
  * Enquiry draft wire flow (base `/api/v1/enquiry-orders`):
- * - `POST /` — create draft (`enquiry_date` only; status defaults to draft).
+ * - `POST /` — create draft with header fields (`enquiry_date`, party, mobile, executives, …).
  * - `POST /{id}/items` — new manual catalog line (`matched_item_id` or `matched_temp_item_id`, `qty`).
  * - `PATCH /{id}` — header fields + batched line edits (`items[].id` = line UUID).
  *   Draft PATCH sends `is_deleted: true` only for server lines removed from the table (no longer in `lines`).
@@ -177,6 +177,23 @@ function enquiryRemovedLinePatchItems(
 }
 
 /** Maps draft lines to `EnquiryItemEditRequest` for PATCH (edits + explicit row removals). */
+function enquiryFormHeaderWire(values: EnquiryFormValues) {
+  const { customerId, leadId } = parsePartyValue(values.partyValue);
+  const salesExecutiveId = values.salesExecutiveId.trim();
+  return {
+    sales_executive: salesExecutiveId || null,
+    backup_executive: enquiryBackupExecutiveWire(
+      values.backupExecutiveIds,
+      salesExecutiveId
+    ),
+    lead_id: leadId,
+    customer_id: customerId,
+    mobile_number: values.mobile.trim() || null,
+    referred_by: values.referredBy?.trim() ? values.referredBy.trim() : null,
+    reason: values.reason?.trim() ? values.reason.trim() : null,
+  };
+}
+
 export function enquiryFormToUpdateItemsWire(
   values: EnquiryFormValues,
   existingItems: EnquiryItem[] = []
@@ -193,9 +210,12 @@ export function enquiryFormToUpdateItemsWire(
   return items.length > 0 ? items : undefined;
 }
 
-export function enquiryFormToCreateRequest(): EnquiryCreateRequest {
+export function enquiryFormToCreateRequest(
+  values: EnquiryFormValues
+): EnquiryCreateRequest {
   return enquiryCreateRequestSchema.parse({
     enquiry_date: todayEnquiryDateWire(),
+    ...enquiryFormHeaderWire(values),
   });
 }
 
@@ -203,22 +223,12 @@ export function enquiryFormToUpdateRequest(
   values: EnquiryFormValues,
   options?: { existingItems?: EnquiryItem[] }
 ): EnquiryUpdateRequest {
-  const { customerId, leadId } = parsePartyValue(values.partyValue);
   const items = enquiryFormToUpdateItemsWire(
     values,
     options?.existingItems ?? []
   );
   return enquiryUpdateRequestSchema.parse({
-    sales_executive: values.salesExecutiveId || null,
-    backup_executive: enquiryBackupExecutiveWire(
-      values.backupExecutiveIds,
-      values.salesExecutiveId
-    ),
-    lead_id: leadId,
-    customer_id: customerId,
-    mobile_number: values.mobile.trim() || null,
-    referred_by: values.referredBy?.trim() ? values.referredBy.trim() : null,
-    reason: values.reason?.trim() ? values.reason.trim() : null,
+    ...enquiryFormHeaderWire(values),
     ...(items ? { items } : {}),
   });
 }
