@@ -116,20 +116,26 @@ export function ThemeBackground({
         <LightRays
           raysOrigin="top-left"
           raysColor={BRAND_RAY_COLOR}
+          tilt={-32}
           raysSpeed={reduceMotion || !isDark ? 0 : 1}
           lightSpread={1}
-          rayLength={2.6}
-          glow={0.7}
-          haze={0.35}
+          rayDensity={1.3}
+          raySharpness={0.35}
+          intensity={0.7}
+          glow={0.9}
+          haze={0.45}
+          saturation={1}
+          intro
           followMouse={false}
           mouseInfluence={0.1}
-          rayDensity={1.45}
-          tilt={-32}
-          atmosphere={0}
-          intensity={0.48}
-          fadeDistance={1.5}
           cursorShadow={false}
           clickPulse={false}
+          pulsating={false}
+          atmosphere={0}
+          noiseAmount={0}
+          distortion={0}
+          rayLength={2.6}
+          fadeDistance={1.5}
           className="h-full w-full"
         />
       </div>
