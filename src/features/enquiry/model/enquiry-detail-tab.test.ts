@@ -11,5 +11,12 @@ describe("parseEnquiryDetailTab", () => {
     expect(parseEnquiryDetailTab("requirements")).toBe("requirements");
     expect(enquiryDetailTabQuery("requirements")).toBe("?tab=requirements");
     expect(enquiryDetailTabQuery("details")).toBe("");
+    expect(
+      enquiryDetailTabQuery("activity", {
+        activityId: "11111111-1111-4111-8111-111111111111",
+      })
+    ).toBe(
+      "?tab=activity&activityId=11111111-1111-4111-8111-111111111111"
+    );
   });
 });

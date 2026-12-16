@@ -102,6 +102,15 @@ export function statusToneFor(status: string): StatusTone {
   return "muted";
 }
 
+/** Activity timeline follow-up status chips (Scheduled / Success / Failure). */
+export function activityFollowUpStatusBadgeTone(statusLabel: string): StatusTone {
+  const s = statusLabel.trim().toLowerCase();
+  if (s === "scheduled") return "warning";
+  if (s === "success") return statusToneFor("saved");
+  if (s === "failure") return statusToneFor("draft");
+  return statusToneFor(statusLabel);
+}
+
 export function statusBadgeClass(
   status: string,
   options?: { tone?: StatusTone; compact?: boolean }
@@ -190,6 +199,10 @@ export const ERP_USERS_TABLE_CLASS = `w-full min-w-[44rem] ${ERP_TABLE_FIRST_COL
  */
 export const GLASS_DIALOG_SHELL_CLASS =
   "border-border/60 bg-background/35 text-foreground top-0 right-0 bottom-0 left-0 mx-auto my-auto grid h-fit max-h-[min(90dvh,52rem)] w-full max-w-[calc(100%-2rem)] translate-x-0 translate-y-0 gap-4 overflow-x-hidden overflow-y-auto rounded-lg border p-4 shadow-none ring-0 backdrop-blur-md sm:max-w-3xl";
+
+/** Top of viewport, horizontally centered (app search, notifications bell). */
+export const APP_TOP_CENTER_DIALOG_PLACEMENT_CLASS =
+  "top-[calc(env(safe-area-inset-top)+1rem)] right-0 bottom-auto left-0 mx-auto my-0 translate-x-0 translate-y-0 sm:top-[calc(env(safe-area-inset-top)+1.25rem)]";
 
 /**
  * Inset padding so focus rings (ring-3) are not clipped by overflow on dialog

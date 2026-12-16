@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 
 import { ActivityNotificationsDialog } from "@/features/activity/components/activity-notifications-dialog";
+import { usePendingActivityNotificationCount } from "@/features/activity/hooks/use-activity-notifications-list";
 import { AppSearchCommand } from "@/components/shared/app-search-command";
 import { RequireAuth } from "@/features/auth/components/require-auth";
 import { useAuth } from "@/features/auth/providers/auth-provider";
@@ -105,6 +106,9 @@ function DashboardAppLayoutInner({
 
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
+  const pendingNotificationCount = usePendingActivityNotificationCount(
+    Boolean(authUser)
+  );
 
   useToggleSearchShortcut(() => {
     setSearchOpen((open) => !open);
@@ -141,6 +145,7 @@ function DashboardAppLayoutInner({
       activeNavId={activeNavId}
       onSearch={() => setSearchOpen(true)}
       onNotificationsOpen={() => setNotificationsOpen(true)}
+      pendingNotificationCount={pendingNotificationCount}
       username={showAccountIdentity ? profile.username : ""}
       firstName={showAccountIdentity ? profile.firstName : ""}
       lastName={showAccountIdentity ? profile.lastName : ""}

@@ -14,9 +14,13 @@ import { ACTIVITY_WIRE_STATUS } from "@/features/activity/model/activity.constan
 import { useActivityChainActor } from "@/features/activity/hooks/use-activity-chain-actor";
 import { groupActivitiesForChain } from "@/features/activity/model/activity-display";
 import { useActivities } from "@/features/activity/hooks/use-activities";
+import { useScrollToTimelineActivity } from "@/features/activity/hooks/use-scroll-to-timeline-activity";
 import { useUpdateActivity } from "@/features/activity/hooks/use-update-activity";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
-import { ACTIVITY_TAB_GRID_CLASS } from "@/features/activity/lib/activity-tab-layout";
+import {
+  ACTIVITY_COMPOSE_STICKY_CLASS,
+  ACTIVITY_TAB_GRID_CLASS,
+} from "@/features/activity/lib/activity-tab-layout";
 import { cn } from "@/lib/utils";
 
 type OutcomeDialogState = {
@@ -28,16 +32,21 @@ export function DocumentActivityTimelineTab({
   referenceId,
   documentNumber,
   stageLabel,
-  readOnly,
+  readOnly = false,
   enabled,
+  focusActivityId,
+  onFocusActivityHandled,
   className,
 }: {
   referenceId: string | null | undefined;
   documentNumber: string | null;
   stageLabel: string | null;
   readOnly?: boolean;
-  /** Fetch when the activity tab is active and the document is persisted. */
+  /** Fetch when the document is persisted. */
   enabled?: boolean;
+  /** Scroll to and highlight this activity once the timeline has loaded. */
+  focusActivityId?: string | null;
+  onFocusActivityHandled?: () => void;
   className?: string;
 }) {
   const trimmedReference = referenceId?.trim() ?? "";
@@ -58,6 +67,22 @@ export function DocumentActivityTimelineTab({
       }),
     [activitiesQuery.data?.items, chainActor, stageLabel]
   );
+
+  const activityIdsInTimeline = React.useMemo(
+    () => activitiesQuery.data?.items.map((row) => row.id) ?? [],
+    [activitiesQuery.data?.items]
+  );
+
+  const focusedActivityId = useScrollToTimelineActivity({
+    activityId: focusActivityId,
+    activityIdsInTimeline,
+    isTimelineReady:
+      canLoad &&
+      activitiesQuery.isSuccess &&
+      !activitiesQuery.isLoading &&
+      activityIdsInTimeline.length > 0,
+    onConsumed: onFocusActivityHandled,
+  });
 
   const updateActivity = useUpdateActivity(trimmedReference);
   const [outcomeDialog, setOutcomeDialog] =
@@ -124,7 +149,7 @@ export function DocumentActivityTimelineTab({
         documentNumber={documentNumber}
         stageLabel={stageLabel}
         disabled={composeDisabled}
-        className="w-full max-w-[22rem] justify-self-start"
+        className={cn(ACTIVITY_COMPOSE_STICKY_CLASS, "w-full justify-self-stretch")}
       />
       <ActivityTimeline
         groups={trimmedReference ? groups : []}
@@ -142,6 +167,7 @@ export function DocumentActivityTimelineTab({
             ? "Log an interaction or schedule a follow-up to start the chain."
             : "Activity logging is available after this enquiry is saved."
         }
+        focusedActivityId={focusedActivityId}
       />
       <ActivityFollowUpOutcomeDialog
         open={outcomeDialog != null}

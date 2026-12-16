@@ -61,14 +61,14 @@ export function DatePicker({
             aria-haspopup="dialog"
             aria-expanded={open}
             className={cn(
-              "border-border/60 bg-background/40 h-8 w-full justify-start gap-1.5 px-2.5 text-left text-xs font-normal",
+              "border-border/60 bg-background/40 h-8 w-full justify-start gap-1.5 px-2.5 text-left text-base font-normal md:text-sm",
               className
             )}
           />
         }
       >
         <CalendarIcon
-          className="text-muted-foreground h-3.5 w-3.5 shrink-0"
+          className="text-muted-foreground size-4 shrink-0"
           aria-hidden="true"
         />
         <span className="truncate">{display}</span>

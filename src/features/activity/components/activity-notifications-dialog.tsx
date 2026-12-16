@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { ArrowUpRight, Clock, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,10 +24,20 @@ import {
   activityChainActorAriaLabel,
 } from "@/features/activity/model/activity-display";
 import {
+  ACTIVITY_TIMELINE_LABELED_VALUE_LABEL_CLASS,
+  ACTIVITY_TIMELINE_LABELED_VALUE_ROW_CLASS,
+  ACTIVITY_TIMELINE_LABELED_VALUE_TEXT_CLASS,
+} from "@/features/activity/lib/activity-tab-layout";
+import {
   formatFollowUpCountLabel,
   groupActivitiesForNotifications,
+  type ActivityNotificationGroupView,
 } from "@/features/activity/model/activity-notification-display";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import {
+  APP_TOP_CENTER_DIALOG_PLACEMENT_CLASS,
+  GLASS_DIALOG_SHELL_CLASS,
+} from "@/lib/status-styles";
 import { crmEnquiryDetailRoute } from "@/lib/routes/master-routes";
 import { cn } from "@/lib/utils";
 
@@ -37,40 +48,60 @@ export function ActivityNotificationsDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const router = useRouter();
   const actor = useActivityChainActor();
-  const query = useActivityNotificationsList({ enabled: open });
+  const query = useActivityNotificationsList({
+    enabled: open,
+    refetchOnMount: "always",
+  });
   const groups = React.useMemo(
     () => groupActivitiesForNotifications(query.data?.items ?? []),
     [query.data?.items]
   );
 
-  const [openingReferenceId, setOpeningReferenceId] = React.useState<
-    string | null
-  >(null);
+  const [openingKey, setOpeningKey] = React.useState<string | null>(null);
 
-  const handleDocumentOpen = React.useCallback(
-    async (referenceId: string) => {
-      setOpeningReferenceId(referenceId);
+  const navigateToEnquiryActivity = React.useCallback(
+    async (referenceId: string, activityId: string) => {
+      const key = `${referenceId}:${activityId}`;
+      setOpeningKey(key);
       try {
         const lookup = await getEnquiryByReferenceId(referenceId);
         onOpenChange(false);
-        window.location.assign(
-          `${crmEnquiryDetailRoute(lookup.id)}${enquiryDetailTabQuery("activity")}`
+        router.push(
+          `${crmEnquiryDetailRoute(lookup.id)}${enquiryDetailTabQuery("activity", { activityId })}`
         );
       } catch (error) {
         toast.error("Could not open document", {
           description: userFacingApiMessage(error),
         });
       } finally {
-        setOpeningReferenceId(null);
+        setOpeningKey(null);
       }
     },
-    [onOpenChange]
+    [onOpenChange, router]
+  );
+
+  const handleDocumentOpen = React.useCallback(
+    (group: ActivityNotificationGroupView) => {
+      const activityId =
+        group.items.find((item) => item.showScheduledMarker)?.id ??
+        group.items[0]?.id;
+      if (!activityId) return;
+      void navigateToEnquiryActivity(group.referenceId, activityId);
+    },
+    [navigateToEnquiryActivity]
   );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="surface-table-glass flex max-h-[min(32rem,85dvh)] w-full max-w-md flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+      <DialogContent
+        className={cn(
+          GLASS_DIALOG_SHELL_CLASS,
+          APP_TOP_CENTER_DIALOG_PLACEMENT_CLASS,
+          "flex max-h-[min(32rem,85dvh)] max-w-md flex-col gap-0 overflow-hidden p-0 sm:max-w-lg"
+        )}
+      >
         <DialogHeader className="border-border/60 border-b px-4 py-3 pr-12">
           <DialogTitle className="text-base font-semibold tracking-tight">
             Notifications
@@ -95,7 +126,7 @@ export function ActivityNotificationsDialog({
           {!query.isLoading && !query.isError && groups.length === 0 ? (
             <EmptyState
               title="No activities"
-              description="Scheduled follow-ups and interactions will appear here."
+              description="Pending follow-ups will appear here."
             />
           ) : null}
 
@@ -109,8 +140,8 @@ export function ActivityNotificationsDialog({
                   <button
                     type="button"
                     className="text-primary inline-flex max-w-full min-w-0 items-center gap-1 text-sm font-semibold tracking-tight hover:underline"
-                    disabled={openingReferenceId === group.referenceId}
-                    onClick={() => void handleDocumentOpen(group.referenceId)}
+                    disabled={openingKey?.startsWith(`${group.referenceId}:`)}
+                    onClick={() => handleDocumentOpen(group)}
                   >
                     <span className="truncate uppercase">
                       {group.documentNumber}
@@ -129,15 +160,23 @@ export function ActivityNotificationsDialog({
 
                 <ul className="m-0 flex list-none flex-col gap-3 p-0">
                   {group.items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex min-w-0 items-start gap-2.5"
-                    >
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className="hover:bg-muted/40 flex min-w-0 w-full items-start gap-2.5 rounded-md p-1 text-left transition-colors"
+                        disabled={openingKey === `${group.referenceId}:${item.id}`}
+                        onClick={() =>
+                          void navigateToEnquiryActivity(
+                            group.referenceId,
+                            item.id
+                          )
+                        }
+                      >
                       <span
                         className={cn(
                           "mt-2 size-2 shrink-0 rounded-full",
                           item.showScheduledMarker
-                            ? "bg-status-warning"
+                            ? "bg-primary dark:bg-status-info"
                             : "bg-transparent"
                         )}
                         aria-hidden
@@ -154,11 +193,21 @@ export function ActivityNotificationsDialog({
                           </span>
                         </div>
                         {item.remarks ? (
-                          <p className="text-muted-foreground text-sm leading-relaxed">
-                            {item.remarks}
-                          </p>
+                          <div className={ACTIVITY_TIMELINE_LABELED_VALUE_ROW_CLASS}>
+                            <span
+                              className={ACTIVITY_TIMELINE_LABELED_VALUE_LABEL_CLASS}
+                            >
+                              Remarks:
+                            </span>
+                            <span
+                              className={ACTIVITY_TIMELINE_LABELED_VALUE_TEXT_CLASS}
+                            >
+                              {item.remarks}
+                            </span>
+                          </div>
                         ) : null}
                       </div>
+                      </button>
                     </li>
                   ))}
                 </ul>

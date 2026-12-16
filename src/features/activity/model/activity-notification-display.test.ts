@@ -25,18 +25,18 @@ const activity = (overrides: Partial<Activity>): Activity => ({
 describe("formatActivityNotificationTitle", () => {
   it("matches reference follow-up phrasing", () => {
     expect(formatActivityNotificationTitle(activity({}))).toBe(
-      "Call Follow-up Scheduled"
+      "Follow-up via Call"
     );
   });
 });
 
 describe("groupActivitiesForNotifications", () => {
-  it("groups by reference and counts follow-ups", () => {
+  it("groups by reference and counts pending follow-ups", () => {
     const groups = groupActivitiesForNotifications([
       activity({}),
       activity({
         id: "33333333-3333-4333-8333-333333333333",
-        type: "interaction",
+        type: "follow_up",
         status: "success",
       }),
     ]);

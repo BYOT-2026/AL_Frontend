@@ -86,7 +86,7 @@ export function EnquiriesScreen({
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <ListSearchInput
             className="h-8 min-w-0 w-full flex-1 basis-[12rem] max-w-none sm:max-w-md"
-            placeholder="Search enquiry…"
+            placeholder="Search ID, party, mobile, executive, status…"
             aria-label="Search enquiries"
             value={searchQuery}
             onChange={(event) => onSearchQueryChange?.(event.target.value)}

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useAuthenticatedQueriesEnabled } from "@/features/auth/hooks/use-authenticated-queries-enabled";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { getEnquiryById } from "@/features/enquiry/api/get-enquiry";
+import { listEnquiriesForSearchScan } from "@/features/enquiry/api/list-enquiries";
 import { EnquiriesScreen } from "@/features/enquiry/components/enquiries-screen";
 import { useEnquiriesList } from "@/features/enquiry/hooks/use-enquiries-list";
 import { enquiryDetailQueryKey } from "@/features/enquiry/lib/enquiry-query-cache";
@@ -19,7 +20,9 @@ import {
   parseEnquiriesListUrl,
   type EnquiriesListStatusFilter,
 } from "@/features/enquiry/model/enquiries-list-url";
+import { enquiryMatchesListSearch } from "@/features/enquiry/model/enquiry-list-search";
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
+import { createQueryKey } from "@/lib/query/query-keys";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { CRM_ENQUIRIES_NEW_ROUTE } from "@/lib/routes/master-routes";
 
@@ -36,6 +39,8 @@ export function EnquiriesPageClient() {
     () => parseEnquiriesListUrl(searchParams),
     [searchParams]
   );
+  const committedQ = urlState.q.trim();
+  const searchActive = committedQ.length > 0;
   const offset = enquiriesListOffset(urlState.page, PAGE_SIZE);
 
   const replaceListUrl = React.useCallback(
@@ -58,13 +63,53 @@ export function EnquiriesPageClient() {
 
   const listStatus = enquiriesListApiStatus(urlState.statusView);
 
-  const listQuery = useEnquiriesList({
+  const browseQuery = useEnquiriesList({
     limit: PAGE_SIZE,
     offset,
     status: listStatus,
-    q: urlState.q || undefined,
-    enabled: queriesEnabled,
+    enabled: queriesEnabled && !searchActive,
   });
+
+  const searchScanQuery = useQuery({
+    queryKey: createQueryKey("enquiry-orders", "list-search-scan", {
+      status: listStatus,
+    }),
+    enabled: queriesEnabled && searchActive,
+    queryFn: () => listEnquiriesForSearchScan({ status: listStatus }),
+  });
+
+  const listQuery = searchActive ? searchScanQuery : browseQuery;
+
+  const listPresentation = React.useMemo(() => {
+    const items = listQuery.data?.items ?? [];
+    if (!searchActive) {
+      return {
+        enquiries: items,
+        total: listQuery.data?.total ?? 0,
+        offset: listQuery.data?.offset ?? offset,
+        limit: listQuery.data?.limit ?? PAGE_SIZE,
+      };
+    }
+    const filtered = items.filter((row) =>
+      enquiryMatchesListSearch(row, committedQ)
+    );
+    const pageOffset = enquiriesListOffset(urlState.page, PAGE_SIZE);
+    return {
+      enquiries: filtered.slice(pageOffset, pageOffset + PAGE_SIZE),
+      total: filtered.length,
+      offset: pageOffset,
+      limit: PAGE_SIZE,
+    };
+  }, [
+    committedQ,
+    listQuery.data?.items,
+    listQuery.data?.limit,
+    listQuery.data?.offset,
+    listQuery.data?.total,
+    offset,
+    searchActive,
+    urlState.page,
+  ]);
 
   const prefetchEnquiry = React.useCallback(
     (enquiryId: string) => {
@@ -101,16 +146,16 @@ export function EnquiriesPageClient() {
       <PageContainer>
         <ContentArea className="gap-6">
           <EnquiriesScreen
-            enquiries={listQuery.data?.items ?? []}
+            enquiries={listPresentation.enquiries}
             searchQuery={searchInput}
             onSearchQueryChange={setSearchInput}
             isLoading={listQuery.isLoading}
             isError={listQuery.isError}
             errorMessage={userFacingApiMessage(listQuery.error)}
             onRetry={() => void listQuery.refetch()}
-            total={listQuery.data?.total ?? 0}
-            offset={listQuery.data?.offset ?? offset}
-            limit={listQuery.data?.limit ?? PAGE_SIZE}
+            total={listPresentation.total}
+            offset={listPresentation.offset}
+            limit={listPresentation.limit}
             onPageChange={(nextOffset) => {
               const nextPage = Math.floor(nextOffset / PAGE_SIZE) + 1;
               replaceListUrl({ page: nextPage });

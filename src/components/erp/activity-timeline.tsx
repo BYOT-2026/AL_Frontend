@@ -5,7 +5,7 @@ import { ChevronDown, Loader2, Mail } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,23 +26,41 @@ import {
 } from "@/components/ui/tooltip";
 import {
   activityChainActorAriaLabel,
+  isActivitySystemChainActor,
   parseActivityChainDateBadgeParts,
   type ActivityChainActorView,
   type ActivityChainDateGroup,
 } from "@/features/activity/model/activity-display";
+import {
+  activityTimelineBubbleElementId,
+  activityTimelineItemElementId,
+} from "@/features/activity/model/activity-timeline-dom";
 import {
   ACTIVITY_TAB_COLUMN_MIN_HEIGHT_CLASS,
   ACTIVITY_TIMELINE_CHAIN_CLASS,
   ACTIVITY_TIMELINE_CONTENT_INDENT_CLASS,
   ACTIVITY_TIMELINE_DATE_BADGE_CLASS,
   ACTIVITY_TIMELINE_DATE_DAY_GRID_CLASS,
+  ACTIVITY_TIMELINE_FOCUSED_BUBBLE_CLASS,
+  ACTIVITY_TIMELINE_LABELED_VALUE_LABEL_CLASS,
+  ACTIVITY_TIMELINE_LABELED_VALUE_ROW_CLASS,
+  ACTIVITY_TIMELINE_LABELED_VALUE_TEXT_CLASS,
+  ACTIVITY_TIMELINE_MESSAGE_ROW_CLASS,
   ACTIVITY_TIMELINE_NODE_ON_TRACK_CLASS,
   ACTIVITY_TIMELINE_SHELL_CLASS,
+  ACTIVITY_TIMELINE_TABLE_SHELL_CLASS,
   ACTIVITY_TIMELINE_SPINE_CLASS,
   ACTIVITY_TIMELINE_HEADER_ACCENT_CLASS,
+  ACTIVITY_TIMELINE_ACTOR_AVATAR_CONVERGE_CLASS,
+  ACTIVITY_TIMELINE_RECORD_BUBBLE_CLASS,
   ACTIVITY_TIMELINE_STAGE_BADGE_CLASS,
+  ACTIVITY_TIMELINE_STATUS_BADGE_CLASS,
+  ACTIVITY_TIMELINE_SYSTEM_ACTOR_FALLBACK_CLASS,
 } from "@/features/activity/lib/activity-tab-layout";
-import { GLASS_TABLE_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  activityFollowUpStatusBadgeTone,
+  statusBadgeClass,
+} from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 export type { ActivityChainDateGroup };
@@ -61,6 +79,7 @@ export function ActivityTimeline({
   readOnly,
   onFollowUpOutcome,
   loggingOutcomeActivityId,
+  focusedActivityId,
 }: {
   groups: ActivityChainDateGroup[];
   className?: string;
@@ -73,12 +92,13 @@ export function ActivityTimeline({
     outcome: ActivityFollowUpOutcome
   ) => void | Promise<void>;
   loggingOutcomeActivityId?: string | null;
+  focusedActivityId?: string | null;
 }) {
   if (isLoading) {
     return (
       <div
         className={cn(
-          GLASS_TABLE_SHELL_CLASS,
+          ACTIVITY_TIMELINE_TABLE_SHELL_CLASS,
           ACTIVITY_TIMELINE_SHELL_CLASS,
           ActivityTimelineSurface,
           "text-muted-foreground flex items-center justify-center gap-2 p-6 text-sm",
@@ -95,7 +115,7 @@ export function ActivityTimeline({
     return (
       <div
         className={cn(
-          GLASS_TABLE_SHELL_CLASS,
+          ACTIVITY_TIMELINE_TABLE_SHELL_CLASS,
           ACTIVITY_TIMELINE_SHELL_CLASS,
           ActivityTimelineSurface,
           "flex flex-col p-4 sm:p-6",
@@ -122,6 +142,7 @@ export function ActivityTimeline({
       readOnly={readOnly}
       onFollowUpOutcome={onFollowUpOutcome}
       loggingOutcomeActivityId={loggingOutcomeActivityId}
+      focusedActivityId={focusedActivityId}
     />
   );
 }
@@ -137,6 +158,7 @@ function ActivityChainBody({
   readOnly,
   onFollowUpOutcome,
   loggingOutcomeActivityId,
+  focusedActivityId,
 }: {
   groups: ActivityChainDateGroup[];
   className?: string;
@@ -146,11 +168,12 @@ function ActivityChainBody({
     outcome: ActivityFollowUpOutcome
   ) => void | Promise<void>;
   loggingOutcomeActivityId?: string | null;
+  focusedActivityId?: string | null;
 }) {
   return (
     <div
       className={cn(
-        GLASS_TABLE_SHELL_CLASS,
+        ACTIVITY_TIMELINE_TABLE_SHELL_CLASS,
         ACTIVITY_TIMELINE_SHELL_CLASS,
         ActivityTimelineSurface,
         "relative px-3 pt-5 pb-4 sm:px-4 sm:pt-6 sm:pb-6",
@@ -178,89 +201,140 @@ function ActivityChainBody({
                 return (
                   <li
                     key={item.id}
-                    className={cn("relative", isLastInChain ? "pb-0" : "pb-1")}
+                    id={activityTimelineItemElementId(item.id)}
+                    className={cn(
+                      "relative scroll-mt-4",
+                      isLastInChain ? "pb-0" : "pb-1"
+                    )}
                   >
-                    <span
-                      className={ACTIVITY_TIMELINE_NODE_ON_TRACK_CLASS}
-                      aria-hidden
-                    />
-                    <div className="flex items-start gap-2">
-                      <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <div className="flex min-w-0 flex-wrap items-center gap-2">
-                          <Icon
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <ActivityChainItemTimestamp
+                        metaRight={item.metaRight}
+                        className="w-full pr-3 text-right"
+                      />
+                      <div className={ACTIVITY_TIMELINE_MESSAGE_ROW_CLASS}>
+                        <span
+                          className={ACTIVITY_TIMELINE_NODE_ON_TRACK_CLASS}
+                          aria-hidden
+                        />
+                        {item.actor ? (
+                          <ActivityChainItemActorAvatar
+                            actor={item.actor}
+                            className={ACTIVITY_TIMELINE_ACTOR_AVATAR_CONVERGE_CLASS}
+                            fallbackClassName={
+                              isActivitySystemChainActor(item.actor)
+                                ? ACTIVITY_TIMELINE_SYSTEM_ACTOR_FALLBACK_CLASS
+                                : undefined
+                            }
+                          />
+                        ) : (
+                          <span
                             className={cn(
-                              "size-4 shrink-0",
-                              ACTIVITY_TIMELINE_HEADER_ACCENT_CLASS
+                              ACTIVITY_TIMELINE_ACTOR_AVATAR_CONVERGE_CLASS,
+                              "size-8"
                             )}
                             aria-hidden
                           />
-                          <span
+                        )}
+                        <div
+                          id={activityTimelineBubbleElementId(item.id)}
+                          key={
+                            focusedActivityId === item.id
+                              ? `focused-${item.id}`
+                              : item.id
+                          }
+                          className={cn(
+                            ACTIVITY_TIMELINE_RECORD_BUBBLE_CLASS,
+                            focusedActivityId === item.id &&
+                              ACTIVITY_TIMELINE_FOCUSED_BUBBLE_CLASS
+                          )}
+                        >
+                          {item.showStatus && item.statusLabel ? (
+                            <div className="absolute top-2 right-2 z-10 max-w-44">
+                              {item.canLogOutcome &&
+                              !readOnly &&
+                              onFollowUpOutcome ? (
+                                <ActivityFollowUpOutcomeMenu
+                                  statusLabel={item.statusLabel}
+                                  disabled={outcomePending}
+                                  onSuccess={() =>
+                                    void onFollowUpOutcome(item.id, "success")
+                                  }
+                                  onFailure={() =>
+                                    void onFollowUpOutcome(item.id, "failure")
+                                  }
+                                />
+                              ) : (
+                                <StatusBadge
+                                  status={item.statusLabel}
+                                  tone={activityFollowUpStatusBadgeTone(
+                                    item.statusLabel
+                                  )}
+                                  className={ACTIVITY_TIMELINE_STATUS_BADGE_CLASS}
+                                />
+                              )}
+                            </div>
+                          ) : null}
+                          <div
                             className={cn(
-                              "text-sm font-semibold tracking-tight",
-                              ACTIVITY_TIMELINE_HEADER_ACCENT_CLASS
+                              "flex min-w-0 flex-wrap items-center gap-2",
+                              item.showStatus &&
+                                item.statusLabel &&
+                                "pr-28"
                             )}
                           >
-                            {item.kindLabel}
-                          </span>
-                          {item.stageLabel ? (
-                            <Badge
-                              variant="secondary"
-                              className={ACTIVITY_TIMELINE_STAGE_BADGE_CLASS}
-                            >
-                              {item.stageLabel}
-                            </Badge>
-                          ) : null}
-                          {item.showStatus && item.statusLabel ? (
+                            <Icon
+                              className={cn(
+                                "size-4 shrink-0",
+                                ACTIVITY_TIMELINE_HEADER_ACCENT_CLASS
+                              )}
+                              aria-hidden
+                            />
                             <span
                               className={cn(
-                                "text-xs font-medium",
-                                item.statusTone === "success" &&
-                                  "text-status-success",
-                                item.statusTone === "danger" &&
-                                  "text-status-danger",
-                                item.statusTone === "muted" &&
-                                  "text-muted-foreground"
+                                "text-sm font-semibold tracking-tight",
+                                ACTIVITY_TIMELINE_HEADER_ACCENT_CLASS
                               )}
                             >
-                              {item.statusLabel}
+                              {item.kindLabel}
                             </span>
+                            {item.stageLabel ? (
+                              <Badge
+                                variant="secondary"
+                                className={ACTIVITY_TIMELINE_STAGE_BADGE_CLASS}
+                              >
+                                {item.stageLabel}
+                              </Badge>
+                            ) : null}
+                          </div>
+                          {item.remarks ? (
+                            <div className={ACTIVITY_TIMELINE_LABELED_VALUE_ROW_CLASS}>
+                              <span
+                                className={ACTIVITY_TIMELINE_LABELED_VALUE_LABEL_CLASS}
+                              >
+                                Remarks:
+                              </span>
+                              <span
+                                className={ACTIVITY_TIMELINE_LABELED_VALUE_TEXT_CLASS}
+                              >
+                                {item.remarks}
+                              </span>
+                            </div>
                           ) : null}
-                          {item.canLogOutcome &&
-                          !readOnly &&
-                          onFollowUpOutcome ? (
-                            <ActivityFollowUpOutcomeMenu
-                              disabled={outcomePending}
-                              onSuccess={() =>
-                                void onFollowUpOutcome(item.id, "success")
-                              }
-                              onFailure={() =>
-                                void onFollowUpOutcome(item.id, "failure")
-                              }
-                            />
+                          {item.showBody ? (
+                            <p className="text-foreground/90 text-sm leading-relaxed">
+                              {item.body}
+                            </p>
+                          ) : null}
+                          {item.outcome ? (
+                            <p className="text-foreground/90 text-sm leading-relaxed">
+                              <span className="text-foreground/80 font-medium">
+                                Outcome:
+                              </span>{" "}
+                              {item.outcome}
+                            </p>
                           ) : null}
                         </div>
-                        {item.outcome ? (
-                          <p className="text-muted-foreground text-sm leading-relaxed">
-                            <span className="text-foreground/80 font-medium">
-                              Outcome:
-                            </span>{" "}
-                            {item.outcome}
-                          </p>
-                        ) : null}
-                        {item.showBody ? (
-                          <p className="text-foreground/90 text-sm leading-relaxed">
-                            {item.body}
-                          </p>
-                        ) : null}
-                        {item.remarks ? (
-                          <p className="text-muted-foreground text-sm leading-relaxed">
-                            {item.remarks}
-                          </p>
-                        ) : null}
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end gap-1.5">
-                        <ActivityChainItemTimestamp metaRight={item.metaRight} />
-                        <ActivityChainItemActorAvatar actor={item.actor} />
                       </div>
                     </div>
                     </li>
@@ -275,11 +349,18 @@ function ActivityChainBody({
   );
 }
 
+const ACTIVITY_FOLLOW_UP_OUTCOME_MENU_ITEM_CLASS = cn(
+  ACTIVITY_TIMELINE_STATUS_BADGE_CLASS,
+  "w-full cursor-pointer justify-center rounded-full border-0 py-0"
+);
+
 function ActivityFollowUpOutcomeMenu({
+  statusLabel,
   disabled,
   onSuccess,
   onFailure,
 }: {
+  statusLabel: string;
   disabled?: boolean;
   onSuccess: () => void;
   onFailure: () => void;
@@ -288,29 +369,52 @@ function ActivityFollowUpOutcomeMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            size="icon-sm"
             disabled={disabled}
-            className="text-muted-foreground size-7 shrink-0"
-            aria-label="Log follow-up outcome"
+            className={cn(
+              statusBadgeClass(statusLabel, {
+                tone: activityFollowUpStatusBadgeTone(statusLabel),
+              }),
+              ACTIVITY_TIMELINE_STATUS_BADGE_CLASS,
+              "inline-flex items-center gap-0.5 pr-1.5 pl-2 transition-opacity hover:opacity-90",
+              "[&_svg]:text-current",
+              "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
+              "disabled:pointer-events-none disabled:opacity-50"
+            )}
+            aria-label={`${statusLabel}. Log follow-up outcome`}
           />
         }
       >
-        <ChevronDown className="size-4" aria-hidden />
+        {statusLabel}
+        <ChevronDown className="size-3! shrink-0 opacity-80" aria-hidden />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-36">
+      <DropdownMenuContent
+        align="end"
+        className="flex w-auto min-w-28 flex-col gap-1 p-1.5"
+      >
         <DropdownMenuItem
           disabled={disabled}
-          className="text-status-success focus:text-status-success"
+          className={cn(
+            statusBadgeClass("Success", {
+              tone: activityFollowUpStatusBadgeTone("Success"),
+            }),
+            ACTIVITY_FOLLOW_UP_OUTCOME_MENU_ITEM_CLASS,
+            "focus:bg-[var(--status-success-bg)] focus:text-[var(--status-success-fg)] data-highlighted:bg-[var(--status-success-bg)] data-highlighted:text-[var(--status-success-fg)] dark:focus:bg-[var(--status-success-bg-dark)] dark:focus:text-[var(--status-success-fg-dark)] dark:data-highlighted:bg-[var(--status-success-bg-dark)] dark:data-highlighted:text-[var(--status-success-fg-dark)]"
+          )}
           onClick={onSuccess}
         >
           Success
         </DropdownMenuItem>
         <DropdownMenuItem
           disabled={disabled}
-          className="text-status-danger focus:text-status-danger"
+          className={cn(
+            statusBadgeClass("Failure", {
+              tone: activityFollowUpStatusBadgeTone("Failure"),
+            }),
+            ACTIVITY_FOLLOW_UP_OUTCOME_MENU_ITEM_CLASS,
+            "focus:bg-[var(--status-danger-bg)] focus:text-[var(--status-danger-fg)] data-highlighted:bg-[var(--status-danger-bg)] data-highlighted:text-[var(--status-danger-fg)] dark:focus:bg-[var(--status-danger-bg-dark)] dark:focus:text-[var(--status-danger-fg-dark)] dark:data-highlighted:bg-[var(--status-danger-bg-dark)] dark:data-highlighted:text-[var(--status-danger-fg-dark)]"
+          )}
           onClick={onFailure}
         >
           Failure
@@ -330,7 +434,7 @@ function ActivityChainItemTimestamp({
   return (
     <span
       className={cn(
-        "text-muted-foreground justify-self-end text-right font-mono text-[11px] leading-tight",
+        "text-muted-foreground block font-mono text-[11px] leading-tight",
         className
       )}
     >
@@ -342,17 +446,21 @@ function ActivityChainItemTimestamp({
 function ActivityChainItemActorAvatar({
   actor,
   className,
+  fallbackClassName,
 }: {
   actor: ActivityChainActorView | null;
   className?: string;
+  fallbackClassName?: string | null;
 }) {
   if (!actor) return null;
 
   const ariaLabel = activityChainActorAriaLabel(actor);
   const avatar = (
-    <Avatar className="size-8" aria-label={ariaLabel}>
+    <Avatar className={cn("size-8", className)} aria-label={ariaLabel}>
       {actor.imageUrl ? <AvatarImage src={actor.imageUrl} alt="" /> : null}
-      <AvatarFallback className="text-xs font-medium">
+      <AvatarFallback
+        className={cn("text-xs font-medium", fallbackClassName)}
+      >
         {actor.initials}
       </AvatarFallback>
     </Avatar>
@@ -362,12 +470,7 @@ function ActivityChainItemActorAvatar({
     <Tooltip>
       <TooltipTrigger
         render={
-          <span
-            className={cn(
-              "inline-flex justify-self-end outline-none",
-              className
-            )}
-          />
+          <span className="inline-flex shrink-0 outline-none" />
         }
       >
         {avatar}

@@ -13,7 +13,7 @@ export function useCreateActivity(referenceId: string) {
     mutationFn: (body: ActivityCreateRequest) => createActivity(body),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: createQueryKey("activities", "list", referenceId),
+        queryKey: createQueryKey("activities", "list"),
       });
     },
   });

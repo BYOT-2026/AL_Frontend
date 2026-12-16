@@ -18,14 +18,20 @@ export async function listActivities(
   params: ListActivitiesParams = {}
 ): Promise<ActivityListResult> {
   const api = createAppApiClient();
-  const { data } = await api.get<unknown>(ACTIVITY_API.list, {
-    query: {
-      type: params.type,
-      limit: params.limit ?? 100,
-      offset: params.offset ?? 0,
-      reference_id: params.referenceId,
-    },
-  });
+  const query: Record<string, string | number> = {
+    limit: params.limit ?? 100,
+    offset: params.offset ?? 0,
+  };
+  const activityType = params.type?.trim();
+  if (activityType) {
+    query.type = activityType;
+  }
+  const referenceId = params.referenceId?.trim();
+  if (referenceId) {
+    query.reference_id = referenceId;
+  }
+
+  const { data } = await api.get<unknown>(ACTIVITY_API.list, { query });
 
   const parsed = activityListResponseDtoSchema.safeParse(data);
   if (!parsed.success) {
@@ -38,7 +44,6 @@ export async function listActivities(
   }
 
   const items = parsed.data.items.map(normalizeActivity);
-  const referenceId = params.referenceId?.trim();
   const filtered =
     referenceId && referenceId.length > 0
       ? items.filter((row) => row.referenceId === referenceId)

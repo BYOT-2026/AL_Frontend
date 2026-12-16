@@ -6,7 +6,11 @@ import {
   activityResponseDtoSchema,
 } from "@/features/activity/model/activity.types";
 
-/** Property keys from `GET http://localhost:8080/openapi.json` (activities). */
+/**
+ * Property keys from `GET http://localhost:8080/openapi.json` (activities).
+ * `ActivityResponse.type` is an unconstrained string; the server also returns
+ * `system_log` when an enquiry is drafted or submitted (not described on enquiry routes).
+ */
 const OPENAPI_KEYS = {
   ActivityCreateRequest: [
     "date",

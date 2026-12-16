@@ -11,6 +11,7 @@ import {
   type UseFormReturn,
 } from "react-hook-form";
 import type { ItemComboboxGroup } from "@/components/erp/item-combobox";
+import { resolveEnquiryCatalogItemLabel } from "@/features/enquiry/lib/enquiry-item-combobox";
 import {
   EnquiryLineItemColumnHeader,
   EnquiryLineItemSelect,
@@ -101,8 +102,10 @@ const ENQUIRY_REQ_LINE_COL = {
   serial: "w-12 min-w-12 whitespace-nowrap",
 } as const;
 
-/** Extracted-requirement lines need horizontal scroll on mobile — do not shrink below this. */
-const ENQUIRY_REQ_TABLE_MIN_WIDTH_EXTRACT_CLASS = "min-w-[54rem] w-max table-auto";
+/** Extracted BOQ lines — full width on desktop; horizontal scroll below ~54rem. */
+const ENQUIRY_REQ_TABLE_EXTRACT_EDIT_CLASS =
+  "w-full min-w-[54rem] table-fixed";
+const ENQUIRY_REQ_TABLE_EXTRACT_VIEW_CLASS = "w-full table-fixed";
 const ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS =
   "min-w-[36rem] w-full table-fixed";
 
@@ -153,6 +156,8 @@ export type CreateEnquiryScreenProps = {
   activityDocumentNumber?: string | null;
   activityStageLabel?: string | null;
   activityQueriesEnabled?: boolean;
+  activityFocusId?: string | null;
+  onActivityFocusHandled?: () => void;
   requirementMediaFiles?: readonly EnquiryMediaFile[];
   /** Shown when a file was attached but GET `media_files` is not loaded yet. */
   requirementsPendingPreviewName?: string | null;
@@ -200,6 +205,8 @@ export const CreateEnquiryScreen = React.forwardRef<
     activityDocumentNumber = null,
     activityStageLabel = null,
     activityQueriesEnabled = false,
+    activityFocusId = null,
+    onActivityFocusHandled,
   },
   ref
 ) {
@@ -249,7 +256,6 @@ export const CreateEnquiryScreen = React.forwardRef<
 
   const draftEditable =
     !readOnly && (enquiryStatus == null || isEnquiryDraftStatus(enquiryStatus));
-
   const salesExecutiveId = useWatch({ control, name: "salesExecutiveId" });
 
   const backupExecutiveOptions = React.useMemo(
@@ -261,8 +267,8 @@ export const CreateEnquiryScreen = React.forwardRef<
   const watchedLines = useWatch({ control, name: "lines" });
   const showRequirementExtractColumns =
     enquiryLinesShowExtractColumns(watchedLines);
-  const showRequirementCaptureSummary =
-    draftEditable && showRequirementExtractColumns;
+  const showRequirementCaptureSummary = showRequirementExtractColumns;
+  const showRequirementRowActions = draftEditable;
   const requirementQtySummary = React.useMemo(
     () => summarizeEnquiryRequirementQty(watchedLines ?? []),
     [watchedLines]
@@ -337,6 +343,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                         onValueChange={field.onChange}
                         options={partyOptions}
                         loading={partyOptionsLoading}
+                        disabled={!draftEditable}
                         aria-invalid={Boolean(errors.partyValue)}
                         onPartyChange={(party) => {
                           setValue("mobile", party?.mobile ?? "", {
@@ -426,6 +433,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                             );
                           }
                         }}
+                        disabled={!draftEditable}
                         placeholder={
                           executivesLoading ? "Loading…" : "Select executive"
                         }
@@ -509,8 +517,12 @@ export const CreateEnquiryScreen = React.forwardRef<
                         ENQUIRY_REQ_TABLE_HEADER_ALIGN_CLASS,
                         "max-w-none",
                         showRequirementExtractColumns
-                          ? ENQUIRY_REQ_TABLE_MIN_WIDTH_EXTRACT_CLASS
-                          : ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS,
+                          ? showRequirementRowActions
+                            ? ENQUIRY_REQ_TABLE_EXTRACT_EDIT_CLASS
+                            : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_CLASS
+                          : showRequirementRowActions
+                            ? ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS
+                            : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_CLASS,
                         "max-sm:[&_th]:text-xs max-sm:[&_th]:px-1 max-sm:[&_td]:px-1"
                       )}
                       aria-label="Enquiry requirement lines"
@@ -518,19 +530,23 @@ export const CreateEnquiryScreen = React.forwardRef<
                       {showRequirementExtractColumns ? (
                         <colgroup>
                           <col className="w-12" />
-                          <col className="w-[11rem]" />
+                          <col className="w-[20%]" />
                           <col className="w-[4.5rem]" />
-                          <col className="w-[8.5rem]" />
-                          <col className="w-[17rem]" />
+                          <col className="w-[7.5rem]" />
+                          <col />
                           <col className="w-[4.5rem]" />
-                          <col className="w-[5.5rem]" />
+                          {showRequirementRowActions ? (
+                            <col className="w-[5.5rem]" />
+                          ) : null}
                         </colgroup>
                       ) : (
                         <colgroup>
                           <col className="w-12" />
                           <col />
                           <col className="w-[4.5rem]" />
-                          <col className="w-[5.5rem]" />
+                          {showRequirementRowActions ? (
+                            <col className="w-[5.5rem]" />
+                          ) : null}
                         </colgroup>
                       )}
                       <TableHeader>
@@ -546,7 +562,8 @@ export const CreateEnquiryScreen = React.forwardRef<
                             <TableHead
                               className={cn(
                                 ENQUIRY_REQ_TABLE_HEAD_CLASS,
-                                ENQUIRY_REQ_LINE_COL.extractedName
+                                ENQUIRY_REQ_LINE_COL.extractedName,
+                                "text-left"
                               )}
                             >
                               Ext Item
@@ -575,12 +592,15 @@ export const CreateEnquiryScreen = React.forwardRef<
                           <TableHead
                             className={cn(
                               ENQUIRY_REQ_TABLE_HEAD_CLASS,
-                              ENQUIRY_REQ_LINE_COL.item
+                              showRequirementRowActions
+                                ? ENQUIRY_REQ_LINE_COL.item
+                                : "min-w-0 text-left"
                             )}
                           >
                             <EnquiryLineItemColumnHeader
                               reserveEditSlot={
-                                draftEditable && Boolean(onEditLineItem)
+                                showRequirementRowActions &&
+                                Boolean(onEditLineItem)
                               }
                             />
                           </TableHead>
@@ -592,13 +612,15 @@ export const CreateEnquiryScreen = React.forwardRef<
                           >
                             Qty
                           </TableHead>
-                          <TableHead
-                            className={cn(
-                              ENQUIRY_REQ_LINE_COL.actions,
-                              ENQUIRY_REQ_TABLE_HEAD_CLASS
-                            )}
-                            aria-label="Row actions"
-                          />
+                          {showRequirementRowActions ? (
+                            <TableHead
+                              className={cn(
+                                ENQUIRY_REQ_LINE_COL.actions,
+                                ENQUIRY_REQ_TABLE_HEAD_CLASS
+                              )}
+                              aria-label="Row actions"
+                            />
+                          ) : null}
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -610,7 +632,12 @@ export const CreateEnquiryScreen = React.forwardRef<
                             extractedQty,
                             lineMatchStatus,
                             isUnmatched,
+                            catalogKey,
                           } = viewEnquiryRequirementLine(lineValues);
+                          const mappedItemLabel = resolveEnquiryCatalogItemLabel(
+                            catalogKey,
+                            itemComboboxGroups
+                          );
 
                           return (
                             <TableRow key={field.id}>
@@ -627,20 +654,21 @@ export const CreateEnquiryScreen = React.forwardRef<
                                 <TableCell
                                   className={cn(
                                     ENQUIRY_REQ_LINE_CELL_CLASS,
-                                    ENQUIRY_REQ_LINE_COL.extractedName
+                                    ENQUIRY_REQ_LINE_COL.extractedName,
+                                    "text-left"
                                   )}
                                 >
                                   {extractedName ? (
-                                    <div className="mx-auto flex min-w-0 max-w-full flex-col items-center gap-0.5">
+                                    <div className="flex min-w-0 max-w-full flex-col items-start gap-0.5 text-left">
                                       <RemarksText
                                         remarks={extractedName}
-                                        className="text-sm"
+                                        className="text-sm text-left"
                                         maxWidthClass="max-w-full"
                                       />
                                       {extractedSku ? (
                                         <RemarksText
                                           remarks={`SKU: ${extractedSku}`}
-                                          className="text-muted-foreground text-xs"
+                                          className="text-muted-foreground text-left text-xs"
                                           maxWidthClass="max-w-full"
                                         />
                                       ) : null}
@@ -708,40 +736,59 @@ export const CreateEnquiryScreen = React.forwardRef<
                               <TableCell
                                 className={cn(
                                   ENQUIRY_REQ_LINE_CELL_CLASS,
-                                  ENQUIRY_REQ_LINE_COL.item,
+                                  showRequirementRowActions
+                                    ? ENQUIRY_REQ_LINE_COL.item
+                                    : "min-w-0 text-left",
                                   "overflow-hidden"
                                 )}
                               >
-                                <div className="mx-auto w-full min-w-0 max-w-full">
-                                  <Controller
-                                    control={control}
-                                    name={`lines.${index}.catalogItemKey`}
-                                    render={({ field: itemField }) => (
-                                      <EnquiryLineItemSelect
-                                        value={itemField.value ?? ""}
-                                        onValueChange={itemField.onChange}
-                                        groups={itemComboboxGroups}
-                                        loading={itemsCatalogLoading}
-                                        disabled={!draftEditable}
-                                        editDisabled={!draftEditable}
-                                        placeholderWhenUnmatched={
-                                          isUnmatched
-                                            ? "Map to item master…"
-                                            : undefined
-                                        }
-                                        onCreateMock={
-                                          draftEditable && onCreateMock
-                                            ? () => onCreateMock(index)
-                                            : undefined
-                                        }
-                                        onEditLineItem={
-                                          draftEditable && onEditLineItem
-                                            ? () => onEditLineItem(index)
-                                            : undefined
-                                        }
-                                      />
-                                    )}
-                                  />
+                                <div
+                                  className={cn(
+                                    "w-full min-w-0 max-w-full",
+                                    showRequirementRowActions && "mx-auto"
+                                  )}
+                                >
+                                  {showRequirementRowActions ? (
+                                    <Controller
+                                      control={control}
+                                      name={`lines.${index}.catalogItemKey`}
+                                      render={({ field: itemField }) => (
+                                        <EnquiryLineItemSelect
+                                          value={itemField.value ?? ""}
+                                          onValueChange={itemField.onChange}
+                                          groups={itemComboboxGroups}
+                                          loading={itemsCatalogLoading}
+                                          disabled={!draftEditable}
+                                          editDisabled={!draftEditable}
+                                          placeholderWhenUnmatched={
+                                            isUnmatched
+                                              ? "Map to item master…"
+                                              : undefined
+                                          }
+                                          onCreateMock={
+                                            onCreateMock
+                                              ? () => onCreateMock(index)
+                                              : undefined
+                                          }
+                                          onEditLineItem={
+                                            onEditLineItem
+                                              ? () => onEditLineItem(index)
+                                              : undefined
+                                          }
+                                        />
+                                      )}
+                                    />
+                                  ) : mappedItemLabel ? (
+                                    <RemarksText
+                                      remarks={mappedItemLabel}
+                                      className="text-sm"
+                                      maxWidthClass="max-w-full"
+                                    />
+                                  ) : (
+                                    <span className="text-muted-foreground text-sm">
+                                      {isUnmatched ? "Not mapped" : "—"}
+                                    </span>
+                                  )}
                                 </div>
                               </TableCell>
                               <TableCell
@@ -750,66 +797,74 @@ export const CreateEnquiryScreen = React.forwardRef<
                                   ENQUIRY_REQ_LINE_COL.qty
                                 )}
                               >
-                                <Input
-                                  inputMode="decimal"
-                                  autoComplete="off"
-                                  className="mx-auto h-8 w-full max-w-[4.5rem] min-w-0 text-center tabular-nums"
-                                  disabled={!draftEditable}
-                                  aria-label="Quantity"
-                                  aria-invalid={Boolean(
-                                    errors.lines?.[index]?.qty
-                                  )}
-                                  {...register(`lines.${index}.qty`, {
-                                    onChange: (event) => {
-                                      event.target.value =
-                                        sanitizeEnquiryLineQtyInput(
-                                          event.target.value
-                                        );
-                                    },
-                                    onBlur: (event) => {
-                                      event.target.value =
-                                        formatInventoryQtyForFormInput(
-                                          event.target.value
-                                        );
-                                    },
-                                  })}
-                                />
-                              </TableCell>
-                              <TableCell
-                                className={cn(
-                                  ENQUIRY_REQ_LINE_CELL_CLASS,
-                                  ENQUIRY_REQ_LINE_COL.actions
+                                {showRequirementRowActions ? (
+                                  <Input
+                                    inputMode="decimal"
+                                    autoComplete="off"
+                                    className="mx-auto h-8 w-full max-w-[4.5rem] min-w-0 text-center tabular-nums"
+                                    aria-label="Quantity"
+                                    aria-invalid={Boolean(
+                                      errors.lines?.[index]?.qty
+                                    )}
+                                    {...register(`lines.${index}.qty`, {
+                                      onChange: (event) => {
+                                        event.target.value =
+                                          sanitizeEnquiryLineQtyInput(
+                                            event.target.value
+                                          );
+                                      },
+                                      onBlur: (event) => {
+                                        event.target.value =
+                                          formatInventoryQtyForFormInput(
+                                            event.target.value
+                                          );
+                                      },
+                                    })}
+                                  />
+                                ) : (
+                                  <span className="text-sm font-medium tabular-nums">
+                                    {lineValues?.qty?.trim()
+                                      ? formatInventoryQtyForDisplay(
+                                          lineValues.qty
+                                        )
+                                      : "—"}
+                                  </span>
                                 )}
-                              >
-                                <div className="flex justify-center gap-0.5">
-                                  <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon-sm"
-                                    aria-label="Remove line"
-                                    disabled={
-                                      !draftEditable || fields.length <= 1
-                                    }
-                                    onClick={() => remove(index)}
-                                  >
-                                    <X className="size-4" />
-                                  </Button>
-                                  {index === fields.length - 1 ? (
+                              </TableCell>
+                              {showRequirementRowActions ? (
+                                <TableCell
+                                  className={cn(
+                                    ENQUIRY_REQ_LINE_CELL_CLASS,
+                                    ENQUIRY_REQ_LINE_COL.actions
+                                  )}
+                                >
+                                  <div className="flex justify-center gap-0.5">
                                     <Button
                                       type="button"
                                       variant="ghost"
                                       size="icon-sm"
-                                      aria-label="Add line"
-                                      disabled={!draftEditable}
-                                      onClick={() =>
-                                        append(createEmptyEnquiryLine())
-                                      }
+                                      aria-label="Remove line"
+                                      disabled={fields.length <= 1}
+                                      onClick={() => remove(index)}
                                     >
-                                      <Plus className="size-4" />
+                                      <X className="size-4" />
                                     </Button>
-                                  ) : null}
-                                </div>
-                              </TableCell>
+                                    {index === fields.length - 1 ? (
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon-sm"
+                                        aria-label="Add line"
+                                        onClick={() =>
+                                          append(createEmptyEnquiryLine())
+                                        }
+                                      >
+                                        <Plus className="size-4" />
+                                      </Button>
+                                    ) : null}
+                                  </div>
+                                </TableCell>
+                              ) : null}
                             </TableRow>
                           );
                         })}
@@ -827,8 +882,9 @@ export const CreateEnquiryScreen = React.forwardRef<
                   referenceId={activityReferenceId}
                   documentNumber={activityDocumentNumber}
                   stageLabel={activityStageLabel}
-                  readOnly={readOnly}
                   enabled={activityQueriesEnabled}
+                  focusActivityId={activityFocusId}
+                  onFocusActivityHandled={onActivityFocusHandled}
                 />
               </section>
             </TabsContent>

@@ -2,17 +2,35 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { listActivities } from "@/features/activity/api/list-activities";
+import { listActivitiesForNotifications } from "@/features/activity/api/list-activities-for-notifications";
 import { createQueryKey } from "@/lib/query/query-keys";
+
+export const activityNotificationsQueryKey = createQueryKey(
+  "activities",
+  "list",
+  "notifications"
+);
+
+type UseActivityNotificationsListOptions = {
+  enabled?: boolean;
+  refetchOnMount?: boolean | "always";
+};
 
 export function useActivityNotificationsList({
   enabled = true,
-}: {
-  enabled?: boolean;
-} = {}) {
+  refetchOnMount = false,
+}: UseActivityNotificationsListOptions = {}) {
   return useQuery({
-    queryKey: createQueryKey("activities", "list", "notifications"),
+    queryKey: activityNotificationsQueryKey,
     enabled,
-    queryFn: () => listActivities({ limit: 100, offset: 0 }),
+    queryFn: () => listActivitiesForNotifications({ limit: 100, offset: 0 }),
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    refetchOnMount,
   });
+}
+
+export function usePendingActivityNotificationCount(enabled = true): number {
+  const query = useActivityNotificationsList({ enabled });
+  return query.data?.items.length ?? 0;
 }

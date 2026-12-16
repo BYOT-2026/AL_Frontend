@@ -2,8 +2,22 @@ import { describe, expect, it } from "vitest";
 
 import {
   haystackMatchesListSearch,
+  listSearchQueriesEquivalent,
   listSearchTokens,
 } from "@/lib/search/list-haystack-search";
+
+describe("listSearchQueriesEquivalent", () => {
+  it("treats extra spaces and case as equivalent", () => {
+    expect(listSearchQueriesEquivalent("  Rahul  Varma ", "rahul varma")).toBe(
+      true
+    );
+    expect(listSearchQueriesEquivalent("Rahul ", "Rahul")).toBe(true);
+  });
+
+  it("detects different queries", () => {
+    expect(listSearchQueriesEquivalent("Rahul", "Varma")).toBe(false);
+  });
+});
 
 describe("listSearchTokens", () => {
   it("splits on whitespace and lowercases", () => {

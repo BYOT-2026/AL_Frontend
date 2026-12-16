@@ -287,7 +287,7 @@ function ActivityComposePanelForm({
           <Input
             id="activity-time"
             type="time"
-            className="h-8 appearance-none bg-background/35"
+            className="h-8 appearance-none bg-background/35 text-base md:text-sm"
             disabled={formDisabled}
             value={timeInput}
             onChange={(event) => {

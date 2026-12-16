@@ -54,3 +54,16 @@ export function enquiryItemComboboxGroups(
   if (mocks.length > 0) groups.push({ label: "Mocks", items: mocks });
   return groups;
 }
+
+export function resolveEnquiryCatalogItemLabel(
+  catalogKey: string,
+  groups: readonly ItemComboboxGroup[]
+): string {
+  const key = catalogKey.trim();
+  if (!key) return "";
+  for (const group of groups) {
+    const match = group.items.find((item) => item.id === key);
+    if (match) return match.itemName;
+  }
+  return "";
+}

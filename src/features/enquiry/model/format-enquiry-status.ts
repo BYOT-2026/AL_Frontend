@@ -36,7 +36,8 @@ export function isEnquirySubmittedStatus(status: string | null | undefined): boo
 export function isEnquiryCancelledStatus(
   status: string | null | undefined
 ): boolean {
-  return (status ?? "").trim().toLowerCase() === "cancelled";
+  const key = (status ?? "").trim().toLowerCase();
+  return key === "cancelled" || key === "canceled";
 }
 
 export function formatEnquiryMatchingStatus(

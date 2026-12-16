@@ -3,7 +3,6 @@
 import * as React from "react";
 import {
   Banknote,
-  Bell,
   LayoutDashboard,
   Package,
   Search,
@@ -34,6 +33,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { NotificationBellIcon } from "@/features/activity/components/notification-bell-icon";
 import { ConfigurationMenu } from "@/features/dashboard/components/configuration-menu";
 import { UserAccountMenu } from "@/features/dashboard/components/user-account-menu";
 import type { ConfigurationOptionId } from "@/features/dashboard/lib/configuration-options";
@@ -76,6 +76,8 @@ export type DashboardScreenProps = {
   onSearch?: () => void;
   /** Opens the activities notifications dialog. */
   onNotificationsOpen?: () => void;
+  /** Pending follow-ups — drives bell ring animation and aria-label. */
+  pendingNotificationCount?: number;
 };
 
 /**
@@ -100,7 +102,15 @@ export function DashboardScreen({
   onNavigate,
   onSearch,
   onNotificationsOpen,
+  pendingNotificationCount = 0,
 }: DashboardScreenProps) {
+  const ringNotifications = pendingNotificationCount > 0;
+  const notificationsAriaLabel =
+    pendingNotificationCount > 0
+      ? `Notifications, ${pendingNotificationCount} pending follow-up${
+          pendingNotificationCount === 1 ? "" : "s"
+        }`
+      : "Notifications";
   const [accountMenuOpen, setAccountMenuOpen] = React.useState(false);
   const [configurationOpen, setConfigurationOpen] = React.useState(false);
   const [moduleFlyoutOpen, setModuleFlyoutOpen] = React.useState(false);
@@ -184,11 +194,14 @@ export function DashboardScreen({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label="Notifications"
+                      aria-label={notificationsAriaLabel}
                       className={sidebarRailIconClass}
                       onClick={() => onNotificationsOpen?.()}
                     >
-                      <Bell className="h-5 w-5" aria-hidden />
+                      <NotificationBellIcon
+                        pending={ringNotifications}
+                        className="h-5 w-5"
+                      />
                     </Button>
                   }
                 />
@@ -261,11 +274,14 @@ export function DashboardScreen({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Notifications"
+                aria-label={notificationsAriaLabel}
                 className={MOBILE_BOTTOM_NAV_ICON_BUTTON_CLASS}
                 onClick={() => onNotificationsOpen?.()}
               >
-                <Bell className="size-5" aria-hidden />
+                <NotificationBellIcon
+                  pending={ringNotifications}
+                  className="size-5"
+                />
               </Button>
               <UserAccountMenu
                 initials={resolvedInitials}

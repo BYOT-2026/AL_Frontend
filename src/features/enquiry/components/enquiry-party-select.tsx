@@ -24,6 +24,7 @@ export function EnquiryPartySelect({
   onPartyChange,
   onEditParty,
   editDisabled = false,
+  disabled = false,
   onNewLead,
   "aria-invalid": ariaInvalid,
 }: {
@@ -34,6 +35,7 @@ export function EnquiryPartySelect({
   onPartyChange?: (party: EnquiryPartyOption | null) => void;
   onEditParty?: () => void;
   editDisabled?: boolean;
+  disabled?: boolean;
   onNewLead?: () => void;
   "aria-invalid"?: boolean;
 }) {
@@ -61,6 +63,7 @@ export function EnquiryPartySelect({
   return (
     <div className={cn("flex w-full items-center gap-2")}>
       <SearchableSelect
+        disabled={disabled}
         value={value}
         onValueChange={(next) => {
           onValueChange(next);

@@ -49,6 +49,7 @@ interface SearchableSelectProps {
   };
   /** Clicking the active option again clears the value (empty string). */
   allowDeselect?: boolean;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -65,9 +66,16 @@ export function SearchableSelect({
   groups,
   footerAction,
   allowDeselect = false,
+  disabled = false,
   className,
 }: SearchableSelectProps) {
   const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (disabled) {
+      setOpen(false);
+    }
+  }, [disabled]);
 
   const allOptions = React.useMemo(() => {
     if (groups) {
@@ -80,8 +88,14 @@ export function SearchableSelect({
   const selectedLabel = allOptions.find((opt) => opt.value === value)?.label;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={disabled ? false : open}
+      onOpenChange={(next) => {
+        if (!disabled) setOpen(next);
+      }}
+    >
       <PopoverTrigger
+        disabled={disabled}
         render={
           <Button
             id={id}
@@ -90,6 +104,7 @@ export function SearchableSelect({
             aria-invalid={ariaInvalid}
             aria-expanded={open}
             aria-label={selectedLabel ?? placeholder}
+            disabled={disabled}
             className={cn(
               "border-border/60 !bg-background/35 h-8 w-full justify-between px-2.5 font-normal",
               !selectedLabel && "text-muted-foreground",

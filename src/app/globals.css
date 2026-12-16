@@ -67,6 +67,48 @@
   --color-status-indigo: var(--status-indigo-fg);
   --color-status-partial: var(--status-partial-fg);
   --color-action-add: var(--action-add-fg);
+
+  --animate-bell-ring: bell-ring 2.5s ease-in-out infinite;
+  --animate-activity-bubble-wiggle: activity-bubble-wiggle 0.6s ease-in-out 2;
+}
+
+@keyframes activity-bubble-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-0.6deg);
+  }
+  50% {
+    transform: rotate(0.6deg);
+  }
+  75% {
+    transform: rotate(-0.35deg);
+  }
+}
+
+@keyframes bell-ring {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0deg);
+  }
+  8% {
+    transform: rotate(16deg);
+  }
+  16% {
+    transform: rotate(-14deg);
+  }
+  24% {
+    transform: rotate(11deg);
+  }
+  32% {
+    transform: rotate(-8deg);
+  }
+  40% {
+    transform: rotate(4deg);
+  }
 }
 
 @layer components {
@@ -109,5 +151,22 @@
 
   .scrollbar-hidden::-webkit-scrollbar {
     display: none;
+  }
+
+  .bell-ring {
+    animation: var(--animate-bell-ring);
+    transform-origin: top center;
+  }
+
+  .activity-bubble-wiggle {
+    animation: var(--animate-activity-bubble-wiggle);
+    transform-origin: left center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bell-ring,
+    .activity-bubble-wiggle {
+      animation: none;
+    }
   }
 }

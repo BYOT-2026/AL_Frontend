@@ -2,31 +2,15 @@ import {
   activityFollowUpAwaitingOutcome,
   activityFollowUpOutcomeMessage,
   formatActivityChainDateLabel,
-  formatActivityStatusLabel,
+  formatActivityKindLabel,
   formatActivityTimeLabel,
 } from "@/features/activity/model/activity-display";
-import {
-  activityViaDisplayLabel,
-} from "@/features/activity/model/activity.constants";
 import type { Activity } from "@/features/activity/model/activity.types";
 
-function normalizeToken(value: string): string {
-  return value.trim().toLowerCase().replace(/[\s_-]+/g, "");
-}
-
-function isFollowUpActivity(activity: Pick<Activity, "type">): boolean {
-  const token = normalizeToken(activity.type);
-  return token === "followup" || token === "scheduledfollowup";
-}
-
 export function formatActivityNotificationTitle(
-  activity: Pick<Activity, "type" | "via" | "status">
+  activity: Pick<Activity, "type" | "via">
 ): string {
-  const via = activityViaDisplayLabel(activity.via);
-  if (isFollowUpActivity(activity)) {
-    return `${via} Follow-up ${formatActivityStatusLabel(activity.status)}`;
-  }
-  return `${via} Interaction`;
+  return formatActivityKindLabel(activity);
 }
 
 export function formatActivityNotificationDateTime(
@@ -106,7 +90,9 @@ export function groupActivitiesForNotifications(
       sorted.find((row) => row.documentNumber?.trim())?.documentNumber?.trim() ||
       "—";
 
-    const followUpCount = sorted.filter((row) => isFollowUpActivity(row)).length;
+    const followUpCount = sorted.filter((row) =>
+      activityFollowUpAwaitingOutcome(row)
+    ).length;
 
     groups.push({
       referenceId,

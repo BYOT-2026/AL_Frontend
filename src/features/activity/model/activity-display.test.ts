@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { ACTIVITY_CHAIN_KIND_ICON } from "@/features/activity/model/activity.constants";
 import {
+  ACTIVITY_SYSTEM_CHAIN_ACTOR,
   activityFollowUpAwaitingOutcome,
   activityToChainItemView,
   formatActivityKindLabel,
+  formatActivitySystemLogTitle,
   groupActivitiesForChain,
   formatActivityChainDateLabel,
+  isSystemLogActivity,
   parseActivityChainDateBadgeParts,
 } from "@/features/activity/model/activity-display";
 import type { Activity } from "@/features/activity/model/activity.types";
@@ -65,6 +68,12 @@ describe("activityFollowUpAwaitingOutcome", () => {
     expect(
       activityFollowUpAwaitingOutcome({
         type: "follow_up",
+        status: "pending",
+      })
+    ).toBe(true);
+    expect(
+      activityFollowUpAwaitingOutcome({
+        type: "follow_up",
         status: "success",
       })
     ).toBe(false);
@@ -74,6 +83,63 @@ describe("activityFollowUpAwaitingOutcome", () => {
         status: "scheduled",
       })
     ).toBe(false);
+  });
+});
+
+describe("system log activities", () => {
+  it("detects server-authored enquiry rows", () => {
+    expect(isSystemLogActivity({ type: "system_log", via: "System" })).toBe(
+      true
+    );
+    expect(
+      isSystemLogActivity({ type: "interaction", via: "system" })
+    ).toBe(true);
+    expect(isSystemLogActivity({ type: "follow_up", via: "Call" })).toBe(false);
+  });
+
+  it("renders draft and submit titles for the timeline", () => {
+    expect(
+      formatActivitySystemLogTitle({
+        remarks: "Enquiry ENQ-12 saved as draft",
+        status: "success",
+      })
+    ).toBe("Enquiry ENQ-12 saved as draft");
+    expect(
+      formatActivitySystemLogTitle({ remarks: null, status: "draft" })
+    ).toBe("Enquiry drafted");
+    expect(
+      formatActivitySystemLogTitle({ remarks: null, status: "submitted" })
+    ).toBe("Enquiry submitted");
+
+    const view = activityToChainItemView(
+      sample({
+        type: "system_log",
+        via: "System",
+        status: "draft",
+        remarks: null,
+        reason: "Enquiry",
+      }),
+      { imageUrl: null, initials: "AB", displayName: "User", username: "user" }
+    );
+    expect(view.kindLabel).toBe("Enquiry drafted");
+    expect(view.icon).toBe(ACTIVITY_CHAIN_KIND_ICON.systemLog);
+    expect(view.actor).toEqual(ACTIVITY_SYSTEM_CHAIN_ACTOR);
+    expect(view.actor?.initials).toBe("SY");
+    expect(view.showStatus).toBe(false);
+
+    const viaSystem = activityToChainItemView(
+      sample({
+        type: "interaction",
+        via: "system",
+        status: "success",
+        remarks: "onboarding",
+        reason: "Enquiry",
+      }),
+      { imageUrl: null, initials: "AB", displayName: "User", username: "user" }
+    );
+    expect(viaSystem.kindLabel).toBe("onboarding");
+    expect(viaSystem.actor?.initials).toBe("SY");
+    expect(viaSystem.icon).toBe(ACTIVITY_CHAIN_KIND_ICON.systemLog);
   });
 });
 

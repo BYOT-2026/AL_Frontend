@@ -18,7 +18,10 @@ import {
 } from "@/lib/navigation/app-page-registry";
 import { filterAppPagesForUser } from "@/lib/navigation/filter-app-pages";
 import { searchAppPages } from "@/lib/navigation/app-page-search";
-import { GLASS_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  APP_TOP_CENTER_DIALOG_PLACEMENT_CLASS,
+  GLASS_DIALOG_SHELL_CLASS,
+} from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 export type AppSearchCommandProps = {
@@ -33,10 +36,6 @@ function PageSearchRow({ path }: { path: string }) {
 
 /** List toolbar sizing without flex-1 (cmdk root is flex-col + size-full). */
 const APP_SEARCH_INPUT_CLASS = "h-8 w-full max-w-none shrink-0";
-
-/** Top of viewport (AppHeader padding), horizontally centered without translate (blur-safe). */
-const APP_SEARCH_DIALOG_PLACEMENT_CLASS =
-  "top-[calc(env(safe-area-inset-top)+1rem)] right-0 bottom-auto left-0 mx-auto my-0 translate-x-0 translate-y-0 sm:top-[calc(env(safe-area-inset-top)+1.25rem)]";
 
 export function AppSearchCommand({
   open,
@@ -89,7 +88,7 @@ export function AppSearchCommand({
       description="Filter and jump to a page in the app."
       className={cn(
         GLASS_DIALOG_SHELL_CLASS,
-        APP_SEARCH_DIALOG_PLACEMENT_CLASS,
+        APP_TOP_CENTER_DIALOG_PLACEMENT_CLASS,
         "flex max-h-[min(60vh,24rem)] max-w-md flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
       )}
     >

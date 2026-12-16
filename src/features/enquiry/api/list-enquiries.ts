@@ -16,6 +16,42 @@ export type EnquiryListPage = {
   total: number;
 };
 
+/** Backend caps each list request at 100 rows. */
+export const ENQUIRY_LIST_API_MAX_LIMIT = 100;
+
+/** Max enquiries loaded for client-side list search across table columns. */
+export const ENQUIRY_LIST_SEARCH_SCAN_MAX_ITEMS = 500;
+
+export async function listEnquiriesForSearchScan(
+  query: Pick<ListEnquiriesQuery, "status">
+): Promise<EnquiryListPage> {
+  const items: Enquiry[] = [];
+  let offset = 0;
+  let total = 0;
+
+  while (items.length < ENQUIRY_LIST_SEARCH_SCAN_MAX_ITEMS) {
+    const page = await listEnquiries({
+      ...query,
+      limit: ENQUIRY_LIST_API_MAX_LIMIT,
+      offset,
+    });
+    total = page.total;
+    items.push(...page.items);
+    if (page.items.length === 0 || items.length >= total) {
+      break;
+    }
+    offset += page.items.length;
+  }
+
+  const scanned = items.slice(0, ENQUIRY_LIST_SEARCH_SCAN_MAX_ITEMS);
+  return {
+    items: scanned,
+    limit: scanned.length,
+    offset: 0,
+    total,
+  };
+}
+
 export async function listEnquiries(
   query: ListEnquiriesQuery = {}
 ): Promise<EnquiryListPage> {

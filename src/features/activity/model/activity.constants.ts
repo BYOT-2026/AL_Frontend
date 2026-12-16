@@ -5,20 +5,30 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  ScrollText,
   Video,
   type LucideIcon,
 } from "lucide-react";
 
-/** Wire values sent to POST /api/v1/activities (confirm with backend if list stays empty). */
+/**
+ * Wire `type` on GET /api/v1/activities (OpenAPI: free-form string).
+ * `system_log` rows are created by the server when an enquiry is saved (draft) or submitted — not via POST.
+ */
 export const ACTIVITY_WIRE_TYPE = {
   followUp: "follow_up",
   interaction: "interaction",
+  systemLog: "system_log",
 } as const;
 
 export const ACTIVITY_WIRE_STATUS = {
   scheduled: "scheduled",
   success: "success",
   failure: "failure",
+} as const;
+
+/** Server-created activity rows (enquiry draft / submit) use this `via` value. */
+export const ACTIVITY_WIRE_VIA = {
+  system: "system",
 } as const;
 
 export const ACTIVITY_VIA_OPTIONS = [
@@ -51,6 +61,7 @@ export function activityViaDisplayLabel(via: string): string {
 export const ACTIVITY_CHAIN_KIND_ICON = {
   followUp: CalendarClock,
   interaction: CheckCircle2,
+  systemLog: ScrollText,
 } as const;
 
 export const ACTIVITY_REMARKS_MAX_LENGTH = 100;

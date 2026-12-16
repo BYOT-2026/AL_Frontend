@@ -17,6 +17,27 @@ export function parseEnquiryDetailTab(
   return "details";
 }
 
-export function enquiryDetailTabQuery(tab: EnquiryDetailTab): string {
-  return tab === "details" ? "" : `?tab=${encodeURIComponent(tab)}`;
+export const ENQUIRY_DETAIL_ACTIVITY_ID_PARAM = "activityId";
+
+export function enquiryDetailTabQuery(
+  tab: EnquiryDetailTab,
+  options?: { activityId?: string | null }
+): string {
+  const params = new URLSearchParams();
+  if (tab !== "details") {
+    params.set("tab", tab);
+  }
+  const activityId = options?.activityId?.trim();
+  if (activityId) {
+    params.set(ENQUIRY_DETAIL_ACTIVITY_ID_PARAM, activityId);
+  }
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+export function parseEnquiryDetailActivityId(
+  value: string | null | undefined
+): string | null {
+  const id = (value ?? "").trim();
+  return id.length > 0 ? id : null;
 }

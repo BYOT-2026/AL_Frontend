@@ -24,7 +24,10 @@ export function ListSearchInput({
         aria-hidden="true"
       />
       <Input
-        type="search"
+        type="text"
+        role="searchbox"
+        enterKeyHint="search"
+        autoComplete="off"
         {...props}
         className={cn(
           "border-0 bg-transparent shadow-none focus-visible:ring-0 dark:bg-transparent",

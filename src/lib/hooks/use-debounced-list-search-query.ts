@@ -2,6 +2,8 @@
 
 import * as React from "react";
 
+import { listSearchQueriesEquivalent } from "@/lib/search/list-haystack-search";
+
 export const LIST_SEARCH_DEBOUNCE_MS = 350;
 
 /**
@@ -22,13 +24,25 @@ export function useDebouncedListSearchQuery({
   const [searchInput, setSearchInput] = React.useState(urlQ);
 
   React.useEffect(() => {
-    setSearchInput(urlQ);
+    setSearchInput((current) => {
+      if (listSearchQueriesEquivalent(current, urlQ)) {
+        return current;
+      }
+      return urlQ;
+    });
   }, [urlQ]);
 
   React.useEffect(() => {
     const handle = window.setTimeout(() => {
       const trimmed = searchInput.trim();
-      if (trimmed === urlQ.trim()) return;
+      if (listSearchQueriesEquivalent(searchInput, urlQ)) return;
+      if (trimmed.length > 0 && searchInput.endsWith(" ")) {
+        // "Rahul " — apply filter for Rahul but keep the space for the next word.
+        if (!listSearchQueriesEquivalent(trimmed, urlQ)) {
+          onCommit(trimmed);
+        }
+        return;
+      }
       onCommit(trimmed);
     }, debounceMs);
     return () => window.clearTimeout(handle);

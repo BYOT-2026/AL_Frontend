@@ -97,6 +97,15 @@ describe("SearchableSelect", () => {
     expect(onValueChange).toHaveBeenCalledWith("");
   });
 
+  it("does not open when disabled", async () => {
+    const user = userEvent.setup();
+    render(<Demo disabled />);
+    const trigger = screen.getByRole("combobox");
+    expect(trigger).toBeDisabled();
+    await user.click(trigger);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("dismisses with Escape", async () => {
     const user = userEvent.setup();
     render(<Demo />);

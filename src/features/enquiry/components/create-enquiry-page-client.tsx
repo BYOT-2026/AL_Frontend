@@ -56,8 +56,10 @@ import { useEnquiry } from "@/features/enquiry/hooks/use-enquiry";
 import { enquiryItemComboboxGroups } from "@/features/enquiry/lib/enquiry-item-combobox";
 import { enquiryDetailQueryKey } from "@/features/enquiry/lib/enquiry-query-cache";
 import {
+  ENQUIRY_DETAIL_ACTIVITY_ID_PARAM,
   enquiryDetailTabQuery,
   type EnquiryDetailTab,
+  parseEnquiryDetailActivityId,
   parseEnquiryDetailTab,
 } from "@/features/enquiry/model/enquiry-detail-tab";
 import { enquiryMediaDisplayLabel } from "@/features/enquiry/model/resolve-enquiry-media-url";
@@ -153,6 +155,9 @@ export function CreateEnquiryPageClient({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeTab = parseEnquiryDetailTab(searchParams.get("tab"));
+  const activityFocusId = parseEnquiryDetailActivityId(
+    searchParams.get(ENQUIRY_DETAIL_ACTIVITY_ID_PARAM)
+  );
   const queryClient = useQueryClient();
   const formRef = React.useRef<CreateEnquiryScreenHandle>(null);
   const newEnquiryFormKey = React.useId();
@@ -542,6 +547,24 @@ export function CreateEnquiryPageClient({
     [pathname, router]
   );
 
+  React.useEffect(() => {
+    if (!activityFocusId || activeTab === "activity") {
+      return;
+    }
+    router.replace(
+      `${pathname}${enquiryDetailTabQuery("activity", { activityId: activityFocusId })}`,
+      { scroll: false }
+    );
+  }, [activeTab, activityFocusId, pathname, router]);
+
+  const clearActivityFocusFromUrl = React.useCallback(() => {
+    if (!activityFocusId) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete(ENQUIRY_DETAIL_ACTIVITY_ID_PARAM);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }, [activityFocusId, pathname, router, searchParams]);
+
   const persistSave = React.useCallback(
     async (
       values: EnquiryFormValues,
@@ -601,10 +624,12 @@ export function CreateEnquiryPageClient({
           { existingItems: existingItemsForPatch }
         )
       );
-      await invalidateEnquiry(saveEnquiryId);
       const detail = await queryClient.fetchQuery({
         queryKey: enquiryDetailQueryKey(saveEnquiryId),
         queryFn: () => getEnquiryById(saveEnquiryId),
+      });
+      await invalidateEnquiryListAndDetail(queryClient, saveEnquiryId, {
+        activityReferenceId: detail.referenceId,
       });
       formRef.current?.resetForm(enquiryDetailToFormValues(detail));
       return detail;
@@ -676,7 +701,9 @@ export function CreateEnquiryPageClient({
       }
 
       await submitEnquiryById(id, submitBody);
-      await invalidateEnquiry(id);
+      await invalidateEnquiryListAndDetail(queryClient, id, {
+        activityReferenceId: detailForSubmit.referenceId,
+      });
       await enquiryQuery.refetch();
       toast.success("Submitted to quotation");
       router.push(CRM_ENQUIRIES_ROUTE);
@@ -996,9 +1023,9 @@ export function CreateEnquiryPageClient({
             : null
         }
         activityStageLabel="Enquiry"
-        activityQueriesEnabled={
-          activeTab === "activity" && Boolean(enquiryDetail?.referenceId)
-        }
+        activityQueriesEnabled={Boolean(enquiryDetail?.referenceId)}
+        activityFocusId={activityFocusId}
+        onActivityFocusHandled={clearActivityFocusFromUrl}
       />
       <MockDialog
         open={mockCreateOpen}

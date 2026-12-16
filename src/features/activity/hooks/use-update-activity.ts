@@ -19,7 +19,7 @@ export function useUpdateActivity(referenceId: string) {
       updateActivity(activityId, body),
     onSuccess: async () => {
       await queryClient.invalidateQueries({
-        queryKey: createQueryKey("activities", "list", referenceId),
+        queryKey: createQueryKey("activities", "list"),
       });
     },
   });

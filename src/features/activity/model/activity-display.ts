@@ -2,6 +2,7 @@ import {
   ACTIVITY_CHAIN_KIND_ICON,
   ACTIVITY_WIRE_STATUS,
   ACTIVITY_WIRE_TYPE,
+  ACTIVITY_WIRE_VIA,
   activityViaDisplayLabel,
 } from "@/features/activity/model/activity.constants";
 import type { Activity } from "@/features/activity/model/activity.types";
@@ -65,20 +66,44 @@ function isFollowUpActivity(activity: Pick<Activity, "type">): boolean {
   return token === "followup" || token === "scheduledfollowup";
 }
 
+/** Server-authored rows: `type: system_log` or `via: system` (draft / submit). */
+export function isSystemLogActivity(
+  activity: Pick<Activity, "type" | "via">
+): boolean {
+  if (
+    normalizeToken(activity.type) === normalizeToken(ACTIVITY_WIRE_TYPE.systemLog)
+  ) {
+    return true;
+  }
+  return normalizeToken(activity.via) === ACTIVITY_WIRE_VIA.system;
+}
+
+/** Server-authored enquiry draft / submit rows (`type: system_log`). */
+export function formatActivitySystemLogTitle(
+  activity: Pick<Activity, "remarks" | "status">
+): string {
+  const remarks = activity.remarks?.trim();
+  if (remarks) return remarks;
+  const status = normalizeToken(activity.status);
+  if (status === "draft") return "Enquiry drafted";
+  if (status === "submitted") return "Enquiry submitted";
+  return "System log";
+}
+
 /** Scheduled follow-ups can be marked Success / Failure from the timeline. */
 export function activityFollowUpAwaitingOutcome(
   activity: Pick<Activity, "type" | "status">
 ): boolean {
   if (!isFollowUpActivity(activity)) return false;
   const token = normalizeToken(activity.status);
-  return token === "scheduled";
+  return token === "scheduled" || token === "pending";
 }
 
 export function formatActivityStatusLabel(status: string): string {
   const token = normalizeToken(status);
   if (token === "success") return "Success";
   if (token === "failure") return "Failure";
-  if (token === "scheduled") return "Scheduled";
+  if (token === "scheduled" || token === "pending") return "Scheduled";
   return status.trim() || "—";
 }
 
@@ -120,8 +145,11 @@ export function activityShowsTimelineStatus(
 }
 
 export function formatActivityKindLabel(
-  activity: Pick<Activity, "type" | "via">
+  activity: Pick<Activity, "type" | "via" | "remarks" | "status">
 ): string {
+  if (isSystemLogActivity(activity)) {
+    return formatActivitySystemLogTitle(activity);
+  }
   const via = activityViaDisplayLabel(activity.via);
   if (isFollowUpActivity(activity)) return `Follow-up via ${via}`;
   return `Interaction via ${via}`;
@@ -147,10 +175,24 @@ export type ActivityChainActorView = {
   username: string;
 };
 
+/** Avatar for server `system_log` rows (enquiry drafted / submitted). */
+export const ACTIVITY_SYSTEM_CHAIN_ACTOR: ActivityChainActorView = {
+  imageUrl: null,
+  initials: "SY",
+  displayName: "System",
+  username: "system",
+};
+
 export function activityChainActorAriaLabel(
   actor: ActivityChainActorView
 ): string {
   return actor.displayName?.trim() ?? actor.username;
+}
+
+export function isActivitySystemChainActor(
+  actor: ActivityChainActorView | null | undefined
+): boolean {
+  return actor?.username === ACTIVITY_SYSTEM_CHAIN_ACTOR.username;
 }
 
 export type ActivityChainItemView = {
@@ -178,10 +220,13 @@ export function activityToChainItemView(
 ): ActivityChainItemView {
   const documentStageLabel = options?.documentStageLabel ?? null;
   const isFollowUp = isFollowUpActivity(activity);
+  const isSystemLog = isSystemLogActivity(activity);
   const kindLabel = formatActivityKindLabel(activity);
-  const icon = isFollowUp
-    ? ACTIVITY_CHAIN_KIND_ICON.followUp
-    : ACTIVITY_CHAIN_KIND_ICON.interaction;
+  const icon = isSystemLog
+    ? ACTIVITY_CHAIN_KIND_ICON.systemLog
+    : isFollowUp
+      ? ACTIVITY_CHAIN_KIND_ICON.followUp
+      : ACTIVITY_CHAIN_KIND_ICON.interaction;
 
   const viaLabel = activity.via.trim();
   const outcome = activityFollowUpOutcomeMessage(activity);
@@ -190,7 +235,9 @@ export function activityToChainItemView(
   const resolvedStage = activity.documentNumber?.trim() || null;
 
   let body: string;
-  if (isFollowUpActivity(activity)) {
+  if (isSystemLog) {
+    body = "";
+  } else if (isFollowUpActivity(activity)) {
     if (activityFollowUpAwaitingOutcome(activity)) {
       body = scheduledStage
         ? `Scheduled via ${viaLabel} at ${scheduledStage}`
@@ -226,9 +273,12 @@ export function activityToChainItemView(
     icon,
     body,
     outcome,
-    remarks: activity.remarks?.trim() || null,
+    remarks:
+      isSystemLog && kindLabel === formatActivitySystemLogTitle(activity)
+        ? null
+        : activity.remarks?.trim() || null,
     metaRight,
-    actor,
+    actor: isSystemLog ? ACTIVITY_SYSTEM_CHAIN_ACTOR : actor,
     canLogOutcome: activityFollowUpAwaitingOutcome(activity),
     showStatus,
     showBody,
@@ -260,9 +310,7 @@ export function groupActivitiesForChain(
   for (const activity of sorted) {
     const key = activity.date;
     const list = map.get(key) ?? [];
-    list.push(
-      activityToChainItemView(activity, actor, { documentStageLabel })
-    );
+    list.push(activityToChainItemView(activity, actor, { documentStageLabel }));
     map.set(key, list);
   }
 
