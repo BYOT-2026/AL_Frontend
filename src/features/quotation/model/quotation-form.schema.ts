@@ -99,9 +99,18 @@ export function sanitizeQuotationLineQtyInput(value: string): string {
 }
 
 export function sanitizeQuotationLinePriceInput(value: string): string {
-  const trimmed = value.trim();
-  if (trimmed === "") return "";
-  return trimmed.replace(/[^\d.]/g, "");
+  let next = value.replace(/-/g, "").replace(/[^\d.]/g, "");
+  const firstDot = next.indexOf(".");
+  if (firstDot === -1) return next;
+  const whole = next.slice(0, firstDot);
+  const fraction = next
+    .slice(firstDot + 1)
+    .replace(/\./g, "")
+    .slice(0, 2);
+  if (next.includes(".") && fraction.length === 0 && !next.endsWith(".")) {
+    return whole;
+  }
+  return `${whole}.${fraction}`;
 }
 
 export function isQuotationUnitPriceForSave(value: string): boolean {

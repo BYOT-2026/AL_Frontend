@@ -313,6 +313,7 @@ export function QuotationDetailsTab({
   }
 
   const editable = draftEditable;
+  const partySelectEditable = editable && !fromEnquiry;
 
   return (
     <section
@@ -320,8 +321,12 @@ export function QuotationDetailsTab({
     >
       <p className="text-muted-foreground col-span-full text-sm">
         {hasSavedQuotation
-          ? "Update party, mobile, executives, or referred by on this draft, then save."
-          : "Starting the sales cycle from quotation assigns a new reference on save. Party and executives apply until you save the first time."}
+          ? fromEnquiry
+            ? "Party is fixed from the enquiry. Update mobile, executives, or referred by on this draft, then save."
+            : "Update party, mobile, executives, or referred by on this draft, then save."
+          : fromEnquiry
+            ? "Party is fixed from the enquiry. Mobile and executives apply until you save the first time."
+            : "Starting the sales cycle from quotation assigns a new reference on save. Party and executives apply until you save the first time."}
       </p>
       <FormField
         label="Party Name"
@@ -339,9 +344,9 @@ export function QuotationDetailsTab({
           onValueChange={(value) => onHeaderChange({ partyValue: value })}
           options={partyOptions}
           loading={partyOptionsLoading}
-          disabled={!editable}
+          disabled={!partySelectEditable}
           aria-invalid={Boolean(partyError) || highlightLeadConversion}
-          onNewLead={editable ? onNewLead : undefined}
+          onNewLead={partySelectEditable ? onNewLead : undefined}
           onEditParty={onEditParty}
           editDisabled={!editable}
           onPartyChange={(party) => {

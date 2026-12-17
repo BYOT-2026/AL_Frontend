@@ -24,7 +24,7 @@ import { enquiryMatchesListSearch } from "@/features/enquiry/model/enquiry-list-
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
-import { CRM_ENQUIRIES_NEW_ROUTE } from "@/lib/routes/master-routes";
+import { crmEnquiriesNewDraftRoute } from "@/lib/routes/master-routes";
 
 const PAGE_SIZE = 50;
 
@@ -137,7 +137,9 @@ export function EnquiriesPageClient() {
             type="button"
             variant="saveSubmit"
             size="sm"
-            onClick={() => router.push(CRM_ENQUIRIES_NEW_ROUTE)}
+            onClick={() =>
+              router.push(crmEnquiriesNewDraftRoute(crypto.randomUUID()))
+            }
           >
             + New Enquiry
           </Button>

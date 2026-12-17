@@ -62,6 +62,10 @@ import {
   type QuotationLineSplitBalanceDisplay,
   type QuotationUiRow,
 } from "@/features/quotation/model/quotation-ui-rows";
+import {
+  sanitizeQuotationLinePriceInput,
+  sanitizeQuotationLineQtyInput,
+} from "@/features/quotation/model/quotation-form.schema";
 import { resolveQuotationCatalogItemLabel } from "@/features/quotation/lib/quotation-item-combobox";
 import {
   erpFixedLineTableClass,
@@ -503,11 +507,14 @@ export function QuotationItemsEditor({
                             QUOTATION_SPLIT_QTY_FIELD_CLASS
                           )}
                           value={row.splitQty}
+                          inputMode="decimal"
                           disabled={readOnly}
                           aria-label="Split quantity"
                           onChange={(event) =>
                             updateRow(row.id, {
-                              splitQty: event.target.value,
+                              splitQty: sanitizeQuotationLineQtyInput(
+                                event.target.value
+                              ),
                             })
                           }
                         />
@@ -677,9 +684,14 @@ export function QuotationItemsEditor({
                               "max-w-full text-center"
                             )}
                             value={row.qty}
+                            inputMode="decimal"
                             disabled={readOnly}
                             onChange={(event) =>
-                              updateRow(row.id, { qty: event.target.value })
+                              updateRow(row.id, {
+                                qty: sanitizeQuotationLineQtyInput(
+                                  event.target.value
+                                ),
+                              })
                             }
                           />
                         </div>
@@ -702,7 +714,9 @@ export function QuotationItemsEditor({
                             disabled={readOnly}
                             onChange={(event) =>
                               updateRow(row.id, {
-                                unitPrice: event.target.value,
+                                unitPrice: sanitizeQuotationLinePriceInput(
+                                  event.target.value
+                                ),
                               })
                             }
                           />
@@ -730,7 +744,9 @@ export function QuotationItemsEditor({
                           aria-label="Unit price"
                           onChange={(event) =>
                             updateRow(row.id, {
-                              unitPrice: event.target.value,
+                              unitPrice: sanitizeQuotationLinePriceInput(
+                                event.target.value
+                              ),
                             })
                           }
                         />

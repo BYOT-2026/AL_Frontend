@@ -147,6 +147,7 @@ import { createQueryKey } from "@/lib/query/query-keys";
 import { parseMasterActiveDisabledStatus } from "@/lib/masters/master-record-status";
 import {
   CRM_ENQUIRIES_ROUTE,
+  ENQUIRY_NEW_DRAFT_SESSION_QUERY,
   crmEnquiryDetailRoute,
   sellingQuotationDetailRoute,
 } from "@/lib/routes/master-routes";
@@ -169,7 +170,8 @@ export function CreateEnquiryPageClient({
   );
   const queryClient = useQueryClient();
   const formRef = React.useRef<CreateEnquiryScreenHandle>(null);
-  const newEnquiryFormKey = React.useId();
+  const newDraftSessionParam = searchParams.get(ENQUIRY_NEW_DRAFT_SESSION_QUERY);
+  const [newEnquiryMountNonce] = React.useState(() => crypto.randomUUID());
   /** Set only while creating on `/new` before the router moves to `/{id}`. */
   const [pendingEnquiryId, setPendingEnquiryId] = React.useState<string | null>(
     null
@@ -255,12 +257,38 @@ export function CreateEnquiryPageClient({
     });
   }, [enquiryDetail?.mediaFiles]);
 
-  React.useEffect(() => {
-    if (enquiryIdFromRoute) return;
+  const resetNewEnquiryClientState = React.useCallback(() => {
     setPendingEnquiryId(null);
     setIsDirty(false);
     setRequirementsFileName(null);
-  }, [enquiryIdFromRoute]);
+    setEditCustomer(null);
+    setEditLead(null);
+    setCreateLeadOpen(false);
+    setConvertCustomerOpen(false);
+    setConvertSourceLead(null);
+    setRequirementsUploadPending(false);
+    setMockCreateOpen(false);
+    setMockCreateLineIndex(null);
+    setEditCatalogItem(null);
+    setEditLineMock(null);
+    setLineItemEditLineIndex(null);
+    setConvertMockToItemOpen(false);
+    setConvertSourceLineMock(null);
+    setConvertLineIndex(null);
+    setCancelEnquiryDialogOpen(false);
+    setSubmitConfirmOpen(false);
+  }, []);
+
+  const newEnquiryFormInstanceKey = React.useMemo(() => {
+    if (enquiryIdFromRoute) return enquiryIdFromRoute;
+    if (newDraftSessionParam?.trim()) return `new-${newDraftSessionParam.trim()}`;
+    return `new-${newEnquiryMountNonce}`;
+  }, [enquiryIdFromRoute, newDraftSessionParam, newEnquiryMountNonce]);
+
+  React.useEffect(() => {
+    if (enquiryIdFromRoute) return;
+    resetNewEnquiryClientState();
+  }, [enquiryIdFromRoute, newEnquiryFormInstanceKey, resetNewEnquiryClientState]);
 
   const customersQuery = useCustomersList({
     limit: 100,
@@ -776,6 +804,25 @@ export function CreateEnquiryPageClient({
     }
   }, [enquiryQuery, invalidateEnquiry, isSubmitting, persistSave, queryClient, router]);
 
+  const submitToQuotationConfirmation = (
+    <ConfirmationDialog
+      open={submitConfirmOpen}
+      onOpenChange={(open) => {
+        if (!isSubmitting) setSubmitConfirmOpen(open);
+      }}
+      title="Submit enquiry to quotation?"
+      description={
+        breadcrumbLastLabel
+          ? `${breadcrumbLastLabel} will be submitted. A draft sales quotation will be created and this enquiry can no longer be edited.`
+          : "This enquiry will be submitted. A draft sales quotation will be created and the enquiry can no longer be edited."
+      }
+      confirmLabel="Submit to quotation"
+      confirmVariant="saveSubmit"
+      busy={isSubmitting}
+      onConfirm={() => void confirmSubmitEnquiry()}
+    />
+  );
+
   const onBack = React.useCallback(() => {
     confirmNavigation(() => router.push(CRM_ENQUIRIES_ROUTE));
   }, [confirmNavigation, router]);
@@ -1006,6 +1053,7 @@ export function CreateEnquiryPageClient({
             Back
           </Button>
         </ErrorState>
+        {submitToQuotationConfirmation}
       </>
     );
   }
@@ -1022,6 +1070,7 @@ export function CreateEnquiryPageClient({
           <Loader2 className="mr-2 size-4 animate-spin" aria-hidden />
           Loading enquiry…
         </div>
+        {submitToQuotationConfirmation}
       </>
     );
   }
@@ -1034,7 +1083,7 @@ export function CreateEnquiryPageClient({
         breadcrumbLastLabel={breadcrumbLastLabel}
       />
       <CreateEnquiryScreen
-        key={enquiryIdFromRoute ?? newEnquiryFormKey}
+        key={newEnquiryFormInstanceKey}
         ref={formRef}
         activeTab={activeTab}
         onTabChange={setEnquiryTab}
@@ -1360,21 +1409,7 @@ export function CreateEnquiryPageClient({
         busy={isMarkingEnquiryStatus}
         onConfirm={handleMarkEnquiryCancelled}
       />
-      <ConfirmationDialog
-        open={submitConfirmOpen}
-        onOpenChange={(open) => {
-          if (!isSubmitting) setSubmitConfirmOpen(open);
-        }}
-        title="Submit to quotation?"
-        description={
-          breadcrumbLastLabel
-            ? `${breadcrumbLastLabel} will be submitted. A draft sales quotation will be created and this enquiry can no longer be edited.`
-            : "This enquiry will be submitted. A draft sales quotation will be created and the enquiry can no longer be edited."
-        }
-        confirmLabel="Submit to quotation"
-        busy={isSubmitting}
-        onConfirm={() => void confirmSubmitEnquiry()}
-      />
+      {submitToQuotationConfirmation}
     </>
   );
 }

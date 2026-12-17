@@ -68,6 +68,10 @@ import { listQuotationItemServiceItems } from "@/features/quotation/api/list-quo
 import { listQuotationItemSplits } from "@/features/quotation/api/list-quotation-item-splits";
 import { saveQuotationDraftById } from "@/features/quotation/api/save-quotation-draft";
 import { submitQuotationById } from "@/features/quotation/api/submit-quotation";
+import {
+  invalidateQuotationListAndDetail,
+  quotationDetailQueryKey,
+} from "@/features/quotation/lib/quotation-query-cache";
 import { QuotationDetailsTab } from "@/features/quotation/components/quotation-details-tab";
 import {
   QuotationItemsEditor,
@@ -801,8 +805,7 @@ export function CreateQuotationPageClient({
   const detailsMode: "editable" | "readonly" = detailsEditable
     ? "editable"
     : "readonly";
-  const showDraftExportActions =
-    detail != null && isQuotationDraftStatus(detail.status);
+  const showQuotationExportActions = Boolean(activeQuotationId);
   const headerPending =
     isSaving || isSubmitting || quotationQuery.isLoading;
 
@@ -880,7 +883,7 @@ export function CreateQuotationPageClient({
 
   const onRequestQuotationExportDownload = React.useCallback(
     (format: QuotationExportFormat) => {
-      if (!activeQuotationId || isDirty) {
+      if (!activeQuotationId || (isDirty && !readOnly)) {
         toast.error("Save the quotation before downloading");
         return;
       }
@@ -892,7 +895,7 @@ export function CreateQuotationPageClient({
       setPendingExportFormat(format);
       setExportDownloadDialogOpen(true);
     },
-    [activeQuotationId, isDirty, validateDownloadGates]
+    [activeQuotationId, isDirty, readOnly, validateDownloadGates]
   );
 
   const onDownloadQuotationExport = React.useCallback(
@@ -900,7 +903,7 @@ export function CreateQuotationPageClient({
       format: QuotationExportFormat,
       contentOptions: QuotationExportContentOptions
     ) => {
-      if (!activeQuotationId || isDirty) {
+      if (!activeQuotationId || (isDirty && !readOnly)) {
         toast.error("Save the quotation before downloading");
         return;
       }
@@ -1014,6 +1017,7 @@ export function CreateQuotationPageClient({
       enquiryQuery.data,
       header,
       isDirty,
+      readOnly,
       itemGroups,
       itemsQuery,
       tempItemsQuery,
@@ -1189,10 +1193,7 @@ export function CreateQuotationPageClient({
           formLines: parsed.data.lines,
         });
         savedId = updated.id;
-        queryClient.setQueryData(
-          createQueryKey("quotations", "detail", quotationId),
-          updated
-        );
+        queryClient.setQueryData(quotationDetailQueryKey(quotationId), updated);
         const { splitsByItemId, serviceItemsByItemId } =
           await loadQuotationLineMaps(updated.items);
         const hydrated = quotationDetailToUiRows(
@@ -1245,6 +1246,9 @@ export function CreateQuotationPageClient({
       }
       setIsDirty(false);
       setHydratedFromServer(true);
+      if (savedId) {
+        await invalidateQuotationListAndDetail(queryClient, savedId);
+      }
       toast.success("Quotation saved");
       return savedId;
     } catch (error) {
@@ -1294,12 +1298,13 @@ export function CreateQuotationPageClient({
 
     setIsSubmitting(true);
     try {
-      await submitQuotationById(id);
+      const updated = await submitQuotationById(id);
+      queryClient.setQueryData(quotationDetailQueryKey(id), updated);
+      await invalidateQuotationListAndDetail(queryClient, id);
       setSubmitConfirmOpen(false);
       toast.success("Quotation submitted");
       setHighlightSubmitMasterData(false);
       setIsDirty(false);
-      await quotationQuery.refetch();
     } catch (error) {
       toast.error("Could not submit quotation", {
         description: userFacingApiMessage(error),
@@ -1309,9 +1314,28 @@ export function CreateQuotationPageClient({
     }
   };
 
+  const submitToSalesOrderConfirmation = (
+    <ConfirmationDialog
+      open={submitConfirmOpen}
+      onOpenChange={(open) => {
+        if (!isSubmitting) setSubmitConfirmOpen(open);
+      }}
+      title="Submit quotation to sales order?"
+      description={
+        detail?.quotationNumber
+          ? `${formatQuotationNumberForDisplay(detail.quotationNumber)} will be submitted to the sales order stage. This quotation can no longer be edited as a draft.`
+          : "This quotation will be submitted to the sales order stage and can no longer be edited as a draft."
+      }
+      confirmLabel="Submit to sales order"
+      confirmVariant="saveSubmit"
+      busy={isSubmitting}
+      onConfirm={() => void confirmSubmitQuotation()}
+    />
+  );
+
   const headerActions = (
     <>
-      {showDraftExportActions ? (
+      {showQuotationExportActions ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -1406,6 +1430,7 @@ export function CreateQuotationPageClient({
       <>
         <DashboardChrome actions={headerActions} />
         <ErrorState title="Could not load quotation" />
+        {submitToSalesOrderConfirmation}
       </>
     );
   }
@@ -1545,6 +1570,7 @@ export function CreateQuotationPageClient({
                       : null
                   }
                   stageLabel="Sales Quotation"
+                  documentKind="quotation"
                   enabled={Boolean(detail?.referenceId)}
                   focusActivityId={activityFocusId}
                   onFocusActivityHandled={clearActivityFocusFromUrl}
@@ -1906,21 +1932,7 @@ export function CreateQuotationPageClient({
           void onDownloadQuotationExport(pendingExportFormat, contentOptions);
         }}
       />
-      <ConfirmationDialog
-        open={submitConfirmOpen}
-        onOpenChange={(open) => {
-          if (!isSubmitting) setSubmitConfirmOpen(open);
-        }}
-        title="Submit to sales order?"
-        description={
-          detail?.quotationNumber
-            ? `${formatQuotationNumberForDisplay(detail.quotationNumber)} will be submitted to the sales order stage. This quotation can no longer be edited as a draft.`
-            : "This quotation will be submitted to the sales order stage and can no longer be edited as a draft."
-        }
-        confirmLabel="Submit to sales order"
-        busy={isSubmitting}
-        onConfirm={() => void confirmSubmitQuotation()}
-      />
+      {submitToSalesOrderConfirmation}
     </>
   );
 }

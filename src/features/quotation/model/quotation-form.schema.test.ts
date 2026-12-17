@@ -7,6 +7,8 @@ import {
   quotationSaveFormSchema,
   quotationSaveValidationToastMessage,
   quotationSubmitFormSchema,
+  sanitizeQuotationLinePriceInput,
+  sanitizeQuotationLineQtyInput,
 } from "@/features/quotation/model/quotation-form.schema";
 
 function minimalSaveForm(
@@ -186,5 +188,17 @@ describe("quotationSubmitFormSchema", () => {
 
     const form = minimalSaveForm([unsplit, splitLine], true);
     expect(quotationSubmitFormSchema.safeParse(form).success).toBe(true);
+  });
+});
+
+describe("quotation line input sanitizers", () => {
+  it("strips letters and symbols from qty", () => {
+    expect(sanitizeQuotationLineQtyInput("12a.3b")).toBe("12.3");
+    expect(sanitizeQuotationLineQtyInput("-5")).toBe("5");
+  });
+
+  it("strips letters and symbols from unit price", () => {
+    expect(sanitizeQuotationLinePriceInput("₹1,234.56")).toBe("1234.56");
+    expect(sanitizeQuotationLinePriceInput("10..9x")).toBe("10.9");
   });
 });

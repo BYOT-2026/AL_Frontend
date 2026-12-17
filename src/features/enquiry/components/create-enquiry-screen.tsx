@@ -927,6 +927,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                   referenceId={activityReferenceId}
                   documentNumber={activityDocumentNumber}
                   stageLabel={activityStageLabel}
+                  documentKind="enquiry"
                   enabled={activityQueriesEnabled}
                   focusActivityId={activityFocusId}
                   onFocusActivityHandled={onActivityFocusHandled}

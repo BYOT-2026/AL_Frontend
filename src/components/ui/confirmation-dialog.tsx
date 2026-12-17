@@ -1,8 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { Loader2 } from "lucide-react";
+import type { VariantProps } from "class-variance-authority";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +27,7 @@ export function ConfirmationDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   tone = "default",
+  confirmVariant = "default",
   onConfirm,
   onCancel,
   busy = false,
@@ -36,6 +39,7 @@ export function ConfirmationDialog({
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: "default" | "destructive";
+  confirmVariant?: VariantProps<typeof buttonVariants>["variant"];
   onConfirm?: () => void;
   onCancel?: () => void;
   busy?: boolean;
@@ -65,10 +69,15 @@ export function ConfirmationDialog({
           </Button>
           <Button
             type="button"
-            variant={tone === "destructive" ? "destructive" : "default"}
+            variant={
+              tone === "destructive" ? "destructive" : confirmVariant
+            }
             disabled={busy}
             onClick={() => onConfirm?.()}
           >
+            {busy ? (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            ) : null}
             {confirmLabel}
           </Button>
         </DialogFooter>

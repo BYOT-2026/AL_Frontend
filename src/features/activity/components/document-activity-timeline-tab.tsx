@@ -21,6 +21,10 @@ import {
   ACTIVITY_COMPOSE_STICKY_CLASS,
   ACTIVITY_TAB_GRID_CLASS,
 } from "@/features/activity/lib/activity-tab-layout";
+import {
+  activityTimelineUnsavedDescription,
+  type ActivityDocumentKind,
+} from "@/features/activity/model/activity-document-kind";
 import { cn } from "@/lib/utils";
 
 type OutcomeDialogState = {
@@ -32,6 +36,7 @@ export function DocumentActivityTimelineTab({
   referenceId,
   documentNumber,
   stageLabel,
+  documentKind,
   readOnly = false,
   enabled,
   focusActivityId,
@@ -41,6 +46,7 @@ export function DocumentActivityTimelineTab({
   referenceId: string | null | undefined;
   documentNumber: string | null;
   stageLabel: string | null;
+  documentKind: ActivityDocumentKind;
   readOnly?: boolean;
   /** Fetch when the document is persisted. */
   enabled?: boolean;
@@ -165,7 +171,7 @@ export function DocumentActivityTimelineTab({
         emptyDescription={
           trimmedReference
             ? "Log an interaction or schedule a follow-up to start the chain."
-            : "Activity logging is available after this enquiry is saved."
+            : activityTimelineUnsavedDescription(documentKind)
         }
         focusedActivityId={focusedActivityId}
       />

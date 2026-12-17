@@ -11,6 +11,16 @@ export const CRM_LEADS_ROUTE = "/crm-leads";
 export const CRM_ENQUIRIES_ROUTE = "/crm-enquiries";
 export const CRM_ENQUIRIES_NEW_ROUTE = `${CRM_ENQUIRIES_ROUTE}/new`;
 
+/** Bumps when opening a blank enquiry so `/new` does not restore a cached draft form. */
+export const ENQUIRY_NEW_DRAFT_SESSION_QUERY = "draft";
+
+export function crmEnquiriesNewDraftRoute(sessionId: string): string {
+  const params = new URLSearchParams({
+    [ENQUIRY_NEW_DRAFT_SESSION_QUERY]: sessionId,
+  });
+  return `${CRM_ENQUIRIES_NEW_ROUTE}?${params.toString()}`;
+}
+
 export function crmEnquiryDetailRoute(enquiryId: string): string {
   return `${CRM_ENQUIRIES_ROUTE}/${encodeURIComponent(enquiryId)}`;
 }
