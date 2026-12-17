@@ -157,6 +157,9 @@ const ENQUIRY_REQ_TABLE_COLUMN_CLASS =
   "flex min-w-0 w-full flex-col gap-3";
 
 function EnquiryQuickLinksAside({ links }: { links: DocumentQuickLink[] }) {
+  if (links.length === 0) {
+    return null;
+  }
   return (
     <DocumentQuickLinksRail
       links={links}
@@ -304,6 +307,11 @@ export const CreateEnquiryScreen = React.forwardRef<
     () => summarizeEnquiryRequirementQty(watchedLines ?? []),
     [watchedLines]
   );
+  const showQuickLinksRail = quickLinks.length > 0;
+  const quickLinksInsetClass = showQuickLinksRail
+    ? ENQUIRY_QUICK_LINKS_INSET_CLASS
+    : undefined;
+
   return (
     <PageContainer className={cn("pb-10 md:pb-12", className)}>
       <ContentArea className="gap-6 pb-2">
@@ -323,8 +331,8 @@ export const CreateEnquiryScreen = React.forwardRef<
             >
             <div className="relative min-w-0 w-full pb-1">
               <EnquiryQuickLinksAside links={quickLinks} />
-              <div className={ENQUIRY_QUICK_LINKS_INSET_CLASS}>
-                <div className="-mx-1 min-w-0  px-1">
+              <div className={quickLinksInsetClass}>
+                <div className="-mx-1 min-w-0 overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <TabsList
                     variant="line"
                     className="w-max max-w-none gap-3 pr-2 sm:gap-4"
@@ -359,7 +367,7 @@ export const CreateEnquiryScreen = React.forwardRef<
               <section
                 className={cn(
                   "grid min-w-0 gap-4 sm:grid-cols-2",
-                  ENQUIRY_QUICK_LINKS_INSET_CLASS
+                  quickLinksInsetClass
                 )}
               >
                 <FormField
@@ -914,7 +922,7 @@ export const CreateEnquiryScreen = React.forwardRef<
             </TabsContent>
 
             <TabsContent value="activity" className="relative min-w-0">
-              <section className={cn("min-w-0", ENQUIRY_QUICK_LINKS_INSET_CLASS)}>
+              <section className={cn("min-w-0", quickLinksInsetClass)}>
                 <DocumentActivityTimelineTab
                   referenceId={activityReferenceId}
                   documentNumber={activityDocumentNumber}
@@ -927,7 +935,7 @@ export const CreateEnquiryScreen = React.forwardRef<
             </TabsContent>
 
             <TabsContent value="ledgers" className="relative min-w-0">
-              <section className={cn("min-w-0", ENQUIRY_QUICK_LINKS_INSET_CLASS)}>
+              <section className={cn("min-w-0", quickLinksInsetClass)}>
                 <EmptyState
                   title="No ledger entries"
                   description="Ledger links for this enquiry are not available in Phase 1."

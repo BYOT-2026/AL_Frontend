@@ -1435,10 +1435,10 @@ export function CreateQuotationPageClient({
               <div
                 className={cn(
                   "flex min-w-0 flex-col gap-4",
-                  QUOTATION_TAB_ROW_INSET_CLASS
+                  quickLinks.length > 0 ? QUOTATION_TAB_ROW_INSET_CLASS : undefined
                 )}
               >
-                <div className="-mx-1 min-w-0 overflow-x-auto px-1">
+                <div className="-mx-1 min-w-0 overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <TabsList
                     variant="line"
                     className="w-max max-w-none gap-3 pr-2 sm:gap-4"
