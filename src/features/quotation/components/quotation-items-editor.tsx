@@ -176,6 +176,8 @@ export type QuotationItemsEditorProps = {
   ) => void;
   onEditLineItem?: (rowId: string) => void;
   onEditCatalogKey?: (catalogKey: string) => void;
+  /** When set, persisted lines are deleted on the server before the row is removed. */
+  onDeleteServerLine?: (quotationItemId: string) => Promise<void>;
 };
 
 const QUOTATION_GST_RATE_MISSING_PILL_CLASS = cn(
@@ -203,6 +205,7 @@ export function QuotationItemsEditor({
   onCreateMock,
   onEditLineItem,
   onEditCatalogKey,
+  onDeleteServerLine,
 }: QuotationItemsEditorProps) {
   const accessoryOptions = React.useMemo(
     () => accessoryOptionGroups.flatMap((group) => group.items),
@@ -284,6 +287,28 @@ export function QuotationItemsEditor({
   const appendLine = React.useCallback(() => {
     onRowsChange((prev) => [...prev, createEmptyQuotationUiRow()]);
   }, [onRowsChange]);
+
+  const removeTableRowsAt = React.useCallback(
+    async (index: number, row: QuotationUiRow) => {
+      const serverLineId = row.isSplitChild
+        ? undefined
+        : row.serverLineId?.trim();
+      if (serverLineId && onDeleteServerLine) {
+        await onDeleteServerLine(serverLineId);
+      }
+
+      onRowsChange((prev) => {
+        const removeIds = new Set<string>([row.id]);
+        for (let i = index + 1; i < prev.length; i += 1) {
+          if (!prev[i]?.isSplitChild) break;
+          removeIds.add(prev[i]!.id);
+        }
+        const next = prev.filter((line) => !removeIds.has(line.id));
+        return next.length > 0 ? next : [createEmptyQuotationUiRow()];
+      });
+    },
+    [onDeleteServerLine, onRowsChange]
+  );
 
   const insertSplitRowAfter = React.useCallback(
     (afterIndex: number, anchorRow: QuotationUiRow) => {
@@ -892,21 +917,9 @@ export function QuotationItemsEditor({
                         variant="ghost"
                         disabled={readOnly}
                         aria-label="Remove row"
-                        onClick={() =>
-                          onRowsChange((prev) => {
-                            const removeIds = new Set<string>([row.id]);
-                            for (let i = index + 1; i < prev.length; i += 1) {
-                              if (!prev[i]?.isSplitChild) break;
-                              removeIds.add(prev[i]!.id);
-                            }
-                            const next = prev.filter(
-                              (line) => !removeIds.has(line.id)
-                            );
-                            return next.length > 0
-                              ? next
-                              : [createEmptyQuotationUiRow()];
-                          })
-                        }
+                        onClick={() => {
+                          void removeTableRowsAt(index, row).catch(() => {});
+                        }}
                       >
                         <X className="size-3.5" aria-hidden />
                       </Button>
