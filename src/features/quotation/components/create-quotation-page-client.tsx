@@ -66,8 +66,9 @@ import {
 } from "@/features/quotation/export/download-quotation-export-document";
 import { listQuotationItemServiceItems } from "@/features/quotation/api/list-quotation-item-service-items";
 import { listQuotationItemSplits } from "@/features/quotation/api/list-quotation-item-splits";
+import { getQuotationById } from "@/features/quotation/api/get-quotation";
+import { saveQuotationDraftById } from "@/features/quotation/api/save-quotation-draft";
 import { submitQuotationById } from "@/features/quotation/api/submit-quotation";
-import { updateQuotationById } from "@/features/quotation/api/update-quotation";
 import { QuotationDetailsTab } from "@/features/quotation/components/quotation-details-tab";
 import {
   QuotationItemsEditor,
@@ -120,6 +121,10 @@ import {
   quotationLineGstBreakdownForDisplay,
   quotationUiRowIdsMissingGstRate,
 } from "@/features/quotation/model/quotation-gst-breakdown-display";
+import {
+  validateQuotationPersistedForSubmit,
+  quotationPersistedLinesMismatchMessage,
+} from "@/features/quotation/model/quotation-persisted-submit-validation";
 import {
   validateQuotationDownload,
   validateQuotationSubmit,
@@ -1178,10 +1183,12 @@ export function CreateQuotationPageClient({
     try {
       let savedId = quotationId;
       if (quotationId) {
-        const updated = await updateQuotationById(
-          quotationId,
-          quotationFormToPatchRequest(parsed.data)
-        );
+        const patchBody = quotationFormToPatchRequest(parsed.data);
+        const updated = await saveQuotationDraftById(quotationId, {
+          previousItems: quotationQuery.data?.items ?? detail?.items ?? [],
+          patch: patchBody,
+          formLines: parsed.data.lines,
+        });
         savedId = updated.id;
         const { splitsByItemId, serviceItemsByItemId } =
           await loadQuotationLineMaps(updated.items);
@@ -1271,15 +1278,76 @@ export function CreateQuotationPageClient({
     setSubmitConfirmOpen(true);
   };
 
+  const validatePersistedQuotationForSubmit = React.useCallback(
+    async (persisted: Awaited<ReturnType<typeof getQuotationById>>) => {
+      const uiGate = validateSubmitGates();
+      if (!uiGate.ok) {
+        return uiGate;
+      }
+
+      const patchBody = quotationFormToPatchRequest(uiGate.formValues);
+      const expectedLineCount = patchBody.items?.length ?? 0;
+      const mismatch = quotationPersistedLinesMismatchMessage(
+        expectedLineCount,
+        persisted.items
+      );
+      if (mismatch) {
+        return { ok: false as const, message: mismatch };
+      }
+
+      const { splitsByItemId, serviceItemsByItemId } =
+        await loadQuotationLineMaps(persisted.items);
+
+      return validateQuotationPersistedForSubmit({
+        detail: persisted,
+        partyValue: header.partyValue,
+        enableGstBreakdown,
+        catalogHints,
+        catalogTempItems,
+        catalogGroups: itemGroups,
+        splitsByItemId,
+        serviceItemsByItemId,
+      });
+    },
+    [
+      catalogHints,
+      catalogTempItems,
+      enableGstBreakdown,
+      header.partyValue,
+      itemGroups,
+      loadQuotationLineMaps,
+      validateSubmitGates,
+    ]
+  );
+
+  const resyncQuotationFromServer = React.useCallback(async () => {
+    await quotationQuery.refetch();
+    setHydratedFromServer(false);
+  }, [quotationQuery]);
+
   const confirmSubmitQuotation = async () => {
-    let id = quotationId;
-    if (!id || isDirty) {
-      id = await persistSave();
+    const uiGate = validateSubmitGates();
+    if (!uiGate.ok) {
+      toast.error(uiGate.message);
+      return;
     }
-    if (!id) return;
 
     setIsSubmitting(true);
     try {
+      let id = quotationId;
+      if (!id || isDirty) {
+        id = await persistSave();
+        if (!id) return;
+      }
+
+      const persisted = await getQuotationById(id);
+      const persistedGate = await validatePersistedQuotationForSubmit(persisted);
+      if (!persistedGate.ok) {
+        toast.error(persistedGate.message);
+        await resyncQuotationFromServer();
+        return;
+      }
+
       await submitQuotationById(id);
       setSubmitConfirmOpen(false);
       toast.success("Quotation submitted");
@@ -1421,10 +1489,10 @@ export function CreateQuotationPageClient({
               <div
                 className={cn(
                   "flex min-w-0 flex-col gap-4",
-                  QUOTATION_TAB_ROW_INSET_CLASS
+                  quickLinks.length > 0 ? QUOTATION_TAB_ROW_INSET_CLASS : undefined
                 )}
               >
-                <div className="-mx-1 min-w-0 overflow-x-auto px-1">
+                <div className="-mx-1 min-w-0 overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   <TabsList
                     variant="line"
                     className="w-max max-w-none gap-3 pr-2 sm:gap-4"

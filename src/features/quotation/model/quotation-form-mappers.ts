@@ -230,33 +230,25 @@ export function quotationItemToFormLine(
   };
 }
 
-export async function quotationDetailToFormValues(
+export function quotationDetailToFormValuesFromMaps(
   detail: QuotationDetailModel,
-  loadSplits: (quotationItemId: string) => Promise<QuotationSplit[]>,
-  loadServiceItems: (
-    quotationItemId: string
-  ) => Promise<QuotationServiceItem[]> = async () => [],
+  splitsByItemId: ReadonlyMap<string, QuotationSplit[]>,
+  serviceItemsByItemId: ReadonlyMap<string, QuotationServiceItem[]>,
   catalogGroups: readonly ItemComboboxGroup[] = []
-): Promise<QuotationFormValues> {
-  const lines = await Promise.all(
-    detail.items.map(async (item) => {
-      const splits =
-        item.id ? await loadSplits(item.id).catch(() => []) : [];
-      const serviceItems =
-        item.id ? await loadServiceItems(item.id).catch(() => []) : [];
-      const maintainStock =
-        serviceItems.length > 0 || item.noOfSubItems > 0
-          ? false
-          : true;
-      return quotationItemToFormLine(
-        item,
-        splits,
-        serviceItems,
-        maintainStock,
-        catalogGroups
-      );
-    })
-  );
+): QuotationFormValues {
+  const lines = detail.items.map((item) => {
+    const splits = splitsByItemId.get(item.id) ?? [];
+    const serviceItems = serviceItemsByItemId.get(item.id) ?? [];
+    const maintainStock =
+      serviceItems.length > 0 || item.noOfSubItems > 0 ? false : true;
+    return quotationItemToFormLine(
+      item,
+      splits,
+      serviceItems,
+      maintainStock,
+      catalogGroups
+    );
+  });
 
   const enableSplit = lines.some((line) => line.splits.length > 0);
 
@@ -266,4 +258,35 @@ export async function quotationDetailToFormValues(
     reason: detail.reason ?? "",
     lines: lines.length > 0 ? lines : [createEmptyQuotationLine()],
   };
+}
+
+export async function quotationDetailToFormValues(
+  detail: QuotationDetailModel,
+  loadSplits: (quotationItemId: string) => Promise<QuotationSplit[]>,
+  loadServiceItems: (
+    quotationItemId: string
+  ) => Promise<QuotationServiceItem[]> = async () => [],
+  catalogGroups: readonly ItemComboboxGroup[] = []
+): Promise<QuotationFormValues> {
+  const splitsByItemId = new Map<string, QuotationSplit[]>();
+  const serviceItemsByItemId = new Map<string, QuotationServiceItem[]>();
+
+  await Promise.all(
+    detail.items.map(async (item) => {
+      if (!item.id) return;
+      const [splits, serviceItems] = await Promise.all([
+        loadSplits(item.id).catch(() => []),
+        loadServiceItems(item.id).catch(() => []),
+      ]);
+      splitsByItemId.set(item.id, splits);
+      serviceItemsByItemId.set(item.id, serviceItems);
+    })
+  );
+
+  return quotationDetailToFormValuesFromMaps(
+    detail,
+    splitsByItemId,
+    serviceItemsByItemId,
+    catalogGroups
+  );
 }
