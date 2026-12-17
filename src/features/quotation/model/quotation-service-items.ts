@@ -58,7 +58,7 @@ export function toggleQuotationServiceItemCatalogKey(
     {
       clientKey: crypto.randomUUID(),
       catalogItemKey: key,
-      qty: "1",
+      qty: "",
     },
   ];
 }
@@ -78,7 +78,7 @@ export function applyQuotationServiceItemCatalogKeys(
     return {
       clientKey: crypto.randomUUID(),
       catalogItemKey: key,
-      qty: "1",
+      qty: "",
     };
   });
 }

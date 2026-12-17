@@ -65,7 +65,7 @@ export const CREATE_QUOTATION_FORM_ID = "create-quotation-form";
 export function createEmptyQuotationLine(): QuotationLineFormValues {
   return {
     clientKey: crypto.randomUUID(),
-    qty: "1",
+    qty: "",
     unitPrice: "",
     maintainStock: true,
     serviceItems: [],
@@ -77,7 +77,7 @@ export function createEmptyQuotationServiceItem(): QuotationServiceItemFormValue
   return {
     clientKey: crypto.randomUUID(),
     catalogItemKey: "",
-    qty: "1",
+    qty: "",
   };
 }
 
@@ -164,10 +164,11 @@ export const quotationSaveFormSchema = quotationFormSchema.superRefine(
       if (!key) {
         const priceSet = isQuotationUnitPriceForSave(line.unitPrice);
         const qtyTrim = line.qty.trim();
-        const qtyNeedsItem =
-          isPositiveInventoryQty(qtyTrim) &&
-          (qtyTrim !== "1" || Boolean(line.serverLineId?.trim()));
-        if (priceSet || qtyNeedsItem) {
+        const qtyNeedsItem = isPositiveInventoryQty(qtyTrim);
+        const hasFilledLineBelow = data.lines
+          .slice(i + 1)
+          .some((next) => (next.catalogItemKey?.trim() ?? "") !== "");
+        if (priceSet || qtyNeedsItem || hasFilledLineBelow) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Select an item",

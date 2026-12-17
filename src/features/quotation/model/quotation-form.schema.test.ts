@@ -80,6 +80,22 @@ describe("quotationSaveFormSchema", () => {
     );
   });
 
+  it('requires an item on a blank row above another filled row', () => {
+    const blank = createEmptyQuotationLine();
+    const filled = createEmptyQuotationLine();
+    filled.catalogItemKey = "item:00000000-0000-4000-8000-000000000005";
+    filled.qty = "2";
+    filled.unitPrice = "99";
+    const parsed = quotationSaveFormSchema.safeParse(
+      minimalSaveForm([blank, filled])
+    );
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    expect(quotationSaveValidationToastMessage(parsed.error)).toBe(
+      "Select an item"
+    );
+  });
+
   it("surfaces quantity when a stock line item is selected without qty", () => {
     const line = createEmptyQuotationLine();
     line.catalogItemKey = "item:00000000-0000-4000-8000-000000000003";

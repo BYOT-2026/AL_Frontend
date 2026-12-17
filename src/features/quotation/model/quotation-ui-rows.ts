@@ -62,7 +62,7 @@ export function createEmptyQuotationUiRow(): QuotationUiRow {
   return {
     id: crypto.randomUUID(),
     catalogItemKey: "",
-    qty: "1",
+    qty: "",
     unitPrice: "",
     remarks: "",
     splitName: "",
@@ -137,7 +137,6 @@ export function applyQuotationCatalogKeyToUiRow(
   }
 
   if (!maintainStock) {
-    next.qty = next.qty.trim() ? next.qty : "1";
     next.stockOnHand = undefined;
     if (row.maintainStock !== false) {
       next.serviceItems = [];
@@ -369,6 +368,35 @@ export function quotationFormValuesToUiRows(
   return rows.length > 0 ? rows : [createEmptyQuotationUiRow()];
 }
 
+function quotationUiRowIsDefaultPlaceholderQty(qty: string): boolean {
+  return qty.trim() === "";
+}
+
+/** Blank row the user can keep at the bottom while editing another line above. */
+function quotationUiParentRowIsTrailingBlankPlaceholder(
+  row: QuotationUiRow,
+  splits: readonly { splitKey: string; splitQty: string }[],
+  isLastParentRow: boolean,
+  anotherParentHasCatalogItem: boolean
+): boolean {
+  if (!isLastParentRow || !anotherParentHasCatalogItem) return false;
+  if (row.catalogItemKey.trim() !== "") return false;
+  if (row.unitPrice.trim() !== "") return false;
+  if (!quotationUiRowIsDefaultPlaceholderQty(row.qty)) return false;
+  if (
+    splits.some(
+      (split) =>
+        split.splitKey.trim() !== "" ||
+        !quotationUiRowIsDefaultPlaceholderQty(split.splitQty)
+    )
+  ) {
+    return false;
+  }
+  return !(row.serviceItems ?? []).some((service) =>
+    service.catalogItemKey.trim()
+  );
+}
+
 export function quotationUiRowsToFormValues(input: {
   rows: readonly QuotationUiRow[];
   enableSplit: boolean;
@@ -379,6 +407,11 @@ export function quotationUiRowsToFormValues(input: {
   const { rows, enableSplit, termsAndConditions, reason = "", catalogGroups } =
     input;
   const lines: QuotationFormValues["lines"] = [];
+  const parentRows = rows.filter((row) => !row.isSplitChild);
+  const lastParentRowId = parentRows.at(-1)?.id;
+  const anotherParentHasCatalogItem = parentRows.some((row) =>
+    Boolean(row.catalogItemKey.trim())
+  );
 
   let index = 0;
   while (index < rows.length) {
@@ -407,14 +440,17 @@ export function quotationUiRowsToFormValues(input: {
       index += 1;
     }
 
-    const hasLineContent =
-      catalogItemKey !== "" ||
-      row.qty.trim() !== "" ||
-      row.unitPrice.trim() !== "" ||
-      splits.length > 0 ||
-      (row.serviceItems ?? []).some((service) => service.catalogItemKey.trim());
-
-    if (!hasLineContent) continue;
+    const isLastParentRow = row.id === lastParentRowId;
+    if (
+      quotationUiParentRowIsTrailingBlankPlaceholder(
+        row,
+        splits,
+        isLastParentRow,
+        anotherParentHasCatalogItem
+      )
+    ) {
+      continue;
+    }
 
     const maintainStock =
       catalogGroups && catalogItemKey

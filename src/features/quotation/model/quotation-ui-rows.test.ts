@@ -15,6 +15,24 @@ import {
 } from "@/features/quotation/model/quotation-ui-rows";
 
 describe("quotationUiRows mappers", () => {
+  it("maps a blank row above a filled row for save validation", () => {
+    const blank = createEmptyQuotationUiRow();
+    const filled = {
+      ...createEmptyQuotationUiRow(),
+      catalogItemKey: "item:550e8400-e29b-41d4-a716-446655440000",
+      qty: "2",
+      unitPrice: "100",
+    };
+    const form = quotationUiRowsToFormValues({
+      rows: [blank, filled],
+      enableSplit: false,
+      termsAndConditions: "",
+    });
+    expect(form.lines).toHaveLength(2);
+    expect(form.lines[0]?.catalogItemKey).toBeUndefined();
+    expect(form.lines[1]?.catalogItemKey).toBe(filled.catalogItemKey);
+  });
+
   it("round-trips a stock line without splits", () => {
     const ui = [
       {

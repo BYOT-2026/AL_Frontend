@@ -10,7 +10,7 @@ describe("quotation service item helpers", () => {
     const key = "item:550e8400-e29b-41d4-a716-446655440000";
     const withRow = toggleQuotationServiceItemCatalogKey([], key);
     expect(withRow).toHaveLength(1);
-    expect(withRow[0]?.qty).toBe("1");
+    expect(withRow[0]?.qty).toBe("");
 
     const updated = updateQuotationServiceItemQty(
       withRow,
@@ -22,6 +22,6 @@ describe("quotation service item helpers", () => {
 
     const toggledOn = toggleQuotationServiceItemCatalogKey(toggledOff, key);
     expect(toggledOn).toHaveLength(1);
-    expect(toggledOn[0]?.qty).toBe("1");
+    expect(toggledOn[0]?.qty).toBe("");
   });
 });
