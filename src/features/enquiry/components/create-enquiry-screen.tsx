@@ -304,11 +304,6 @@ export const CreateEnquiryScreen = React.forwardRef<
     () => summarizeEnquiryRequirementQty(watchedLines ?? []),
     [watchedLines]
   );
-  const showQuickLinksRail = quickLinks.length > 0;
-  const quickLinksInsetClass = showQuickLinksRail
-    ? ENQUIRY_QUICK_LINKS_INSET_CLASS
-    : undefined;
-
   return (
     <PageContainer className={cn("pb-10 md:pb-12", className)}>
       <ContentArea className="gap-6 pb-2">
@@ -328,8 +323,8 @@ export const CreateEnquiryScreen = React.forwardRef<
             >
             <div className="relative min-w-0 w-full pb-1">
               <EnquiryQuickLinksAside links={quickLinks} />
-              <div className={quickLinksInsetClass}>
-                <div className="-mx-1 min-w-0 px-1">
+              <div className={ENQUIRY_QUICK_LINKS_INSET_CLASS}>
+                <div className="-mx-1 min-w-0  px-1">
                   <TabsList
                     variant="line"
                     className="w-max max-w-none gap-3 pr-2 sm:gap-4"
@@ -364,7 +359,7 @@ export const CreateEnquiryScreen = React.forwardRef<
               <section
                 className={cn(
                   "grid min-w-0 gap-4 sm:grid-cols-2",
-                  quickLinksInsetClass
+                  ENQUIRY_QUICK_LINKS_INSET_CLASS
                 )}
               >
                 <FormField
@@ -919,7 +914,7 @@ export const CreateEnquiryScreen = React.forwardRef<
             </TabsContent>
 
             <TabsContent value="activity" className="relative min-w-0">
-              <section className={cn("min-w-0", quickLinksInsetClass)}>
+              <section className={cn("min-w-0", ENQUIRY_QUICK_LINKS_INSET_CLASS)}>
                 <DocumentActivityTimelineTab
                   referenceId={activityReferenceId}
                   documentNumber={activityDocumentNumber}
@@ -932,7 +927,7 @@ export const CreateEnquiryScreen = React.forwardRef<
             </TabsContent>
 
             <TabsContent value="ledgers" className="relative min-w-0">
-              <section className={cn("min-w-0", quickLinksInsetClass)}>
+              <section className={cn("min-w-0", ENQUIRY_QUICK_LINKS_INSET_CLASS)}>
                 <EmptyState
                   title="No ledger entries"
                   description="Ledger links for this enquiry are not available in Phase 1."

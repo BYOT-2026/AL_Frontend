@@ -70,10 +70,6 @@ export function DocumentQuickLinksRail({
   links = [],
   className,
 }: DocumentQuickLinksRailProps) {
-  if (links.length === 0) {
-    return null;
-  }
-
   return (
     <aside
       aria-label="Quick links"
