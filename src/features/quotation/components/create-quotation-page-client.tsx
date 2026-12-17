@@ -66,9 +66,8 @@ import {
 } from "@/features/quotation/export/download-quotation-export-document";
 import { listQuotationItemServiceItems } from "@/features/quotation/api/list-quotation-item-service-items";
 import { listQuotationItemSplits } from "@/features/quotation/api/list-quotation-item-splits";
-import { deleteQuotationItemById } from "@/features/quotation/api/delete-quotation-item";
+import { saveQuotationDraftById } from "@/features/quotation/api/save-quotation-draft";
 import { submitQuotationById } from "@/features/quotation/api/submit-quotation";
-import { updateQuotationById } from "@/features/quotation/api/update-quotation";
 import { QuotationDetailsTab } from "@/features/quotation/components/quotation-details-tab";
 import {
   QuotationItemsEditor,
@@ -164,7 +163,6 @@ import {
   quotationUiRowsToFormValues,
   type QuotationUiRow,
 } from "@/features/quotation/model/quotation-ui-rows";
-import type { QuotationDetailModel } from "@/features/quotation/model/quotation.types";
 import { createItem } from "@/features/item/api/create-item";
 import { ItemDialog } from "@/features/item/components/item-dialog";
 import { updateItemById } from "@/features/item/api/update-item";
@@ -797,31 +795,6 @@ export function CreateQuotationPageClient({
 
   const activeQuotationId = quotationIdFromRoute ?? quotationId;
 
-  const handleDeleteQuotationServerLine = React.useCallback(
-    async (quotationItemId: string) => {
-      if (!activeQuotationId) return;
-      try {
-        await deleteQuotationItemById(activeQuotationId, quotationItemId);
-        queryClient.setQueryData<QuotationDetailModel>(
-          createQueryKey("quotations", "detail", activeQuotationId),
-          (prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              items: prev.items.filter((item) => item.id !== quotationItemId),
-            };
-          }
-        );
-      } catch (error) {
-        toast.error("Could not remove line", {
-          description: userFacingApiMessage(error),
-        });
-        throw error;
-      }
-    },
-    [activeQuotationId, queryClient]
-  );
-
   const readOnly = detail != null && !isQuotationDraftStatus(detail.status);
   const detailsEditable = !readOnly;
   const detailsMode: "editable" | "readonly" = detailsEditable
@@ -1206,11 +1179,19 @@ export function CreateQuotationPageClient({
     try {
       let savedId = quotationId;
       if (quotationId) {
-        const updated = await updateQuotationById(
-          quotationId,
-          quotationFormToPatchRequest(parsed.data)
-        );
+        const patchBody = quotationFormToPatchRequest(parsed.data);
+        const previousItems =
+          quotationQuery.data?.items ?? detail?.items ?? [];
+        const updated = await saveQuotationDraftById(quotationId, {
+          previousItems,
+          patch: patchBody,
+          formLines: parsed.data.lines,
+        });
         savedId = updated.id;
+        queryClient.setQueryData(
+          createQueryKey("quotations", "detail", quotationId),
+          updated
+        );
         const { splitsByItemId, serviceItemsByItemId } =
           await loadQuotationLineMaps(updated.items);
         const hydrated = quotationDetailToUiRows(
@@ -1546,9 +1527,6 @@ export function CreateQuotationPageClient({
                 }
                 onEditLineItem={readOnly ? undefined : onEditLineItem}
                 onEditCatalogKey={readOnly ? undefined : onEditCatalogKey}
-                onDeleteServerLine={
-                  readOnly ? undefined : handleDeleteQuotationServerLine
-                }
               />
             </TabsContent>
 

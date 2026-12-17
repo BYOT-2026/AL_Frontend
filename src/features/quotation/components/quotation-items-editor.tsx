@@ -176,8 +176,6 @@ export type QuotationItemsEditorProps = {
   ) => void;
   onEditLineItem?: (rowId: string) => void;
   onEditCatalogKey?: (catalogKey: string) => void;
-  /** When set, persisted lines are deleted on the server before the row is removed. */
-  onDeleteServerLine?: (quotationItemId: string) => Promise<void>;
 };
 
 const QUOTATION_GST_RATE_MISSING_PILL_CLASS = cn(
@@ -205,7 +203,6 @@ export function QuotationItemsEditor({
   onCreateMock,
   onEditLineItem,
   onEditCatalogKey,
-  onDeleteServerLine,
 }: QuotationItemsEditorProps) {
   const accessoryOptions = React.useMemo(
     () => accessoryOptionGroups.flatMap((group) => group.items),
@@ -289,14 +286,7 @@ export function QuotationItemsEditor({
   }, [onRowsChange]);
 
   const removeTableRowsAt = React.useCallback(
-    async (index: number, row: QuotationUiRow) => {
-      const serverLineId = row.isSplitChild
-        ? undefined
-        : row.serverLineId?.trim();
-      if (serverLineId && onDeleteServerLine) {
-        await onDeleteServerLine(serverLineId);
-      }
-
+    (index: number, row: QuotationUiRow) => {
       onRowsChange((prev) => {
         const removeIds = new Set<string>([row.id]);
         for (let i = index + 1; i < prev.length; i += 1) {
@@ -307,7 +297,7 @@ export function QuotationItemsEditor({
         return next.length > 0 ? next : [createEmptyQuotationUiRow()];
       });
     },
-    [onDeleteServerLine, onRowsChange]
+    [onRowsChange]
   );
 
   const insertSplitRowAfter = React.useCallback(
@@ -917,9 +907,7 @@ export function QuotationItemsEditor({
                         variant="ghost"
                         disabled={readOnly}
                         aria-label="Remove row"
-                        onClick={() => {
-                          void removeTableRowsAt(index, row).catch(() => {});
-                        }}
+                        onClick={() => removeTableRowsAt(index, row)}
                       >
                         <X className="size-3.5" aria-hidden />
                       </Button>
