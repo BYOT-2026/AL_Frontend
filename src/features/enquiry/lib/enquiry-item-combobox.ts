@@ -9,6 +9,7 @@ import {
   isActiveLeadOrMock,
   parseMasterActiveDisabledStatus,
 } from "@/lib/masters/master-record-status";
+import { resolveIsStockItemFromApi } from "@/lib/masters/catalog-sku-form-mappers";
 
 function stockItemToOption(item: Item): ItemComboboxOption {
   return {
@@ -18,18 +19,26 @@ function stockItemToOption(item: Item): ItemComboboxOption {
     brand: item.brand?.trim() ? item.brand : undefined,
     itemGroup: item.itemType?.trim() || undefined,
     uom: item.uom?.trim() ? item.uom : undefined,
-    maintainStock: item.isStockItem !== false,
+    maintainStock: resolveIsStockItemFromApi({
+      isStockItem: item.isStockItem,
+      typeOfSupply: item.typeOfSupply,
+    }),
   };
 }
 
 function tempItemToOption(item: TempItem): ItemComboboxOption {
+  const maintainStock = resolveIsStockItemFromApi({
+    isStockItem: item.isStockItem,
+    typeOfSupply: item.typeOfSupply,
+  });
   return {
     id: toCatalogItemKey("temp", item.id),
     itemName: item.skuName,
     itemCode: item.skuCode?.trim() ? item.skuCode : undefined,
     brand: item.brand?.trim() ? item.brand : undefined,
     itemGroup: item.itemType?.trim() || undefined,
-    maintainStock: false,
+    uom: item.uom?.trim() ? item.uom : undefined,
+    maintainStock,
   };
 }
 

@@ -11,6 +11,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogFooterClassName,
+  modalDialogContentClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 
 export function ConfirmationDialog({
   open,
@@ -37,14 +42,16 @@ export function ConfirmationDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className={modalDialogContentClassName("sm:max-w-md")}>
+        <DialogHeader className="shrink-0">
           <DialogTitle>{title}</DialogTitle>
-          {description ? (
-            <DialogDescription>{description}</DialogDescription>
-          ) : null}
         </DialogHeader>
-        <DialogFooter>
+        {description ? (
+          <GlassIamDialogScrollArea>
+            <DialogDescription className="m-0">{description}</DialogDescription>
+          </GlassIamDialogScrollArea>
+        ) : null}
+        <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
           <Button
             type="button"
             variant="outline"

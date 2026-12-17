@@ -119,6 +119,9 @@
   /* Brand decorative (LightRays default in V8 dark shell) */
   --brand-ray-color: #ffd39a;
 
+  /* Login hero “Work” underline — orange in light, gold ray in dark (see themes.css) */
+  --work-hero-underline-color: #f97316;
+
   /*
     Portal overlay surfaces — exact V8 hardcoded values used on Select,
     Combobox, Popover, DropdownMenu, SearchableSelect, ItemCombobox, and

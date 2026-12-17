@@ -51,14 +51,14 @@ const MEDIA_VIEWPORT_CLASS: Record<
     media: "max-h-[min(28rem,55vh)]",
   },
   aside: {
-    box: "min-h-44 max-h-[min(32rem,62dvh)]",
-    media: "max-h-[min(30rem,58dvh)]",
+    box: "min-h-44 max-h-[min(32rem,62dvh)] max-md:max-h-[min(24rem,42dvh)]",
+    media: "max-h-[min(30rem,58dvh)] max-md:max-h-[min(22rem,38dvh)]",
   },
 };
 
 const MEDIA_FRAME_HEIGHT_CLASS: Record<EnquiryMediaPreviewLayout, string> = {
   default: "h-[min(28rem,55vh)]",
-  aside: "h-[min(30rem,58dvh)]",
+  aside: "h-[min(30rem,58dvh)] max-md:h-[min(22rem,38dvh)]",
 };
 
 type EnquiryMediaPreviewProps = {

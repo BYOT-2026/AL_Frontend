@@ -19,7 +19,7 @@ const groups = [
     ],
   },
   {
-    label: "Non-stock",
+    label: "Service",
     options: [{ value: "svc", label: "Installation service" }],
   },
 ];

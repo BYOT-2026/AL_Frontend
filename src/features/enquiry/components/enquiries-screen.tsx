@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { TruncatedTextWithTooltip } from "@/components/shared/truncated-text-with-tooltip";
 import { TableActionsHead } from "@/components/shared/table-serial-column";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
@@ -86,7 +87,7 @@ export function EnquiriesScreen({
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <ListSearchInput
             className="h-8 min-w-0 w-full flex-1 basis-[12rem] max-w-none sm:max-w-md"
-            placeholder="Search ID, party, mobile, executive, status…"
+            placeholder="Search enquiry.."
             aria-label="Search enquiries"
             value={searchQuery}
             onChange={(event) => onSearchQueryChange?.(event.target.value)}
@@ -168,6 +169,9 @@ export function EnquiriesScreen({
                   );
                   const backupExecutiveLabel =
                     enquiryBackupExecutivesDisplayName(row);
+                  const backupExecutiveNames = (row.backupExecutiveNames ?? [])
+                    .map((name) => name?.trim() ?? "")
+                    .filter((name) => name !== "");
 
                   return (
                     <TableRow key={row.id}>
@@ -180,11 +184,13 @@ export function EnquiriesScreen({
                       <TableCell className="whitespace-nowrap">
                         {formatEnquiryDate(row.enquiryDate)}
                       </TableCell>
-                      <TableCell
-                        className="max-w-[14rem] truncate"
-                        title={partyLabel}
-                      >
-                        {partyLabel}
+                      <TableCell className="max-w-[14rem] text-center">
+                        <TruncatedTextWithTooltip
+                          text={partyLabel === "—" ? "" : partyLabel}
+                          emptyPlaceholder="—"
+                          maxWidthClass="max-w-[14rem]"
+                          className="mx-auto text-center"
+                        />
                       </TableCell>
                       <TableCell className="text-muted-foreground whitespace-nowrap">
                         {row.mobileNumber?.trim() || "—"}
@@ -195,11 +201,23 @@ export function EnquiriesScreen({
                       >
                         {salesExecutiveName}
                       </TableCell>
-                      <TableCell
-                        className="max-w-[12rem] truncate"
-                        title={backupExecutiveLabel}
-                      >
-                        {backupExecutiveLabel}
+                      <TableCell className="max-w-[12rem] text-center">
+                        <TruncatedTextWithTooltip
+                          text={
+                            backupExecutiveLabel === "—"
+                              ? ""
+                              : backupExecutiveLabel
+                          }
+                          emptyPlaceholder="—"
+                          maxWidthClass="max-w-[12rem]"
+                          className="mx-auto text-center"
+                          tooltipText={
+                            backupExecutiveNames.length > 0
+                              ? backupExecutiveNames.join("\n")
+                              : undefined
+                          }
+                          alwaysShowTooltip={backupExecutiveNames.length > 1}
+                        />
                       </TableCell>
                       <TableCell>
                         <EnquiryListStatusCell enquiry={row} />

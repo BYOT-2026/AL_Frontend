@@ -1,5 +1,6 @@
 import { Bell } from "lucide-react";
 
+import { STATUS_INFO_ACCENT_TEXT_CLASS } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 export function NotificationBellIcon({
@@ -14,7 +15,7 @@ export function NotificationBellIcon({
     <Bell
       aria-hidden
       className={cn(
-        pending && "bell-ring text-primary dark:text-status-info",
+        pending && cn("bell-ring", STATUS_INFO_ACCENT_TEXT_CLASS),
         className
       )}
     />

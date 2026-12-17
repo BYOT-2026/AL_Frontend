@@ -30,7 +30,7 @@ const LIVE_ROLES_RESPONSE = {
       name: "Sales representative",
       is_system: true,
       status: "active",
-      permissions: ["master.view", "quotation.create", "stock.view"],
+      permissions: ["master.view", "sales_order.create", "stock.view"],
       superior_roles: ["owner", "sales_manager"],
     },
   ],

@@ -13,6 +13,11 @@ import {
 } from "@/components/ui/dialog";
 import { FormField } from "@/components/ui/form-field";
 import { EnquiryCancelReasonSelect } from "@/features/enquiry/components/enquiry-cancel-reason-select";
+import {
+  GlassIamDialogScrollArea,
+  modalDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 
 export function EnquiryCancelDialog({
   open,
@@ -54,11 +59,12 @@ export function EnquiryCancelDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
+      <DialogContent className={modalDialogContentClassName("sm:max-w-md")}>
+        <DialogHeader className="shrink-0">
           <DialogTitle>Cancel enquiry?</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        <GlassIamDialogScrollArea>
         <FormField
           id="enquiry-cancel-reason"
           label="Reason code"
@@ -76,7 +82,8 @@ export function EnquiryCancelDialog({
             allowCreate
           />
         </FormField>
-        <DialogFooter>
+        </GlassIamDialogScrollArea>
+        <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
           <Button
             type="button"
             variant="outline"

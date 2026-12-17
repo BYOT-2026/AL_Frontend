@@ -87,6 +87,10 @@ import {
   GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
+import {
+  MOBILE_ERP_LINE_COL_CLASS,
+  erpFixedLineTableClass,
+} from "@/lib/mobile-layout";
 import { cn } from "@/lib/utils";
 
 export type CreateStockTransferFormProps = {
@@ -113,18 +117,20 @@ const STOCK_WRITE_DRAFT_DEBOUNCE_MS = 400;
 
 export const CREATE_STOCK_TRANSFER_FORM_ID = "create-stock-transfer-form";
 
-const TABLE_CLASS = cn(ERP_DATA_TABLE_CLASS, "table-fixed min-w-[48rem]");
+const TABLE_CLASS = cn(ERP_DATA_TABLE_CLASS, erpFixedLineTableClass(48));
+
+const lineCol = (c: string) => cn(c, MOBILE_ERP_LINE_COL_CLASS);
 
 const col = {
-  serial: "w-12 min-w-12",
-  item: "w-[26%] min-w-44",
-  status: "w-[8%] min-w-[5.5rem] whitespace-nowrap",
-  from: "w-[13%] min-w-32",
-  to: "w-[14%] min-w-32",
-  onHand: "w-[9%] min-w-[5rem]",
-  qty: "w-[9%] min-w-[4.75rem]",
-  remarks: "w-auto min-w-36",
-  actions: "w-14",
+  serial: lineCol("w-12 min-w-12"),
+  item: lineCol("w-[26%] min-w-44"),
+  status: lineCol("w-[8%] min-w-[5.5rem] whitespace-nowrap"),
+  from: lineCol("w-[13%] min-w-32"),
+  to: lineCol("w-[14%] min-w-32"),
+  onHand: lineCol("w-[9%] min-w-[5rem]"),
+  qty: lineCol("w-[9%] min-w-[4.75rem]"),
+  remarks: lineCol("w-auto min-w-36"),
+  actions: lineCol("w-14"),
 } as const;
 
 const headClass =
@@ -759,7 +765,12 @@ export function CreateStockTransferForm({
           {STOCK_TRANSFER_QTY_MUST_BE_POSITIVE_MESSAGE}
         </p>
       ) : null}
-      <div className={cn(GLASS_TABLE_SHELL_CLASS, "overflow-x-auto")}>
+      <div
+        className={cn(
+          GLASS_TABLE_SHELL_CLASS,
+          "overflow-x-auto max-md:max-w-[100vw] max-md:-mx-1 max-md:px-1"
+        )}
+      >
         <Table className={TABLE_CLASS}>
           <TableHeader>
             <TableRow>

@@ -16,6 +16,12 @@ export function crmEnquiryDetailRoute(enquiryId: string): string {
 }
 
 export const SELLING_CUSTOMERS_ROUTE = "/selling-customers";
+export const SELLING_QUOTATIONS_ROUTE = "/selling-quotations";
+export const SELLING_QUOTATIONS_NEW_ROUTE = `${SELLING_QUOTATIONS_ROUTE}/new`;
+
+export function sellingQuotationDetailRoute(quotationId: string): string {
+  return `${SELLING_QUOTATIONS_ROUTE}/${encodeURIComponent(quotationId)}`;
+}
 
 export const BUYING_SUPPLIERS_ROUTE = "/buying-suppliers";
 export const BUYING_GRNS_ROUTE = "/buying-grns";
@@ -33,6 +39,7 @@ export const MASTER_APP_ROUTES = [
   CRM_LEADS_ROUTE,
   CRM_ENQUIRIES_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
+  SELLING_QUOTATIONS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
   BUYING_GRNS_ROUTE,
 ] as const;
@@ -73,7 +80,9 @@ export function masterModuleNavIdForPath(
   }
   if (
     pathname === SELLING_CUSTOMERS_ROUTE ||
-    pathname.startsWith(`${SELLING_CUSTOMERS_ROUTE}/`)
+    pathname.startsWith(`${SELLING_CUSTOMERS_ROUTE}/`) ||
+    pathname === SELLING_QUOTATIONS_ROUTE ||
+    pathname.startsWith(`${SELLING_QUOTATIONS_ROUTE}/`)
   ) {
     return "selling";
   }

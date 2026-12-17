@@ -245,7 +245,7 @@ describe("activityToChainItemView", () => {
       sample({ type: "interaction", via: "Call" })
     );
     expect(interaction.kindLabel).toBe("Interaction via Call");
-    expect(interaction.stageLabel).toBe("Quotation");
+    expect(interaction.stageLabel).toBe("Sales Quotation");
     expect(interaction.icon).toBe(ACTIVITY_CHAIN_KIND_ICON.interaction);
     expect(interaction.showBody).toBe(false);
 

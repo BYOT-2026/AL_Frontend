@@ -4,6 +4,7 @@ import {
   CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
+  SELLING_QUOTATIONS_ROUTE,
   STOCK_INVENTORY_ROUTE,
 } from "@/lib/routes/master-routes";
 import type { AppHeaderBreadcrumbSegment } from "@/components/shared/app-header-breadcrumb";
@@ -54,12 +55,21 @@ const NESTED_SUFFIX_BY_PAGE_ID: Record<string, NestedSuffixRule[]> = {
       parentHref: CRM_ENQUIRIES_ROUTE,
     },
   ],
+  "selling-quotations": [
+    {
+      suffix: "/new",
+      extra: [{ label: "New" }],
+      parentHref: SELLING_QUOTATIONS_ROUTE,
+    },
+  ],
 };
 
 const BUYING_GRN_ID_REMAINDER =
   /^\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const CRM_ENQUIRY_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
+
+const SELLING_QUOTATION_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
 
 function buyingGrnDetailBreadcrumb(
   remainder: string
@@ -83,6 +93,19 @@ function crmEnquiryDetailBreadcrumb(
   return [
     { label: "CRM", href: CRM_LEADS_ROUTE },
     { label: "Enquiry", href: CRM_ENQUIRIES_ROUTE },
+    { label: "Details" },
+  ];
+}
+
+function sellingQuotationDetailBreadcrumb(
+  remainder: string
+): AppHeaderBreadcrumbSegment[] | null {
+  if (!SELLING_QUOTATION_ID_REMAINDER.test(remainder)) {
+    return null;
+  }
+  return [
+    { label: "Selling", href: GROUP_LANDING_HREF.Selling },
+    { label: "Sales Quotation", href: SELLING_QUOTATIONS_ROUTE },
     { label: "Details" },
   ];
 }
@@ -169,6 +192,13 @@ export function headerBreadcrumbSegmentsForPathname(
     const enquiryDetail = crmEnquiryDetailBreadcrumb(remainder);
     if (enquiryDetail) {
       return enquiryDetail;
+    }
+  }
+
+  if (page.id === "selling-quotations" && remainder) {
+    const quotationDetail = sellingQuotationDetailBreadcrumb(remainder);
+    if (quotationDetail) {
+      return quotationDetail;
     }
   }
 

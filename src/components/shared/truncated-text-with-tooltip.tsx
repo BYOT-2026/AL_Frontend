@@ -15,6 +15,10 @@ export type TruncatedTextWithTooltipProps = {
   className?: string;
   /** Width constraint on the visible (truncated) line. */
   maxWidthClass?: string;
+  /** Tooltip body when different from visible text (e.g. multiline backup executives). */
+  tooltipText?: string | null | undefined;
+  /** Show tooltip even when the line is not ellipsized (e.g. many short names). */
+  alwaysShowTooltip?: boolean;
 };
 
 export function TruncatedTextWithTooltip({
@@ -22,8 +26,11 @@ export function TruncatedTextWithTooltip({
   emptyPlaceholder = "—",
   className,
   maxWidthClass = "max-w-[14rem]",
+  tooltipText,
+  alwaysShowTooltip = false,
 }: TruncatedTextWithTooltipProps) {
   const trimmed = text?.trim() ?? "";
+  const tooltipTrimmed = (tooltipText?.trim() ?? trimmed) || "";
   const ref = React.useRef<HTMLSpanElement>(null);
   const [isTruncated, setIsTruncated] = React.useState(false);
 
@@ -49,17 +56,20 @@ export function TruncatedTextWithTooltip({
     return <span className={className}>{emptyPlaceholder}</span>;
   }
 
+  const showTooltip =
+    tooltipTrimmed !== "" && (alwaysShowTooltip || isTruncated);
+
   const trigger = (
     <span
       ref={ref}
       className={cn("block min-w-0 truncate", maxWidthClass, className)}
-      tabIndex={isTruncated ? 0 : undefined}
+      tabIndex={showTooltip ? 0 : undefined}
     >
       {trimmed}
     </span>
   );
 
-  if (!isTruncated) {
+  if (!showTooltip) {
     return trigger;
   }
 
@@ -71,7 +81,7 @@ export function TruncatedTextWithTooltip({
         className="!block !h-auto !w-auto max-w-[min(20rem,calc(100vw-2rem))] text-left"
       >
         <span className="block min-w-0 break-words [overflow-wrap:anywhere] whitespace-pre-wrap">
-          {trimmed}
+          {tooltipTrimmed}
         </span>
       </TooltipContent>
     </Tooltip>

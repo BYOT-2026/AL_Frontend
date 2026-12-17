@@ -6,10 +6,13 @@ import {
   BUYING_GRNS_ROUTE,
   CRM_ENQUIRIES_NEW_ROUTE,
   CRM_ENQUIRIES_ROUTE,
+  SELLING_QUOTATIONS_NEW_ROUTE,
+  SELLING_QUOTATIONS_ROUTE,
   STOCK_INVENTORY_ADJUSTMENTS_NEW_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_INVENTORY_TRANSFERS_NEW_ROUTE,
   crmEnquiryDetailRoute,
+  sellingQuotationDetailRoute,
 } from "@/lib/routes/master-routes";
 
 describe("headerBreadcrumbSegmentsForPathname", () => {
@@ -74,6 +77,40 @@ describe("headerBreadcrumbSegmentsForPathname", () => {
     expect(
       headerBreadcrumbSegmentsForPathname(CRM_ENQUIRIES_NEW_ROUTE)?.[1]?.href
     ).toBe(CRM_ENQUIRIES_ROUTE);
+  });
+
+  it("links sales quotation list under Selling", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(SELLING_QUOTATIONS_ROUTE)?.map(
+        (row) => row.label
+      )
+    ).toEqual(["Selling", "Sales Quotation"]);
+  });
+
+  it("appends quotation create under Selling", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(SELLING_QUOTATIONS_NEW_ROUTE)?.map(
+        (row) => row.label
+      )
+    ).toEqual(["Selling", "Sales Quotation", "New"]);
+    expect(
+      headerBreadcrumbSegmentsForPathname(SELLING_QUOTATIONS_NEW_ROUTE)?.[1]
+        ?.href
+    ).toBe(SELLING_QUOTATIONS_ROUTE);
+  });
+
+  it("appends quotation detail placeholder for UUID routes", () => {
+    const quotationId = "b1eebc99-9c0b-4ef8-bb6d-6bb9bd380a22";
+    expect(
+      headerBreadcrumbSegmentsForPathname(
+        sellingQuotationDetailRoute(quotationId)
+      )?.map((row) => row.label)
+    ).toEqual(["Selling", "Sales Quotation", "Details"]);
+    expect(
+      headerBreadcrumbSegmentsForPathname(
+        sellingQuotationDetailRoute(quotationId)
+      )?.[1]?.href
+    ).toBe(SELLING_QUOTATIONS_ROUTE);
   });
 
   it("appends enquiry detail placeholder for UUID routes", () => {

@@ -12,8 +12,6 @@ export const PERMISSION_KEYS = [
   "master.view",
   "purchase_order.submit",
   "purchase_queue.work",
-  "quotation.below_dlp.approve",
-  "quotation.create",
   "return.process",
   "roles.manage",
   "sales_order.create",

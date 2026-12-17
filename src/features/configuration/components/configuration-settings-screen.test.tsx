@@ -12,6 +12,25 @@ vi.mock("@/features/settings/api/update-setting", () => ({
   updateSettingById: (...args: unknown[]) => mockUpdateSettingById(...args),
 }));
 
+vi.mock("@/features/settings/api/save-company-details-settings", () => ({
+  saveCompanyDetailsSettings: vi.fn(),
+  loadCompanyDetailSettingsByType: vi.fn(),
+}));
+
+vi.mock("@/features/settings/hooks/use-company-details-settings", () => ({
+  useCompanyDetailsSettings: () => ({
+    data: {
+      companyName: "Arkah Enterprises",
+      companyMobile: "9133688088",
+      companyEmail: "",
+      companyAddress: "",
+    },
+    isLoading: false,
+    isError: false,
+    error: null,
+  }),
+}));
+
 vi.mock("@/features/settings/hooks/use-settings-list", () => ({
   useSettingsList: () => ({
     data: {
@@ -53,8 +72,15 @@ describe("ConfigurationSettingsScreen", () => {
     mockUpdateSettingById.mockReset();
   });
 
-  it("shows type nav, add form, and pill actions", () => {
+  it("shows type nav, add form, and pill actions", async () => {
+    const user = userEvent.setup();
     renderSettingsScreen();
+    expect(
+      screen.getByRole("tab", { name: "Company settings" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Page settings" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Company details" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Page settings" }));
     expect(screen.getByRole("navigation", { name: "Setting types" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Brand (1 values)" })
@@ -81,6 +107,7 @@ describe("ConfigurationSettingsScreen", () => {
     });
 
     renderSettingsScreen();
+    await user.click(screen.getByRole("tab", { name: "Page settings" }));
     const activeBucket = screen.getByLabelText("Active values");
     await user.click(
       within(activeBucket).getByRole("button", { name: "Edit Arkah" })

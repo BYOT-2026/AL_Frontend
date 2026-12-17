@@ -11,6 +11,8 @@ const sharedListRow = {
   company_id: "3fa85f64-5717-4562-b3fc-2c963f66afa6",
   sku_code: "SKU-01",
   sku_name: "Sample SKU",
+  description: "Wall washer",
+  image_url: "/media/items/sample.png",
   category: "Lighting",
   brand: "Arkah",
   uom: "pcs",
@@ -40,6 +42,8 @@ describe("catalogSkuListResponseDtoSchema", () => {
 
     const row = normalizeCatalogSku(parsed.data.items[0]!);
     expect(row.skuName).toBe("Sample SKU");
+    expect(row.description).toBe("Wall washer");
+    expect(row.imageUrl).toBe("/media/items/sample.png");
     expect(row.gstRate).toBe("18");
   });
 });

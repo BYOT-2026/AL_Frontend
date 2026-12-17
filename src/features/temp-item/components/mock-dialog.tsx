@@ -11,7 +11,11 @@ import {
 } from "react-hook-form";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-import { CatalogSkuFormFields } from "@/components/shared/catalog-sku-form-fields";
+import {
+  CatalogSkuFormFields,
+  CatalogSkuNameFields,
+} from "@/components/shared/catalog-sku-form-fields";
+import { CatalogSkuMediaFields } from "@/components/shared/catalog-sku-media-fields";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -31,16 +35,16 @@ import {
   type TempItemFormValues,
 } from "@/features/temp-item/model/temp-item-form.schema";
 import {
-  tempItemFormHasOptionalFieldErrors,
-  tempItemFormHasOptionalValues,
+  tempItemFormHasAdditionalSectionFieldErrors,
+  tempItemFormHasAdditionalSectionValues,
 } from "@/features/temp-item/model/temp-item-form-helpers";
 import { focusFirstError } from "@/lib/forms/focus";
 import type { CatalogSkuFormValues } from "@/lib/masters/catalog-sku-form.schema";
 import {
-  GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
-  GLASS_IAM_DIALOG_FORM_SCROLL_CLASS,
-  GLASS_IAM_DIALOG_SHELL_CLASS,
-} from "@/lib/status-styles";
+  GlassIamDialogScrollArea,
+  glassIamDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 import { isActiveLeadOrMock } from "@/lib/masters/master-record-status";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +67,7 @@ export function MockDialog({
   sourceStatus,
   onConvertToItem,
 }: MockDialogProps) {
-  const [showOptionalFields, setShowOptionalFields] = React.useState(false);
+  const [showAdditionalFields, setShowAdditionalFields] = React.useState(false);
 
   const form = useForm<TempItemFormValues>({
     resolver: zodResolver(tempItemFormSchema),
@@ -85,15 +89,17 @@ export function MockDialog({
   const readOnly = mode === "view";
   const showConvertToItem =
     mode === "edit" &&
-    isActiveLeadOrMock(sourceStatus) &&
-    Boolean(onConvertToItem);
+    Boolean(onConvertToItem) &&
+    isActiveLeadOrMock(sourceStatus);
   const showDlpStatusRow =
     isStockItem && (mode === "edit" || mode === "view");
 
   React.useEffect(() => {
     if (!open) return;
     reset(defaultValues);
-    setShowOptionalFields(tempItemFormHasOptionalValues(defaultValues));
+    setShowAdditionalFields(
+      tempItemFormHasAdditionalSectionValues(defaultValues)
+    );
   }, [open, defaultValues, reset]);
 
   const onSubmit = handleSubmit(
@@ -106,8 +112,8 @@ export function MockDialog({
       }
     },
     (formErrors) => {
-      if (tempItemFormHasOptionalFieldErrors(formErrors)) {
-        setShowOptionalFields(true);
+      if (tempItemFormHasAdditionalSectionFieldErrors(formErrors)) {
+        setShowAdditionalFields(true);
       }
       focusFirstError(formErrors);
     }
@@ -139,9 +145,7 @@ export function MockDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(GLASS_IAM_DIALOG_SHELL_CLASS, "max-w-lg min-h-0")}
-      >
+      <DialogContent className={glassIamDialogContentClassName("max-w-lg")}>
         <DialogHeader className="shrink-0">
           <DialogTitle>
             {mode === "create"
@@ -156,8 +160,19 @@ export function MockDialog({
           onSubmit={readOnly ? (event) => event.preventDefault() : onSubmit}
           noValidate
         >
-          <div className={GLASS_IAM_DIALOG_FORM_SCROLL_CLASS}>
+          <GlassIamDialogScrollArea>
             <section className="flex flex-col gap-4">
+              <div {...(readOnly ? { inert: true } : {})}>
+                <CatalogSkuNameFields
+                  idPrefix="mock"
+                  register={
+                    register as unknown as UseFormRegister<CatalogSkuFormValues>
+                  }
+                  errors={errors as FieldErrors<CatalogSkuFormValues>}
+                  skuNameRowEnd={maintainStockCheckbox}
+                />
+              </div>
+
               <div {...(readOnly ? { inert: true } : {})}>
               <CatalogSkuFormFields
                 idPrefix="mock"
@@ -168,7 +183,7 @@ export function MockDialog({
                 control={control as unknown as Control<CatalogSkuFormValues>}
                 errors={errors as FieldErrors<CatalogSkuFormValues>}
                 isStockItem={isStockItem}
-                skuNameRowEnd={maintainStockCheckbox}
+                includeSkuName={false}
               />
 
               {showDlpStatusRow ? (
@@ -205,10 +220,10 @@ export function MockDialog({
                   variant="outline"
                   size="sm"
                   className="w-fit gap-1.5"
-                  aria-expanded={showOptionalFields}
-                  onClick={() => setShowOptionalFields((current) => !current)}
+                  aria-expanded={showAdditionalFields}
+                  onClick={() => setShowAdditionalFields((current) => !current)}
                 >
-                  {showOptionalFields ? (
+                  {showAdditionalFields ? (
                     <>
                       <ChevronUp className="size-4" aria-hidden />
                       Hide additional details
@@ -216,12 +231,12 @@ export function MockDialog({
                   ) : (
                     <>
                       <ChevronDown className="size-4" aria-hidden />
-                      Add brand, tax, and pricing details
+                      Add brand, tax, image, and description
                     </>
                   )}
                 </Button>
 
-                {showOptionalFields ? (
+                {showAdditionalFields ? (
                   <div
                     className="flex flex-col gap-4 border-t border-border/60 pt-4"
                     {...(readOnly ? { inert: true } : {})}
@@ -237,14 +252,23 @@ export function MockDialog({
                       isStockItem={isStockItem}
                       hideDlp
                     />
+                    <CatalogSkuMediaFields
+                      idPrefix="mock"
+                      readOnly={readOnly}
+                      register={
+                        register as unknown as UseFormRegister<CatalogSkuFormValues>
+                      }
+                      control={control as unknown as Control<CatalogSkuFormValues>}
+                      errors={errors as FieldErrors<CatalogSkuFormValues>}
+                    />
                   </div>
                 ) : null}
               </div>
             </section>
-          </div>
+          </GlassIamDialogScrollArea>
 
           {readOnly ? (
-            <DialogFooter className={cn(GLASS_IAM_DIALOG_FORM_FOOTER_CLASS, "gap-2")}>
+            <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
               <DialogClose
                 render={<Button type="button" variant="outline" />}
               >
@@ -252,25 +276,25 @@ export function MockDialog({
               </DialogClose>
             </DialogFooter>
           ) : (
-            <DialogFooter
-              className={cn(
-                GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
-                "flex-col-reverse gap-2 sm:flex-row sm:justify-between"
-              )}
-            >
-              <div className="flex sm:justify-start">
-                {showConvertToItem ? (
+            <>
+              {showConvertToItem ? (
+                <div className="border-border shrink-0 border-t px-4 py-3">
                   <Button
                     type="button"
                     variant="outline"
+                    className="w-full"
                     disabled={isSubmitting}
                     onClick={onConvertToItem}
                   >
                     Convert to item
                   </Button>
-                ) : null}
-              </div>
-              <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                </div>
+              ) : null}
+              <DialogFooter
+                className={glassIamDialogFooterClassName(
+                  "flex-col-reverse gap-2 sm:flex-row sm:justify-end"
+                )}
+              >
                 <DialogClose
                   render={
                     <Button type="button" variant="outline" disabled={isSubmitting} />
@@ -281,8 +305,8 @@ export function MockDialog({
                 <Button type="submit" variant="saveSubmit" disabled={isSubmitting}>
                   {mode === "create" ? "Create mock" : "Save changes"}
                 </Button>
-              </div>
-            </DialogFooter>
+              </DialogFooter>
+            </>
           )}
         </form>
       </DialogContent>

@@ -19,6 +19,8 @@ export function tempItemToFormValues(tempItem: TempItem): TempItemFormValues {
     ...catalogSkuFromRecord({
       skuName: tempItem.skuName,
       skuCode: tempItem.skuCode,
+      description: tempItem.description,
+      imageUrl: tempItem.imageUrl,
       brand: tempItem.brand,
       uom: tempItem.uom,
       hsn: tempItem.hsn,

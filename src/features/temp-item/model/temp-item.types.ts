@@ -21,6 +21,8 @@ export function normalizeTempItem(dto: TempItemResponseDto): {
   companyId: string;
   skuCode: string | null;
   skuName: string;
+  description: string | null;
+  imageUrl: string | null;
   category: string | null;
   brand: string | null;
   uom: string | null;

@@ -8,7 +8,7 @@ describe("permissionOverrideCatalog", () => {
       { key: "stock.view", description: "View stock", isVisible: true },
     ];
     expect(
-      permissionOverrideCatalog(catalog, ["quotation.create"], [])
+      permissionOverrideCatalog(catalog, ["master.view"], [])
     ).toEqual(catalog);
   });
 

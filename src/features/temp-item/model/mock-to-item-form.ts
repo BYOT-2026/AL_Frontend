@@ -10,6 +10,8 @@ export function mockToItemFormValues(mock: TempItem): ItemFormValues {
     ...catalogSkuFromRecord({
       skuName: mock.skuName,
       skuCode: mock.skuCode,
+      description: mock.description,
+      imageUrl: mock.imageUrl,
       brand: mock.brand,
       uom: mock.uom,
       hsn: mock.hsn,

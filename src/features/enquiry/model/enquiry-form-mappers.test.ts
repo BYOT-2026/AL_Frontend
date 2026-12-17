@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   enquiryBackupExecutiveWire,
   enquiryFormToCreateRequest,
+  enquiryDetailToSubmitRequest,
   enquiryFormToSubmitRequest,
+  enquiryFormValuesWithServerLineIdsFromDetail,
+  resolveEnquirySubmitRequest,
   enquiryFormLinesWithPostedManualIds,
   enquiryFormToAddItemCreates,
   enquiryFormToUpdateItemsWire,
@@ -335,6 +338,170 @@ describe("enquiryItemsToFormLines", () => {
       catalogItemKey: `item:${itemId}`,
       qty: "2",
     });
+  });
+});
+
+describe("enquiryDetailToSubmitRequest", () => {
+  it("builds submit wire from persisted enquiry items", () => {
+    const payload = enquiryDetailToSubmitRequest({
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      enquiryNumber: "enq-1",
+      enquiryDate: "2026-01-01",
+      status: "draft",
+      referredBy: null,
+      reason: null,
+      referenceId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      refName: "Party",
+      salesExecutive: salesId,
+      backupExecutive: null,
+      leadId: null,
+      customerId: null,
+      mobileNumber: null,
+      createdAt: "",
+      updatedAt: "",
+      items: [
+        {
+          id: lineId,
+          lineNumber: 1,
+          extractedItemName: null,
+          extractedSkuCode: null,
+          extractedQty: null,
+          matchedItemId: itemId,
+          matchedTempItemId: null,
+          qty: "4",
+          matchingStatus: "matched",
+          isDeleted: false,
+        },
+      ],
+      mediaFiles: [],
+    });
+
+    expect(payload.items).toEqual([
+      {
+        id: lineId,
+        matched_item_id: itemId,
+        matched_temp_item_id: null,
+        qty: "4",
+      },
+    ]);
+  });
+});
+
+describe("resolveEnquirySubmitRequest", () => {
+  it("prefers validated form lines over persisted detail", () => {
+    const line = createEmptyEnquiryLine();
+    const detail = {
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      enquiryNumber: "enq-1",
+      enquiryDate: "2026-01-01",
+      status: "draft",
+      referredBy: null,
+      reason: null,
+      referenceId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      refName: "Party",
+      salesExecutive: salesId,
+      backupExecutive: null,
+      leadId: null,
+      customerId: null,
+      mobileNumber: null,
+      createdAt: "",
+      updatedAt: "",
+      items: [
+        {
+          id: lineId,
+          lineNumber: 1,
+          extractedItemName: null,
+          extractedSkuCode: null,
+          extractedQty: null,
+          matchedItemId: itemId,
+          matchedTempItemId: null,
+          qty: "2",
+          matchingStatus: "matched",
+          isDeleted: false,
+        },
+      ],
+      mediaFiles: [],
+    } satisfies Parameters<typeof enquiryDetailToSubmitRequest>[0];
+
+    const payload = resolveEnquirySubmitRequest(detail, {
+      partyValue: "lead:11111111-1111-4111-8111-111111111111",
+      mobile: "9845012345",
+      partyTypeLabel: "Lead",
+      salesExecutiveId: salesId,
+      backupExecutiveIds: [],
+      referredBy: "",
+      reason: "",
+      lines: [
+        {
+          ...line,
+          serverLineId: lineId,
+          catalogItemKey: `item:${itemId}`,
+          qty: "99",
+        },
+      ],
+    });
+
+    expect(payload.items[0]?.qty).toBe("99");
+  });
+});
+
+describe("enquiryFormValuesWithServerLineIdsFromDetail", () => {
+  it("attaches server line ids after save for new manual rows", () => {
+    const line = createEmptyEnquiryLine();
+    const merged = enquiryFormValuesWithServerLineIdsFromDetail(
+      {
+        partyValue: "lead:11111111-1111-4111-8111-111111111111",
+        mobile: "9845012345",
+        partyTypeLabel: "Lead",
+        salesExecutiveId: salesId,
+        backupExecutiveIds: [],
+        referredBy: "",
+        reason: "",
+        lines: [
+          {
+            ...line,
+            catalogItemKey: `item:${itemId}`,
+            qty: "4",
+          },
+        ],
+      },
+      {
+        id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        enquiryNumber: "enq-1",
+        enquiryDate: "2026-01-01",
+        status: "draft",
+        referredBy: null,
+        reason: null,
+        referenceId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+        refName: "Party",
+        salesExecutive: salesId,
+        backupExecutive: null,
+        leadId: "11111111-1111-4111-8111-111111111111",
+        customerId: null,
+        mobileNumber: "9845012345",
+        createdAt: "",
+        updatedAt: "",
+        items: [
+          {
+            id: lineId,
+            lineNumber: 1,
+            extractedItemName: null,
+            extractedSkuCode: null,
+            extractedQty: null,
+            matchedItemId: itemId,
+            matchedTempItemId: null,
+            qty: "4",
+            matchingStatus: "matched",
+            isDeleted: false,
+          },
+        ],
+        mediaFiles: [],
+      }
+    );
+
+    expect(merged.lines[0].serverLineId).toBe(lineId);
+    const payload = enquiryFormToSubmitRequest(merged);
+    expect(payload.items).toHaveLength(1);
   });
 });
 

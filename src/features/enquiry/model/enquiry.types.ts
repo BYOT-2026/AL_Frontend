@@ -37,6 +37,10 @@ const enquiryHeaderWireSchema = {
   backup_executive: z.array(apiIdSchema).nullable(),
   lead_id: apiIdSchema.nullable(),
   customer_id: apiIdSchema.nullable(),
+  lead_name: z.string().nullable().optional(),
+  customer_name: z.string().nullable().optional(),
+  sales_executive_name: z.string().nullable().optional(),
+  backup_executive_names: z.array(z.string().nullable()).nullable().optional(),
   mobile_number: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
@@ -68,11 +72,21 @@ export const enquiryDetailResponseDtoSchema = z.object({
   backup_executive: z.array(apiIdSchema).nullable(),
   lead_id: apiIdSchema.nullable(),
   customer_id: apiIdSchema.nullable(),
+  lead_name: z.string().nullable().optional(),
+  customer_name: z.string().nullable().optional(),
+  sales_executive_name: z.string().nullable().optional(),
+  backup_executive_names: z.array(z.string().nullable()).nullable().optional(),
   mobile_number: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
   items: z.array(enquiryItemResponseDtoSchema),
 });
+
+/** `POST …/enquiry-orders/{id}/submit` — includes draft quotation created by the backend. */
+export const enquirySubmitResponseDtoSchema =
+  enquiryDetailResponseDtoSchema.extend({
+    quotation_id: apiIdSchema,
+  });
 
 export const enquiryResponseDtoSchema = z.object({
   id: apiIdSchema,
@@ -87,6 +101,10 @@ export const enquiryResponseDtoSchema = z.object({
   backup_executive: z.array(apiIdSchema).nullable(),
   lead_id: apiIdSchema.nullable(),
   customer_id: apiIdSchema.nullable(),
+  lead_name: z.string().nullable().optional(),
+  customer_name: z.string().nullable().optional(),
+  sales_executive_name: z.string().nullable().optional(),
+  backup_executive_names: z.array(z.string().nullable()).nullable().optional(),
   mobile_number: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
@@ -284,16 +302,24 @@ export const listEnquiriesQuerySchema = z.object({
 
 export type ListEnquiriesQuery = z.infer<typeof listEnquiriesQuerySchema>;
 
+function normalizeNullableQty(
+  value: string | number | null | undefined
+): string | null {
+  if (value == null) return null;
+  const trimmed = String(value).trim();
+  return trimmed === "" ? null : trimmed;
+}
+
 function normalizeItem(dto: z.infer<typeof enquiryItemResponseDtoSchema>): EnquiryItem {
   return {
     id: dto.id,
     lineNumber: dto.line_number,
     extractedItemName: dto.extracted_item_name,
     extractedSkuCode: dto.extracted_sku_code,
-    extractedQty: dto.extracted_qty,
+    extractedQty: normalizeNullableQty(dto.extracted_qty),
     matchedItemId: dto.matched_item_id,
     matchedTempItemId: dto.matched_temp_item_id,
-    qty: dto.qty,
+    qty: normalizeNullableQty(dto.qty),
     matchingStatus: dto.matching_status,
     isDeleted: dto.is_deleted,
   };
@@ -330,13 +356,13 @@ function normalizeEnquiryHeaderBase(
     referenceId: dto.reference_id,
     refName: dto.ref_name,
     salesExecutive: dto.sales_executive,
-    salesExecutiveName: null,
+    salesExecutiveName: dto.sales_executive_name ?? null,
     backupExecutive: dto.backup_executive,
-    backupExecutiveNames: null,
+    backupExecutiveNames: dto.backup_executive_names ?? null,
     leadId: dto.lead_id,
-    leadName: null,
+    leadName: dto.lead_name ?? null,
     customerId: dto.customer_id,
-    customerName: null,
+    customerName: dto.customer_name ?? null,
     mobileNumber: dto.mobile_number,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,

@@ -16,6 +16,7 @@ import {
   enquiryListResponseDtoSchema,
   enquiryLookupResponseDtoSchema,
   enquiryResponseDtoSchema,
+  enquirySubmitResponseDtoSchema,
   enquiryUpdateRequestSchema,
   requirementUploadResponseDtoSchema,
 } from "@/features/enquiry/model/enquiry.types";
@@ -147,6 +148,25 @@ const OPENAPI_KEYS = {
     "status",
     "updated_at",
   ],
+  EnquirySubmitResponse: [
+    "backup_executive",
+    "created_at",
+    "customer_id",
+    "enquiry_date",
+    "enquiry_number",
+    "id",
+    "items",
+    "lead_id",
+    "mobile_number",
+    "quotation_id",
+    "reason",
+    "ref_name",
+    "reference_id",
+    "referred_by",
+    "sales_executive",
+    "status",
+    "updated_at",
+  ],
   EnquiryListItemResponse: [
     "backup_executive",
     "backup_executive_names",
@@ -205,6 +225,7 @@ describe("enquiry Zod schemas match OpenAPI property keys", () => {
     expectKeys(enquiryMediaFileDtoSchema, "MediaFileResponse");
     expectKeys(enquiryGetResponseDtoSchema, "EnquiryGetResponse");
     expectKeys(enquiryDetailResponseDtoSchema, "EnquiryDetailResponse");
+    expectKeys(enquirySubmitResponseDtoSchema, "EnquirySubmitResponse");
     expectKeys(enquiryListItemResponseDtoSchema, "EnquiryListItemResponse");
     expectKeys(enquiryListResponseDtoSchema, "EnquiryListResponse");
     expectKeys(requirementUploadResponseDtoSchema, "RequirementUploadResponse");

@@ -1,4 +1,8 @@
-export type EnquiriesListStatusFilter = "all" | "draft" | "submitted";
+export type EnquiriesListStatusFilter =
+  | "all"
+  | "draft"
+  | "submitted"
+  | "cancelled";
 
 export type EnquiriesListUrlState = {
   page: number;
@@ -14,7 +18,11 @@ export function parseEnquiriesListUrl(
     Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
   const rawStatus = searchParams.get("status")?.trim().toLowerCase();
   const statusView: EnquiriesListStatusFilter =
-    rawStatus === "draft" || rawStatus === "submitted" ? rawStatus : "all";
+    rawStatus === "draft" ||
+    rawStatus === "submitted" ||
+    rawStatus === "cancelled"
+      ? rawStatus
+      : "all";
 
   return {
     page,

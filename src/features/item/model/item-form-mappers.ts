@@ -20,6 +20,8 @@ export function itemToFormValues(item: Item): ItemFormValues {
     ...catalogSkuFromRecord({
       skuName: item.skuName,
       skuCode: item.skuCode,
+      description: item.description,
+      imageUrl: item.imageUrl,
       brand: item.brand,
       uom: item.uom,
       hsn: item.hsn,

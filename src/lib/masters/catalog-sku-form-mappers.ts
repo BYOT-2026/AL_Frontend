@@ -39,12 +39,17 @@ export function catalogStockFieldsToWire(isStockItem: boolean): {
   };
 }
 
+/** Inverse of {@link catalogStockFieldsToWire} / the maintain-stock checkbox on the item form. */
 export function resolveIsStockItemFromApi(record: {
   isStockItem: boolean | null;
   typeOfSupply: string | null;
 }): boolean {
-  if (record.isStockItem != null) return record.isStockItem;
-  if (record.typeOfSupply === "services") return false;
+  if (record.isStockItem != null) {
+    return record.isStockItem;
+  }
+  const supply = record.typeOfSupply?.trim().toLowerCase();
+  if (supply === "services") return false;
+  if (supply === "goods") return true;
   return true;
 }
 
@@ -63,6 +68,7 @@ export function catalogTaxabilityTypeToWire(
 }
 
 export type CatalogSkuWireFields = {
+  description: string | null;
   sku_name: string;
   sku_code: string | null;
   brand: string | null;
@@ -80,6 +86,7 @@ export function catalogSkuFormToWire(
   values: CatalogSkuFormValues
 ): CatalogSkuWireFields {
   return {
+    description: emptyCatalogFieldToNull(values.description),
     sku_name: values.skuName.trim(),
     sku_code: emptyCatalogFieldToNull(values.skuCode),
     brand: brandNameToWire(values.brand),
@@ -96,6 +103,8 @@ export function catalogSkuFormToWire(
 export function catalogSkuFromRecord(record: {
   skuName: string;
   skuCode: string | null;
+  description?: string | null;
+  imageUrl?: string | null;
   brand: string | null;
   uom: string | null;
   hsn: string | null;
@@ -110,6 +119,9 @@ export function catalogSkuFromRecord(record: {
       ? record.itemType
       : "";
   return {
+    description: record.description ?? "",
+    imageUrl: record.imageUrl ?? "",
+    imageFile: undefined,
     skuName: record.skuName,
     skuCode: record.skuCode ?? "",
     brand: brandNameToWire(record.brand ?? "") ?? "",

@@ -1,7 +1,15 @@
 import { z } from "zod";
 
 import { apiIdSchema } from "@/lib/api/id";
-import { settingValueInputSchema } from "@/lib/settings/setting-value";
+import {
+  companyDetailSettingValueSchema,
+  isCompanyDetailSettingType,
+} from "@/lib/settings/company-details-setting";
+import { isDropdownSettingType } from "@/lib/settings/dropdown-setting-types";
+import {
+  settingValueInputSchema,
+  settingValueInputSchemaForType,
+} from "@/lib/settings/setting-value";
 
 export const settingStatusSchema = z.enum(["active", "disabled"]);
 
@@ -59,18 +67,42 @@ export const listSettingsQuerySchema = z.object({
 
 export type ListSettingsQuery = z.infer<typeof listSettingsQuerySchema>;
 
-export const settingCreateRequestSchema = z.object({
-  type: z.string().trim().min(1).max(100),
-  value: settingValueInputSchema,
-  status: settingStatusSchema.optional().default("active"),
-});
+function settingValueSchemaForWireType(type: string) {
+  if (isCompanyDetailSettingType(type)) {
+    return companyDetailSettingValueSchema(type);
+  }
+  if (isDropdownSettingType(type)) {
+    return settingValueInputSchemaForType(type);
+  }
+  return settingValueInputSchema;
+}
+
+export const settingCreateRequestSchema = z
+  .object({
+    type: z.string().trim().min(1).max(100),
+    value: z.string(),
+    status: settingStatusSchema.optional().default("active"),
+  })
+  .transform((data) => ({
+    ...data,
+    value: settingValueSchemaForWireType(data.type).parse(data.value),
+  }));
 
 export type SettingCreateRequest = z.infer<typeof settingCreateRequestSchema>;
 
-export const settingUpdateRequestSchema = z.object({
-  type: z.string().trim().min(1).max(100).nullable().optional(),
-  value: settingValueInputSchema.nullable().optional(),
-  status: settingStatusSchema.nullable().optional(),
-});
+export const settingUpdateRequestSchema = z
+  .object({
+    type: z.string().trim().min(1).max(100).nullable().optional(),
+    value: z.string().nullable().optional(),
+    status: settingStatusSchema.nullable().optional(),
+  })
+  .transform((data) => {
+    if (data.value == null || data.value === "") return data;
+    const type = data.type ?? "";
+    return {
+      ...data,
+      value: settingValueSchemaForWireType(type).parse(data.value),
+    };
+  });
 
 export type SettingUpdateRequest = z.infer<typeof settingUpdateRequestSchema>;

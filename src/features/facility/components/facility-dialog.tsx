@@ -25,8 +25,11 @@ import {
 } from "@/features/facility/model/facility-form.schema";
 import { focusFirstError } from "@/lib/forms/focus";
 import { sanitizeMobileDigitsInput } from "@/lib/forms/validation";
-import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
-import { cn } from "@/lib/utils";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 
 export type FacilityDialogProps = {
   open: boolean;
@@ -78,13 +81,14 @@ export function FacilityDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(GLASS_IAM_DIALOG_SHELL_CLASS, "max-w-2xl")}>
-        <DialogHeader>
+      <DialogContent className={glassIamDialogContentClassName("max-w-2xl")}>
+        <DialogHeader className="shrink-0">
           <DialogTitle>
             {mode === "create" ? "New facility" : "Edit facility"}
           </DialogTitle>
         </DialogHeader>
-        <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
+        <form className="flex min-h-0 flex-col" onSubmit={onSubmit} noValidate>
+          <GlassIamDialogScrollArea>
           <section className="flex flex-col gap-4">
             <SectionHeader title="Facility" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -148,8 +152,9 @@ export function FacilityDialog({
               />
             </FormField>
           </section>
+          </GlassIamDialogScrollArea>
 
-          <DialogFooter className="border-border/60 shrink-0 bg-transparent">
+          <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
             <DialogClose
               render={<Button type="button" variant="outline" />}
               disabled={isSubmitting}

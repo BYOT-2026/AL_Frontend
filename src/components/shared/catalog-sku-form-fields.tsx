@@ -14,6 +14,8 @@ import {
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { DROPDOWN_SETTING_TYPE } from "@/lib/settings/dropdown-setting-types";
+import { settingValueInputSchemaForType } from "@/lib/settings/setting-value";
+import { normalizeSettingValueKey } from "@/lib/settings/setting-value-uniqueness";
 import {
   Select,
   SelectContent,
@@ -42,7 +44,52 @@ type CatalogSkuFormFieldsProps = {
   requireStockItemFields?: boolean;
   /** `core` / `optional` split the form (e.g. mocks dialog); default `full`. */
   variant?: CatalogSkuFormFieldsVariant;
+  /** When false, use `CatalogSkuNameFields` outside this block (e.g. after tax / optional fields). */
+  includeSkuName?: boolean;
 };
+
+type CatalogSkuNameFieldsProps = {
+  idPrefix: string;
+  register: UseFormRegister<CatalogSkuFormValues>;
+  errors: FieldErrors<CatalogSkuFormValues>;
+  skuNameRowEnd?: React.ReactNode;
+};
+
+export function CatalogSkuNameFields({
+  idPrefix,
+  register,
+  errors,
+  skuNameRowEnd,
+}: CatalogSkuNameFieldsProps) {
+  return (
+    <div
+      className={
+        skuNameRowEnd
+          ? "grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
+          : "grid grid-cols-1"
+      }
+    >
+      <FormField
+        label="SKU name"
+        htmlFor={`${idPrefix}-sku-name`}
+        required
+        error={errors.skuName?.message}
+        className="min-w-0"
+      >
+        <Input id={`${idPrefix}-sku-name`} {...register("skuName")} />
+      </FormField>
+      {skuNameRowEnd ? (
+        <FormField
+          label="Maintain stock"
+          htmlFor={`${idPrefix}-is-stock-item`}
+          className="min-w-0"
+        >
+          <div className="flex h-8 items-center">{skuNameRowEnd}</div>
+        </FormField>
+      ) : null}
+    </div>
+  );
+}
 
 const UNITS_COPY: SettingDropdownSelectCopy = {
   selectPlaceholder: "Select units",
@@ -84,6 +131,7 @@ export function CatalogSkuFormFields({
   isStockItem = true,
   requireStockItemFields = false,
   variant = "full",
+  includeSkuName = true,
 }: CatalogSkuFormFieldsProps) {
   const stockCatalogRequired = isStockItem && requireStockItemFields;
   const itemTaxFieldsRequired = requireStockItemFields;
@@ -144,32 +192,14 @@ export function CatalogSkuFormFields({
     <>
       {showCore ? (
         <div className="flex flex-col gap-4">
-      <div
-        className={
-          skuNameRowEnd
-            ? "grid grid-cols-1 items-start gap-4 sm:grid-cols-2"
-            : "grid grid-cols-1"
-        }
-      >
-        <FormField
-          label="SKU name"
-          htmlFor={`${idPrefix}-sku-name`}
-          required
-          error={errors.skuName?.message}
-          className="min-w-0"
-        >
-          <Input id={`${idPrefix}-sku-name`} {...register("skuName")} />
-        </FormField>
-        {skuNameRowEnd ? (
-          <FormField
-            label="Maintain stock"
-            htmlFor={`${idPrefix}-is-stock-item`}
-            className="min-w-0"
-          >
-            <div className="flex h-8 items-center">{skuNameRowEnd}</div>
-          </FormField>
-        ) : null}
-      </div>
+      {includeSkuName ? (
+        <CatalogSkuNameFields
+          idPrefix={idPrefix}
+          register={register}
+          errors={errors}
+          skuNameRowEnd={skuNameRowEnd}
+        />
+      ) : null}
       {isStockItem ? (
         <>
           <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
@@ -314,6 +344,13 @@ export function CatalogSkuFormFields({
                 aria-invalid={Boolean(errors.gstRate)}
                 allowDeselect
                 valueMaxLength={20}
+                createValueSchema={settingValueInputSchemaForType(
+                  DROPDOWN_SETTING_TYPE.gstRate,
+                  20
+                )}
+                duplicateValueKey={(value) =>
+                  normalizeSettingValueKey(DROPDOWN_SETTING_TYPE.gstRate, value)
+                }
               />
             )}
           />

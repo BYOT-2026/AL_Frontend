@@ -3,6 +3,15 @@
  * Visual values match V8 exactly. Business engines are not included.
  */
 
+import {
+  MOBILE_ERP_LIST_TABLE_CLASS,
+  MOBILE_ERP_USERS_TABLE_CLASS,
+} from "@/lib/mobile-layout";
+
+/** Text/icons — light `primary`, dark softer info blue (matches activity timeline headers). */
+export const STATUS_INFO_ACCENT_TEXT_CLASS =
+  "text-primary dark:text-[var(--status-info-fg-dark)]";
+
 export const STATUS_TONE = {
   danger:
     "rounded-full border-0 bg-[var(--status-danger-bg)] px-2.5 py-0.5 font-medium text-[var(--status-danger-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-danger-border-dark)_30%,transparent)] dark:bg-[var(--status-danger-bg-dark)] dark:text-[var(--status-danger-fg-dark)]",
@@ -187,9 +196,9 @@ export const PRICE_LIST_FLOATING_PANEL_CLASS =
 const ERP_TABLE_FIRST_COLUMNS_LEFT_CLASS =
   "[&_[data-slot=table-head]:first-child:not(.erp-table-empty-cell)]:text-left [&_[data-slot=table-cell]:first-child:not(.erp-table-empty-cell)]:text-left [&_[data-slot=table-head]:nth-child(2):not(.erp-table-empty-cell)]:text-left [&_[data-slot=table-cell]:nth-child(2):not(.erp-table-empty-cell)]:text-left";
 
-export const ERP_DATA_TABLE_CLASS = `w-full min-w-[36rem] ${ERP_TABLE_FIRST_COLUMNS_LEFT_CLASS}`;
+export const ERP_DATA_TABLE_CLASS = `w-full min-w-[36rem] ${MOBILE_ERP_LIST_TABLE_CLASS} ${ERP_TABLE_FIRST_COLUMNS_LEFT_CLASS}`;
 
-export const ERP_USERS_TABLE_CLASS = `w-full min-w-[44rem] ${ERP_TABLE_FIRST_COLUMNS_LEFT_CLASS}`;
+export const ERP_USERS_TABLE_CLASS = `w-full min-w-[44rem] ${MOBILE_ERP_USERS_TABLE_CLASS} ${ERP_TABLE_FIRST_COLUMNS_LEFT_CLASS}`;
 
 /**
  * Glass dialog panel — same frost language as tables (light + dark).
@@ -198,7 +207,7 @@ export const ERP_USERS_TABLE_CLASS = `w-full min-w-[44rem] ${ERP_TABLE_FIRST_COL
  * Shared size for app glass modals (New User, New Role, etc.).
  */
 export const GLASS_DIALOG_SHELL_CLASS =
-  "border-border/60 bg-background/35 text-foreground top-0 right-0 bottom-0 left-0 mx-auto my-auto grid h-fit max-h-[min(90dvh,52rem)] w-full max-w-[calc(100%-2rem)] translate-x-0 translate-y-0 gap-4 overflow-x-hidden overflow-y-auto rounded-lg border p-4 shadow-none ring-0 backdrop-blur-md sm:max-w-3xl";
+  "border-border/60 bg-background/35 text-foreground top-0 right-0 bottom-0 left-0 mx-auto my-auto grid h-fit max-h-[min(90dvh,52rem)] w-full max-w-[calc(100%-2rem)] translate-x-0 translate-y-0 gap-4 overflow-x-hidden overflow-y-auto rounded-lg border p-4 shadow-none ring-0 backdrop-blur-md max-md:max-h-[min(92dvh,52rem)] max-md:p-3 sm:max-w-3xl";
 
 /** Top of viewport, horizontally centered (app search, notifications bell). */
 export const APP_TOP_CENTER_DIALOG_PLACEMENT_CLASS =
@@ -211,10 +220,14 @@ export const APP_TOP_CENTER_DIALOG_PLACEMENT_CLASS =
 export const DIALOG_FOCUS_SCROLL_CLASS = "dialog-focus-scroll";
 
 /** IAM create/edit modals (New user, New/Edit role) — same cap; flex + inner scroll. */
-export const GLASS_IAM_DIALOG_SHELL_CLASS = `glass-iam-dialog ${GLASS_DIALOG_SHELL_CLASS} flex flex-col overflow-hidden`;
+/** Capped viewport height for any dialog; pair body with {@link GLASS_IAM_DIALOG_FORM_SCROLL_CLASS}. */
+export const MODAL_DIALOG_SHELL_CLASS =
+  "flex min-h-0 max-h-[min(90dvh,52rem)] flex-col overflow-hidden max-md:max-h-[min(92dvh,52rem)]";
+
+export const GLASS_IAM_DIALOG_SHELL_CLASS = `glass-iam-dialog ${GLASS_DIALOG_SHELL_CLASS} ${MODAL_DIALOG_SHELL_CLASS}`;
 
 /** Scrollable form body — capped height; does not stretch when content is short. */
-export const GLASS_IAM_DIALOG_FORM_SCROLL_CLASS = `scrollbar-hidden max-h-[calc(min(90dvh,52rem)-11rem)] min-h-0 overflow-y-auto overscroll-contain ${DIALOG_FOCUS_SCROLL_CLASS}`;
+export const GLASS_IAM_DIALOG_FORM_SCROLL_CLASS = `scrollbar-hidden max-h-[calc(min(90dvh,52rem)-11rem)] min-h-0 overflow-y-auto overscroll-contain max-md:max-h-[calc(min(92dvh,52rem)-9.5rem)] ${DIALOG_FOCUS_SCROLL_CLASS}`;
 
 /** Footer spacing below scroll body (lead / customer / supplier master forms). */
 export const GLASS_IAM_DIALOG_FORM_FOOTER_CLASS = "mt-4 shrink-0 sm:justify-end";

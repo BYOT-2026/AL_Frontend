@@ -17,6 +17,7 @@ describe("dropdownSettingTypeLabel", () => {
       "taxability_type",
       "units",
       "adjustment_tag",
+      "quotation_split_name",
       "reason_code",
     ]);
     expect(dropdownSettingTypeLabel("brand")).toBe("Brand");
@@ -31,6 +32,9 @@ describe("dropdownSettingTypeLabel", () => {
     );
     expect(dropdownSettingTypeLabel("units")).toBe("Units");
     expect(dropdownSettingTypeLabel("adjustment_tag")).toBe("Adjustment tag");
+    expect(dropdownSettingTypeLabel("quotation_split_name")).toBe(
+      "Quotation Split Name"
+    );
     expect(dropdownSettingTypeLabel("reason_code")).toBe("Lost Reason code");
   });
 

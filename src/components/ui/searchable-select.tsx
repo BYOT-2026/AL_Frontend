@@ -181,7 +181,7 @@ export function SearchableSelect({
                     {options.map((option) => (
                       <CommandItem
                         key={option.value}
-                        value={option.label}
+                        value={`${option.value} ${option.label}`}
                         selected={value === option.value}
                         onSelect={() => {
                           if (allowDeselect && value === option.value) {

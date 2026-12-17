@@ -7,6 +7,7 @@ import { ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +34,9 @@ import {
   toCustomerUpdateRequest,
 } from "@/features/customer/model/customer-form-mappers";
 import type { Customer } from "@/features/customer/model/customer.types";
+import {
+  type DocumentQuickLink,
+} from "@/components/shared/document-quick-links-rail";
 import { DocumentHeaderStatusBadges } from "@/components/shared/document-header-status-badges";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import {
@@ -45,6 +49,9 @@ import { getEnquiryById } from "@/features/enquiry/api/get-enquiry";
 import { markEnquiryCancelledById } from "@/features/enquiry/api/mark-enquiry-status";
 import { EnquiryCancelDialog } from "@/features/enquiry/components/enquiry-cancel-dialog";
 import { submitEnquiryById } from "@/features/enquiry/api/submit-enquiry";
+import { quotationRouteAfterEnquirySubmit } from "@/features/quotation";
+import { useQuotationForEnquiry } from "@/features/quotation/hooks/use-quotation-for-enquiry";
+import { formatQuotationNumberForDisplay } from "@/features/quotation/model/format-quotation-status";
 import { updateEnquiryById } from "@/features/enquiry/api/update-enquiry";
 import { uploadEnquiryRequirements } from "@/features/enquiry/api/upload-enquiry-requirements";
 import {
@@ -65,6 +72,7 @@ import {
 import { enquiryMediaDisplayLabel } from "@/features/enquiry/model/resolve-enquiry-media-url";
 import {
   enquiryDetailToFormValues,
+  enquiryDetailToSubmitRequest,
   enquiryFormLinesWithPostedManualIds,
   enquiryFormToAddItemCreates,
   enquiryFormToCreateRequest,
@@ -140,6 +148,7 @@ import { parseMasterActiveDisabledStatus } from "@/lib/masters/master-record-sta
 import {
   CRM_ENQUIRIES_ROUTE,
   crmEnquiryDetailRoute,
+  sellingQuotationDetailRoute,
 } from "@/lib/routes/master-routes";
 
 export type CreateEnquiryPageClientProps = {
@@ -201,6 +210,7 @@ export function CreateEnquiryPageClient({
   );
   const [cancelEnquiryDialogOpen, setCancelEnquiryDialogOpen] =
     React.useState(false);
+  const [submitConfirmOpen, setSubmitConfirmOpen] = React.useState(false);
   const [isMarkingEnquiryStatus, setIsMarkingEnquiryStatus] =
     React.useState(false);
 
@@ -212,6 +222,27 @@ export function CreateEnquiryPageClient({
     enquiryIdFromRoute && enquiryQuery.data?.id === enquiryIdFromRoute
       ? enquiryQuery.data
       : undefined;
+
+  const linkedQuotationQuery = useQuotationForEnquiry(
+    enquiryIdFromRoute ?? "",
+    queriesEnabled &&
+      Boolean(enquiryIdFromRoute) &&
+      isEnquirySubmittedStatus(enquiryDetail?.status)
+  );
+
+  const quickLinks = React.useMemo((): DocumentQuickLink[] => {
+    const quotation = linkedQuotationQuery.data;
+    if (!quotation) return [];
+    const label = formatQuotationNumberForDisplay(quotation.quotationNumber);
+    if (label === "—") return [];
+    return [
+      {
+        id: "quotation",
+        label,
+        href: sellingQuotationDetailRoute(quotation.id),
+      },
+    ];
+  }, [linkedQuotationQuery.data]);
 
   React.useEffect(() => {
     const files = enquiryDetail?.mediaFiles ?? [];
@@ -568,7 +599,7 @@ export function CreateEnquiryPageClient({
   const persistSave = React.useCallback(
     async (
       values: EnquiryFormValues,
-      options?: { navigateTab?: EnquiryDetailTab }
+      options?: { navigateTab?: EnquiryDetailTab; skipFormReset?: boolean }
     ) => {
       if (!isValidEnquiryPartyValue(values.partyValue)) {
         toast.error("Select customer or lead");
@@ -580,7 +611,7 @@ export function CreateEnquiryPageClient({
       }
 
       let saveEnquiryId = enquiryIdFromRoute ?? pendingEnquiryId;
-      let existingItemsForPatch: EnquiryItem[] = enquiryDetail?.items ?? [];
+      let existingItemsForPatch: EnquiryItem[] = [];
 
       if (!saveEnquiryId) {
         const created = await createEnquiry(enquiryFormToCreateRequest(values));
@@ -594,6 +625,9 @@ export function CreateEnquiryPageClient({
             { scroll: false }
           );
         }
+      } else {
+        const current = await getEnquiryById(saveEnquiryId);
+        existingItemsForPatch = current.items.filter((item) => !item.isDeleted);
       }
 
       const manualPostBodies = enquiryFormToAddItemCreates(values);
@@ -631,8 +665,10 @@ export function CreateEnquiryPageClient({
       await invalidateEnquiryListAndDetail(queryClient, saveEnquiryId, {
         activityReferenceId: detail.referenceId,
       });
-      formRef.current?.resetForm(enquiryDetailToFormValues(detail));
-      return detail;
+      if (!options?.skipFormReset) {
+        formRef.current?.resetForm(enquiryDetailToFormValues(detail));
+      }
+      return { detail, savedLines: linesForPatch };
     },
     [
       activeTab,
@@ -664,7 +700,8 @@ export function CreateEnquiryPageClient({
     }
   }, [persistSave]);
 
-  const onSubmit = React.useCallback(async () => {
+  const onRequestSubmitEnquiry = React.useCallback(() => {
+    if (isSubmitting) return;
     const values = formRef.current?.getValues();
     if (!values) return;
     const parsed = enquirySubmitFormSchema.safeParse(values);
@@ -674,39 +711,62 @@ export function CreateEnquiryPageClient({
       toast.error(message);
       return;
     }
+    setSubmitConfirmOpen(true);
+  }, [isSubmitting]);
+
+  const confirmSubmitEnquiry = React.useCallback(async () => {
+    if (isSubmitting) return;
+    const values = formRef.current?.getValues();
+    if (!values) return;
+    const parsed = enquirySubmitFormSchema.safeParse(values);
+    if (!parsed.success) {
+      const message =
+        parsed.error.issues[0]?.message ?? "Fix the form before submitting";
+      toast.error(message);
+      setSubmitConfirmOpen(false);
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      let id = enquiryIdFromRoute ?? pendingEnquiryId;
-      let detailForSubmit = enquiryDetail ?? null;
-      if (!id || isDirty) {
-        const saved = await persistSave(parsed.data);
-        id = saved.id;
-        detailForSubmit = saved;
-        setIsDirty(false);
-      } else if (id) {
-        detailForSubmit = await queryClient.fetchQuery({
-          queryKey: enquiryDetailQueryKey(id),
-          queryFn: () => getEnquiryById(id),
-        });
-      }
-      if (!id || !detailForSubmit) return;
+      const { detail: saved, savedLines } = await persistSave(parsed.data, {
+        skipFormReset: true,
+      });
+      const id = saved.id;
+      setIsDirty(false);
 
-      const submitBody = enquiryFormToSubmitRequest(
-        enquiryDetailToFormValues(detailForSubmit)
-      );
+      let submitBody = enquiryFormToSubmitRequest({
+        ...parsed.data,
+        lines: savedLines,
+      });
+      if (submitBody.items.length === 0) {
+        submitBody = enquiryDetailToSubmitRequest(saved);
+      }
       if (submitBody.items.length === 0) {
         toast.error("Add at least one item with quantity before submitting");
+        setSubmitConfirmOpen(false);
         return;
       }
 
-      await submitEnquiryById(id, submitBody);
+      const submitResult = await submitEnquiryById(id, submitBody);
       await invalidateEnquiryListAndDetail(queryClient, id, {
-        activityReferenceId: detailForSubmit.referenceId,
+        activityReferenceId: saved.referenceId,
+      });
+      const { quotationId } = submitResult;
+      await queryClient.invalidateQueries({
+        queryKey: createQueryKey("quotations", "list"),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: createQueryKey("quotations", "detail", quotationId),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: createQueryKey("quotations", "by-enquiry", id),
       });
       await enquiryQuery.refetch();
+
+      setSubmitConfirmOpen(false);
       toast.success("Submitted to quotation");
-      router.push(CRM_ENQUIRIES_ROUTE);
+      router.push(quotationRouteAfterEnquirySubmit(quotationId));
     } catch (error) {
       toast.error("Could not submit enquiry", {
         description: userFacingApiMessage(error),
@@ -714,16 +774,7 @@ export function CreateEnquiryPageClient({
     } finally {
       setIsSubmitting(false);
     }
-  }, [
-    enquiryDetail,
-    enquiryIdFromRoute,
-    invalidateEnquiry,
-    isDirty,
-    pendingEnquiryId,
-    persistSave,
-    queryClient,
-    router,
-  ]);
+  }, [enquiryQuery, invalidateEnquiry, isSubmitting, persistSave, queryClient, router]);
 
   const onBack = React.useCallback(() => {
     confirmNavigation(() => router.push(CRM_ENQUIRIES_ROUTE));
@@ -785,7 +836,7 @@ export function CreateEnquiryPageClient({
       try {
         let uploadEnquiryId = enquiryIdFromRoute ?? pendingEnquiryId;
         if (!uploadEnquiryId) {
-          const saved = await persistSave(values, {
+          const { detail: saved } = await persistSave(values, {
             navigateTab: "requirements",
           });
           uploadEnquiryId = saved.id;
@@ -919,8 +970,8 @@ export function CreateEnquiryPageClient({
             type="button"
             variant="saveSubmit"
             size="sm"
-            disabled={headerPending}
-            onClick={onSubmit}
+            disabled={headerPending || isSaving || isSubmitting}
+            onClick={onRequestSubmitEnquiry}
           >
             {isSubmitting ? (
               <>
@@ -988,6 +1039,7 @@ export function CreateEnquiryPageClient({
         activeTab={activeTab}
         onTabChange={setEnquiryTab}
         readOnly={readOnly}
+        quickLinks={quickLinks}
         enquiryStatus={enquiryDetail?.status}
         defaultValues={defaultFormValues}
         partyOptions={partyOptions}
@@ -1307,6 +1359,21 @@ export function CreateEnquiryPageClient({
         enquiryLabel={breadcrumbLastLabel}
         busy={isMarkingEnquiryStatus}
         onConfirm={handleMarkEnquiryCancelled}
+      />
+      <ConfirmationDialog
+        open={submitConfirmOpen}
+        onOpenChange={(open) => {
+          if (!isSubmitting) setSubmitConfirmOpen(open);
+        }}
+        title="Submit to quotation?"
+        description={
+          breadcrumbLastLabel
+            ? `${breadcrumbLastLabel} will be submitted. A draft sales quotation will be created and this enquiry can no longer be edited.`
+            : "This enquiry will be submitted. A draft sales quotation will be created and the enquiry can no longer be edited."
+        }
+        confirmLabel="Submit to quotation"
+        busy={isSubmitting}
+        onConfirm={() => void confirmSubmitEnquiry()}
       />
     </>
   );

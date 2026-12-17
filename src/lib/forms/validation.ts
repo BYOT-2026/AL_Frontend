@@ -53,6 +53,15 @@ export const optionalMobileDigits = (
     .trim()
     .refine((value) => value === "" || /^\d{1,10}$/.test(value), invalidMessage);
 
+/** Optional mobile — empty or exactly 10 digits (company line, quotation header). */
+export const optionalTenDigitMobile = (
+  invalidMessage = "Enter a 10-digit mobile number"
+) =>
+  z
+    .string()
+    .trim()
+    .refine((value) => value === "" || /^\d{10}$/.test(value), invalidMessage);
+
 export function sanitizeMobileDigitsInput(value: string): string {
   return value.replace(/\D/g, "").slice(0, 10);
 }

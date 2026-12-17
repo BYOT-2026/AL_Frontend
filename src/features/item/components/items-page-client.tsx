@@ -33,6 +33,7 @@ import type { Item } from "@/features/item/model/item.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { persistCatalogSkuFormImage } from "@/lib/masters/persist-catalog-sku-form";
 import { createQueryKey } from "@/lib/query/query-keys";
 
 const PAGE_SIZE = 50;
@@ -152,7 +153,11 @@ export function ItemsPageClient() {
         mode="create"
         onSubmitForm={async (values) => {
           try {
-            await createItem(toItemCreateRequest(values));
+            const created = await createItem(toItemCreateRequest(values));
+            await persistCatalogSkuFormImage(
+              { kind: "item", id: created.id },
+              values
+            );
             await invalidateList();
             toast.success("Item created");
           } catch (error) {
@@ -172,6 +177,10 @@ export function ItemsPageClient() {
           onSubmitForm={async (values) => {
             try {
               await updateItemById(editItem.id, toItemUpdateRequest(values));
+              await persistCatalogSkuFormImage(
+                { kind: "item", id: editItem.id },
+                values
+              );
               await invalidateList();
               toast.success("Item updated");
             } catch (error) {

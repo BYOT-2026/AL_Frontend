@@ -22,9 +22,9 @@ import {
 import { useCreateActivity } from "@/features/activity/hooks/use-create-activity";
 import {
   ACTIVITY_COMPOSE_ACTION_BUTTON_CLASS,
+  ACTIVITY_COMPOSE_PANEL_SHELL_CLASS,
   ACTIVITY_COMPOSE_VIA_TOGGLE_CLASS,
 } from "@/features/activity/lib/activity-tab-layout";
-import { GLASS_TABLE_SHELL_CLASS } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 
@@ -220,7 +220,7 @@ function ActivityComposePanelForm({
   return (
     <section
       className={cn(
-        GLASS_TABLE_SHELL_CLASS,
+        ACTIVITY_COMPOSE_PANEL_SHELL_CLASS,
         "flex w-full flex-col gap-4 self-start p-4 sm:p-5",
         className
       )}
@@ -232,7 +232,7 @@ function ActivityComposePanelForm({
         error={fieldErrors.via}
         className="gap-2"
       >
-      <div className="grid grid-cols-5 gap-1.5">
+      <div className="grid grid-cols-5 gap-1.5 max-md:grid-cols-3 max-md:gap-1 max-md:[&_button]:px-1 max-md:[&_button]:py-2 max-md:[&_button_span]:text-[10px] max-md:[&_button_svg]:size-3.5">
         {ACTIVITY_VIA_OPTIONS.map((option) => {
           const Icon = option.icon;
           const selected = via === option.id;

@@ -31,6 +31,36 @@ export type ItemComboboxGroup = {
   items: ItemComboboxOption[];
 };
 
+export function formatItemComboboxDetailLine(
+  item: Pick<
+    ItemComboboxOption,
+    "itemCode" | "brand" | "itemGroup" | "uom" | "maintainStock"
+  >
+): string {
+  return [
+    item.itemCode,
+    item.brand,
+    item.itemGroup,
+    item.maintainStock === false ? "Service" : item.uom,
+  ]
+    .filter(Boolean)
+    .join(" • ");
+}
+
+export function itemComboboxOptionSearchValue(
+  item: ItemComboboxOption
+): string {
+  return [
+    item.itemName,
+    item.itemCode,
+    item.brand,
+    item.itemGroup,
+    item.maintainStock === false ? "Service" : item.uom,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /**
  * Presentation ItemCombobox — V8 visual/interaction pattern without CRM store,
  * router, or API coupling. Consumers pass grouped options via props.
@@ -44,6 +74,9 @@ export function ItemCombobox({
   onCreateOptional,
   createLabel = "Create item",
   disabled = false,
+  /** When `value` is set but not in `groups`, show this label (e.g. API `item_name`). */
+  resolvedLabel,
+  "aria-invalid": ariaInvalid,
 }: {
   value: string;
   onValueChange: (value: string) => void;
@@ -53,6 +86,8 @@ export function ItemCombobox({
   onCreateOptional?: () => void;
   createLabel?: string;
   disabled?: boolean;
+  resolvedLabel?: string;
+  "aria-invalid"?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -72,7 +107,7 @@ export function ItemCombobox({
           item.itemCode,
           item.brand,
           item.itemGroup,
-          item.maintainStock === false ? "Non-stock" : item.uom,
+          item.maintainStock === false ? "Service" : item.uom,
         ]
           .join(" ")
           .toLowerCase();
@@ -81,7 +116,13 @@ export function ItemCombobox({
     }));
   }, [groups, query]);
 
-  const selectedItem = flat.find((item) => item.id === value) ?? null;
+  const selectedItem =
+    flat.find(
+      (item) => item.id.trim().toLowerCase() === value.trim().toLowerCase()
+    ) ??
+    (value.trim() && resolvedLabel?.trim()
+      ? { id: value.trim(), itemName: resolvedLabel.trim() }
+      : null);
 
   return (
     <Combobox
@@ -106,6 +147,7 @@ export function ItemCombobox({
       <ComboboxInput
         placeholder={placeholder}
         disabled={disabled}
+        aria-invalid={ariaInvalid}
         className={`border-border/60 !bg-background/35 ${className ?? ""}`}
       />
       <ComboboxContent className="surface-portal border-border/60 shadow-xl">
@@ -125,14 +167,7 @@ export function ItemCombobox({
                         {item.itemName}
                       </span>
                       <span className="text-muted-foreground text-xs">
-                        {[
-                          item.itemCode,
-                          item.brand,
-                          item.itemGroup,
-                          item.maintainStock === false ? "Non-stock" : item.uom,
-                        ]
-                          .filter(Boolean)
-                          .join(" • ")}
+                        {formatItemComboboxDetailLine(item)}
                       </span>
                     </div>
                   </ComboboxItem>

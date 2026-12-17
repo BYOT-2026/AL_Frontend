@@ -10,6 +10,14 @@ import { toast } from "sonner";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Button } from "@/components/ui/button";
 import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
+import {
   Dialog,
   DialogClose,
   DialogContent,
@@ -26,9 +34,19 @@ import {
 } from "@/features/settings/hooks/use-setting-dropdown-options";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
-import type { DropdownSettingType } from "@/lib/settings/dropdown-setting-types";
-import { createSettingValueSchema } from "@/lib/settings/setting-value";
-import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  DROPDOWN_SETTING_TYPE,
+  type DropdownSettingType,
+} from "@/lib/settings/dropdown-setting-types";
+import { formatGstRateSelectLabel } from "@/lib/masters/format-gst-rate";
+import { sanitizeGstRateSettingInput } from "@/lib/settings/gst-rate-setting-value";
+import { settingValueInputSchemaForType } from "@/lib/settings/setting-value";
+import { normalizeSettingValueKey } from "@/lib/settings/setting-value-uniqueness";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 import { cn } from "@/lib/utils";
 
 export type SettingDropdownSelectCopy = {
@@ -71,20 +89,30 @@ type SettingDropdownSelectProps = {
   normalizeSelectedValue?: (value: string) => string;
   /** Treated as existing values for duplicates and loading state (e.g. default tags). */
   additionalKnownValues?: readonly string[];
+  /** Override zod schema for inline create (e.g. GST digits only). */
+  createValueSchema?: z.ZodType<string>;
+  /** Canonical key for duplicate checks (defaults to trim / case-insensitive trim). */
+  duplicateValueKey?: (value: string) => string;
+  disabled?: boolean;
+  /** Combobox: type in the field to filter. Popover: open list and search inside. */
+  variant?: "popover" | "combobox";
+  /** Combobox closed-field / filter label (value may still be the full stored string). */
+  comboboxItemToStringLabel?: (value: string) => string;
+  renderComboboxItem?: (value: string) => React.ReactNode;
+  comboboxContentClassName?: string;
+  comboboxListClassName?: string;
+  comboboxItemClassName?: string;
 };
 
 function valueExistsInList(
   knownValues: readonly string[],
   candidate: string,
-  caseInsensitive: boolean
+  caseInsensitive: boolean,
+  valueKey: (value: string) => string
 ): boolean {
-  const trimmed = candidate.trim();
-  if (!trimmed) return false;
-  if (!caseInsensitive) {
-    return knownValues.some((entry) => entry.trim() === trimmed);
-  }
-  const lower = trimmed.toLowerCase();
-  return knownValues.some((entry) => entry.trim().toLowerCase() === lower);
+  const key = valueKey(candidate);
+  if (!key) return false;
+  return knownValues.some((entry) => valueKey(entry) === key);
 }
 
 function defaultMergeOptions(
@@ -101,11 +129,14 @@ function createNewValueSchema(
   knownValues: readonly string[],
   messages: { required: string; duplicate: string },
   caseInsensitive: boolean,
-  maxLength: number
+  maxLength: number,
+  baseSchema: z.ZodType<string>,
+  valueKey: (value: string) => string
 ) {
   return z.object({
-    name: createSettingValueSchema(maxLength).refine(
-      (value) => !valueExistsInList(knownValues, value, caseInsensitive),
+    name: baseSchema.refine(
+      (value) =>
+        !valueExistsInList(knownValues, value, caseInsensitive, valueKey),
       messages.duplicate
     ),
   });
@@ -129,14 +160,39 @@ export function SettingDropdownSelect({
   caseInsensitiveValues = false,
   resolveCanonicalValue,
   mergeOptionValues = defaultMergeOptions,
-  formatOptionLabel = (entry) => entry,
+  formatOptionLabel,
   normalizeSelectedValue = (entry) => entry,
   additionalKnownValues = EMPTY_KNOWN_VALUES,
+  createValueSchema,
+  duplicateValueKey,
+  disabled = false,
+  variant = "popover",
+  comboboxItemToStringLabel,
+  renderComboboxItem,
+  comboboxContentClassName,
+  comboboxListClassName,
+  comboboxItemClassName,
 }: SettingDropdownSelectProps) {
   const queryClient = useQueryClient();
   const settingsQuery = useSettingDropdownOptions(type);
   const [createOpen, setCreateOpen] = React.useState(false);
   const [isCreating, setIsCreating] = React.useState(false);
+  const [comboboxOpen, setComboboxOpen] = React.useState(false);
+
+  const openCreateDialog = React.useCallback(() => {
+    setComboboxOpen(false);
+    setCreateOpen(true);
+  }, []);
+
+  const resolveOptionLabel = React.useCallback(
+    (entry: string) => {
+      if (type === DROPDOWN_SETTING_TYPE.gstRate) {
+        return formatGstRateSelectLabel(entry);
+      }
+      return formatOptionLabel ? formatOptionLabel(entry) : entry;
+    },
+    [formatOptionLabel, type]
+  );
 
   const knownValues = React.useMemo(() => {
     const fromApi = settingsQuery.data ?? EMPTY_KNOWN_VALUES;
@@ -162,9 +218,26 @@ export function SettingDropdownSelect({
     const merged = mergeOptionValues(knownValues, value);
     return merged.map((entry) => ({
       value: entry,
-      label: formatOptionLabel(entry),
+      label: resolveOptionLabel(entry),
     }));
-  }, [formatOptionLabel, knownValues, mergeOptionValues, value]);
+  }, [knownValues, mergeOptionValues, resolveOptionLabel, value]);
+
+  const valueKey = React.useCallback(
+    (entry: string) => {
+      if (duplicateValueKey) return duplicateValueKey(entry);
+      const trimmed = entry.trim();
+      if (!trimmed) return "";
+      return caseInsensitiveValues ? trimmed.toLowerCase() : trimmed;
+    },
+    [caseInsensitiveValues, duplicateValueKey]
+  );
+
+  const baseCreateSchema = React.useMemo(
+    () =>
+      createValueSchema ??
+      settingValueInputSchemaForType(type, valueMaxLength),
+    [createValueSchema, type, valueMaxLength]
+  );
 
   const newValueSchema = React.useMemo(
     () =>
@@ -175,7 +248,9 @@ export function SettingDropdownSelect({
           duplicate: copy.valueExistsMessage,
         },
         caseInsensitiveValues,
-        valueMaxLength
+        valueMaxLength,
+        baseCreateSchema,
+        valueKey
       ),
     [
       knownValues,
@@ -183,6 +258,8 @@ export function SettingDropdownSelect({
       copy.valueRequiredMessage,
       caseInsensitiveValues,
       valueMaxLength,
+      baseCreateSchema,
+      valueKey,
     ]
   );
 
@@ -211,7 +288,7 @@ export function SettingDropdownSelect({
 
   const applyNewValue = newValueForm.handleSubmit(async (values) => {
     const nextValue = values.name.trim();
-    if (valueExistsInList(knownValues, nextValue, caseInsensitiveValues)) {
+    if (valueExistsInList(knownValues, nextValue, caseInsensitiveValues, valueKey)) {
       return;
     }
     setIsCreating(true);
@@ -251,42 +328,117 @@ export function SettingDropdownSelect({
     void applyNewValue();
   };
 
+  const createNameField = newValueForm.register("name");
+  const onCreateNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (type === DROPDOWN_SETTING_TYPE.gstRate) {
+      event.target.value = sanitizeGstRateSettingInput(event.target.value);
+    }
+    void createNameField.onChange(event);
+  };
+
   const footerAction =
-    allowCreate ?
+    allowCreate && !disabled ?
       {
         label: copy.createFooterLabel,
-        onSelect: () => setCreateOpen(true),
+        onSelect: openCreateDialog,
       }
     : undefined;
 
+  const selectPlaceholder =
+    settingsQuery.isLoading && options.length === 0
+      ? copy.loadingPlaceholder
+      : copy.selectPlaceholder;
+
+  const comboboxItems = React.useMemo(
+    () => options.map((option) => option.value),
+    [options]
+  );
+
   return (
     <>
-      <SearchableSelect
-        id={id}
-        className="w-full"
-        value={value}
-        onValueChange={onValueChange}
-        options={options}
-        placeholder={
-          settingsQuery.isLoading && options.length === 0
-            ? copy.loadingPlaceholder
-            : copy.selectPlaceholder
-        }
-        searchPlaceholder={copy.searchPlaceholder}
-        emptyText={copy.emptyText}
-        noOptionsText={copy.noOptionsText}
-        aria-invalid={ariaInvalid}
-        allowDeselect={allowDeselect}
-        footerAction={footerAction}
-      />
+      {variant === "combobox" ? (
+        <Combobox
+          items={comboboxItems}
+          open={comboboxOpen}
+          onOpenChange={setComboboxOpen}
+          value={value.trim() ? value : null}
+          onValueChange={(next) => onValueChange(next ?? "")}
+          disabled={disabled}
+          itemToStringLabel={comboboxItemToStringLabel}
+        >
+          <ComboboxInput
+            id={id}
+            placeholder={selectPlaceholder}
+            disabled={disabled}
+            aria-invalid={ariaInvalid}
+            className="border-border/60 !bg-background/35 h-8 w-full"
+          />
+          <ComboboxContent
+            className={cn(
+              "surface-portal border-border/60 shadow-xl",
+              comboboxContentClassName
+            )}
+          >
+            <ComboboxEmpty>{copy.emptyText}</ComboboxEmpty>
+            <ComboboxList className={comboboxListClassName}>
+              {(item) => (
+                <ComboboxItem
+                  key={item}
+                  value={item}
+                  className={cn("items-start", comboboxItemClassName)}
+                >
+                  {renderComboboxItem
+                    ? renderComboboxItem(item)
+                    : resolveOptionLabel(item)}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+            {footerAction ? (
+              <div className="border-border/60 border-t p-1">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={disabled}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    footerAction.onSelect();
+                  }}
+                  className="text-primary hover:text-primary h-8 w-full justify-start gap-1.5 px-2 text-sm font-medium"
+                >
+                  {copy.createFooterLabel}
+                </Button>
+              </div>
+            ) : null}
+          </ComboboxContent>
+        </Combobox>
+      ) : (
+        <SearchableSelect
+          id={id}
+          className="w-full"
+          value={value}
+          onValueChange={onValueChange}
+          disabled={disabled}
+          options={options}
+          placeholder={selectPlaceholder}
+          searchPlaceholder={copy.searchPlaceholder}
+          emptyText={copy.emptyText}
+          noOptionsText={copy.noOptionsText}
+          aria-invalid={ariaInvalid}
+          allowDeselect={allowDeselect}
+          footerAction={footerAction}
+        />
+      )}
 
       {allowCreate ? (
         <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-          <DialogContent className={cn(GLASS_IAM_DIALOG_SHELL_CLASS, "max-w-sm")}>
-            <DialogHeader>
+          <DialogContent className={glassIamDialogContentClassName("max-w-sm")}>
+            <DialogHeader className="shrink-0">
               <DialogTitle>{copy.createDialogTitle}</DialogTitle>
             </DialogHeader>
-            <div className="flex flex-col gap-4">
+            <div className="flex min-h-0 flex-col">
+              <GlassIamDialogScrollArea className="flex flex-col gap-4">
               <FormField
                 label={copy.createFieldLabel}
                 htmlFor={`new-setting-${type}-value`}
@@ -297,11 +449,18 @@ export function SettingDropdownSelect({
                   id={`new-setting-${type}-value`}
                   autoFocus
                   maxLength={valueMaxLength}
+                  inputMode={
+                    type === DROPDOWN_SETTING_TYPE.gstRate ? "numeric" : undefined
+                  }
                   onKeyDown={onCreateKeyDown}
-                  {...newValueForm.register("name")}
+                  name={createNameField.name}
+                  ref={createNameField.ref}
+                  onBlur={createNameField.onBlur}
+                  onChange={onCreateNameChange}
                 />
               </FormField>
-              <DialogFooter className="gap-2 sm:justify-end">
+              </GlassIamDialogScrollArea>
+              <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
                 <DialogClose
                   render={<Button type="button" variant="outline" disabled={isCreating} />}
                 >

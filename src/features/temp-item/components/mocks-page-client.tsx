@@ -40,6 +40,7 @@ import type { TempItem } from "@/features/temp-item/model/temp-item.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { persistCatalogSkuFormImage } from "@/lib/masters/persist-catalog-sku-form";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { isActiveLeadOrMock } from "@/lib/masters/master-record-status";
 
@@ -166,7 +167,11 @@ export function MocksPageClient() {
         mode="create"
         onSubmitForm={async (values) => {
           try {
-            await createTempItem(toTempItemCreateRequest(values));
+            const created = await createTempItem(toTempItemCreateRequest(values));
+            await persistCatalogSkuFormImage(
+              { kind: "temp", id: created.id },
+              values
+            );
             await invalidateList();
             toast.success("Mock created");
           } catch (error) {
@@ -196,7 +201,14 @@ export function MocksPageClient() {
           onSubmitForm={async (values) => {
             if (mockDialogMode === "view") return;
             try {
-              await updateTempItemById(editMock.id, toTempItemUpdateRequest(values));
+              await updateTempItemById(
+                editMock.id,
+                toTempItemUpdateRequest(values)
+              );
+              await persistCatalogSkuFormImage(
+                { kind: "temp", id: editMock.id },
+                values
+              );
               await invalidateList();
               toast.success("Mock updated");
             } catch (error) {
@@ -225,7 +237,11 @@ export function MocksPageClient() {
         onSubmitForm={async (values: ItemFormValues) => {
           if (!convertSourceMock) return;
           try {
-            await createItem(toItemCreateRequest(values));
+            const created = await createItem(toItemCreateRequest(values));
+            await persistCatalogSkuFormImage(
+              { kind: "item", id: created.id },
+              values
+            );
             await Promise.all([invalidateList(), invalidateItemsList()]);
             toast.success("Item created");
             setConvertSourceMock(null);

@@ -70,6 +70,12 @@ import {
   ERP_DATA_TABLE_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
+import { DOCUMENT_REVIEW_FIELDSET_CLASS } from "@/lib/document-review-styles";
+import {
+  MOBILE_ERP_LINE_COL_CLASS,
+  MOBILE_ERP_LINE_TABLE_SCROLL_CLASS,
+  MOBILE_ERP_TABLE_SHELL_SCROLL_CLASS,
+} from "@/lib/mobile-layout";
 import { cn } from "@/lib/utils";
 
 export type CreateGrnScreenProps = {
@@ -109,7 +115,8 @@ export type CreateGrnScreenHandle = {
 
 const GRN_TABLE_SHELL_CLASS = cn(
   GLASS_TABLE_SHELL_CLASS,
-  "w-full max-w-full overflow-x-auto overscroll-x-contain"
+  "w-full max-w-full overflow-x-auto overscroll-x-contain",
+  MOBILE_ERP_TABLE_SHELL_SCROLL_CLASS
 );
 const GRN_TABLE_HEAD_CLASS =
   "text-center text-xs font-medium whitespace-nowrap first:text-left nth-[2]:text-left md:text-sm";
@@ -123,47 +130,53 @@ const GRN_SUPPLIER_TABLE_LAYOUT_CLASS =
   "[&_[data-slot=table-head]]:text-left [&_[data-slot=table-cell]]:text-left";
 const GRN_LINE_ITEM_ALIGN_CLASS = "text-left";
 const GRN_LINE_COL = {
-  serial: "w-12 min-w-12 whitespace-nowrap",
-  extractedName: "whitespace-normal",
-  invoiceQty: "whitespace-nowrap",
-  match: "whitespace-nowrap",
-  item: "",
-  inwardQty: "whitespace-nowrap",
-  facility: "whitespace-nowrap",
-  actions: "min-w-[4.5rem] whitespace-nowrap",
+  serial: cn("w-12 min-w-12 whitespace-nowrap", MOBILE_ERP_LINE_COL_CLASS),
+  extractedName: cn("whitespace-normal", MOBILE_ERP_LINE_COL_CLASS),
+  invoiceQty: cn("whitespace-nowrap", MOBILE_ERP_LINE_COL_CLASS),
+  match: cn("whitespace-nowrap", MOBILE_ERP_LINE_COL_CLASS),
+  item: cn("min-w-[14rem]", MOBILE_ERP_LINE_COL_CLASS),
+  inwardQty: cn("whitespace-nowrap", MOBILE_ERP_LINE_COL_CLASS),
+  facility: cn("whitespace-nowrap min-w-[9rem]", MOBILE_ERP_LINE_COL_CLASS),
+  actions: cn(
+    "min-w-[4.5rem] whitespace-nowrap",
+    MOBILE_ERP_LINE_COL_CLASS
+  ),
 } as const;
 const GRN_SUPPLIER_COL = {
-  invoiceSupplier: "whitespace-normal",
-  status: "whitespace-nowrap",
-  supplier: "",
-  invoiceNo: "whitespace-normal",
-  invoiceDate: "whitespace-nowrap",
+  invoiceSupplier: cn("whitespace-normal min-w-[10rem]", MOBILE_ERP_LINE_COL_CLASS),
+  status: cn("whitespace-nowrap", MOBILE_ERP_LINE_COL_CLASS),
+  supplier: cn("min-w-[12rem]", MOBILE_ERP_LINE_COL_CLASS),
+  invoiceNo: cn("whitespace-normal min-w-[9rem]", MOBILE_ERP_LINE_COL_CLASS),
+  invoiceDate: cn("whitespace-nowrap min-w-[9rem]", MOBILE_ERP_LINE_COL_CLASS),
 } as const;
-
-/** Submitted GRNs use a disabled fieldset; override default muted disabled styles so data stays readable. */
-const GRN_REVIEW_FIELDSET_CLASS =
-  "opacity-100 disabled:opacity-100 [&_input:disabled]:!opacity-100 [&_input:disabled]:bg-transparent [&_input:disabled]:text-foreground dark:[&_input:disabled]:bg-transparent [&_button:disabled]:!opacity-100 [&_button:disabled]:text-foreground [&_[role=combobox]]:!opacity-100 [&_[role=combobox]]:text-foreground [&_[data-slot=input-group]]:!opacity-100 [&_[data-slot=input-group]:has(:disabled)]:!opacity-100 [&_[data-slot=input-group]:has(:disabled)]:bg-transparent dark:[&_[data-slot=input-group]:has(:disabled)]:bg-transparent [&_[data-slot=input-group-control]:disabled]:!opacity-100 [&_[data-slot=input-group-control]:disabled]:text-foreground [&_[data-slot=input-group-addon]]:!opacity-100";
 
 function grnTableClassName(
   variant: "supplier" | "lines",
   withInvoiceCapture: boolean
 ) {
-  const minWidth = withInvoiceCapture ? "min-w-0" : "min-w-[36rem]";
-  if (variant === "supplier") {
-    return cn(
-      ERP_DATA_TABLE_CLASS,
-      minWidth,
-      "w-full",
-      withInvoiceCapture ? "table-fixed" : "table-auto",
-      GRN_SUPPLIER_TABLE_LAYOUT_CLASS
-    );
-  }
-  return cn(
+  const mobileMinRem =
+    variant === "lines"
+      ? withInvoiceCapture
+        ? 52
+        : 36
+      : withInvoiceCapture
+        ? 44
+        : 36;
+  const minWidth = withInvoiceCapture
+    ? cn("min-w-0", `max-md:min-w-[${mobileMinRem}rem]`)
+    : "min-w-[36rem]";
+  const layout = withInvoiceCapture ? "table-fixed" : "table-auto";
+  const shared = cn(
     ERP_DATA_TABLE_CLASS,
     minWidth,
     "w-full",
-    withInvoiceCapture ? "table-fixed" : "table-auto"
+    layout,
+    MOBILE_ERP_LINE_TABLE_SCROLL_CLASS
   );
+  if (variant === "supplier") {
+    return cn(shared, GRN_SUPPLIER_TABLE_LAYOUT_CLASS);
+  }
+  return shared;
 }
 
 function grnDynamicFieldStyle(
@@ -508,7 +521,7 @@ export const CreateGrnScreen = React.forwardRef<
             disabled={readOnly}
             className={cn(
               "m-0 flex min-w-0 flex-col gap-6 border-0 p-0",
-              readOnly && GRN_REVIEW_FIELDSET_CLASS
+              readOnly && DOCUMENT_REVIEW_FIELDSET_CLASS
             )}
           >
           {!readOnly ? (
@@ -525,7 +538,7 @@ export const CreateGrnScreen = React.forwardRef<
               aria-label="Supplier and invoice header"
             >
               {showSupplierInvoiceColumn ? (
-                <colgroup>
+                <colgroup className="max-md:hidden">
                   <col className="w-[min(16rem,28%)]" />
                   <col className="w-28" />
                   <col />
@@ -747,7 +760,7 @@ export const CreateGrnScreen = React.forwardRef<
             <div className={GRN_TABLE_SHELL_CLASS}>
               <Table className={linesTableClass} aria-label="GRN lines">
                 {showLineInvoiceColumns ? (
-                  <colgroup>
+                  <colgroup className="max-md:hidden">
                     <col className="w-12" />
                     <col className="w-[min(11rem,22%)]" />
                     <col className="w-24" />

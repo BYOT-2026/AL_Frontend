@@ -123,7 +123,7 @@ export function SearchableMultiSelect({
                 {options.map((option) => (
                   <CommandItem
                     key={option.value}
-                    value={option.label}
+                    value={`${option.value} ${option.label}`}
                     selected={value.includes(option.value)}
                     onSelect={() => toggleValue(option.value)}
                   >

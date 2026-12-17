@@ -15,4 +15,13 @@ describe("settingValueToWire", () => {
       "Nos"
     );
   });
+
+  it("formats GST rate on the wire", () => {
+    expect(settingValueToWire(DROPDOWN_SETTING_TYPE.gstRate, "18")).toBe(
+      "18.00"
+    );
+    expect(settingValueToWire(DROPDOWN_SETTING_TYPE.gstRate, "018")).toBe(
+      "18.00"
+    );
+  });
 });

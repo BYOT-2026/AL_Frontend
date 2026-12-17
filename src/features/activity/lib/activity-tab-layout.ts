@@ -1,18 +1,33 @@
-import { GLASS_TABLE_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  GLASS_TABLE_SHELL_CLASS,
+  STATUS_INFO_ACCENT_TEXT_CLASS,
+} from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 
 /** Min height for the timeline shell (empty / loading); compose stays content-sized. */
 export const ACTIVITY_TAB_COLUMN_MIN_HEIGHT_CLASS = "min-h-[22rem] lg:min-h-[26rem]";
 
-/** Flex column on small screens so compose `sticky` spans the full tab while scrolling the timeline. */
+/** Single column on small screens; side-by-side compose + timeline from `lg`. */
 export const ACTIVITY_TAB_GRID_CLASS =
   "flex min-w-0 flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start";
 
-/** Log / schedule form — stays in view while the timeline scrolls in the page body. */
+/**
+ * Log / schedule form — sticky only beside the timeline (`lg+`).
+ * On narrow viewports the tab is a single column; sticky + glass overflow would
+ * let timeline cards show through / under the form while scrolling.
+ */
 export const ACTIVITY_COMPOSE_STICKY_CLASS = cn(
-  "sticky z-10 min-w-0 self-start",
-  "top-4 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain",
-  "lg:top-6"
+  "min-w-0 self-start w-full",
+  "lg:sticky lg:z-10 lg:top-6",
+  "lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:overscroll-contain"
+);
+
+/** Compose card — overrides `.surface-table-glass` vertical clip and frosted bleed. */
+export const ACTIVITY_COMPOSE_PANEL_SHELL_CLASS = cn(
+  GLASS_TABLE_SHELL_CLASS,
+  "overflow-y-visible lg:overflow-y-auto",
+  "max-md:border-border/60 max-md:bg-background max-md:backdrop-blur-none max-md:[backdrop-filter:none] max-md:[-webkit-backdrop-filter:none]",
+  "dark:border-border/60 dark:bg-background dark:backdrop-blur-none dark:[backdrop-filter:none] dark:[-webkit-backdrop-filter:none]"
 );
 
 const ACTIVITY_COMPOSE_BUTTON_BASE_CLASS = cn(
@@ -87,9 +102,9 @@ export const ACTIVITY_TIMELINE_DATE_BADGE_PULL_CLASS =
 export const ACTIVITY_TIMELINE_DATE_DAY_GRID_CLASS =
   "inline-grid grid-cols-[1.25ch_1ch] items-baseline text-inherit";
 
-/** Timeline blue accent — light `--primary`; dark uses softer info blue (not near-white `--primary`). */
+/** Timeline blue accent — shared with notification bell pending state in dark mode. */
 export const ACTIVITY_TIMELINE_HEADER_ACCENT_CLASS =
-  "text-primary dark:text-[var(--status-info-fg-dark)]";
+  STATUS_INFO_ACCENT_TEXT_CLASS;
 
 /** Date pills — light solid; dark keeps a subtle info tint. */
 export const ACTIVITY_TIMELINE_DATE_BADGE_SURFACE_CLASS = cn(

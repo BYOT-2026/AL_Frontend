@@ -10,6 +10,7 @@ import {
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
+  SELLING_QUOTATIONS_ROUTE,
   STOCK_FACILITIES_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_ITEMS_ROUTE,
@@ -100,6 +101,13 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     href: SELLING_CUSTOMERS_ROUTE,
     group: "Selling",
     keywords: ["clients", "accounts", "selling"],
+  },
+  {
+    id: "selling-quotations",
+    label: "Sales Quotation",
+    href: SELLING_QUOTATIONS_ROUTE,
+    group: "Selling",
+    keywords: ["quotation", "quote", "qtn", "selling"],
   },
   {
     id: "stock-inventory",

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ThemeBackground } from "@/components/branding/theme-background";
+import { WorkHeroUnderline } from "@/components/branding/work-hero-underline";
 import {
   AppWordmark,
   BRAND_RAIL_ALIGN_CLASS,
@@ -95,23 +96,9 @@ export function LoginScreen({
         <section className="max-w-xl space-y-4 max-md:hidden md:block">
           <h1 className="text-foreground text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
             A Brighter Way to{" "}
-            <span className="relative inline-block pb-1">
+            <span className="relative inline-block pb-[0.1em]">
               Work
-              <svg
-                className="pointer-events-none absolute -bottom-1 left-0 h-3 w-full overflow-visible text-[#ffd39a]"
-                viewBox="0 0 100 10"
-                preserveAspectRatio="none"
-                fill="none"
-                aria-hidden
-              >
-                <path
-                  d="M1.5 6.5C18 2.5 38 1.2 52 2.8C68 4.6 82 7.2 98.5 4.2"
-                  stroke="currentColor"
-                  strokeWidth="2.25"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
+              <WorkHeroUnderline />
             </span>
             .
           </h1>

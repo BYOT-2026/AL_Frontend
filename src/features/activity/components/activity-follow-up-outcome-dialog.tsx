@@ -17,7 +17,13 @@ import {
   ACTIVITY_OUTCOME_REASON_MAX_LENGTH,
   activityOutcomeReasonSchema,
 } from "@/features/activity/model/activity-outcome-reason.schema";
+import {
+  GlassIamDialogScrollArea,
+  modalDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 import { GLASS_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import { cn } from "@/lib/utils";
 
 export type ActivityFollowUpOutcomeKind = "success" | "failure";
 
@@ -67,11 +73,14 @@ export function ActivityFollowUpOutcomeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={GLASS_DIALOG_SHELL_CLASS}>
+      <DialogContent
+        className={cn(GLASS_DIALOG_SHELL_CLASS, modalDialogContentClassName("sm:max-w-md"))}
+      >
         <DialogHeader className="shrink-0">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        <GlassIamDialogScrollArea>
         <FormField
           label={title}
           htmlFor="activity-outcome-reason"
@@ -96,7 +105,8 @@ export function ActivityFollowUpOutcomeDialog({
             }}
           />
         </FormField>
-        <DialogFooter className="shrink-0 bg-transparent">
+        </GlassIamDialogScrollArea>
+        <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
           <Button
             type="button"
             variant="outline"

@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 import { itemStatusSchema } from "@/features/item/model/item.types";
-import { catalogSkuFormSchema } from "@/lib/masters/catalog-sku-form.schema";
+import {
+  catalogSkuFormSchema,
+  CATALOG_SKU_FORM_DEFAULTS,
+} from "@/lib/masters/catalog-sku-form.schema";
 import { superRefineItemStockCatalogFields } from "@/lib/masters/catalog-stock-item-form";
 
 export const itemFormSchema = catalogSkuFormSchema
@@ -16,16 +19,7 @@ export const itemFormSchema = catalogSkuFormSchema
 export type ItemFormValues = z.infer<typeof itemFormSchema>;
 
 export const ITEM_FORM_DEFAULTS: ItemFormValues = {
-  skuName: "",
-  skuCode: "",
-  brand: "",
-  uom: "",
-  hsn: "",
-  gstRate: "",
-  dlp: "",
-  itemType: "",
-  gstApplicability: "",
-  taxabilityType: "",
+  ...CATALOG_SKU_FORM_DEFAULTS,
   isStockItem: true,
   status: "active",
   tempItemId: "",

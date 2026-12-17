@@ -29,6 +29,8 @@ export type Item = {
   tempItemId: string | null;
   skuCode: string | null;
   skuName: string;
+  description: string | null;
+  imageUrl: string | null;
   category: string | null;
   brand: string | null;
   uom: string | null;

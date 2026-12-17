@@ -10,7 +10,11 @@ import {
   type UseFormRegister,
 } from "react-hook-form";
 
-import { CatalogSkuFormFields } from "@/components/shared/catalog-sku-form-fields";
+import {
+  CatalogSkuFormFields,
+  CatalogSkuNameFields,
+} from "@/components/shared/catalog-sku-form-fields";
+import { CatalogSkuMediaFields } from "@/components/shared/catalog-sku-media-fields";
 import { SectionHeader } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -32,7 +36,11 @@ import {
 } from "@/features/item/model/item-form.schema";
 import { focusFirstError } from "@/lib/forms/focus";
 import type { CatalogSkuFormValues } from "@/lib/masters/catalog-sku-form.schema";
-import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 import { cn } from "@/lib/utils";
 
 export type ItemDialogProps = {
@@ -94,25 +102,24 @@ export function ItemDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={cn(GLASS_IAM_DIALOG_SHELL_CLASS, "max-w-2xl")}>
-        <DialogHeader>
+      <DialogContent className={glassIamDialogContentClassName("max-w-2xl")}>
+        <DialogHeader className="shrink-0">
           <DialogTitle>
             {mode === "create"
               ? (createTitle ?? "New item")
               : "Edit item"}
           </DialogTitle>
         </DialogHeader>
-        <form className="flex flex-col gap-6" onSubmit={onSubmit} noValidate>
+        <form className="flex min-h-0 flex-col" onSubmit={onSubmit} noValidate>
+          <GlassIamDialogScrollArea>
           <section className="flex flex-col gap-4">
             <SectionHeader title="Item" />
-            <CatalogSkuFormFields
+            <CatalogSkuNameFields
               idPrefix="item"
-              register={register as unknown as UseFormRegister<CatalogSkuFormValues>}
-              control={control as unknown as Control<CatalogSkuFormValues>}
+              register={
+                register as unknown as UseFormRegister<CatalogSkuFormValues>
+              }
               errors={errors as FieldErrors<CatalogSkuFormValues>}
-              hideDlp
-              isStockItem={isStockItem}
-              requireStockItemFields
               skuNameRowEnd={
                 <Controller
                   control={control}
@@ -136,6 +143,16 @@ export function ItemDialog({
                   )}
                 />
               }
+            />
+            <CatalogSkuFormFields
+              idPrefix="item"
+              register={register as unknown as UseFormRegister<CatalogSkuFormValues>}
+              control={control as unknown as Control<CatalogSkuFormValues>}
+              errors={errors as FieldErrors<CatalogSkuFormValues>}
+              hideDlp
+              isStockItem={isStockItem}
+              requireStockItemFields
+              includeSkuName={false}
             />
             {isStockItem || mode === "edit" ? (
               <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
@@ -172,9 +189,18 @@ export function ItemDialog({
                 ) : null}
               </div>
             ) : null}
+            <CatalogSkuMediaFields
+              idPrefix="item"
+              register={
+                register as unknown as UseFormRegister<CatalogSkuFormValues>
+              }
+              control={control as unknown as Control<CatalogSkuFormValues>}
+              errors={errors as FieldErrors<CatalogSkuFormValues>}
+            />
           </section>
+          </GlassIamDialogScrollArea>
 
-          <DialogFooter className="gap-2 sm:justify-end">
+          <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
             <DialogClose
               render={<Button type="button" variant="outline" disabled={isSubmitting} />}
             >

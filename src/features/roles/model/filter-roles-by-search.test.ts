@@ -19,7 +19,7 @@ const roles: RoleApiItem[] = [
     name: "Sales rep",
     isSystem: false,
     status: "disabled",
-    permissions: ["quotation.create"],
+    permissions: ["sales_order.create"],
     superiorRoles: ["owner"],
   },
 ];
@@ -36,7 +36,7 @@ describe("filterRolesBySearch", () => {
   });
 
   it("matches permission keys", () => {
-    expect(filterRolesBySearch(roles, "quotation.create")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "sales_order.create")).toHaveLength(1);
     expect(filterRolesBySearch(roles, "roles.manage")).toHaveLength(1);
   });
 
@@ -65,7 +65,7 @@ describe("filterRolesBySearch", () => {
   });
 
   it("requires every token to match", () => {
-    expect(filterRolesBySearch(roles, "sales quotation")).toHaveLength(1);
+    expect(filterRolesBySearch(roles, "sales sales_order")).toHaveLength(1);
     expect(filterRolesBySearch(roles, "owner xyznomatch")).toHaveLength(0);
   });
 });

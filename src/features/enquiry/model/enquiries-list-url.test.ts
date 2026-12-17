@@ -23,4 +23,15 @@ describe("parseEnquiriesListUrl", () => {
   it("maps submitted list filter to API status converted", () => {
     expect(enquiriesListApiStatus("submitted")).toBe("converted");
   });
+
+  it("parses cancelled status and maps to API cancelled", () => {
+    const state = parseEnquiriesListUrl(
+      new URLSearchParams("status=cancelled")
+    );
+    expect(state.statusView).toBe("cancelled");
+    expect(enquiriesListApiStatus("cancelled")).toBe("cancelled");
+    expect(enquiriesListUrlPatch({ statusView: "cancelled" })).toBe(
+      "?status=cancelled"
+    );
+  });
 });

@@ -1,7 +1,5 @@
 import type { EnquiryLineFormValues } from "@/features/enquiry/model/enquiry-form.schema";
-import { enquiryLineHasRequirementCapture } from "@/features/enquiry/model/enquiry-requirement-qty-summary";
-
-function enquiryLineHasExtractedRequirementText(
+export function enquiryLineHasExtractedRequirementText(
   line: EnquiryLineFormValues | undefined
 ): boolean {
   if (!line) return false;
@@ -56,8 +54,11 @@ export function viewEnquiryRequirementLine(
   };
 }
 
+/** File-extract / OCR columns and capture KPIs — not plain manual catalog lines. */
 export function enquiryLinesShowExtractColumns(
   lines: EnquiryLineFormValues[] | undefined
 ): boolean {
-  return (lines ?? []).some((line) => enquiryLineHasRequirementCapture(line));
+  return (lines ?? []).some((line) =>
+    enquiryLineHasExtractedRequirementText(line)
+  );
 }

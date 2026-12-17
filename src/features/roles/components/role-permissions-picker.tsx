@@ -127,7 +127,7 @@ export function RolePermissionsPicker({
       {error ? <p className="text-destructive text-sm">{error}</p> : null}
 
       {toolbarTrailing ? (
-        <div className="grid min-w-0 grid-cols-2 items-center gap-3">
+        <div className="grid min-w-0 grid-cols-2 items-center gap-3 max-md:grid-cols-1">
           <ListSearchInput
             className="max-w-none min-w-0 h-8 w-full"
             placeholder="Search permissions…"
@@ -149,10 +149,10 @@ export function RolePermissionsPicker({
         />
       )}
 
-      <div className="border-border/60 grid min-h-56 flex-1 grid-cols-[minmax(9rem,11rem)_1fr] overflow-hidden rounded-md border">
+      <div className="border-border/60 grid min-h-56 flex-1 grid-cols-[minmax(9rem,11rem)_1fr] overflow-hidden rounded-md border max-md:flex max-md:min-h-72 max-md:flex-col">
         <nav
           aria-label="Permission modules"
-          className="border-border/60 scrollbar-hidden flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain border-r p-2"
+          className="border-border/60 scrollbar-hidden flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain border-r p-2 max-md:flex max-md:max-h-36 max-md:shrink-0 max-md:flex-row max-md:gap-1.5 max-md:overflow-x-auto max-md:overscroll-x-contain max-md:border-r-0 max-md:border-b max-md:pb-2 max-md:[-webkit-overflow-scrolling:touch]"
         >
           <ModuleNavItem
             label="All"
@@ -188,7 +188,7 @@ export function RolePermissionsPicker({
           )}
         </nav>
 
-        <div className="scrollbar-hidden flex min-h-0 flex-col overflow-y-auto overscroll-contain p-3">
+        <div className="scrollbar-hidden flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain p-3 max-md:min-h-48">
           {!activeGroup ? (
             <p className="text-muted-foreground text-sm">
               Select a module to view permissions.
@@ -242,6 +242,7 @@ function ModuleNavItem({
       onClick={onClick}
       className={cn(
         "h-auto min-h-8 w-full justify-between gap-2 px-2.5 py-2 text-left whitespace-normal",
+        "max-md:min-w-[8.5rem] max-md:shrink-0 max-md:whitespace-nowrap",
         active
           ? "border-ring bg-background/70 text-foreground ring-ring ring-1 ring-inset"
           : "text-muted-foreground hover:text-foreground"

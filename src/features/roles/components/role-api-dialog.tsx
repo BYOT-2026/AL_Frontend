@@ -19,7 +19,11 @@ import {
   wireRoleCodeFromRoleName,
 } from "@/features/roles/model/wire-role-code";
 import { requiredString } from "@/lib/forms/validation";
-import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 
 const roleApiFormSchema = z.object({
   name: requiredString("Role name is required").refine(
@@ -98,10 +102,7 @@ export function RoleApiDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={GLASS_IAM_DIALOG_SHELL_CLASS}
-        showCloseButton
-      >
+      <DialogContent className={glassIamDialogContentClassName()} showCloseButton>
         <DialogHeader className="shrink-0">
           <DialogTitle>
             {mode === "create" ? "New role" : "Edit role"}
@@ -109,7 +110,7 @@ export function RoleApiDialog({
           </DialogTitle>
         </DialogHeader>
         <form
-          className="flex min-h-0 flex-1 flex-col gap-4"
+          className="flex min-h-0 flex-col"
           onSubmit={handleSubmit(async (formValues) => {
             const code =
               mode === "create"
@@ -129,8 +130,8 @@ export function RoleApiDialog({
           })}
           noValidate
         >
+          <GlassIamDialogScrollArea className="flex flex-col gap-4">
           <FormField
-            className="shrink-0"
             label="Role name"
             htmlFor="role-name"
             required
@@ -143,6 +144,7 @@ export function RoleApiDialog({
             control={control}
             name="permissions"
             render={({ field }) => (
+              <div className="flex min-h-64 flex-col">
               <RolePermissionsPicker
                 permissions={permissions}
                 value={field.value}
@@ -172,10 +174,11 @@ export function RoleApiDialog({
                   ) : undefined
                 }
               />
+              </div>
             )}
           />
 
-          <div className="scrollbar-hidden max-h-28 shrink-0 space-y-2 overflow-y-auto overscroll-contain">
+          <div className="scrollbar-hidden max-h-28 shrink-0 space-y-2 overflow-y-auto overscroll-contain max-md:max-h-24">
             <p className="text-sm font-medium">Superior roles</p>
             <Controller
               control={control}
@@ -207,8 +210,9 @@ export function RoleApiDialog({
               )}
             />
           </div>
+          </GlassIamDialogScrollArea>
 
-          <DialogFooter className="border-border/60 shrink-0 bg-transparent">
+          <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
             <DialogClose render={<Button type="button" variant="outline" />} disabled={isSubmitting}>
               Back
             </DialogClose>

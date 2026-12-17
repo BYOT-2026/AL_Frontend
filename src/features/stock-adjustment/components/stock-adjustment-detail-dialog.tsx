@@ -21,8 +21,11 @@ import { isZeroInventoryQty } from "@/lib/inventory/inventory-qty-math";
 import { formatAdjustmentTagForDisplay } from "@/lib/settings/adjustment-tag-setting";
 import {
   GLASS_IAM_DIALOG_FORM_FOOTER_CLASS,
-  GLASS_IAM_DIALOG_SHELL_CLASS,
 } from "@/lib/status-styles";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogContentClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 import { cn } from "@/lib/utils";
 
 function DetailField({
@@ -84,13 +87,14 @@ export function StockAdjustmentDetailDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className={cn(GLASS_IAM_DIALOG_SHELL_CLASS, "max-w-lg gap-0 p-0")}
+        className={glassIamDialogContentClassName("max-w-lg gap-0 p-0")}
         showCloseButton
       >
         <DialogHeader className="shrink-0 border-b border-border/60 px-4 py-3">
           <DialogTitle>{referenceLabel}</DialogTitle>
         </DialogHeader>
         {adjustment ? (
+          <GlassIamDialogScrollArea>
           <dl className="grid grid-cols-1 gap-4 px-4 py-4 sm:grid-cols-2">
             <DetailField label="Date">{createdAtLabel}</DetailField>
             <DetailField label="Qty change">
@@ -113,6 +117,7 @@ export function StockAdjustmentDetailDialog({
               </span>
             </DetailField>
           </dl>
+          </GlassIamDialogScrollArea>
         ) : null}
         <DialogFooter
           className={cn(

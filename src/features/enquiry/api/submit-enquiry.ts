@@ -1,7 +1,7 @@
 import { ENQUIRY_API } from "@/features/enquiry/api/endpoints";
 import {
-  enquiryDetailResponseDtoSchema,
   enquiryItemsRequestSchema,
+  enquirySubmitResponseDtoSchema,
   normalizeEnquiryDetail,
   type EnquiryDetail,
   type EnquiryItemsRequest,
@@ -9,10 +9,16 @@ import {
 import { createAppApiClient } from "@/lib/api/client";
 import { createApiError } from "@/lib/api/errors";
 
+export type EnquirySubmitResult = {
+  enquiry: EnquiryDetail;
+  /** Draft quotation created on submit (required by OpenAPI). */
+  quotationId: string;
+};
+
 export async function submitEnquiryById(
   enquiryId: string,
   body: EnquiryItemsRequest
-): Promise<EnquiryDetail> {
+): Promise<EnquirySubmitResult> {
   const payload = enquiryItemsRequestSchema.parse(body);
   const api = createAppApiClient();
   const { data } = await api.post<unknown>(
@@ -20,7 +26,7 @@ export async function submitEnquiryById(
     payload
   );
 
-  const parsed = enquiryDetailResponseDtoSchema.safeParse(data);
+  const parsed = enquirySubmitResponseDtoSchema.safeParse(data);
   if (!parsed.success) {
     throw createApiError({
       category: "unexpected",
@@ -30,5 +36,9 @@ export async function submitEnquiryById(
     });
   }
 
-  return normalizeEnquiryDetail(parsed.data);
+  const { quotation_id: quotationId, ...detailDto } = parsed.data;
+  return {
+    enquiry: normalizeEnquiryDetail(detailDto),
+    quotationId,
+  };
 }

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
+import { Z_LAYER_FLOATING_CLASS } from "@/lib/ui/z-layers";
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
@@ -105,7 +106,7 @@ function ComboboxContent({
         align={align}
         alignOffset={alignOffset}
         anchor={anchor}
-        className="isolate z-[60]"
+        className={cn("isolate", Z_LAYER_FLOATING_CLASS)}
       >
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
@@ -178,7 +179,7 @@ function ComboboxLabel({
     <ComboboxPrimitive.GroupLabel
       data-slot="combobox-label"
       className={cn(
-        "surface-portal text-primary border-border sticky top-0 z-20 -mx-1 border-b px-3 py-2 text-sm font-bold tracking-tight shadow-sm",
+        "surface-portal bg-popover text-primary border-border sticky top-0 z-20 -mx-1 border-b px-3 py-2 text-sm font-bold tracking-tight shadow-sm",
         className
       )}
       {...props}

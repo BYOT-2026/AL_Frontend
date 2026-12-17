@@ -10,6 +10,7 @@
  */
 import {
   enquiryCreateRequestSchema,
+  enquiryFinalItemRequestSchema,
   enquiryItemsRequestSchema,
   enquiryUpdateRequestSchema,
   type EnquiryCreateRequest,
@@ -20,6 +21,7 @@ import {
   type EnquiryItemsRequest,
   type EnquiryUpdateRequest,
 } from "@/features/enquiry/model/enquiry.types";
+import { isPositiveInventoryQty } from "@/lib/inventory/inventory-qty-math";
 import {
   createEmptyEnquiryLine,
   parseCatalogItemKey,
@@ -233,6 +235,112 @@ export function enquiryFormToUpdateRequest(
   });
 }
 
+function detailItemCatalogKey(item: EnquiryItem): string {
+  if (item.matchedItemId != null) {
+    return toCatalogItemKey("item", item.matchedItemId);
+  }
+  if (item.matchedTempItemId != null) {
+    return toCatalogItemKey("temp", item.matchedTempItemId);
+  }
+  return "";
+}
+
+function detailItemQtyForMatch(item: EnquiryItem): string {
+  const raw = item.qty?.trim() || item.extractedQty?.trim() || "";
+  return raw ? formatInventoryQtyForFormInput(raw) : "";
+}
+
+/** After save/post, merge server line ids onto validated form lines (submit must use form catalog + qty). */
+export function enquiryFormValuesWithServerLineIdsFromDetail(
+  values: EnquiryFormValues,
+  detail: EnquiryDetail
+): EnquiryFormValues {
+  const pool = detail.items.filter((item) => !item.isDeleted);
+
+  const lines = values.lines.map((line) => {
+    const existingId = line.serverLineId?.trim() ?? "";
+    if (wireUuidSchema.safeParse(existingId).success) {
+      return line;
+    }
+
+    const catalogKey = line.catalogItemKey?.trim() ?? "";
+    const qty = line.qty.trim();
+    if (catalogKey === "" || qty === "") {
+      return line;
+    }
+
+    const exactIndex = pool.findIndex((item) => {
+      return (
+        detailItemCatalogKey(item) === catalogKey &&
+        detailItemQtyForMatch(item) === qty
+      );
+    });
+    if (exactIndex >= 0) {
+      const [item] = pool.splice(exactIndex, 1);
+      return { ...line, serverLineId: item.id };
+    }
+
+    const catalogIndex = pool.findIndex(
+      (item) => detailItemCatalogKey(item) === catalogKey
+    );
+    if (catalogIndex < 0) {
+      return line;
+    }
+    const [item] = pool.splice(catalogIndex, 1);
+    return { ...line, serverLineId: item.id };
+  });
+
+  return { ...values, lines };
+}
+
+function enquiryPersistedItemQty(item: EnquiryItem): string {
+  const fromQty = item.qty;
+  if (fromQty != null && String(fromQty).trim() !== "") {
+    return String(fromQty).trim();
+  }
+  const fromExtracted = item.extractedQty;
+  if (fromExtracted != null && String(fromExtracted).trim() !== "") {
+    return String(fromExtracted).trim();
+  }
+  return "";
+}
+
+/** Submit payload from persisted enquiry lines (fallback after save or GET). */
+export function enquiryDetailToSubmitRequest(
+  detail: EnquiryDetail
+): EnquiryItemsRequest {
+  const items = detail.items
+    .filter((item) => !item.isDeleted)
+    .map((item) => {
+      const qty = enquiryPersistedItemQty(item);
+      if (qty === "" || !isPositiveInventoryQty(qty)) return null;
+      if (item.matchedItemId == null && item.matchedTempItemId == null) {
+        return null;
+      }
+      if (!wireUuidSchema.safeParse(item.id).success) return null;
+      return enquiryFinalItemRequestSchema.parse({
+        id: item.id,
+        matched_item_id: item.matchedItemId,
+        matched_temp_item_id: item.matchedTempItemId,
+        qty,
+      });
+    })
+    .filter((row): row is z.infer<typeof enquiryFinalItemRequestSchema> => row !== null);
+
+  return enquiryItemsRequestSchema.parse({ items });
+}
+
+export function resolveEnquirySubmitRequest(
+  detail: EnquiryDetail,
+  formValues: EnquiryFormValues
+): EnquiryItemsRequest {
+  const fromForm = enquiryFormToSubmitRequest(formValues);
+  if (fromForm.items.length > 0) {
+    return fromForm;
+  }
+  return enquiryDetailToSubmitRequest(detail);
+}
+
 export function enquiryFormToSubmitRequest(
   values: EnquiryFormValues
 ): EnquiryItemsRequest {
@@ -241,7 +349,8 @@ export function enquiryFormToSubmitRequest(
       const { kind, id } = parseCatalogItemKey(line.catalogItemKey);
       const qty = line.qty.trim();
       if (!kind || !id || qty === "") return null;
-      const lineId = line.serverLineId?.trim() ?? "";
+      const lineId =
+        line.serverLineId?.trim() || line.clientKey?.trim() || "";
       if (!wireUuidSchema.safeParse(lineId).success) return null;
       return {
         id: lineId,

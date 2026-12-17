@@ -18,6 +18,7 @@ const FILTER_LABEL: Record<EnquiriesListStatusFilter, string> = {
   all: "All statuses",
   draft: "Draft",
   submitted: "Submitted",
+  cancelled: "Cancelled",
 };
 
 export function EnquiryListStatusFilter({
@@ -36,7 +37,12 @@ export function EnquiryListStatusFilter({
       <Select
         value={value}
         onValueChange={(next) => {
-          if (next === "all" || next === "draft" || next === "submitted") {
+          if (
+            next === "all" ||
+            next === "draft" ||
+            next === "submitted" ||
+            next === "cancelled"
+          ) {
             onValueChange(next);
           }
         }}
@@ -52,6 +58,7 @@ export function EnquiryListStatusFilter({
           <SelectItem value="all">All statuses</SelectItem>
           <SelectItem value="draft">Draft</SelectItem>
           <SelectItem value="submitted">Submitted</SelectItem>
+          <SelectItem value="cancelled">Cancelled</SelectItem>
         </SelectContent>
       </Select>
     </div>

@@ -70,13 +70,21 @@ import {
   ERP_DATA_TABLE_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
+import { DOCUMENT_REVIEW_FIELDSET_CLASS } from "@/lib/document-review-styles";
+import {
+  MOBILE_ERP_LINE_COL_CLASS,
+  MOBILE_ERP_LINE_TABLE_SCROLL_CLASS,
+  MOBILE_ERP_TABLE_SHELL_SCROLL_CLASS,
+  erpFixedLineTableClass,
+} from "@/lib/mobile-layout";
 import { cn } from "@/lib/utils";
 
 export const CREATE_ENQUIRY_FORM_ID = "create-enquiry-form";
 
 const ENQUIRY_REQ_TABLE_SHELL_CLASS = cn(
   GLASS_TABLE_SHELL_CLASS,
-  "w-full max-w-full overflow-x-auto overscroll-x-contain"
+  "w-full max-w-full overflow-x-auto overscroll-x-contain",
+  MOBILE_ERP_TABLE_SHELL_SCROLL_CLASS
 );
 const ENQUIRY_REQ_TABLE_HEAD_CLASS =
   "align-middle text-center text-xs font-medium leading-tight first:text-left nth-[2]:text-left md:text-sm";
@@ -93,21 +101,43 @@ const ENQUIRY_REQ_EXTRACTED_QTY_COL_CLASS =
   "w-[4.5rem] max-w-[4.5rem] whitespace-nowrap tabular-nums";
 
 const ENQUIRY_REQ_LINE_COL = {
-  extractedName: "max-w-[11rem] min-w-[9rem]",
-  extractedQty: ENQUIRY_REQ_EXTRACTED_QTY_COL_CLASS,
-  match: "min-w-[8.5rem] whitespace-nowrap",
-  item: "min-w-[17rem] text-center",
-  qty: ENQUIRY_REQ_QTY_COL_CLASS,
-  actions: "w-[5.5rem] min-w-[5.5rem] whitespace-nowrap",
-  serial: "w-12 min-w-12 whitespace-nowrap",
+  extractedName: cn(
+    "max-w-[11rem] min-w-[9rem]",
+    MOBILE_ERP_LINE_COL_CLASS
+  ),
+  extractedQty: cn(
+    ENQUIRY_REQ_EXTRACTED_QTY_COL_CLASS,
+    MOBILE_ERP_LINE_COL_CLASS
+  ),
+  match: cn("min-w-[8.5rem] whitespace-nowrap", MOBILE_ERP_LINE_COL_CLASS),
+  item: cn("min-w-[17rem] text-center", MOBILE_ERP_LINE_COL_CLASS),
+  qty: cn(ENQUIRY_REQ_QTY_COL_CLASS, MOBILE_ERP_LINE_COL_CLASS),
+  actions: cn(
+    "w-[5.5rem] min-w-[5.5rem] whitespace-nowrap",
+    MOBILE_ERP_LINE_COL_CLASS
+  ),
+  serial: cn("w-12 min-w-12 whitespace-nowrap", MOBILE_ERP_LINE_COL_CLASS),
 } as const;
 
 /** Extracted BOQ lines — full width on desktop; horizontal scroll below ~54rem. */
-const ENQUIRY_REQ_TABLE_EXTRACT_EDIT_CLASS =
-  "w-full min-w-[54rem] table-fixed";
-const ENQUIRY_REQ_TABLE_EXTRACT_VIEW_CLASS = "w-full table-fixed";
-const ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS =
-  "min-w-[36rem] w-full table-fixed";
+const ENQUIRY_REQ_TABLE_EXTRACT_EDIT_CLASS = cn(
+  "w-full",
+  erpFixedLineTableClass(54)
+);
+const ENQUIRY_REQ_TABLE_EXTRACT_VIEW_WIDE_CLASS = cn(
+  "w-full table-fixed",
+  MOBILE_ERP_LINE_TABLE_SCROLL_CLASS,
+  "max-md:min-w-[54rem]"
+);
+const ENQUIRY_REQ_TABLE_EXTRACT_VIEW_COMPACT_CLASS = cn(
+  "w-full table-fixed",
+  MOBILE_ERP_LINE_TABLE_SCROLL_CLASS,
+  "max-md:min-w-[36rem]"
+);
+const ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS = cn(
+  "w-full",
+  erpFixedLineTableClass(36)
+);
 
 /** Main fields and KPIs stop left of the quick-links column (`xl:w-44`). */
 const ENQUIRY_QUICK_LINKS_INSET_CLASS = "xl:pr-48";
@@ -247,8 +277,9 @@ export const CreateEnquiryScreen = React.forwardRef<
   }));
 
   React.useEffect(() => {
+    if (isDirty) return;
     reset(defaultValues);
-  }, [defaultValues, reset]);
+  }, [defaultValues, isDirty, reset]);
 
   React.useEffect(() => {
     onDirtyChange?.(isDirty);
@@ -278,7 +309,10 @@ export const CreateEnquiryScreen = React.forwardRef<
       <ContentArea className="gap-6 pb-2">
         <form
           id={CREATE_ENQUIRY_FORM_ID}
-          className="flex min-h-0 min-w-0 flex-1 flex-col gap-4"
+          className={cn(
+            "flex min-h-0 min-w-0 flex-1 flex-col gap-4",
+            readOnly && DOCUMENT_REVIEW_FIELDSET_CLASS
+          )}
           onSubmit={(event) => event.preventDefault()}
           noValidate
         >
@@ -365,7 +399,10 @@ export const CreateEnquiryScreen = React.forwardRef<
                   <Input
                     id="enquiry-type"
                     readOnly
-                    className="h-8 bg-muted/40"
+                    className={cn(
+                      "h-8",
+                      readOnly ? "bg-transparent" : "bg-muted/40"
+                    )}
                     placeholder="Auto-populated from Party"
                     {...register("partyTypeLabel")}
                   />
@@ -519,16 +556,16 @@ export const CreateEnquiryScreen = React.forwardRef<
                         showRequirementExtractColumns
                           ? showRequirementRowActions
                             ? ENQUIRY_REQ_TABLE_EXTRACT_EDIT_CLASS
-                            : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_CLASS
+                            : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_WIDE_CLASS
                           : showRequirementRowActions
                             ? ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS
-                            : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_CLASS,
+                            : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_COMPACT_CLASS,
                         "max-sm:[&_th]:text-xs max-sm:[&_th]:px-1 max-sm:[&_td]:px-1"
                       )}
                       aria-label="Enquiry requirement lines"
                     >
                       {showRequirementExtractColumns ? (
-                        <colgroup>
+                        <colgroup className="max-md:hidden">
                           <col className="w-12" />
                           <col className="w-[20%]" />
                           <col className="w-[4.5rem]" />
@@ -540,7 +577,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                           ) : null}
                         </colgroup>
                       ) : (
-                        <colgroup>
+                        <colgroup className="max-md:hidden">
                           <col className="w-12" />
                           <col />
                           <col className="w-[4.5rem]" />

@@ -36,7 +36,11 @@ import {
 } from "@/features/roles/lib/role-permission-catalog";
 import type { RoleListItem } from "@/features/roles/types/role-list-item";
 import { focusFirstError } from "@/lib/forms/focus";
-import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 import { cn } from "@/lib/utils";
 
 function mintRoleId() {
@@ -176,15 +180,13 @@ export function CreateRoleDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={GLASS_IAM_DIALOG_SHELL_CLASS}
-        showCloseButton
-      >
-        <DialogHeader>
+      <DialogContent className={glassIamDialogContentClassName()} showCloseButton>
+        <DialogHeader className="shrink-0">
           <DialogTitle>New role</DialogTitle>
         </DialogHeader>
 
-        <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
+        <form className="flex min-h-0 flex-col" onSubmit={onSubmit} noValidate>
+          <GlassIamDialogScrollArea className="flex flex-col gap-4">
           <FormField
             label="Role name"
             htmlFor="create-role-name"
@@ -431,8 +433,9 @@ export function CreateRoleDialog({
               )}
             </div>
           </div>
+          </GlassIamDialogScrollArea>
 
-          <DialogFooter className="border-border/60 bg-transparent">
+          <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
             <DialogClose
               render={<Button type="button" variant="outline" />}
               disabled={isSubmitting}

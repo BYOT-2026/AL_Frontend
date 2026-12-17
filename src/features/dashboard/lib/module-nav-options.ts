@@ -6,6 +6,7 @@ import {
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
+  SELLING_QUOTATIONS_ROUTE,
   STOCK_FACILITIES_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_ITEMS_ROUTE,
@@ -57,6 +58,11 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
       id: "selling-customers",
       label: "Customers",
       href: SELLING_CUSTOMERS_ROUTE,
+    },
+    {
+      id: "selling-quotations",
+      label: "Sales Quotation",
+      href: SELLING_QUOTATIONS_ROUTE,
     },
   ],
   stock: [

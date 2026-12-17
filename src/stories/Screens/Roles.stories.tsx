@@ -29,7 +29,7 @@ const SAMPLE_API_ROLES: RoleApiItem[] = [
     name: "Sales rep",
     isSystem: false,
     status: "active",
-    permissions: ["quotation.create"],
+    permissions: ["sales_order.create"],
     superiorRoles: ["owner"],
   },
 ];

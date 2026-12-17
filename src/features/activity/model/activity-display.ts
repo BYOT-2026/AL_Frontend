@@ -6,6 +6,10 @@ import {
   ACTIVITY_WIRE_VIA,
   activityViaDisplayLabel,
 } from "@/features/activity/model/activity.constants";
+import {
+  activityCapturedStageLabel,
+  isActivityDocumentStageReason,
+} from "@/features/activity/model/activity-stage-label";
 import type { Activity } from "@/features/activity/model/activity.types";
 import type { LucideIcon } from "lucide-react";
 
@@ -67,15 +71,8 @@ function isFollowUpActivity(activity: Pick<Activity, "type">): boolean {
   return token === "followup" || token === "scheduledfollowup";
 }
 
-/** `reason` values that name a document stage, not a system-log narrative. */
 function isDocumentStageReason(text: string): boolean {
-  const token = normalizeToken(text);
-  return (
-    token === "enquiry" ||
-    token === "quotation" ||
-    token === "salesorder" ||
-    token === "grn"
-  );
+  return isActivityDocumentStageReason(text);
 }
 
 function systemLogKnownLabel(...candidates: (string | null | undefined)[]): string | null {
@@ -206,15 +203,12 @@ export function formatActivityKindLabel(
 }
 
 export function activityChainStageLabel(
-  activity: Pick<Activity, "type" | "status" | "reason">,
+  activity: Pick<Activity, "type" | "status" | "reason" | "documentNumber">,
   documentStageLabel: string | null
 ): string | null {
-  const docStage = documentStageLabel?.trim() || null;
-  if (activityFollowUpOutcomeMessage(activity)) return docStage;
-  const reason = activity.reason?.trim();
-  if (!isFollowUpActivity(activity)) return reason || docStage;
-  if (activityFollowUpAwaitingOutcome(activity)) return reason || docStage;
-  return docStage;
+  return activityCapturedStageLabel(activity, {
+    currentDocumentStageLabel: documentStageLabel,
+  });
 }
 
 export type ActivityChainActorView = {

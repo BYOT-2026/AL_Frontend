@@ -11,6 +11,7 @@ export const DROPDOWN_SETTING_TYPES = [
   "taxability_type",
   "units",
   "adjustment_tag",
+  "quotation_split_name",
   "reason_code",
 ] as const;
 
@@ -25,6 +26,7 @@ export const DROPDOWN_SETTING_TYPE = {
   taxabilityType: "taxability_type",
   units: "units",
   adjustmentTag: "adjustment_tag",
+  quotationSplitName: "quotation_split_name",
   reasonCode: "reason_code",
 } as const satisfies Record<string, DropdownSettingType>;
 
@@ -50,6 +52,8 @@ export function dropdownSettingTypeLabel(type: DropdownSettingType): string {
       return "Units";
     case "adjustment_tag":
       return "Adjustment tag";
+    case "quotation_split_name":
+      return "Quotation Split Name";
     case "reason_code":
       return "Lost Reason code";
     default: {

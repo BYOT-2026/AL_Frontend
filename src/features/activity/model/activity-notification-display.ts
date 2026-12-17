@@ -1,10 +1,10 @@
 import {
   activityFollowUpAwaitingOutcome,
-  activityFollowUpOutcomeMessage,
   formatActivityChainDateLabel,
   formatActivityKindLabel,
   formatActivityTimeLabel,
 } from "@/features/activity/model/activity-display";
+import { activityCapturedStageLabel } from "@/features/activity/model/activity-stage-label";
 import type { Activity } from "@/features/activity/model/activity.types";
 
 export function formatActivityNotificationTitle(
@@ -29,21 +29,7 @@ function activitySortMillis(activity: Activity): number {
 export function activityNotificationStageLabel(
   activity: Pick<Activity, "type" | "status" | "reason" | "documentNumber">
 ): string | null {
-  if (activityFollowUpOutcomeMessage(activity)) {
-    return inferStageFromDocumentNumber(activity.documentNumber);
-  }
-  const reason = activity.reason?.trim();
-  if (reason) return reason;
-  return inferStageFromDocumentNumber(activity.documentNumber);
-}
-
-function inferStageFromDocumentNumber(
-  documentNumber: string | null | undefined
-): string | null {
-  const token = (documentNumber ?? "").trim().toUpperCase();
-  if (token.startsWith("ENQ")) return "Enquiry";
-  if (token.startsWith("QTN")) return "Quotation";
-  return null;
+  return activityCapturedStageLabel(activity);
 }
 
 export type ActivityNotificationItemView = {

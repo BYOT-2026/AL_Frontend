@@ -19,12 +19,20 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogFooterClassName,
+  modalDialogContentClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { createSetting } from "@/features/settings/api/create-setting";
 import { ensureDefaultAdjustmentTags } from "@/features/settings/api/ensure-default-adjustment-tags";
 import { ensureDefaultEnquiryCancelReasons } from "@/features/settings/api/ensure-default-enquiry-cancel-reasons";
+import { ensureDefaultQuotationSplitNames } from "@/features/settings/api/ensure-default-quotation-split-names";
 import { ensureDefaultCatalogTaxSettings } from "@/features/settings/api/ensure-default-catalog-tax-settings";
 import { ensureDefaultPartyGeoSettings } from "@/features/settings/api/ensure-default-party-geo-settings";
+import { pruneLegacyGstRateSettings } from "@/features/settings/api/prune-legacy-gst-rate-settings";
 import { updateSettingById } from "@/features/settings/api/update-setting";
 import { useSettingsList } from "@/features/settings/hooks/use-settings-list";
 import type { Setting } from "@/features/settings/model/setting.types";
@@ -36,7 +44,12 @@ import {
   dropdownSettingTypeLabel,
   type DropdownSettingType,
 } from "@/lib/settings/dropdown-setting-types";
-import { settingValueInputSchema } from "@/lib/settings/setting-value";
+import { sanitizeGstRateSettingInput } from "@/lib/settings/gst-rate-setting-value";
+import { settingValueInputSchemaForType } from "@/lib/settings/setting-value";
+import {
+  settingValueDuplicateAmong,
+  settingValueDuplicateMessage,
+} from "@/lib/settings/setting-value-uniqueness";
 import { formatBrandForDisplay } from "@/lib/masters/brand/brand-name";
 import {
   formatAdjustmentTagForDisplay,
@@ -47,10 +60,16 @@ import {
   formatGstApplicabilityForDisplay,
   formatTaxabilityTypeForDisplay,
 } from "@/lib/settings/catalog-tax-setting";
+import { formatQuotationSplitNameForDisplay } from "@/lib/settings/quotation-split-name-setting";
+import { CompanyDetailsSettingsCard } from "@/features/configuration/components/company-details-settings-card";
 import { cn } from "@/lib/utils";
+
+type SettingsScreenTab = "company" | "page";
 
 export function ConfigurationSettingsScreen() {
   const queryClient = useQueryClient();
+  const [settingsTab, setSettingsTab] =
+    React.useState<SettingsScreenTab>("company");
   const [selectedType, setSelectedType] = React.useState<DropdownSettingType>(
     DROPDOWN_SETTING_TYPES[0]
   );
@@ -66,6 +85,7 @@ export function ConfigurationSettingsScreen() {
   const listQuery = useSettingsList({
     type: selectedType,
     loadAllPages: true,
+    enabled: settingsTab === "page",
   });
 
   const invalidate = React.useCallback(async () => {
@@ -83,6 +103,7 @@ export function ConfigurationSettingsScreen() {
     const seedableTypes: DropdownSettingType[] = [
       DROPDOWN_SETTING_TYPE.adjustmentTag,
       DROPDOWN_SETTING_TYPE.reasonCode,
+      DROPDOWN_SETTING_TYPE.quotationSplitName,
       DROPDOWN_SETTING_TYPE.country,
       DROPDOWN_SETTING_TYPE.state,
       DROPDOWN_SETTING_TYPE.gstApplicability,
@@ -99,6 +120,9 @@ export function ConfigurationSettingsScreen() {
       }
       if (selectedType === DROPDOWN_SETTING_TYPE.reasonCode) {
         return ensureDefaultEnquiryCancelReasons();
+      }
+      if (selectedType === DROPDOWN_SETTING_TYPE.quotationSplitName) {
+        return ensureDefaultQuotationSplitNames();
       }
       if (
         selectedType === DROPDOWN_SETTING_TYPE.country ||
@@ -123,11 +147,32 @@ export function ConfigurationSettingsScreen() {
     selectedType,
   ]);
 
+  React.useEffect(() => {
+    if (selectedType !== DROPDOWN_SETTING_TYPE.gstRate) return;
+    if (!listQuery.isSuccess) return;
+
+    void pruneLegacyGstRateSettings()
+      .then((changed) => {
+        if (changed) return invalidate();
+      })
+      .catch(() => {
+        /* prune is best-effort */
+      });
+  }, [invalidate, listQuery.isSuccess, selectedType]);
+
   const onAddValue = async (event: React.FormEvent) => {
     event.preventDefault();
-    const parsed = settingValueInputSchema.safeParse(newValue);
+    const parsed = settingValueInputSchemaForType(selectedType).safeParse(
+      newValue
+    );
     if (!parsed.success) {
       setValueError(parsed.error.issues[0]?.message ?? "Invalid value");
+      return;
+    }
+    if (
+      settingValueDuplicateAmong(items, selectedType, parsed.data)
+    ) {
+      setValueError(settingValueDuplicateMessage);
       return;
     }
     setValueError(null);
@@ -167,9 +212,19 @@ export function ConfigurationSettingsScreen() {
     event.preventDefault();
     if (!valueEdit) return;
 
-    const parsed = settingValueInputSchema.safeParse(editDraft);
+    const parsed = settingValueInputSchemaForType(selectedType).safeParse(
+      editDraft
+    );
     if (!parsed.success) {
       setEditError(parsed.error.issues[0]?.message ?? "Invalid value");
+      return;
+    }
+    if (
+      settingValueDuplicateAmong(items, selectedType, parsed.data, {
+        excludeId: valueEdit.id,
+      })
+    ) {
+      setEditError(settingValueDuplicateMessage);
       return;
     }
     const unchanged =
@@ -240,6 +295,27 @@ export function ConfigurationSettingsScreen() {
       <DashboardChrome title="Settings" />
       <PageContainer>
         <ContentArea className="gap-4">
+          <Tabs
+            value={settingsTab}
+            onValueChange={(value) =>
+              setSettingsTab(value as SettingsScreenTab)
+            }
+            className="min-w-0 w-full gap-4"
+          >
+            <TabsList variant="line" className="w-max max-w-none gap-3 sm:gap-4">
+              <TabsTrigger value="company" className="flex-none px-0">
+                Company settings
+              </TabsTrigger>
+              <TabsTrigger value="page" className="flex-none px-0">
+                Page settings
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="company" className="min-w-0">
+              <CompanyDetailsSettingsCard />
+            </TabsContent>
+
+            <TabsContent value="page" className="min-w-0">
           <div
             className={cn(
               "border-border/60 grid grid-cols-1 rounded-lg border",
@@ -285,11 +361,23 @@ export function ConfigurationSettingsScreen() {
                   <Input
                     id="settings-new-value"
                     value={newValue}
-                    maxLength={200}
+                    maxLength={
+                      selectedType === DROPDOWN_SETTING_TYPE.gstRate ? 20 : 200
+                    }
+                    inputMode={
+                      selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                        ? "numeric"
+                        : undefined
+                    }
                     disabled={isSaving}
                     aria-invalid={Boolean(valueError)}
                     onChange={(event) => {
-                      setNewValue(event.target.value);
+                      const raw = event.target.value;
+                      setNewValue(
+                        selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                          ? sanitizeGstRateSettingInput(raw)
+                          : raw
+                      );
                       if (valueError) setValueError(null);
                     }}
                   />
@@ -332,6 +420,8 @@ export function ConfigurationSettingsScreen() {
               )}
             </div>
           </div>
+            </TabsContent>
+          </Tabs>
 
           <Dialog
             open={valueEdit != null}
@@ -339,15 +429,16 @@ export function ConfigurationSettingsScreen() {
               if (!open) closeValueEdit();
             }}
           >
-            <DialogContent className="max-w-sm">
-              <DialogHeader>
+            <DialogContent className={modalDialogContentClassName("max-w-sm")}>
+              <DialogHeader className="shrink-0">
                 <DialogTitle>Edit value</DialogTitle>
               </DialogHeader>
               <form
                 id="settings-edit-value-form"
-                className="flex flex-col gap-3"
+                className="flex min-h-0 flex-col"
                 onSubmit={(event) => void onSaveValueEdit(event)}
               >
+                <GlassIamDialogScrollArea>
                 <FormField
                   label="Value"
                   htmlFor="settings-edit-value"
@@ -357,17 +448,30 @@ export function ConfigurationSettingsScreen() {
                   <Input
                     id="settings-edit-value"
                     value={editDraft}
-                    maxLength={200}
+                    maxLength={
+                      selectedType === DROPDOWN_SETTING_TYPE.gstRate ? 20 : 200
+                    }
+                    inputMode={
+                      selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                        ? "numeric"
+                        : undefined
+                    }
                     disabled={isEditSaving}
                     aria-invalid={Boolean(editError)}
                     onChange={(event) => {
-                      setEditDraft(event.target.value);
+                      const raw = event.target.value;
+                      setEditDraft(
+                        selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                          ? sanitizeGstRateSettingInput(raw)
+                          : raw
+                      );
                       if (editError) setEditError(null);
                     }}
                   />
                 </FormField>
+                </GlassIamDialogScrollArea>
               </form>
-              <DialogFooter className="gap-2 sm:justify-end">
+              <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
                 <Button
                   type="button"
                   variant="outline"
@@ -454,6 +558,9 @@ function formatSettingValueForDisplay(
   }
   if (settingType === DROPDOWN_SETTING_TYPE.taxabilityType) {
     return formatTaxabilityTypeForDisplay(value);
+  }
+  if (settingType === DROPDOWN_SETTING_TYPE.quotationSplitName) {
+    return formatQuotationSplitNameForDisplay(value);
   }
   return value;
 }

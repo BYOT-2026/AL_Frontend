@@ -53,6 +53,8 @@ export const catalogSkuResponseDtoSchema = z.object({
   company_id: apiIdSchema,
   sku_code: z.string().nullable(),
   sku_name: z.string(),
+  description: z.string().nullable().optional(),
+  image_url: z.string().nullable().optional(),
   category: z.string().nullable(),
   brand: z.string().nullable(),
   uom: z.string().nullable(),
@@ -79,6 +81,8 @@ export const catalogSkuListResponseDtoSchema = z.object({
 
 /** `TempItemCreateRequest` and the catalog portion of `ItemCreateRequest`. */
 export const catalogSkuCreateRequestSchema = z.object({
+  description: optionalText(4000),
+  image_url: optionalText(2083),
   sku_code: optionalText(50),
   sku_name: z.string().trim().min(1).max(200),
   brand: optionalText(100),
@@ -103,6 +107,8 @@ export type CatalogSkuNormalized = {
   companyId: string;
   skuCode: string | null;
   skuName: string;
+  description: string | null;
+  imageUrl: string | null;
   category: string | null;
   brand: string | null;
   uom: string | null;
@@ -124,6 +130,8 @@ export function normalizeCatalogSku(dto: CatalogSkuResponseDto): CatalogSkuNorma
     companyId: dto.company_id,
     skuCode: dto.sku_code,
     skuName: dto.sku_name,
+    description: dto.description ?? null,
+    imageUrl: dto.image_url ?? null,
     category: dto.category,
     brand: dto.brand,
     uom: dto.uom,

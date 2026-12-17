@@ -40,7 +40,11 @@ import {
   sanitizeMobileDigitsInput,
   sanitizePersonNameInput,
 } from "@/lib/forms/validation";
-import { GLASS_IAM_DIALOG_SHELL_CLASS } from "@/lib/status-styles";
+import {
+  GlassIamDialogScrollArea,
+  glassIamDialogContentClassName,
+  glassIamDialogFooterClassName,
+} from "@/components/shared/glass-iam-dialog-layout";
 import { cn } from "@/lib/utils";
 
 const adminUserSchema = z.object({
@@ -151,12 +155,12 @@ export function EditUserDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={GLASS_IAM_DIALOG_SHELL_CLASS} showCloseButton>
+      <DialogContent className={glassIamDialogContentClassName()} showCloseButton>
         <DialogHeader className="shrink-0">
           <DialogTitle>Edit user — {user.username}</DialogTitle>
         </DialogHeader>
         <form
-          className="flex min-h-0 flex-1 flex-col gap-4"
+          className="flex min-h-0 flex-col"
           onSubmit={handleSubmit(async (values) => {
             const password = values.resetPassword?.trim() ?? "";
             if (showResetPassword && password) {
@@ -174,6 +178,7 @@ export function EditUserDialog({
           })}
           noValidate
         >
+          <GlassIamDialogScrollArea className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3">
             <FormField
               label="First name"
@@ -339,8 +344,9 @@ export function EditUserDialog({
               <PasswordStrengthMeter password={resetPasswordValue} />
             </div>
           ) : null}
+          </GlassIamDialogScrollArea>
 
-          <DialogFooter className="border-border/60 shrink-0 bg-transparent">
+          <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
             <DialogClose render={<Button type="button" variant="outline" />} disabled={isSubmitting}>
               Back
             </DialogClose>

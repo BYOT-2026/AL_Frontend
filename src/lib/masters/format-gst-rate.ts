@@ -6,6 +6,15 @@ import {
 /** @see formatCatalogMoneyForDisplay */
 export const formatGstRateForDisplay = formatCatalogMoneyForDisplay;
 
+/** Dropdown labels only — form state and API values stay plain digits. */
+export function formatGstRateSelectLabel(
+  value: string | null | undefined
+): string {
+  const digits = formatGstRateForDisplay(value ?? "");
+  if (digits === "") return "";
+  return `${digits}%`;
+}
+
 /** @see catalogMoneyToWire */
 export const gstRateToWire = catalogMoneyToWire;
 

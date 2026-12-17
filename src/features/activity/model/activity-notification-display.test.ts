@@ -42,7 +42,7 @@ describe("groupActivitiesForNotifications", () => {
     ]);
     expect(groups).toHaveLength(1);
     expect(groups[0]?.documentNumber).toBe("QTN-001");
-    expect(groups[0]?.stageLabel).toBe("Quotation");
+    expect(groups[0]?.stageLabel).toBe("Sales Quotation");
     expect(groups[0]?.followUpCount).toBe(1);
     expect(groups[0]?.items).toHaveLength(2);
   });

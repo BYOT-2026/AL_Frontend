@@ -45,7 +45,7 @@ describe("viewEnquiryRequirementLine", () => {
 });
 
 describe("enquiryLinesShowExtractColumns", () => {
-  it("shows extract columns when any line has extraction metadata", () => {
+  it("hides extract columns for manual catalog lines without extracted text", () => {
     expect(
       enquiryLinesShowExtractColumns([
         createEmptyEnquiryLine(),
@@ -53,6 +53,19 @@ describe("enquiryLinesShowExtractColumns", () => {
           ...createEmptyEnquiryLine(),
           matchingStatus: "matched",
           catalogItemKey: "item:11111111-1111-4111-8111-111111111111",
+          qty: "100",
+        },
+      ])
+    ).toBe(false);
+  });
+
+  it("shows extract columns when a line has extracted requirement text", () => {
+    expect(
+      enquiryLinesShowExtractColumns([
+        {
+          ...createEmptyEnquiryLine(),
+          extractedItemName: "Panel 24W",
+          extractedQty: "3",
         },
       ])
     ).toBe(true);
