@@ -161,6 +161,7 @@ import {
   quotationRowsAfterTempMockConvertedToItem,
   quotationUiRowsAfterSplitDisabled,
   quotationUiRowsToFormValues,
+  quotationUiRowsWithDraftRemarks,
   type QuotationUiRow,
 } from "@/features/quotation/model/quotation-ui-rows";
 import { createItem } from "@/features/item/api/create-item";
@@ -1201,7 +1202,9 @@ export function CreateQuotationPageClient({
           itemGroups,
           { enableSplit: parsed.data.enableSplit }
         );
-        setRows(hydrated.rows);
+        setRows(
+          quotationUiRowsWithDraftRemarks(hydrated.rows, parsed.data.lines)
+        );
         setEnableSplit(hydrated.enableSplit);
         setTerms(hydrated.terms);
         if (isQuotationDraftStatus(updated.status) && headerForSave) {
@@ -1231,7 +1234,9 @@ export function CreateQuotationPageClient({
           itemGroups,
           { enableSplit: parsed.data.enableSplit }
         );
-        setRows(hydrated.rows);
+        setRows(
+          quotationUiRowsWithDraftRemarks(hydrated.rows, parsed.data.lines)
+        );
         setEnableSplit(hydrated.enableSplit);
         setTerms(hydrated.terms);
         router.replace(

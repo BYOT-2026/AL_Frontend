@@ -13,6 +13,7 @@ export const quotationSplitLineFormSchema = z.object({
   serverSplitId: z.string().optional(),
   splitKey: z.string(),
   splitQty: z.string(),
+  remarks: z.string().optional(),
 });
 
 export const quotationServiceItemFormSchema = z.object({
@@ -31,6 +32,8 @@ export const quotationLineFormSchema = z.object({
   uom: z.string().optional(),
   stockOnHand: z.string().optional(),
   lineTotal: z.string().optional(),
+  /** Line / split remarks (UI + export; not on OpenAPI quotation items yet). */
+  remarks: z.string().optional(),
   /** When false, this is a service line: tagged accessories (`serviceItems`) instead of stock qty/price. */
   maintainStock: z.boolean().optional(),
   serviceItems: z.array(quotationServiceItemFormSchema).optional(),
@@ -67,6 +70,7 @@ export function createEmptyQuotationLine(): QuotationLineFormValues {
     clientKey: crypto.randomUUID(),
     qty: "",
     unitPrice: "",
+    remarks: "",
     maintainStock: true,
     serviceItems: [],
     splits: [],
@@ -86,6 +90,7 @@ export function createEmptyQuotationSplitLine(): QuotationSplitLineFormValues {
     clientKey: crypto.randomUUID(),
     splitKey: "",
     splitQty: "1",
+    remarks: "",
   };
 }
 

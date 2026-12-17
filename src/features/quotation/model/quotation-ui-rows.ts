@@ -319,7 +319,7 @@ export function quotationFormValuesToUiRows(
         catalogItemKey: "",
         qty: line.qty,
         unitPrice: line.unitPrice,
-        remarks: "",
+        remarks: line.remarks?.trim() ?? "",
         splitName: "",
         splitQty: "",
         uom: line.uom,
@@ -337,7 +337,7 @@ export function quotationFormValuesToUiRows(
       catalogItemKey,
       qty: line.qty,
       unitPrice: line.unitPrice,
-      remarks: "",
+      remarks: line.remarks?.trim() ?? "",
       splitName: "",
       splitQty: "",
       uom: line.uom,
@@ -355,7 +355,7 @@ export function quotationFormValuesToUiRows(
         catalogItemKey,
         qty: line.qty,
         unitPrice: line.unitPrice,
-        remarks: "",
+        remarks: split.remarks?.trim() ?? "",
         splitName: split.splitKey,
         splitQty: split.splitQty,
         isSplitChild: true,
@@ -432,6 +432,7 @@ export function quotationUiRowsToFormValues(input: {
           clientKey: splitRow.id,
           splitKey: splitRow.splitName,
           splitQty: splitRow.splitQty,
+          remarks: splitRow.remarks,
         });
         next += 1;
       }
@@ -465,6 +466,7 @@ export function quotationUiRowsToFormValues(input: {
       catalogItemKey: catalogItemKey || undefined,
       qty: row.qty,
       unitPrice: row.unitPrice,
+      remarks: row.remarks,
       uom: row.uom,
       stockOnHand: row.stockOnHand,
       lineTotal: row.lineTotal,
@@ -480,6 +482,46 @@ export function quotationUiRowsToFormValues(input: {
     reason,
     lines: lines.length > 0 ? lines : [createEmptyQuotationLine()],
   };
+}
+
+/** OpenAPI line items omit remarks; reapply draft remarks after POST/PATCH hydration. */
+export function quotationUiRowsWithDraftRemarks(
+  hydratedRows: readonly QuotationUiRow[],
+  savedLines: QuotationFormValues["lines"]
+): QuotationUiRow[] {
+  const lineByServerId = new Map(
+    savedLines
+      .filter((line) => line.serverLineId?.trim())
+      .map((line) => [line.serverLineId!.trim(), line] as const)
+  );
+
+  let savedParentIndex = 0;
+  const savedParentLines = savedLines;
+
+  return hydratedRows.map((row, rowIndex) => {
+    if (row.isSplitChild) {
+      const parentIndex = quotationUiRowParentLineIndex(hydratedRows, rowIndex);
+      const parentRow =
+        parentIndex != null ? hydratedRows[parentIndex] : undefined;
+      const parentLine =
+        (parentRow?.serverLineId
+          ? lineByServerId.get(parentRow.serverLineId.trim())
+          : undefined) ?? savedParentLines[savedParentIndex];
+      const split = parentLine?.splits.find(
+        (entry) => entry.splitKey.trim() === row.splitName.trim()
+      );
+      const remarks = split?.remarks?.trim() ?? "";
+      return remarks ? { ...row, remarks } : row;
+    }
+
+    const savedLine =
+      (row.serverLineId
+        ? lineByServerId.get(row.serverLineId.trim())
+        : undefined) ?? savedParentLines[savedParentIndex];
+    savedParentIndex += 1;
+    const remarks = savedLine?.remarks?.trim() ?? "";
+    return remarks ? { ...row, remarks } : row;
+  });
 }
 
 export type QuotationDetailToUiRowsOptions = {
