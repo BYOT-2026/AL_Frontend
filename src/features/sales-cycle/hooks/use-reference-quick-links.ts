@@ -11,7 +11,7 @@ import { createQueryKey } from "@/lib/query/query-keys";
 
 export function useReferenceQuickLinks(
   referenceId: string | null | undefined,
-  context: ReferenceQuickLinksContext = {},
+  context: ReferenceQuickLinksContext,
   enabled = true
 ) {
   const trimmed = referenceId?.trim() ?? "";

@@ -14,6 +14,8 @@ const sampleItem: Item = {
   tempItemId: null,
   skuCode: "PN-001",
   skuName: "LED Panel 18W",
+  description: null,
+  imageUrl: null,
   category: null,
   brand: "phillips",
   uom: "PCS",

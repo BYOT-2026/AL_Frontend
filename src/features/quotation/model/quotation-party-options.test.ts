@@ -12,6 +12,7 @@ const leadId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const customer: Customer = {
   id: customerId,
   companyId: "11111111-1111-4111-8111-111111111111",
+  leadId: null,
   name: "Acme Corp",
   phone: "9000000001",
   email: null,

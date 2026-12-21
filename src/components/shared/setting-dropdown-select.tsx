@@ -90,7 +90,7 @@ type SettingDropdownSelectProps = {
   /** Treated as existing values for duplicates and loading state (e.g. default tags). */
   additionalKnownValues?: readonly string[];
   /** Override zod schema for inline create (e.g. GST digits only). */
-  createValueSchema?: z.ZodType<string>;
+  createValueSchema?: z.ZodType<string, string>;
   /** Canonical key for duplicate checks (defaults to trim / case-insensitive trim). */
   duplicateValueKey?: (value: string) => string;
   disabled?: boolean;
@@ -130,7 +130,7 @@ function createNewValueSchema(
   messages: { required: string; duplicate: string },
   caseInsensitive: boolean,
   maxLength: number,
-  baseSchema: z.ZodType<string>,
+  baseSchema: z.ZodType<string, string>,
   valueKey: (value: string) => string
 ) {
   return z.object({

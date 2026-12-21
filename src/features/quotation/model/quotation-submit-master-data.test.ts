@@ -33,6 +33,7 @@ describe("quotationSubmitMasterDataMessage", () => {
     serviceLine.catalogItemKey = toCatalogItemKey("item", customerId);
     serviceLine.serviceItems = [
       {
+        clientKey: "accessory-1",
         catalogItemKey: toCatalogItemKey("temp", mockId),
         qty: "1",
       },

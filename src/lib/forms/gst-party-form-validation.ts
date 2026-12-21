@@ -47,12 +47,12 @@ export function refineGstinWhenPresent(
 }
 
 export type GstPartyRegisteredFields = {
-  gstType: string;
-  gstin: string;
-  address: string;
-  state: string;
-  pincode: string;
-  country: string;
+  gstType?: string;
+  gstin?: string;
+  address?: string;
+  state?: string;
+  pincode?: string;
+  country?: string;
 };
 
 const registeredFieldRules: Array<{
@@ -101,7 +101,7 @@ export function refineGstPartyForm<T extends GstPartyRegisteredFields>(
 
 /** India / Other country and matching state rules when values are present. */
 export function refinePartyStateCountry(
-  data: { state: string; country: string },
+  data: { state?: string; country?: string },
   ctx: z.RefinementCtx
 ): void {
   const state = data.state?.trim() ?? "";

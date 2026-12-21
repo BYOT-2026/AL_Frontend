@@ -14,6 +14,8 @@ const item = (overrides: Partial<Item>): Item => ({
   tempItemId: null,
   skuCode: "SKU-1",
   skuName: "COB Warm White 12W",
+  description: null,
+  imageUrl: null,
   category: null,
   brand: null,
   uom: null,

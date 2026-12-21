@@ -12,7 +12,8 @@ const listRow = {
   leadName: "Acme Lead",
   customerName: null,
   salesExecutiveName: "Alex Rep",
-} satisfies Pick<Enquiry, "refName" | "leadName" | "customerName" | "salesExecutiveName">;
+  salesExecutive: null,
+} satisfies Pick<Enquiry, "refName" | "leadName" | "customerName" | "salesExecutiveName" | "salesExecutive">;
 
 describe("enquiry display helpers", () => {
   it("prefers lead or customer name on list rows", () => {
@@ -47,10 +48,11 @@ describe("enquiry display helpers", () => {
     expect(
       enquiryBackupExecutivesDisplayName({
         backupExecutiveNames: ["Sam Backup", "Jordan Lee"],
+        backupExecutive: null,
       })
     ).toBe("Sam Backup, Jordan Lee");
     expect(
-      enquiryBackupExecutivesDisplayName({ backupExecutiveNames: null })
+      enquiryBackupExecutivesDisplayName({ backupExecutiveNames: null, backupExecutive: null })
     ).toBe("—");
   });
 });

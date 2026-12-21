@@ -37,7 +37,7 @@ export function useConsolidatedBrowseListQuery<
 >(options: {
   queryKey: readonly unknown[];
   page: number;
-  listQuery: Omit<TQuery, "offset">;
+  listQuery: TQuery;
   enabled?: boolean;
   fetchPage: (query: TQuery) => Promise<ListPageResult<TItem>>;
 }): ConsolidatedBrowseListQueryResult<TItem> {
@@ -51,7 +51,7 @@ export function useConsolidatedBrowseListQuery<
         ...options.listQuery,
         limit: pageSize,
         offset: browseOffset,
-      }) as TQuery,
+      }),
     [browseOffset, options.listQuery, pageSize]
   );
 

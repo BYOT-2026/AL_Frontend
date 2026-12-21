@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { ContentArea, PageContainer } from "@/components/layouts/page";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { FormField } from "@/components/ui/form-field";
 import {
@@ -130,7 +129,13 @@ export function ConfigurationSettingsScreen() {
       ) {
         return ensureDefaultPartyGeoSettings(selectedType);
       }
-      return ensureDefaultCatalogTaxSettings(selectedType);
+      if (
+        selectedType === DROPDOWN_SETTING_TYPE.gstApplicability ||
+        selectedType === DROPDOWN_SETTING_TYPE.taxabilityType
+      ) {
+        return ensureDefaultCatalogTaxSettings(selectedType);
+      }
+      return Promise.resolve(false);
     };
 
     void ensure()
@@ -273,22 +278,6 @@ export function ConfigurationSettingsScreen() {
   };
 
   const items = listQuery.data?.items ?? [];
-
-  if (DROPDOWN_SETTING_TYPES.length === 0) {
-    return (
-      <>
-        <DashboardChrome title="Settings" />
-        <PageContainer>
-          <ContentArea>
-            <EmptyState
-              title="No dropdown types configured"
-              description="Add setting types to the frontend registry when product names them."
-            />
-          </ContentArea>
-        </PageContainer>
-      </>
-    );
-  }
 
   return (
     <>

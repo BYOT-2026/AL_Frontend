@@ -25,7 +25,7 @@ export async function consolidateListBrowsePage<T, Q extends { limit?: number; o
     const next = await fetchPage({
       ...query,
       offset,
-    } as Q);
+    });
     if (next.items.length === 0) {
       break;
     }

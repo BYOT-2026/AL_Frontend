@@ -15,8 +15,8 @@ import type { LucideIcon } from "lucide-react";
 
 export type ActivityStatusTone = "success" | "danger" | "muted";
 
-function normalizeToken(value: string): string {
-  return value.trim().toLowerCase().replace(/[\s_-]+/g, "");
+function normalizeToken(value: string | null | undefined): string {
+  return (value ?? "").trim().toLowerCase().replace(/[\s_-]+/g, "");
 }
 
 export function formatActivityChainDateLabel(isoDate: string): string {
@@ -91,7 +91,7 @@ function systemLogKnownLabel(...candidates: (string | null | undefined)[]): stri
  * OpenAPI stores this in `remarks`; prefer full sentences over short legacy tokens.
  */
 export function systemLogNarrative(
-  activity: Pick<Activity, "remarks" | "reason" | "type" | "status">
+  activity: Partial<Pick<Activity, "remarks" | "reason" | "type" | "status">>
 ): string | null {
   const remarks = activity.remarks?.trim() ?? "";
   const reason = activity.reason?.trim() ?? "";
@@ -127,7 +127,7 @@ export function isSystemLogActivity(
 }
 
 export function formatActivitySystemLogTitle(
-  activity: Pick<Activity, "remarks" | "status" | "reason" | "type">
+  activity: Partial<Pick<Activity, "remarks" | "status" | "reason" | "type">>
 ): string {
   const narrative = systemLogNarrative(activity);
   if (narrative) return narrative;
@@ -192,7 +192,7 @@ export function activityShowsTimelineStatus(
 }
 
 export function formatActivityKindLabel(
-  activity: Pick<Activity, "type" | "via" | "remarks" | "status" | "reason">
+  activity: Pick<Activity, "type" | "via"> & Partial<Pick<Activity, "remarks" | "status" | "reason">>
 ): string {
   if (isSystemLogActivity(activity)) {
     return formatActivitySystemLogTitle(activity);

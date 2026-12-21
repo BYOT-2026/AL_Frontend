@@ -9,14 +9,13 @@ import { formatCatalogMoneyForDisplay } from "@/lib/masters/format-catalog-money
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
 import { isPositiveInventoryQty } from "@/lib/inventory/inventory-qty-math";
 
-export type QuotationStockByItemId = ReadonlyMap<
-  string,
-  {
-    facilities: readonly InventoryFacility[];
-    total: string;
-    uom: string | null;
-  }
->;
+type QuotationStock = {
+  facilities: readonly InventoryFacility[];
+  total: string;
+  uom: string | null;
+};
+
+export type QuotationStockByItemId = ReadonlyMap<string, QuotationStock>;
 
 export type QuotationCatalogHints = {
   dlpByItemId: ReadonlyMap<string, string>;
@@ -45,7 +44,7 @@ export function buildQuotationCatalogHints(
   }
 
   const stockTotalByItemId = new Map<string, string>();
-  const stockByItemId: QuotationStockByItemId = new Map();
+  const stockByItemId = new Map<string, QuotationStock>();
   for (const row of inventoryRows) {
     const itemId = row.itemId.trim().toLowerCase();
     stockTotalByItemId.set(

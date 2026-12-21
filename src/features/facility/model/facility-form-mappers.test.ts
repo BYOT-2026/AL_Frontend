@@ -13,6 +13,7 @@ const sample: Facility = {
   kind: "warehouse",
   address: "MG Road",
   phone: "9900000000",
+  status: "active",
   createdAt: "2026-01-01T00:00:00Z",
   updatedAt: "2026-01-01T00:00:00Z",
 };

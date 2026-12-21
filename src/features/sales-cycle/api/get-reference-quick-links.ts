@@ -83,7 +83,7 @@ async function getReferenceQuickLinksFallback(
 
 export async function getReferenceQuickLinks(
   referenceId: string,
-  context: ReferenceQuickLinksContext = {}
+  context: ReferenceQuickLinksContext
 ): Promise<DocumentQuickLink[]> {
   const trimmed = referenceId.trim();
   if (!trimmed) return [];

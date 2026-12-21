@@ -112,7 +112,7 @@ export function stockTransferListItemDetails(
   lookup?: StockTransferListItemLookup
 ): { title: string; meta: string } {
   const name = lookup?.itemName?.trim();
-  if (!name) {
+  if (!name || !lookup) {
     return {
       title: inventoryRowIdLabel({
         itemId,

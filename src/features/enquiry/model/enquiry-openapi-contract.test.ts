@@ -194,7 +194,9 @@ const OPENAPI_KEYS = {
     "status",
     "timed_out",
   ],
-  EnquiryLookupResponse: ["enquiry_number", "id"],
+  EnquiryLookupResponse: [
+    "enquiry_number", "id", "quotation_id", "quotation_number",
+  ],
 } as const;
 
 function schemaKeys(schema: z.ZodType): string[] {
@@ -204,8 +206,26 @@ function schemaKeys(schema: z.ZodType): string[] {
   throw new Error("Expected ZodObject");
 }
 
-function expectKeys(schema: z.ZodType, openapiName: keyof typeof OPENAPI_KEYS) {
-  expect(schemaKeys(schema)).toEqual([...OPENAPI_KEYS[openapiName]].sort());
+const OPTIONAL_HEADER_DISPLAY_FIELDS = [
+  "backup_executive_names",
+  "customer_name",
+  "lead_name",
+  "sales_executive_name",
+];
+
+function expectKeys(
+  schema: z.ZodType,
+  openapiName: keyof typeof OPENAPI_KEYS,
+  optionalFields: readonly string[] = []
+) {
+  expect(schemaKeys(schema)).toEqual(
+    [...OPENAPI_KEYS[openapiName], ...optionalFields].sort()
+  );
+  if (schema instanceof z.ZodObject) {
+    for (const field of optionalFields) {
+      expect(schema.shape[field].safeParse(undefined).success).toBe(true);
+    }
+  }
 }
 
 describe("enquiry Zod schemas match OpenAPI property keys", () => {
@@ -221,11 +241,11 @@ describe("enquiry Zod schemas match OpenAPI property keys", () => {
   it("responses", () => {
     expectKeys(enquiryItemResponseDtoSchema, "EnquiryItemResponse");
     expectKeys(enquiryGetItemResponseDtoSchema, "EnquiryGetItemResponse");
-    expectKeys(enquiryResponseDtoSchema, "EnquiryResponse");
+    expectKeys(enquiryResponseDtoSchema, "EnquiryResponse", OPTIONAL_HEADER_DISPLAY_FIELDS);
     expectKeys(enquiryMediaFileDtoSchema, "MediaFileResponse");
-    expectKeys(enquiryGetResponseDtoSchema, "EnquiryGetResponse");
-    expectKeys(enquiryDetailResponseDtoSchema, "EnquiryDetailResponse");
-    expectKeys(enquirySubmitResponseDtoSchema, "EnquirySubmitResponse");
+    expectKeys(enquiryGetResponseDtoSchema, "EnquiryGetResponse", OPTIONAL_HEADER_DISPLAY_FIELDS);
+    expectKeys(enquiryDetailResponseDtoSchema, "EnquiryDetailResponse", OPTIONAL_HEADER_DISPLAY_FIELDS);
+    expectKeys(enquirySubmitResponseDtoSchema, "EnquirySubmitResponse", OPTIONAL_HEADER_DISPLAY_FIELDS);
     expectKeys(enquiryListItemResponseDtoSchema, "EnquiryListItemResponse");
     expectKeys(enquiryListResponseDtoSchema, "EnquiryListResponse");
     expectKeys(requirementUploadResponseDtoSchema, "RequirementUploadResponse");

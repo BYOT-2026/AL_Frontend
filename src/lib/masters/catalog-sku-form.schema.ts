@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { catalogItemTypeSchema } from "@/lib/masters/catalog-sku-api.schema";
+import { catalogGstApplicabilitySchema, catalogItemTypeSchema, catalogTaxabilityTypeSchema } from "@/lib/masters/catalog-sku-api.schema";
 
 const optionalMoneyInput = z
   .string()

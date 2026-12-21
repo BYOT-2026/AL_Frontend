@@ -427,7 +427,7 @@ function AdjustmentLineCells({
             name={`lines.${index}.destination`}
             render={({ field }) => (
               <AdjustmentTagSelect
-                value={field.value}
+                value={field.value ?? null}
                 onValueChange={field.onChange}
                 tagContext={tagContext}
                 aria-invalid={Boolean(lineErrors?.destination)}

@@ -49,6 +49,7 @@ describe("createRole", () => {
       method?: string;
       path?: string;
       body?: unknown;
+      headers?: Record<string, string>;
     };
     expect(options.method).toBe("POST");
     expect(options.path).toBe("/api/v1/roles");

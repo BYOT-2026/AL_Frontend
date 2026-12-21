@@ -66,9 +66,9 @@ export function EnquiryCancelDialog({
         </DialogHeader>
         <GlassIamDialogScrollArea>
         <FormField
-          id="enquiry-cancel-reason"
+          htmlFor="enquiry-cancel-reason"
           label="Reason code"
-          error={reasonError}
+          error={reasonError ?? undefined}
           required
         >
           <EnquiryCancelReasonSelect

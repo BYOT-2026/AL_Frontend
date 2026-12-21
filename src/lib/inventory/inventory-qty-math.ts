@@ -19,7 +19,7 @@ function parseSignedQtyToMilli(
   if (trimmed === "") return null;
   const match = trimmed.match(SIGNED_QTY_PATTERN);
   if (!match) return null;
-  const sign = match[1] === "-" ? -1n : 1n;
+  const sign = match[1] === "-" ? -BigInt(1) : BigInt(1);
   const whole = match[2];
   const fraction = (match[3] ?? "").padEnd(3, "0").slice(0, 3);
   return sign * BigInt(`${whole}${fraction}`);
@@ -39,12 +39,12 @@ export function inventoryQtyDelta(
 }
 
 export function formatMilliQty(milli: bigint): string {
-  if (milli === 0n) return "0";
-  const negative = milli < 0n;
+  if (milli === BigInt(0)) return "0";
+  const negative = milli < BigInt(0);
   const abs = negative ? -milli : milli;
-  const whole = abs / 1000n;
-  const frac = abs % 1000n;
-  if (frac === 0n) {
+  const whole = abs / BigInt(1000);
+  const frac = abs % BigInt(1000);
+  if (frac === BigInt(0)) {
     return negative ? `-${whole}` : `${whole}`;
   }
   const fracStr = frac.toString().padStart(3, "0").replace(/0+$/, "");
@@ -56,21 +56,21 @@ export function isZeroInventoryQty(
   qty: string | number | null | undefined
 ): boolean {
   const milli = parseSignedQtyToMilli(qty);
-  return milli === 0n;
+  return milli === BigInt(0);
 }
 
 export function isPositiveInventoryQty(
   qty: string | number | null | undefined
 ): boolean {
   const milli = parseSignedQtyToMilli(qty);
-  return milli !== null && milli > 0n;
+  return milli !== null && milli > BigInt(0);
 }
 
 /** Sum inventory qty strings without IEEE-754 rounding; returns wire-format qty or null. */
 export function sumInventoryQtyStrings(
   values: readonly (string | undefined)[]
 ): string | null {
-  let total = 0n;
+  let total = BigInt(0);
   let sawQty = false;
   for (const raw of values) {
     const milli = parseSignedQtyToMilli(raw ?? "");
@@ -86,7 +86,7 @@ export function isNegativeInventoryQty(
 ): boolean {
   const milli = parseSignedQtyToMilli(qty);
   if (milli === null) return false;
-  return milli < 0n;
+  return milli < BigInt(0);
 }
 
 /** On-hand remaining after removing `deduct` from `onHand`. */
@@ -111,7 +111,7 @@ export function wouldDeductionMakeOnHandNegative(
 
 /** Strip minus and non-numeric input; cap fraction at three digits (no sign). */
 export function sanitizePositiveInventoryQtyInput(value: string): string {
-  let next = value.replace(/-/g, "").replace(/[^\d.]/g, "");
+  const next = value.replace(/-/g, "").replace(/[^\d.]/g, "");
   const firstDot = next.indexOf(".");
   if (firstDot === -1) return next;
   const whole = next.slice(0, firstDot);

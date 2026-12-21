@@ -36,6 +36,13 @@ describe("createStockAdjustmentsBatch", () => {
         reference: "ADJ-001",
         createdAt: "2026-01-01T00:00:00Z",
         createdBy: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        itemName: null,
+        skuCode: null,
+        brand: null,
+        uom: null,
+        facilityName: null,
+        createdByName: null,
+        itemStatus: null,
       })
       .mockRejectedValueOnce(
         createApiError({

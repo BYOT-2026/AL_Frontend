@@ -12,6 +12,8 @@ const baseItem: Item = {
   tempItemId: null,
   skuCode: "SKU-1",
   skuName: "Active lamp",
+  description: null,
+  imageUrl: null,
   category: "Product",
   brand: "Philips",
   uom: "PCS",

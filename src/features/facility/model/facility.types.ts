@@ -25,6 +25,7 @@ export const facilityResponseDtoSchema = z.object({
   kind: facilityKindSchema,
   address: z.string().nullable(),
   phone: z.string().nullable(),
+  status: z.string(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -38,6 +39,7 @@ export type Facility = {
   kind: FacilityKind;
   address: string | null;
   phone: string | null;
+  status: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -50,6 +52,7 @@ export function normalizeFacility(dto: FacilityResponseDto): Facility {
     kind: dto.kind,
     address: dto.address,
     phone: dto.phone,
+    status: dto.status,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
   };

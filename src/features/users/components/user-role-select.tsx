@@ -12,6 +12,7 @@ export function UserRoleSelect({
   onValueChange,
   roles,
   onNewRole,
+  allowDeselect,
   "aria-invalid": ariaInvalid,
 }: {
   id?: string;
@@ -19,6 +20,7 @@ export function UserRoleSelect({
   onValueChange: (value: string) => void;
   roles: RoleOption[];
   onNewRole?: () => void;
+  allowDeselect?: boolean;
   "aria-invalid"?: boolean;
 }) {
   const options = React.useMemo(
@@ -33,6 +35,7 @@ export function UserRoleSelect({
       value={value}
       onValueChange={onValueChange}
       options={options}
+      allowDeselect={allowDeselect}
       placeholder="Select a role"
       searchPlaceholder="Search roles…"
       emptyText="No matching roles."

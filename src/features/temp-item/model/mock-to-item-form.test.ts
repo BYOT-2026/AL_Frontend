@@ -7,6 +7,8 @@ const sampleMock = {
   id: "01b25a24-219c-7c2e-970f-c4a92d189ed9",
   companyId: "01a25a24-219c-7c2e-970f-c4a92d189ed8",
   skuName: "Panel 24W",
+  description: null,
+  imageUrl: null,
   skuCode: "PNL-24",
   category: null,
   brand: "Arkah",

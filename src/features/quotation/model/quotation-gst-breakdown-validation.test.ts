@@ -48,7 +48,7 @@ describe("quotationCatalogKeyHasGstRate", () => {
           id: tempId,
           skuName: "Mock",
           gstRate: "5",
-        } as Parameters<typeof quotationCatalogKeyHasGstRate>[2][number],
+        } as NonNullable<Parameters<typeof quotationCatalogKeyHasGstRate>[2]>[number],
       ])
     ).toBe(true);
   });

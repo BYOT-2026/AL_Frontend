@@ -21,6 +21,8 @@ const stockMock: TempItem = {
   companyId: "c",
   skuCode: null,
   skuName: "COB WarWhite",
+  description: null,
+  imageUrl: null,
   category: null,
   brand: null,
   uom: "PCS",
@@ -193,6 +195,7 @@ describe("mergeQuotationLineItemsIntoComboboxGroups", () => {
       unitPrice: null,
       lineTotal: null,
       convertedQty: null,
+      remarks: null,
       noOfSubItems: 0,
       stock: [],
     } satisfies QuotationItemModel;

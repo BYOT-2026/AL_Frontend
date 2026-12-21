@@ -9,6 +9,8 @@ const baseItem: Item = {
   tempItemId: null,
   skuCode: "LP-18",
   skuName: "LED Panel 18W",
+  description: null,
+  imageUrl: null,
   category: null,
   brand: null,
   uom: "Nos",

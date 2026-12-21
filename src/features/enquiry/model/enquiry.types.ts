@@ -222,6 +222,8 @@ export const requirementUploadResponseDtoSchema = z.object({
 export const enquiryLookupResponseDtoSchema = z.object({
   id: apiIdSchema,
   enquiry_number: z.string(),
+  quotation_id: apiIdSchema.nullable().optional(),
+  quotation_number: z.string().nullable().optional(),
 });
 
 export type EnquiryItem = {
@@ -291,6 +293,8 @@ export type RequirementUploadResult = {
 export type EnquiryLookup = {
   id: string;
   enquiryNumber: string;
+  quotationId: string | null;
+  quotationNumber: string | null;
 };
 
 export const listEnquiriesQuerySchema = z.object({
@@ -448,5 +452,7 @@ export function normalizeEnquiryLookup(
   return {
     id: dto.id,
     enquiryNumber: dto.enquiry_number,
+    quotationId: dto.quotation_id ?? null,
+    quotationNumber: dto.quotation_number ?? null,
   };
 }

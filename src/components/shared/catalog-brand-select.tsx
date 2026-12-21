@@ -49,7 +49,7 @@ export function CatalogBrandSelect({
       aria-invalid={ariaInvalid}
       valueMaxLength={100}
       caseInsensitiveValues
-      resolveCanonicalValue={resolveCanonicalBrandName}
+      resolveCanonicalValue={(known, current) => resolveCanonicalBrandName(known, current) ?? null}
       mergeOptionValues={(known, current) =>
         mergeBrandNamesUnique(known, [], current)
       }

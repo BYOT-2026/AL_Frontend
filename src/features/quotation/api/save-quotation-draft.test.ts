@@ -62,6 +62,7 @@ describe("saveQuotationDraftById", () => {
           unitPrice: "10",
           lineTotal: "10",
           convertedQty: null,
+          remarks: null,
           noOfSubItems: 0,
           stock: [],
         },

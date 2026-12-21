@@ -9,6 +9,8 @@ const baseItem: Item = {
   tempItemId: null,
   skuCode: "123124512421",
   skuName: "COB Warm White 12W",
+  description: null,
+  imageUrl: null,
   category: "Product",
   brand: "Philips",
   uom: "PCS",

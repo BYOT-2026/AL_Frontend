@@ -10,7 +10,7 @@ import {
 import type { ListSettingsQuery } from "@/features/settings/model/setting.types";
 import { createQueryKey } from "@/lib/query/query-keys";
 
-export function settingsListQueryKey(query: ListSettingsQuery) {
+export function settingsListQueryKey(query: ListSettingsQuery & { loadAllPages?: boolean }) {
   return createQueryKey("settings", "list", query);
 }
 

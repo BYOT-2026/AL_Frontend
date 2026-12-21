@@ -82,7 +82,7 @@ export function partyCountryFromApi(
 
 export function partyStateWhenCountryChanges(
   nextCountry: string,
-  currentState: string
+  currentState = ""
 ): string {
   if (nextCountry.trim() === PARTY_COUNTRY_OTHER) {
     return PARTY_STATE_OTHER;
