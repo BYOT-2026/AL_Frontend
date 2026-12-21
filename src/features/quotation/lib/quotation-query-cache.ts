@@ -25,6 +25,9 @@ export async function invalidateQuotationListAndDetail(
           queryKey: createQueryKey("quotations", "by-enquiry"),
         })
       : Promise.resolve(),
+    queryClient.invalidateQueries({
+      queryKey: createQueryKey("references", "quick-links"),
+    }),
   ]);
   await queryClient.refetchQueries({
     queryKey: createQueryKey("quotations", "list"),

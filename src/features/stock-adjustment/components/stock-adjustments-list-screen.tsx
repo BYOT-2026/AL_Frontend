@@ -35,6 +35,7 @@ import {
   GLASS_TABLE_SHELL_CLASS,
   REMARKS_TABLE_HEAD_CLASS,
 } from "@/lib/status-styles";
+import { ListBrowsePagination } from "@/components/shared/list-browse-pagination";
 import { cn } from "@/lib/utils";
 
 const ADJUSTMENT_TABLE_COLUMNS = 9;
@@ -80,9 +81,6 @@ export function StockAdjustmentsListScreen({
   limit = 50,
   onPageChange,
 }: StockAdjustmentsListScreenProps) {
-  const canPrev = offset > 0;
-  const canNext = offset + limit < total;
-
   const body = (
     <>
       {isError ? (
@@ -217,26 +215,14 @@ export function StockAdjustmentsListScreen({
             </Table>
           </div>
 
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!canPrev}
-              onClick={() => onPageChange?.(Math.max(0, offset - limit))}
-            >
-              Previous
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!canNext}
-              onClick={() => onPageChange?.(offset + limit)}
-            >
-              Next
-            </Button>
-          </div>
+          <ListBrowsePagination
+            offset={offset}
+            limit={limit}
+            total={total}
+            itemCount={adjustments.length}
+            isLoading={isLoading}
+            onPageChange={onPageChange}
+          />
         </>
       )}
     </>

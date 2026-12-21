@@ -45,7 +45,7 @@ export function ConfirmationDialog({
   busy?: boolean;
 }) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} modal>
       <DialogContent className={modalDialogContentClassName("sm:max-w-md")}>
         <DialogHeader className="shrink-0">
           <DialogTitle>{title}</DialogTitle>

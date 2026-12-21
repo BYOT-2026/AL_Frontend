@@ -12,7 +12,7 @@ import { updateSupplierById } from "@/features/supplier/api/update-supplier";
 import { SupplierDialog } from "@/features/supplier/components/supplier-dialog";
 import { SuppliersScreen } from "@/features/supplier/components/suppliers-screen";
 import { useSupplier } from "@/features/supplier/hooks/use-supplier";
-import { useSuppliersList } from "@/features/supplier/hooks/use-suppliers-list";
+import { listSuppliers } from "@/features/supplier/api/list-suppliers";
 import { patchSuppliersListCache } from "@/features/supplier/lib/patch-suppliers-list-cache";
 import {
   supplierToFormValues,
@@ -23,7 +23,6 @@ import { SUPPLIER_FORM_DEFAULTS } from "@/features/supplier/model/supplier-form.
 import {
   parseSuppliersListUrl,
   suppliersListApiStatus,
-  suppliersListOffset,
   suppliersListUrlPatch,
   type SuppliersListViewFilter,
 } from "@/features/supplier/model/suppliers-list-url";
@@ -32,9 +31,11 @@ import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { parseMasterActiveDisabledStatus } from "@/lib/masters/master-record-status";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function SuppliersPageClient() {
   const canManage = useRequirePermission("suppliers.manage");
@@ -47,8 +48,6 @@ export function SuppliersPageClient() {
     () => parseSuppliersListUrl(searchParams),
     [searchParams]
   );
-  const offset = suppliersListOffset(urlState.page, PAGE_SIZE);
-
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editSupplier, setEditSupplier] = React.useState<Supplier | null>(null);
@@ -71,12 +70,16 @@ export function SuppliersPageClient() {
     onCommit: onSearchCommit,
   });
 
-  const listQuery = useSuppliersList({
-    limit: PAGE_SIZE,
-    offset,
-    status: suppliersListApiStatus(urlState.statusView),
-    q: urlState.q || undefined,
+  const listQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("suppliers", "list"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      status: suppliersListApiStatus(urlState.statusView),
+      q: urlState.q || undefined,
+    },
     enabled: canManage,
+    fetchPage: listSuppliers,
   });
 
   const invalidateList = React.useCallback(async () => {
@@ -103,7 +106,7 @@ export function SuppliersPageClient() {
     return source ? supplierToFormValues(source) : undefined;
   }, [editSupplier, editSupplierQuery.data]);
 
-  const listItems = listQuery.data?.items ?? [];
+  const listItems = listQuery.presentation.items;
   const suppliersForTable = React.useMemo(() => {
     const wantDisabled = urlState.statusView === "disabled";
     return listItems.filter((row) => {
@@ -116,7 +119,7 @@ export function SuppliersPageClient() {
   const suppliersTotal =
     suppliersForTable.length !== listItems.length
       ? suppliersForTable.length
-      : (listQuery.data?.total ?? 0);
+      : listQuery.presentation.total;
 
   if (!canManage) {
     return null;
@@ -148,10 +151,10 @@ export function SuppliersPageClient() {
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
         total={suppliersTotal}
-        offset={listQuery.data?.offset ?? offset}
-        limit={listQuery.data?.limit ?? PAGE_SIZE}
+        offset={listQuery.presentation.offset}
+        limit={listQuery.presentation.limit}
         onPageChange={(nextOffset) =>
-          replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
+          replaceListUrl({ page: listQuery.pageFromNextOffset(nextOffset) })
         }
         onEditSupplier={canManage ? openEdit : undefined}
         statusView={urlState.statusView}

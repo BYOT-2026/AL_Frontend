@@ -1767,6 +1767,10 @@ export interface components {
             id: string;
             /** Enquiry Number */
             enquiry_number: string;
+            /** Quotation Id */
+            quotation_id: string | null;
+            /** Quotation Number */
+            quotation_number: string | null;
         };
         /** EnquiryResponse */
         EnquiryResponse: {
@@ -2781,6 +2785,8 @@ export interface components {
             unit_price?: number | string | null;
             /** Converted Qty */
             converted_qty?: number | string | null;
+            /** Remarks */
+            remarks?: string | null;
             /** Splits */
             splits?: components["schemas"]["SplitCreateRequest"][];
             /** Service Items */
@@ -2800,6 +2806,8 @@ export interface components {
             unit_price?: number | string | null;
             /** Converted Qty */
             converted_qty?: number | string | null;
+            /** Remarks */
+            remarks?: string | null;
             /** Splits */
             splits?: components["schemas"]["SplitEditRequest"][] | null;
             /** Service Items */
@@ -2838,6 +2846,8 @@ export interface components {
             line_total: string | null;
             /** Converted Qty */
             converted_qty: string | null;
+            /** Remarks */
+            remarks: string | null;
             /** No Of Sub Items */
             no_of_sub_items: number;
             /** Stock */
@@ -2913,6 +2923,10 @@ export interface components {
             terms_and_conditions?: string | null;
             /** Reason */
             reason?: string | null;
+            /** Lead Id */
+            lead_id?: string | null;
+            /** Customer Id */
+            customer_id?: string | null;
             /** Items */
             items?: components["schemas"]["QuotationItemEditRequest"][] | null;
         };

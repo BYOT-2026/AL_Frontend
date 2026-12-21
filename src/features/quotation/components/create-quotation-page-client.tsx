@@ -77,8 +77,8 @@ import {
   QuotationItemsEditor,
   QuotationQuotationTabToggles,
 } from "@/features/quotation/components/quotation-items-editor";
-import { formatEnquiryNumberForDisplay } from "@/features/enquiry/model/format-enquiry-status";
 import { useEnquiry } from "@/features/enquiry/hooks/use-enquiry";
+import { useReferenceQuickLinks } from "@/features/sales-cycle/hooks/use-reference-quick-links";
 import { useQuotation } from "@/features/quotation/hooks/use-quotation";
 import { useUsersList } from "@/features/users/hooks/use-users-list";
 import {
@@ -124,6 +124,10 @@ import {
   quotationLineGstBreakdownForDisplay,
   quotationUiRowIdsMissingGstRate,
 } from "@/features/quotation/model/quotation-gst-breakdown-display";
+import {
+  readQuotationGstBreakdownPreference,
+  writeQuotationGstBreakdownPreference,
+} from "@/features/quotation/model/quotation-gst-breakdown-preference";
 import {
   validateQuotationDownload,
   validateQuotationSubmit,
@@ -203,7 +207,6 @@ import { persistCatalogSkuFormImage } from "@/lib/masters/persist-catalog-sku-fo
 
 type QuotationMockCreateIntent = "lineItem" | "serviceTag";
 import {
-  crmEnquiryDetailRoute,
   SELLING_QUOTATIONS_ROUTE,
   sellingQuotationDetailRoute,
 } from "@/lib/routes/master-routes";
@@ -472,23 +475,6 @@ export function CreateQuotationPageClient({
     return true;
   }, [catalogHints, catalogTempItems, enableGstBreakdown, rows]);
 
-  const handleEnableGstBreakdownChange = React.useCallback(
-    (enabled: boolean) => {
-      setEnableGstBreakdown(enabled);
-      if (!enabled) return;
-      const missing = quotationUiRowIdsMissingGstRate(
-        rows,
-        catalogHints,
-        catalogTempItems
-      );
-      if (missing.length === 0) return;
-      toast.error("Missing GST rate", {
-        description: quotationGstRateGapUserMessage(missing.length),
-      });
-    },
-    [catalogHints, catalogTempItems, rows]
-  );
-
   const catalogLoading =
     (itemsQuery.isLoading && itemsQuery.data === undefined) ||
     (tempItemsQuery.isLoading && tempItemsQuery.data === undefined);
@@ -537,6 +523,7 @@ export function CreateQuotationPageClient({
       );
       setRows(hydrated.rows);
       setEnableSplit(hydrated.enableSplit);
+      setEnableGstBreakdown(readQuotationGstBreakdownPreference(detail.id));
       setTerms(hydrated.terms);
       setHeader(quotationDetailToHeaderValues(detail));
       setHydratedFromServer(true);
@@ -583,6 +570,15 @@ export function CreateQuotationPageClient({
   const markDirty = React.useCallback(() => {
     setIsDirty(true);
   }, []);
+
+  const persistGstBreakdownPreference = React.useCallback(
+    (enabled: boolean) => {
+      const id = quotationIdFromRoute ?? quotationId;
+      if (!id) return;
+      writeQuotationGstBreakdownPreference(id, enabled);
+    },
+    [quotationId, quotationIdFromRoute]
+  );
 
   const handleHeaderChange = React.useCallback(
     (patch: Partial<QuotationHeaderFormValues>) => {
@@ -707,6 +703,25 @@ export function CreateQuotationPageClient({
       markDirty();
     },
     [markDirty]
+  );
+
+  const handleEnableGstBreakdownChange = React.useCallback(
+    (enabled: boolean) => {
+      setEnableGstBreakdown(enabled);
+      persistGstBreakdownPreference(enabled);
+      markDirty();
+      if (!enabled) return;
+      const missing = quotationUiRowIdsMissingGstRate(
+        rows,
+        catalogHints,
+        catalogTempItems
+      );
+      if (missing.length === 0) return;
+      toast.error("Missing GST rate", {
+        description: quotationGstRateGapUserMessage(missing.length),
+      });
+    },
+    [catalogHints, catalogTempItems, markDirty, persistGstBreakdownPreference, rows]
   );
 
   const openMockCreate = React.useCallback(
@@ -949,6 +964,7 @@ export function CreateQuotationPageClient({
           enableGstBreakdown,
           includeDescription: contentOptions.includeDescription,
           includeImage: contentOptions.includeImage,
+          includeRemarks: contentOptions.includeRemarks,
           rows,
           tableOptions: {
             catalogGroups: itemGroups,
@@ -1105,29 +1121,18 @@ export function CreateQuotationPageClient({
     router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
   }, [activityFocusId, pathname, router, searchParams]);
 
-  const quickLinks = React.useMemo((): DocumentQuickLink[] => {
-    const links: DocumentQuickLink[] = [];
-    if (!linkedEnquiryId) return links;
-
-    const enquiryNumberLabel = formatEnquiryNumberForDisplay(
-      enquiryQuery.data?.enquiryNumber
-    );
-    const label =
-      enquiryNumberLabel !== "—"
-        ? enquiryNumberLabel
-        : (detail?.refName?.trim().toUpperCase() ?? "ENQUIRY");
-
-    links.push({
-      id: "enquiry",
-      label,
-      href: crmEnquiryDetailRoute(linkedEnquiryId),
-    });
-    return links;
-  }, [
-    detail?.refName,
-    enquiryQuery.data?.enquiryNumber,
-    linkedEnquiryId,
-  ]);
+  const referenceQuickLinksQuery = useReferenceQuickLinks(
+    detail?.referenceId,
+    {
+      currentStage: "quotation",
+      enquiryId: detail?.enquiryId ?? linkedEnquiryId,
+      quotationId: activeQuotationId,
+      enquiryNumber: enquiryQuery.data?.enquiryNumber,
+      quotationNumber: detail?.quotationNumber,
+    },
+    queriesEnabled && Boolean(detail?.referenceId)
+  );
+  const quickLinks = referenceQuickLinksQuery.data ?? [];
 
   const persistSave = async (): Promise<string | null> => {
     if (promptQuotationGstRateGapsIfNeeded()) {
@@ -1184,7 +1189,9 @@ export function CreateQuotationPageClient({
     try {
       let savedId = quotationId;
       if (quotationId) {
-        const patchBody = quotationFormToPatchRequest(parsed.data);
+        const patchBody = quotationFormToPatchRequest(parsed.data, {
+          header: headerForSave,
+        });
         const previousItems =
           quotationQuery.data?.items ?? detail?.items ?? [];
         const updated = await saveQuotationDraftById(quotationId, {
@@ -1207,6 +1214,7 @@ export function CreateQuotationPageClient({
           quotationUiRowsWithDraftRemarks(hydrated.rows, parsed.data.lines)
         );
         setEnableSplit(hydrated.enableSplit);
+        writeQuotationGstBreakdownPreference(updated.id, enableGstBreakdown);
         setTerms(hydrated.terms);
         if (isQuotationDraftStatus(updated.status) && headerForSave) {
           setHeader(
@@ -1239,6 +1247,7 @@ export function CreateQuotationPageClient({
           quotationUiRowsWithDraftRemarks(hydrated.rows, parsed.data.lines)
         );
         setEnableSplit(hydrated.enableSplit);
+        writeQuotationGstBreakdownPreference(created.id, enableGstBreakdown);
         setTerms(hydrated.terms);
         router.replace(
           `${sellingQuotationDetailRoute(created.id)}${quotationDetailTabQuery(activeTab)}`

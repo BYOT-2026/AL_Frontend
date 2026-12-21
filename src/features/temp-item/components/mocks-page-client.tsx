@@ -19,7 +19,7 @@ import { updateTempItemById } from "@/features/temp-item/api/update-temp-item";
 import { mockToItemFormValues } from "@/features/temp-item/model/mock-to-item-form";
 import { MockDialog } from "@/features/temp-item/components/mock-dialog";
 import { MocksScreen } from "@/features/temp-item/components/mocks-screen";
-import { useTempItemsList } from "@/features/temp-item/hooks/use-temp-items-list";
+import { listTempItems } from "@/features/temp-item/api/list-temp-items";
 import {
   TEMP_ITEM_FORM_DEFAULTS,
   type TempItemFormValues,
@@ -32,7 +32,6 @@ import {
 import {
   parseTempItemsListUrl,
   tempItemsListApiConverted,
-  tempItemsListOffset,
   tempItemsListUrlPatch,
   type TempItemsListViewFilter,
 } from "@/features/temp-item/model/temp-items-list-url";
@@ -41,10 +40,12 @@ import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { persistCatalogSkuFormImage } from "@/lib/masters/persist-catalog-sku-form";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { isActiveLeadOrMock } from "@/lib/masters/master-record-status";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function MocksPageClient() {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
@@ -57,8 +58,6 @@ export function MocksPageClient() {
     () => parseTempItemsListUrl(searchParams),
     [searchParams]
   );
-  const offset = tempItemsListOffset(urlState.page, PAGE_SIZE);
-
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editMock, setEditMock] = React.useState<TempItem | null>(null);
@@ -88,12 +87,16 @@ export function MocksPageClient() {
     onCommit: onSearchCommit,
   });
 
-  const listQuery = useTempItemsList({
-    limit: PAGE_SIZE,
-    offset,
-    converted: tempItemsListApiConverted(urlState.statusView),
-    q: urlState.q || undefined,
+  const listQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("temp-items", "list"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      converted: tempItemsListApiConverted(urlState.statusView),
+      q: urlState.q || undefined,
+    },
     enabled: queriesEnabled,
+    fetchPage: listTempItems,
   });
 
   const invalidateList = React.useCallback(async () => {
@@ -141,18 +144,18 @@ export function MocksPageClient() {
         }
       />
       <MocksScreen
-        mocks={listQuery.data?.items ?? []}
+        mocks={listQuery.presentation.items}
         searchQuery={searchInput}
         onSearchQueryChange={setSearchInput}
         isLoading={listQuery.isLoading}
         isError={listQuery.isError}
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
-        total={listQuery.data?.total ?? 0}
-        offset={listQuery.data?.offset ?? offset}
-        limit={listQuery.data?.limit ?? PAGE_SIZE}
+        total={listQuery.presentation.total}
+        offset={listQuery.presentation.offset}
+        limit={listQuery.presentation.limit}
         onPageChange={(nextOffset) =>
-          replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
+          replaceListUrl({ page: listQuery.pageFromNextOffset(nextOffset) })
         }
         onEditMock={(mock) => openMockDialog(mock, "edit")}
         onViewMock={(mock) => openMockDialog(mock, "view")}

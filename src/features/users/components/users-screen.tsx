@@ -33,6 +33,7 @@ import {
   GLASS_TABLE_SHELL_CLASS,
   TABLE_ROW_ACTION_BUTTON_CLASS,
 } from "@/lib/status-styles";
+import { ListBrowsePagination } from "@/components/shared/list-browse-pagination";
 import { cn } from "@/lib/utils";
 
 const USER_TABLE_COLUMNS = 7;
@@ -85,8 +86,6 @@ export function UsersScreen({
     [users, deferredSearchQuery, roles]
   );
 
-  const canPrev = offset > 0;
-  const canNext = offset + limit < total;
   const searchActive = searchQuery.trim().length > 0;
   const statusFilterActive =
     onStatusViewChange != null && statusView !== "all";
@@ -199,26 +198,14 @@ export function UsersScreen({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!canPrev}
-            onClick={() => onPageChange?.(Math.max(0, offset - limit))}
-          >
-            Previous
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!canNext}
-            onClick={() => onPageChange?.(offset + limit)}
-          >
-            Next
-          </Button>
-        </div>
+        <ListBrowsePagination
+          offset={offset}
+          limit={limit}
+          total={total}
+          itemCount={users.length}
+          isLoading={isLoading}
+          onPageChange={onPageChange}
+        />
       </ContentArea>
     </PageContainer>
   );

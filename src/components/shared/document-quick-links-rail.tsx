@@ -78,7 +78,7 @@ export function DocumentQuickLinksRail({
     <aside
       aria-label="Quick links"
       className={cn(
-        "flex w-36 shrink-0 flex-col items-center gap-3 self-stretch border-l border-white/35 px-4 py-0.5 xl:w-44 xl:px-6",
+        "flex w-36 shrink-0 flex-col items-center gap-3 self-stretch px-4 py-0.5 xl:w-44 xl:px-6",
         className
       )}
     >

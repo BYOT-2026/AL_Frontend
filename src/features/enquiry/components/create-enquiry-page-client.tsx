@@ -34,9 +34,6 @@ import {
   toCustomerUpdateRequest,
 } from "@/features/customer/model/customer-form-mappers";
 import type { Customer } from "@/features/customer/model/customer.types";
-import {
-  type DocumentQuickLink,
-} from "@/components/shared/document-quick-links-rail";
 import { DocumentHeaderStatusBadges } from "@/components/shared/document-header-status-badges";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import {
@@ -50,8 +47,8 @@ import { markEnquiryCancelledById } from "@/features/enquiry/api/mark-enquiry-st
 import { EnquiryCancelDialog } from "@/features/enquiry/components/enquiry-cancel-dialog";
 import { submitEnquiryById } from "@/features/enquiry/api/submit-enquiry";
 import { quotationRouteAfterEnquirySubmit } from "@/features/quotation";
+import { useReferenceQuickLinks } from "@/features/sales-cycle/hooks/use-reference-quick-links";
 import { useQuotationForEnquiry } from "@/features/quotation/hooks/use-quotation-for-enquiry";
-import { formatQuotationNumberForDisplay } from "@/features/quotation/model/format-quotation-status";
 import { updateEnquiryById } from "@/features/enquiry/api/update-enquiry";
 import { uploadEnquiryRequirements } from "@/features/enquiry/api/upload-enquiry-requirements";
 import {
@@ -149,7 +146,6 @@ import {
   CRM_ENQUIRIES_ROUTE,
   ENQUIRY_NEW_DRAFT_SESSION_QUERY,
   crmEnquiryDetailRoute,
-  sellingQuotationDetailRoute,
 } from "@/lib/routes/master-routes";
 
 export type CreateEnquiryPageClientProps = {
@@ -232,19 +228,20 @@ export function CreateEnquiryPageClient({
       isEnquirySubmittedStatus(enquiryDetail?.status)
   );
 
-  const quickLinks = React.useMemo((): DocumentQuickLink[] => {
-    const quotation = linkedQuotationQuery.data;
-    if (!quotation) return [];
-    const label = formatQuotationNumberForDisplay(quotation.quotationNumber);
-    if (label === "—") return [];
-    return [
-      {
-        id: "quotation",
-        label,
-        href: sellingQuotationDetailRoute(quotation.id),
-      },
-    ];
-  }, [linkedQuotationQuery.data]);
+  const referenceQuickLinksQuery = useReferenceQuickLinks(
+    enquiryDetail?.referenceId,
+    {
+      currentStage: "enquiry",
+      enquiryId: enquiryDetail?.id ?? enquiryIdFromRoute,
+      quotationId: linkedQuotationQuery.data?.id,
+      enquiryNumber: enquiryDetail?.enquiryNumber,
+      quotationNumber: linkedQuotationQuery.data?.quotationNumber,
+    },
+    queriesEnabled &&
+      Boolean(enquiryDetail?.referenceId) &&
+      isEnquirySubmittedStatus(enquiryDetail?.status)
+  );
+  const quickLinks = referenceQuickLinksQuery.data ?? [];
 
   React.useEffect(() => {
     const files = enquiryDetail?.mediaFiles ?? [];
@@ -1090,6 +1087,7 @@ export function CreateEnquiryPageClient({
         readOnly={readOnly}
         quickLinks={quickLinks}
         enquiryStatus={enquiryDetail?.status}
+        enquiryDetail={enquiryDetail ?? null}
         defaultValues={defaultFormValues}
         partyOptions={partyOptions}
         partyOptionsLoading={customersQuery.isLoading || leadsQuery.isLoading}

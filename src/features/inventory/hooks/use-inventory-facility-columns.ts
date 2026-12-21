@@ -26,6 +26,7 @@ export function useInventoryFacilityColumns(options: { enabled?: boolean } = {})
 
   return {
     columns,
+    facilities: query.data ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error,

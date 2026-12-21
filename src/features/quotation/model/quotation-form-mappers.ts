@@ -1,5 +1,6 @@
 import { parseCatalogItemKey } from "@/features/quotation/model/catalog-item-key";
 import {
+  quotationHeaderToPartyPatchWire,
   quotationHeaderToReferenceWire,
   type QuotationReferenceWire,
 } from "@/features/quotation/model/quotation-header-mappers";
@@ -93,6 +94,7 @@ function lineToWireItem(
       temp_item_id: parsed.kind === "temp" ? parsed.id : null,
       qty: line.qty.trim() || "1",
       unit_price: unitPriceWire,
+      remarks: line.remarks?.trim() || null,
       service_items,
     };
   }
@@ -118,6 +120,7 @@ function lineToWireItem(
     temp_item_id: parsed.kind === "temp" ? parsed.id : null,
     qty: line.qty.trim(),
     unit_price: unitPriceWire,
+    remarks: line.remarks?.trim() || null,
     ...(enableSplit && splits.length > 0 ? { splits } : {}),
   };
 }
@@ -149,7 +152,8 @@ export function quotationFormToCreateRequest(
 }
 
 export function quotationFormToPatchRequest(
-  values: QuotationFormValues
+  values: QuotationFormValues,
+  options?: { header?: QuotationHeaderFormValues | null }
 ): QuotationPatchRequestBody {
   const items: QuotationItemEditWire[] = [];
   for (const line of values.lines) {
@@ -184,6 +188,9 @@ export function quotationFormToPatchRequest(
   return {
     terms_and_conditions: values.termsAndConditions?.trim() || null,
     reason: values.reason?.trim() || null,
+    ...(options?.header
+      ? quotationHeaderToPartyPatchWire(options.header)
+      : {}),
     items,
   };
 }
@@ -224,6 +231,7 @@ export function quotationItemToFormLine(
     lineTotal: item.lineTotal
       ? formatCatalogMoneyForDisplay(item.lineTotal)
       : "",
+    remarks: item.remarks?.trim() ?? "",
     maintainStock,
     serviceItems: quotationServiceItemsToFormRows(serviceItems),
     splits: splitsToFormLines(splits),

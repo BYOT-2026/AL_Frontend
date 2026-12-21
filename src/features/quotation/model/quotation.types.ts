@@ -29,6 +29,7 @@ export const quotationItemResponseDtoSchema = z.object({
   unit_price: z.string().nullable(),
   line_total: z.string().nullable(),
   converted_qty: z.string().nullable(),
+  remarks: z.string().nullable(),
   no_of_sub_items: z.number().int(),
   stock: z.array(stockBalanceResponseDtoSchema),
 });
@@ -127,6 +128,7 @@ export type QuotationItemModel = {
   unitPrice: string | null;
   lineTotal: string | null;
   convertedQty: string | null;
+  remarks: string | null;
   noOfSubItems: number;
   stock: StockBalance[];
 };
@@ -137,6 +139,8 @@ export type QuotationListItemModel = {
   status: string;
   referenceId: string;
   enquiryId: string | null;
+  backupExecutiveIds: string[] | null;
+  backupExecutiveNames: (string | null)[];
   salesExecutiveName: string | null;
   customerName: string | null;
   leadName: string | null;
@@ -164,6 +168,7 @@ function normalizeItem(
     unitPrice: dto.unit_price,
     lineTotal: dto.line_total,
     convertedQty: dto.converted_qty,
+    remarks: dto.remarks,
     noOfSubItems: dto.no_of_sub_items,
     stock: dto.stock,
   };
@@ -204,6 +209,8 @@ export function normalizeQuotationListItem(
     status: dto.status,
     referenceId: dto.reference_id,
     enquiryId: dto.enquiry_id,
+    backupExecutiveIds: dto.backup_executive,
+    backupExecutiveNames: dto.backup_executive_names,
     salesExecutiveName: dto.sales_executive_name,
     customerName: dto.customer_name,
     leadName: dto.lead_name,

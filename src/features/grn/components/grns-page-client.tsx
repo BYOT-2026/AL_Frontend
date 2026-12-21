@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useRequirePermission } from "@/features/auth/hooks/use-require-permission";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { GrnsScreen } from "@/features/grn/components/grns-screen";
-import { listGrnsForSearchScan } from "@/features/grn/api/list-grns";
-import { useGrnsList } from "@/features/grn/hooks/use-grns-list";
+import { listGrns, listGrnsForSearchScan } from "@/features/grn/api/list-grns";
 import { getGrnById } from "@/features/grn/api/get-grn";
 import {
   grnDetailQueryKey,
@@ -26,9 +25,11 @@ import {
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { ERP_LIST_PAGE_SIZE, listOffsetFromPage } from "@/lib/list-pagination";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
 import { BUYING_GRNS_NEW_ROUTE } from "@/lib/routes/master-routes";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function GrnsPageClient() {
   const canManage = useRequirePermission("grn.manage");
@@ -43,7 +44,6 @@ export function GrnsPageClient() {
   );
   const committedQ = urlState.q.trim();
   const searchActive = committedQ.length > 0;
-  const offset = grnsListOffset(urlState.page, PAGE_SIZE);
 
   const replaceListUrl = React.useCallback(
     (patch: Partial<typeof urlState>) => {
@@ -65,11 +65,14 @@ export function GrnsPageClient() {
 
   const listStatus = grnsListApiStatus(urlState.statusView);
 
-  const browseQuery = useGrnsList({
-    limit: PAGE_SIZE,
-    offset,
-    status: listStatus,
+  const searchOffset = listOffsetFromPage(urlState.page, PAGE_SIZE);
+
+  const browseQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("grns", "list"),
+    page: urlState.page,
+    listQuery: { limit: PAGE_SIZE, status: listStatus },
     enabled: canManage && !searchActive,
+    fetchPage: listGrns,
   });
 
   const searchScanQuery = useQuery({
@@ -79,6 +82,7 @@ export function GrnsPageClient() {
   });
 
   const listQuery = searchActive ? searchScanQuery : browseQuery;
+  const offset = searchActive ? searchOffset : browseQuery.browseOffset;
 
   const listPresentation = React.useMemo(() => {
     const items = listQuery.data?.items ?? [];
@@ -147,9 +151,12 @@ export function GrnsPageClient() {
         total={listPresentation.total}
         offset={listPresentation.offset}
         limit={listPresentation.limit}
-        onPageChange={(nextOffset) =>
-          replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
-        }
+        onPageChange={(nextOffset) => {
+          const page = searchActive
+            ? Math.floor(nextOffset / PAGE_SIZE) + 1
+            : browseQuery.pageFromNextOffset(nextOffset);
+          replaceListUrl({ page });
+        }}
         statusView={urlState.statusView}
         onStatusViewChange={(statusView: GrnsListStatusFilter) =>
           replaceListUrl({ statusView, page: 1 })

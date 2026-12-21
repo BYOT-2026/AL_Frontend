@@ -12,24 +12,40 @@ export function enquiryPartyDisplayName(
 }
 
 export function enquirySalesExecutiveDisplayName(
-  row: Pick<Enquiry, "salesExecutiveName">,
+  row: Pick<Enquiry, "salesExecutiveName" | "salesExecutive">,
   salesExecutiveNameById?: ReadonlyMap<string, string>,
   salesExecutiveId?: string | null
 ): string {
   const fromApi = row.salesExecutiveName?.trim() ?? "";
   if (fromApi !== "") return fromApi;
-  if (salesExecutiveId && salesExecutiveNameById) {
-    return salesExecutiveNameById.get(salesExecutiveId) ?? "—";
+  const id = (salesExecutiveId ?? row.salesExecutive ?? "").trim();
+  if (id && salesExecutiveNameById) {
+    const fromCatalog = salesExecutiveNameById.get(id)?.trim() ?? "";
+    if (fromCatalog !== "") return fromCatalog;
   }
   return "—";
 }
 
 export function enquiryBackupExecutivesDisplayName(
-  row: Pick<Enquiry, "backupExecutiveNames">
+  row: Pick<Enquiry, "backupExecutiveNames" | "backupExecutive">,
+  executiveNameById?: ReadonlyMap<string, string>,
+  backupExecutiveIds?: readonly string[]
 ): string {
   const names = (row.backupExecutiveNames ?? [])
     .map((name) => name?.trim() ?? "")
     .filter((name) => name !== "");
-  if (names.length === 0) return "—";
-  return names.join(", ");
+  if (names.length > 0) return names.join(", ");
+
+  const ids =
+    backupExecutiveIds && backupExecutiveIds.length > 0
+      ? backupExecutiveIds
+      : (row.backupExecutive ?? []);
+  if (executiveNameById && ids.length > 0) {
+    const fromCatalog = ids
+      .map((id) => executiveNameById.get(id)?.trim() ?? "")
+      .filter((label) => label !== "");
+    if (fromCatalog.length > 0) return fromCatalog.join(", ");
+  }
+
+  return "—";
 }

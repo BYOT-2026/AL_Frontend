@@ -1,0 +1,72 @@
+/*
+  Native scrollbars — aligned with ScrollArea (thin track, pill thumb, border tokens).
+  Use .scrollbar-hidden to suppress (dialogs, horizontal nav chips).
+*/
+
+/* Light theme `--border` is high-luminance; thumb uses muted text ink instead. */
+:root {
+  --scrollbar-thumb: color-mix(
+    in oklab,
+    var(--muted-foreground) 36%,
+    transparent
+  );
+  --scrollbar-thumb-hover: color-mix(
+    in oklab,
+    var(--muted-foreground) 52%,
+    transparent
+  );
+}
+
+.dark {
+  --scrollbar-thumb: color-mix(
+    in oklab,
+    var(--muted-foreground) 42%,
+    transparent
+  );
+  --scrollbar-thumb-hover: color-mix(
+    in oklab,
+    var(--muted-foreground) 58%,
+    transparent
+  );
+}
+
+[data-page-scroll],
+.scrollbar-themed,
+.surface-table-glass {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+[data-page-scroll]::-webkit-scrollbar,
+.scrollbar-themed::-webkit-scrollbar,
+.surface-table-glass::-webkit-scrollbar {
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+[data-page-scroll]::-webkit-scrollbar-track,
+.scrollbar-themed::-webkit-scrollbar-track,
+.surface-table-glass::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+[data-page-scroll]::-webkit-scrollbar-thumb,
+.scrollbar-themed::-webkit-scrollbar-thumb,
+.surface-table-glass::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+[data-page-scroll]::-webkit-scrollbar-thumb:hover,
+.scrollbar-themed::-webkit-scrollbar-thumb:hover,
+.surface-table-glass::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+[data-page-scroll]::-webkit-scrollbar-corner,
+.scrollbar-themed::-webkit-scrollbar-corner,
+.surface-table-glass::-webkit-scrollbar-corner {
+  background: transparent;
+}

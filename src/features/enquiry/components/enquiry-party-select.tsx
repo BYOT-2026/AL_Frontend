@@ -26,6 +26,7 @@ export function EnquiryPartySelect({
   editDisabled = false,
   disabled = false,
   onNewLead,
+  onNewCustomer,
   "aria-invalid": ariaInvalid,
 }: {
   value: string;
@@ -37,6 +38,7 @@ export function EnquiryPartySelect({
   editDisabled?: boolean;
   disabled?: boolean;
   onNewLead?: () => void;
+  onNewCustomer?: () => void;
   "aria-invalid"?: boolean;
 }) {
   const partyGroups = React.useMemo((): SearchableGroup[] => {
@@ -75,12 +77,17 @@ export function EnquiryPartySelect({
         emptyText="No matching parties."
         groups={partyGroups}
         footerAction={
-          onNewLead
+          onNewCustomer
             ? {
-                label: "+ New Lead",
-                onSelect: onNewLead,
+                label: "+ New Customer",
+                onSelect: onNewCustomer,
               }
-            : undefined
+            : onNewLead
+              ? {
+                  label: "+ New Lead",
+                  onSelect: onNewLead,
+                }
+              : undefined
         }
         aria-invalid={ariaInvalid}
         className="min-w-0 flex-1"

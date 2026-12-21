@@ -33,6 +33,7 @@ import {
   ERP_TABLE_ITEM_DETAILS_INNER_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
+import { ListBrowsePagination } from "@/components/shared/list-browse-pagination";
 import { cn } from "@/lib/utils";
 
 const INVENTORY_FIXED_COLUMNS = 4;
@@ -75,8 +76,6 @@ export function InventoryListScreen({
   limit = 50,
   onPageChange,
 }: InventoryListScreenProps) {
-  const canPrev = offset > 0;
-  const canNext = offset + limit < total;
   const columnCount = INVENTORY_FIXED_COLUMNS + facilityColumns.length;
   const tableBusy =
     isLoading || (facilitiesLoading && items.length === 0);
@@ -206,26 +205,14 @@ export function InventoryListScreen({
         )}
 
         {!isError ? (
-          <div className="flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!canPrev}
-              onClick={() => onPageChange?.(Math.max(0, offset - limit))}
-            >
-              Previous
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!canNext}
-              onClick={() => onPageChange?.(offset + limit)}
-            >
-              Next
-            </Button>
-          </div>
+          <ListBrowsePagination
+            offset={offset}
+            limit={limit}
+            total={total}
+            itemCount={items.length}
+            isLoading={isLoading}
+            onPageChange={onPageChange}
+          />
         ) : null}
     </ContentArea>
   );

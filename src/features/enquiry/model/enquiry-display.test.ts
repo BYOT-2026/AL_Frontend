@@ -30,6 +30,19 @@ describe("enquiry display helpers", () => {
     expect(enquirySalesExecutiveDisplayName(listRow)).toBe("Alex Rep");
   });
 
+  it("resolves sales executive from user catalog when API name is missing", () => {
+    const byId = new Map([["user-1", "Alex Rep"]]);
+    expect(
+      enquirySalesExecutiveDisplayName(
+        {
+          salesExecutiveName: null,
+          salesExecutive: "user-1",
+        },
+        byId
+      )
+    ).toBe("Alex Rep");
+  });
+
   it("joins backup executive names", () => {
     expect(
       enquiryBackupExecutivesDisplayName({

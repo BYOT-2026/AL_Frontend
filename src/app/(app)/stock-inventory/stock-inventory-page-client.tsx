@@ -11,7 +11,7 @@ import { useAuth } from "@/features/auth/providers/auth-provider";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { InventoryListScreen } from "@/features/inventory/components/inventory-list-screen";
 import { useInventoryFacilityColumns } from "@/features/inventory/hooks/use-inventory-facility-columns";
-import { useInventoryList } from "@/features/inventory/hooks/use-inventory-list";
+import { listInventory } from "@/features/inventory/api/list-inventory";
 import {
   canAccessStockAdjustmentsTab,
   canAccessStockTransfersTab,
@@ -21,7 +21,6 @@ import {
 } from "@/features/inventory/model/inventory-stock-permissions";
 import {
   inventoryListApiStatus,
-  inventoryListOffset,
   inventoryPageUrlPatch,
   parseInventoryPageUrl,
   resolveInventoryPageTab,
@@ -30,11 +29,11 @@ import {
 } from "@/features/inventory/model/inventory-page-url";
 import { StockAdjustmentsListScreen } from "@/features/stock-adjustment/components/stock-adjustments-list-screen";
 import { stockAdjustmentMatchesSearch } from "@/features/stock-adjustment/model/stock-adjustment-list-search";
-import { useStockAdjustmentsList } from "@/features/stock-adjustment/hooks/use-stock-adjustments-list";
+import { listStockAdjustments } from "@/features/stock-adjustment/api/list-stock-adjustments";
 import { StockTransfersListScreen } from "@/features/stock-transfer/components/stock-transfers-list-screen";
 import { stockTransferMatchesSearch } from "@/features/stock-transfer/model/stock-transfer-list-search";
-import { useStockTransfersList } from "@/features/stock-transfer/hooks/use-stock-transfers-list";
-import { useItemsList } from "@/features/item/hooks/use-items-list";
+import { listStockTransfers } from "@/features/stock-transfer/api/list-stock-transfers";
+import { listItems } from "@/features/item/api/list-items";
 import { buildInventoryFacilityColumnsFromItems } from "@/lib/inventory/inventory-facility-columns";
 import {
   mergeInventoryWithStockCatalog,
@@ -47,7 +46,11 @@ import {
   STOCK_INVENTORY_ADJUSTMENTS_NEW_ROUTE,
   STOCK_INVENTORY_TRANSFERS_NEW_ROUTE,
 } from "@/lib/routes/master-routes";
-const PAGE_SIZE = 50;
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
+import { createQueryKey } from "@/lib/query/query-keys";
+
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function StockInventoryPageClient() {
   const { hasPermission, isBootstrapping } = useAuth();
@@ -72,7 +75,6 @@ export function StockInventoryPageClient() {
       }),
     [canViewAdjustmentsTab, canViewTransfersTab, urlState]
   );
-  const offset = inventoryListOffset(urlState.page, PAGE_SIZE);
   const listApiStatus = inventoryListApiStatus(urlState.statusView);
 
   React.useEffect(() => {
@@ -130,24 +132,32 @@ export function StockInventoryPageClient() {
     enabled: activeTab === "list" && canListFacilitiesMaster,
   });
 
-  const inventoryQuery = useInventoryList({
-    limit: PAGE_SIZE,
-    offset,
-    status: listApiStatus,
-    q: urlState.q || undefined,
+  const inventoryQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("inventory", "list"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      status: listApiStatus,
+      q: urlState.q || undefined,
+    },
     enabled: activeTab === "list",
+    fetchPage: listInventory,
   });
 
-  const adjustmentsQuery = useStockAdjustmentsList({
-    limit: PAGE_SIZE,
-    offset,
+  const adjustmentsQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("stock-adjustments", "list"),
+    page: urlState.page,
+    listQuery: { limit: PAGE_SIZE },
     enabled: canViewAdjustmentsTab && activeTab === "adjustments",
+    fetchPage: listStockAdjustments,
   });
 
-  const transfersQuery = useStockTransfersList({
-    limit: PAGE_SIZE,
-    offset,
+  const transfersQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("stock-transfers", "list"),
+    page: urlState.page,
+    listQuery: { limit: PAGE_SIZE },
     enabled: canViewTransfersTab && activeTab === "transfers",
+    fetchPage: listStockTransfers,
   });
 
   const onTabChange = React.useCallback(
@@ -170,36 +180,40 @@ export function StockInventoryPageClient() {
     isApiError(inventoryQuery.error) &&
     inventoryQuery.error.category === "authorization";
 
-  const stockCatalogQuery = useItemsList({
-    limit: PAGE_SIZE,
-    offset,
-    status: listApiStatus,
-    q: urlState.q || undefined,
-    is_stock_item: true,
+  const stockCatalogQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("items", "list", "stock-catalog"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      status: listApiStatus,
+      q: urlState.q || undefined,
+      is_stock_item: true,
+    },
     enabled:
       activeTab === "list" && inventoryQuery.isSuccess && !listAccessDenied,
+    fetchPage: listItems,
   });
 
-  const listItems = React.useMemo(
+  const mergedInventoryItems = React.useMemo(
     () =>
       mergeInventoryWithStockCatalog(
-        inventoryQuery.data?.items ?? [],
-        stockCatalogQuery.data?.items ?? []
+        inventoryQuery.presentation.items,
+        stockCatalogQuery.presentation.items
       ),
-    [inventoryQuery.data?.items, stockCatalogQuery.data?.items]
+    [inventoryQuery.presentation.items, stockCatalogQuery.presentation.items]
   );
 
   const listTotal = React.useMemo(
     () =>
       mergedInventoryListTotal(
-        inventoryQuery.data?.total ?? 0,
-        stockCatalogQuery.data?.total ?? 0,
-        listItems.length
+        inventoryQuery.presentation.total,
+        stockCatalogQuery.presentation.total,
+        mergedInventoryItems.length
       ),
     [
-      inventoryQuery.data?.total,
-      listItems.length,
-      stockCatalogQuery.data?.total,
+      inventoryQuery.presentation.total,
+      mergedInventoryItems.length,
+      stockCatalogQuery.presentation.total,
     ]
   );
 
@@ -213,15 +227,15 @@ export function StockInventoryPageClient() {
     if (facilityColumnsQuery.columns.length > 0) {
       return facilityColumnsQuery.columns;
     }
-    return buildInventoryFacilityColumnsFromItems(listItems);
-  }, [facilityColumnsQuery.columns, listItems]);
+    return buildInventoryFacilityColumnsFromItems(mergedInventoryItems);
+  }, [facilityColumnsQuery.columns, mergedInventoryItems]);
 
-  const adjustmentsOffset = adjustmentsQuery.data?.offset ?? offset;
-  const adjustmentsLimit = adjustmentsQuery.data?.limit ?? PAGE_SIZE;
-  const adjustmentsTotal = adjustmentsQuery.data?.total ?? 0;
+  const adjustmentsOffset = adjustmentsQuery.presentation.offset;
+  const adjustmentsLimit = adjustmentsQuery.presentation.limit;
+  const adjustmentsTotal = adjustmentsQuery.presentation.total;
 
   const filteredAdjustments = React.useMemo(() => {
-    const items = adjustmentsQuery.data?.items ?? [];
+    const items = adjustmentsQuery.presentation.items;
     if (!adjustmentsSearchActive) return items;
     return items.filter((row, index) =>
       stockAdjustmentMatchesSearch(row, urlState.adjustmentsQ, {
@@ -234,7 +248,7 @@ export function StockInventoryPageClient() {
     );
   }, [
     adjustmentsOffset,
-    adjustmentsQuery.data?.items,
+    adjustmentsQuery.presentation.items,
     adjustmentsSearchActive,
     adjustmentsTotal,
     urlState.adjustmentsQ,
@@ -252,12 +266,12 @@ export function StockInventoryPageClient() {
     filteredAdjustments.length,
   ]);
 
-  const transfersOffset = transfersQuery.data?.offset ?? offset;
-  const transfersLimit = transfersQuery.data?.limit ?? PAGE_SIZE;
-  const transfersTotal = transfersQuery.data?.total ?? 0;
+  const transfersOffset = transfersQuery.presentation.offset;
+  const transfersLimit = transfersQuery.presentation.limit;
+  const transfersTotal = transfersQuery.presentation.total;
 
   const filteredTransfers = React.useMemo(() => {
-    const items = transfersQuery.data?.items ?? [];
+    const items = transfersQuery.presentation.items;
     if (!transfersSearchActive) return items;
     return items.filter((row, index) =>
       stockTransferMatchesSearch(row, urlState.transfersQ, {
@@ -270,7 +284,7 @@ export function StockInventoryPageClient() {
     );
   }, [
     transfersOffset,
-    transfersQuery.data?.items,
+    transfersQuery.presentation.items,
     transfersSearchActive,
     transfersTotal,
     urlState.transfersQ,
@@ -340,12 +354,12 @@ export function StockInventoryPageClient() {
         facilitiesLoading={
           facilityColumnsQuery.isLoading && facilityColumns.length === 0
         }
-        items={listItems}
+        items={mergedInventoryItems}
         searchActive={listSearchActive}
         statusFilterActive={urlState.statusView !== "all"}
         isLoading={
           inventoryQuery.isLoading ||
-          (listItems.length === 0 && stockCatalogQuery.isLoading)
+          (mergedInventoryItems.length === 0 && stockCatalogQuery.isLoading)
         }
         accessDenied={listAccessDenied}
         accessDeniedMessage={userFacingApiMessage(inventoryQuery.error)}
@@ -355,12 +369,10 @@ export function StockInventoryPageClient() {
           void inventoryQuery.refetch();
         }}
         total={listTotal}
-        offset={inventoryQuery.data?.offset ?? offset}
-        limit={inventoryQuery.data?.limit ?? PAGE_SIZE}
+        offset={inventoryQuery.presentation.offset}
+        limit={inventoryQuery.presentation.limit}
         onPageChange={(nextOffset) =>
-          replacePageUrl({
-            page: Math.floor(nextOffset / PAGE_SIZE) + 1,
-          })
+          replacePageUrl({ page: inventoryQuery.pageFromNextOffset(nextOffset) })
         }
       />
     </>
@@ -425,12 +437,12 @@ export function StockInventoryPageClient() {
                   isError={adjustmentsQuery.isError}
                   errorMessage={userFacingApiMessage(adjustmentsQuery.error)}
                   onRetry={() => void adjustmentsQuery.refetch()}
-                  total={adjustmentsQuery.data?.total ?? 0}
-                  offset={adjustmentsQuery.data?.offset ?? offset}
-                  limit={adjustmentsQuery.data?.limit ?? PAGE_SIZE}
+                  total={adjustmentsQuery.presentation.total}
+                  offset={adjustmentsQuery.presentation.offset}
+                  limit={adjustmentsQuery.presentation.limit}
                   onPageChange={(nextOffset) =>
                     replacePageUrl({
-                      page: Math.floor(nextOffset / PAGE_SIZE) + 1,
+                      page: adjustmentsQuery.pageFromNextOffset(nextOffset),
                     })
                   }
                 />
@@ -464,12 +476,12 @@ export function StockInventoryPageClient() {
                   isError={transfersQuery.isError}
                   errorMessage={userFacingApiMessage(transfersQuery.error)}
                   onRetry={() => void transfersQuery.refetch()}
-                  total={transfersQuery.data?.total ?? 0}
-                  offset={transfersQuery.data?.offset ?? offset}
-                  limit={transfersQuery.data?.limit ?? PAGE_SIZE}
+                  total={transfersQuery.presentation.total}
+                  offset={transfersQuery.presentation.offset}
+                  limit={transfersQuery.presentation.limit}
                   onPageChange={(nextOffset) =>
                     replacePageUrl({
-                      page: Math.floor(nextOffset / PAGE_SIZE) + 1,
+                      page: transfersQuery.pageFromNextOffset(nextOffset),
                     })
                   }
                 />

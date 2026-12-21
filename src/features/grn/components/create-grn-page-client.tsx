@@ -110,6 +110,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
   const [facilityCreateLineIndex, setFacilityCreateLineIndex] =
     React.useState(0);
   const [cancelGrnDialogOpen, setCancelGrnDialogOpen] = React.useState(false);
+  const [submitConfirmOpen, setSubmitConfirmOpen] = React.useState(false);
   const cancelGrnMutation = useCancelGrnMutation(grnId ?? "");
   const grnHydrating =
     Boolean(grnIdFromRoute) &&
@@ -360,12 +361,11 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
               )}
             </Button>
             <Button
-              type="submit"
-              form={CREATE_GRN_FORM_ID}
-              data-action="submit-grn"
+              type="button"
               variant="saveSubmit"
               size="sm"
               disabled={headerPending}
+              onClick={() => grnFormRef.current?.requestSubmitGrn()}
             >
               {isSubmitting ? (
                 <>
@@ -429,6 +429,11 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
     [persistDraft, queryClient]
   );
 
+  const onRequestSubmitGrn = React.useCallback(() => {
+    if (isSubmitting) return;
+    setSubmitConfirmOpen(true);
+  }, [isSubmitting]);
+
   const onSubmitGrn = React.useCallback(
     async (values: GrnFormValues) => {
       setIsSubmitting(true);
@@ -450,6 +455,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
           queryClient,
           affectedGrnId ?? undefined
         );
+        setSubmitConfirmOpen(false);
         toast.success("GRN submitted");
         router.push(BUYING_GRNS_ROUTE);
       } catch (error) {
@@ -468,6 +474,25 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
     return null;
   }
 
+  const submitGrnConfirmation = (
+    <ConfirmationDialog
+      open={submitConfirmOpen}
+      onOpenChange={(open) => {
+        if (!isSubmitting) setSubmitConfirmOpen(open);
+      }}
+      title="Submit this GRN?"
+      description={
+        breadcrumbLastLabel
+          ? `${breadcrumbLastLabel} will be submitted. Stock will be updated and this GRN can no longer be edited as a draft.`
+          : "This GRN will be submitted. Stock will be updated and it can no longer be edited as a draft."
+      }
+      confirmLabel="Submit GRN"
+      confirmVariant="saveSubmit"
+      busy={isSubmitting}
+      onConfirm={() => grnFormRef.current?.submitGrn()}
+    />
+  );
+
   if (grnIdFromRoute && grnQuery.isError && !grnQuery.data) {
     return (
       <>
@@ -480,6 +505,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
             Back
           </Button>
         </ErrorState>
+        {submitGrnConfirmation}
       </>
     );
   }
@@ -538,6 +564,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
         }
         onSave={onSave}
         onSubmitGrn={onSubmitGrn}
+        onRequestSubmitGrn={onRequestSubmitGrn}
       />
       {canEditForm ? (
         <>
@@ -659,6 +686,7 @@ export function CreateGrnPageClient({ grnId: grnIdFromRoute }: CreateGrnPageClie
         busy={cancelGrnMutation.isPending}
         onConfirm={() => void handleConfirmCancelGrn()}
       />
+      {submitGrnConfirmation}
     </>
   );
 }

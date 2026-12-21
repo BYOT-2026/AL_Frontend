@@ -35,6 +35,7 @@ import {
   ERP_DATA_TABLE_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
+import { ListBrowsePagination } from "@/components/shared/list-browse-pagination";
 import { cn } from "@/lib/utils";
 
 const ENQUIRY_TABLE_COLUMNS = 8;
@@ -77,8 +78,6 @@ export function EnquiriesScreen({
   salesExecutiveNameById?: ReadonlyMap<string, string>;
   onPrefetchEnquiry?: (enquiryId: string) => void;
 }) {
-  const canPrev = offset > 0;
-  const canNext = offset + limit < total;
   const searchActive = searchQuery.trim().length > 0;
 
   return (
@@ -126,12 +125,12 @@ export function EnquiriesScreen({
             <TableHeader>
               <TableRow>
                 <TableHead>ID</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Party</TableHead>
-                <TableHead>Mobile</TableHead>
+                <TableHead>Customer / lead</TableHead>
+                <TableHead>Mobile number</TableHead>
                 <TableHead>Sales executive</TableHead>
                 <TableHead>Backup executive</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Date</TableHead>
                 <TableActionsHead />
               </TableRow>
             </TableHeader>
@@ -181,9 +180,6 @@ export function EnquiriesScreen({
                       >
                         {numberLabel}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">
-                        {formatEnquiryDate(row.enquiryDate)}
-                      </TableCell>
                       <TableCell className="max-w-[14rem] text-center">
                         <TruncatedTextWithTooltip
                           text={partyLabel === "—" ? "" : partyLabel}
@@ -222,6 +218,9 @@ export function EnquiriesScreen({
                       <TableCell>
                         <EnquiryListStatusCell enquiry={row} />
                       </TableCell>
+                      <TableCell className="text-muted-foreground whitespace-nowrap">
+                        {formatEnquiryDate(row.enquiryDate)}
+                      </TableCell>
                       <TableCell>
                         <Link
                           href={crmEnquiryDetailRoute(row.id)}
@@ -240,32 +239,15 @@ export function EnquiriesScreen({
         </div>
       )}
 
-      {total > limit ? (
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!canPrev}
-            onClick={() => onPageChange?.(Math.max(0, offset - limit))}
-          >
-            Previous
-          </Button>
-          <span className="text-muted-foreground text-sm">
-            Page {Math.floor(offset / limit) + 1} of{" "}
-            {Math.max(1, Math.ceil(total / limit))}
-          </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={!canNext}
-            onClick={() => onPageChange?.(offset + limit)}
-          >
-            Next
-          </Button>
-        </div>
-      ) : null}
+      <ListBrowsePagination
+        offset={offset}
+        limit={limit}
+        total={total}
+        itemCount={enquiries.length}
+        isLoading={isLoading}
+        onPageChange={onPageChange}
+        showPageNumbers
+      />
     </div>
   );
 }

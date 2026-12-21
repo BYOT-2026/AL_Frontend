@@ -484,7 +484,7 @@ export function quotationUiRowsToFormValues(input: {
   };
 }
 
-/** OpenAPI line items omit remarks; reapply draft remarks after POST/PATCH hydration. */
+/** Reapply split-line remarks (not on OpenAPI splits) after POST/PATCH hydration. */
 export function quotationUiRowsWithDraftRemarks(
   hydratedRows: readonly QuotationUiRow[],
   savedLines: QuotationFormValues["lines"]
@@ -563,6 +563,7 @@ export function quotationDetailToUiRows(
       lineTotal: item.lineTotal
         ? formatCatalogMoneyForDisplay(item.lineTotal)
         : "",
+      remarks: item.remarks?.trim() ?? "",
       maintainStock,
       serviceItems,
       splits: splits.map((split) => ({

@@ -13,11 +13,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { TruncatedTextWithTooltip } from "@/components/shared/truncated-text-with-tooltip";
 import { QuotationStatusBadge } from "@/features/quotation/components/quotation-status-badge";
+import type { QuotationListEnquiryLookup } from "@/features/quotation/hooks/use-quotation-list-enquiry-lookups";
+import {
+  formatEnquiryDate,
+  formatEnquiryNumberForDisplay,
+} from "@/features/enquiry/model/format-enquiry-status";
 import {
   formatQuotationNumberForDisplay,
   isQuotationDraftStatus,
 } from "@/features/quotation/model/format-quotation-status";
+import {
+  quotationListBackupExecutiveNames,
+  quotationListBackupExecutivesLabel,
+} from "@/features/quotation/model/quotation-list-display";
 import type { QuotationListItemModel } from "@/features/quotation/model/quotation.types";
 import { sellingQuotationDetailRoute } from "@/lib/routes/master-routes";
 import {
@@ -25,9 +35,10 @@ import {
   ERP_DATA_TABLE_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
+import { ListBrowsePagination } from "@/components/shared/list-browse-pagination";
 import { cn } from "@/lib/utils";
 
-const QUOTATION_TABLE_COLUMNS = 6;
+const QUOTATION_TABLE_COLUMNS = 9;
 
 const QUOTATION_ROW_ACTION_LINK_CLASS = cn(
   buttonVariants({ variant: "outline", size: "sm" }),
@@ -36,18 +47,26 @@ const QUOTATION_ROW_ACTION_LINK_CLASS = cn(
 
 type QuotationsScreenProps = {
   items: QuotationListItemModel[];
+  enquiryLookupByReferenceId?: ReadonlyMap<string, QuotationListEnquiryLookup>;
   total: number;
+  offset?: number;
+  limit?: number;
   isLoading: boolean;
   error: unknown;
   onRetry?: () => void;
+  onPageChange?: (nextOffset: number) => void;
 };
 
 export function QuotationsScreen({
   items,
+  enquiryLookupByReferenceId,
   total,
+  offset = 0,
+  limit = 50,
   isLoading,
   error,
   onRetry,
+  onPageChange,
 }: QuotationsScreenProps) {
   return (
     <div className="flex flex-col gap-4">
@@ -71,10 +90,13 @@ export function QuotationsScreen({
             <TableHeader>
               <TableRow>
                 <TableHead>ID</TableHead>
-                <TableHead>Status</TableHead>
                 <TableHead>Customer / lead</TableHead>
-                <TableHead>Mobile</TableHead>
+                <TableHead>Mobile number</TableHead>
                 <TableHead>Sales executive</TableHead>
+                <TableHead>Backup executive</TableHead>
+                <TableHead>From enquiry</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Date</TableHead>
                 <TableActionsHead />
               </TableRow>
             </TableHeader>
@@ -102,6 +124,16 @@ export function QuotationsScreen({
                   const numberLabel = formatQuotationNumberForDisplay(
                     row.quotationNumber
                   );
+                  const enquiryLookup =
+                    enquiryLookupByReferenceId?.get(row.referenceId) ?? null;
+                  const enquiryNumberLabel = formatEnquiryNumberForDisplay(
+                    enquiryLookup?.enquiryNumber
+                  );
+                  const hasEnquiry = Boolean(row.enquiryId?.trim());
+                  const backupExecutiveLabel =
+                    quotationListBackupExecutivesLabel(row);
+                  const backupExecutiveNames =
+                    quotationListBackupExecutiveNames(row);
 
                   return (
                     <TableRow key={row.id}>
@@ -112,9 +144,6 @@ export function QuotationsScreen({
                         {numberLabel}
                       </TableCell>
                       <TableCell>
-                        <QuotationStatusBadge status={row.status} />
-                      </TableCell>
-                      <TableCell>
                         {row.customerName ?? row.leadName ?? "—"}
                       </TableCell>
                       <TableCell className="text-muted-foreground whitespace-nowrap">
@@ -122,6 +151,39 @@ export function QuotationsScreen({
                       </TableCell>
                       <TableCell className="max-w-[10rem] truncate">
                         {row.salesExecutiveName ?? "—"}
+                      </TableCell>
+                      <TableCell className="max-w-[12rem] text-center">
+                        <TruncatedTextWithTooltip
+                          text={
+                            backupExecutiveLabel === "—"
+                              ? ""
+                              : backupExecutiveLabel
+                          }
+                          emptyPlaceholder="—"
+                          maxWidthClass="max-w-[12rem]"
+                          className="mx-auto text-center"
+                          tooltipText={
+                            backupExecutiveNames.length > 0
+                              ? backupExecutiveNames.join("\n")
+                              : undefined
+                          }
+                        />
+                      </TableCell>
+                      <TableCell
+                        className="max-w-[12rem] truncate font-medium uppercase"
+                        title={
+                          hasEnquiry && enquiryNumberLabel !== "—"
+                            ? enquiryNumberLabel
+                            : undefined
+                        }
+                      >
+                        {hasEnquiry ? enquiryNumberLabel : "—"}
+                      </TableCell>
+                      <TableCell>
+                        <QuotationStatusBadge status={row.status} />
+                      </TableCell>
+                      <TableCell className="text-muted-foreground whitespace-nowrap">
+                        {formatEnquiryDate(row.createdAt)}
                       </TableCell>
                       <TableCell>
                         <Link
@@ -139,6 +201,15 @@ export function QuotationsScreen({
           </Table>
         </div>
       )}
+
+      <ListBrowsePagination
+        offset={offset}
+        limit={limit}
+        total={total}
+        itemCount={items.length}
+        isLoading={isLoading}
+        onPageChange={onPageChange}
+      />
     </div>
   );
 }

@@ -45,7 +45,7 @@ describe("buildQuotationExportSheetModel", () => {
 
     expect(imageAnchors).toHaveLength(1);
     expect(imageAnchors[0]?.imageUrl).toBe("/api/v1/media/panel.png");
-    expect(imageAnchors[0]?.col).toBe(6);
+    expect(imageAnchors[0]?.col).toBe(5);
 
     const anchorRow = imageAnchors[0]!.row;
     const dataRow = rows[anchorRow] as string[];
@@ -59,14 +59,14 @@ describe("buildQuotationExportSheetModel", () => {
       cellMerges.some(
         (m) =>
           m.topRow === anchorRow &&
-          m.leftCol === 6 &&
-          m.rightCol === 7 &&
+          m.leftCol === 5 &&
+          m.rightCol === 6 &&
           m.bottomRow === anchorRow + QUOTATION_EXPORT_EXCEL_IMAGE_SPAN_ROWS - 1
       )
     ).toBe(true);
     expect(tableRegions).toHaveLength(1);
     expect(tableRegions[0]?.headerRow).toBe(anchorRow - 1);
-    expect(tableRegions[0]?.columnCount).toBeGreaterThanOrEqual(7);
+    expect(tableRegions[0]?.columnCount).toBeGreaterThanOrEqual(6);
   });
 
   it("reserves five sheet rows per combined line even without an image", () => {

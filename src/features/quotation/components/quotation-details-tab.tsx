@@ -28,10 +28,8 @@ import {
   CRM_ENQUIRIES_ROUTE,
   crmEnquiryDetailRoute,
 } from "@/lib/routes/master-routes";
+import { DOCUMENT_DETAILS_READONLY_INPUT_CLASS } from "@/lib/document-review-styles";
 import { cn } from "@/lib/utils";
-
-const QUOTATION_DETAILS_READONLY_INPUT_CLASS =
-  "h-8 cursor-text select-text bg-muted/40 text-foreground read-only:focus-visible:ring-3";
 
 export type QuotationDetailsTabProps = {
   mode: "editable" | "readonly";
@@ -70,7 +68,8 @@ function quotationPartyTypeLabel(
   if (enquiry?.leadId) return "Lead";
   if (detail?.customerId) return "Customer";
   if (detail?.leadId) return "Lead";
-  return header.partyTypeLabel;
+  const fromHeader = header.partyTypeLabel.trim();
+  return fromHeader !== "" ? fromHeader : "—";
 }
 
 function quotationMobile(
@@ -190,7 +189,7 @@ function ReadonlyQuotationDetailsFields({
             readOnly
             tabIndex={0}
             className={cn(
-              QUOTATION_DETAILS_READONLY_INPUT_CLASS,
+              DOCUMENT_DETAILS_READONLY_INPUT_CLASS,
               "min-w-0 flex-1"
             )}
             value={resolveQuotationPartyDisplayName({
@@ -218,7 +217,7 @@ function ReadonlyQuotationDetailsFields({
           id="quotation-party-type"
           readOnly
           tabIndex={0}
-          className={QUOTATION_DETAILS_READONLY_INPUT_CLASS}
+          className={DOCUMENT_DETAILS_READONLY_INPUT_CLASS}
           value={quotationPartyTypeLabel(detail, enquiry, header)}
           placeholder="Auto-populated from party"
         />
@@ -228,7 +227,7 @@ function ReadonlyQuotationDetailsFields({
           id="quotation-mobile"
           readOnly
           tabIndex={0}
-          className={QUOTATION_DETAILS_READONLY_INPUT_CLASS}
+          className={DOCUMENT_DETAILS_READONLY_INPUT_CLASS}
           value={quotationMobile(detail, enquiry, header)}
         />
       </FormField>
@@ -237,7 +236,7 @@ function ReadonlyQuotationDetailsFields({
           id="quotation-referred-by"
           readOnly
           tabIndex={0}
-          className={QUOTATION_DETAILS_READONLY_INPUT_CLASS}
+          className={DOCUMENT_DETAILS_READONLY_INPUT_CLASS}
           value={quotationReferredBy(enquiry, header)}
         />
       </FormField>
@@ -246,7 +245,7 @@ function ReadonlyQuotationDetailsFields({
           id="quotation-sales-exec"
           readOnly
           tabIndex={0}
-          className={QUOTATION_DETAILS_READONLY_INPUT_CLASS}
+          className={DOCUMENT_DETAILS_READONLY_INPUT_CLASS}
           value={salesExecLabel}
         />
       </FormField>
@@ -255,7 +254,7 @@ function ReadonlyQuotationDetailsFields({
           id="quotation-backup-exec"
           readOnly
           tabIndex={0}
-          className={QUOTATION_DETAILS_READONLY_INPUT_CLASS}
+          className={DOCUMENT_DETAILS_READONLY_INPUT_CLASS}
           value={backupLabel}
         />
       </FormField>
@@ -322,10 +321,10 @@ export function QuotationDetailsTab({
       <p className="text-muted-foreground col-span-full text-sm">
         {hasSavedQuotation
           ? fromEnquiry
-            ? "Party is fixed from the enquiry. Update mobile, executives, or referred by on this draft, then save."
+            ? "Party stays tied to the enquiry. Use Edit on the party to convert a lead to a customer, or update mobile, executives, and referred by, then save."
             : "Update party, mobile, executives, or referred by on this draft, then save."
           : fromEnquiry
-            ? "Party is fixed from the enquiry. Mobile and executives apply until you save the first time."
+            ? "Party stays tied to the enquiry. Use Edit on the party to convert a lead to a customer when needed."
             : "Starting the sales cycle from quotation assigns a new reference on save. Party and executives apply until you save the first time."}
       </p>
       <FormField

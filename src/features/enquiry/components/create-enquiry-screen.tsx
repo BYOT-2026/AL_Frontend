@@ -43,6 +43,8 @@ import {
   EnquiryPartySelect,
   type EnquiryPartyOption,
 } from "@/features/enquiry/components/enquiry-party-select";
+import { EnquiryDetailsReadonlyFields } from "@/features/enquiry/components/enquiry-details-readonly-fields";
+import type { Enquiry } from "@/features/enquiry/model/enquiry.types";
 import { EnquiryMediaPreview } from "@/features/enquiry/components/enquiry-media-preview";
 import type { EnquiryMediaFile } from "@/features/enquiry/model/enquiry.types";
 import { EnquiryRequirementsAttachToolbar } from "@/features/enquiry/components/enquiry-requirements-attach-toolbar";
@@ -174,6 +176,8 @@ export type CreateEnquiryScreenProps = {
   onTabChange?: (tab: EnquiryDetailTab) => void;
   readOnly?: boolean;
   enquiryStatus?: string | null;
+  /** Submitted enquiry header from GET — drives readonly details labels. */
+  enquiryDetail?: Enquiry | null;
   defaultValues?: EnquiryFormValues;
   partyOptions: EnquiryPartyOption[];
   partyOptionsLoading?: boolean;
@@ -217,6 +221,7 @@ export const CreateEnquiryScreen = React.forwardRef<
     onTabChange,
     readOnly = false,
     enquiryStatus,
+    enquiryDetail = null,
     defaultValues = ENQUIRY_FORM_DEFAULTS as EnquiryFormValues,
     partyOptions,
     partyOptionsLoading = false,
@@ -298,6 +303,13 @@ export const CreateEnquiryScreen = React.forwardRef<
     [executiveOptions, salesExecutiveId]
   );
 
+  const watchedPartyValue = useWatch({ control, name: "partyValue" }) ?? "";
+  const watchedPartyTypeLabel = useWatch({ control, name: "partyTypeLabel" }) ?? "";
+  const watchedMobile = useWatch({ control, name: "mobile" }) ?? "";
+  const watchedReferredBy = useWatch({ control, name: "referredBy" }) ?? "";
+  const watchedSalesExecutiveId = useWatch({ control, name: "salesExecutiveId" }) ?? "";
+  const watchedBackupExecutiveIds =
+    useWatch({ control, name: "backupExecutiveIds" }) ?? [];
   const watchedLines = useWatch({ control, name: "lines" });
   const showRequirementExtractColumns =
     enquiryLinesShowExtractColumns(watchedLines);
@@ -364,6 +376,7 @@ export const CreateEnquiryScreen = React.forwardRef<
             </div>
 
             <TabsContent value="details" className="relative min-w-0">
+              {draftEditable ? (
               <section
                 className={cn(
                   "grid min-w-0 gap-4 sm:grid-cols-2",
@@ -515,6 +528,20 @@ export const CreateEnquiryScreen = React.forwardRef<
                   />
                 </FormField>
               </section>
+              ) : (
+                <EnquiryDetailsReadonlyFields
+                  className={quickLinksInsetClass}
+                  enquiry={enquiryDetail}
+                  partyOptions={partyOptions}
+                  partyValue={watchedPartyValue}
+                  partyTypeLabel={watchedPartyTypeLabel}
+                  mobile={watchedMobile}
+                  referredBy={watchedReferredBy}
+                  salesExecutiveId={watchedSalesExecutiveId}
+                  backupExecutiveIds={watchedBackupExecutiveIds}
+                  executiveOptions={executiveOptions}
+                />
+              )}
             </TabsContent>
 
             <TabsContent

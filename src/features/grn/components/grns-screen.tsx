@@ -30,6 +30,7 @@ import {
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
 import { buyingGrnDetailRoute } from "@/lib/routes/master-routes";
+import { ListBrowsePagination } from "@/components/shared/list-browse-pagination";
 import { cn } from "@/lib/utils";
 
 const GRN_TABLE_COLUMNS = 8;
@@ -74,8 +75,6 @@ export function GrnsScreen({
   onStatusViewChange,
   onPrefetchGrn,
 }: GrnsScreenProps) {
-  const canPrev = offset > 0;
-  const canNext = offset + limit < total;
   const searchActive = searchQuery.trim().length > 0;
 
   return (
@@ -206,26 +205,14 @@ export function GrnsScreen({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!canPrev}
-            onClick={() => onPageChange?.(Math.max(0, offset - limit))}
-          >
-            Previous
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!canNext}
-            onClick={() => onPageChange?.(offset + limit)}
-          >
-            Next
-          </Button>
-        </div>
+        <ListBrowsePagination
+          offset={offset}
+          limit={limit}
+          total={total}
+          itemCount={grns.length}
+          isLoading={isLoading}
+          onPageChange={onPageChange}
+        />
       </ContentArea>
     </PageContainer>
   );

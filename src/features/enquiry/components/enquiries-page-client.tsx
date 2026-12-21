@@ -9,13 +9,14 @@ import { Button } from "@/components/ui/button";
 import { useAuthenticatedQueriesEnabled } from "@/features/auth/hooks/use-authenticated-queries-enabled";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { getEnquiryById } from "@/features/enquiry/api/get-enquiry";
-import { listEnquiriesForSearchScan } from "@/features/enquiry/api/list-enquiries";
+import {
+  listEnquiries,
+  listEnquiriesForSearchScan,
+} from "@/features/enquiry/api/list-enquiries";
 import { EnquiriesScreen } from "@/features/enquiry/components/enquiries-screen";
-import { useEnquiriesList } from "@/features/enquiry/hooks/use-enquiries-list";
 import { enquiryDetailQueryKey } from "@/features/enquiry/lib/enquiry-query-cache";
 import {
   enquiriesListApiStatus,
-  enquiriesListOffset,
   enquiriesListUrlPatch,
   parseEnquiriesListUrl,
   type EnquiriesListStatusFilter,
@@ -24,9 +25,14 @@ import { enquiryMatchesListSearch } from "@/features/enquiry/model/enquiry-list-
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import {
+  ERP_LIST_PAGE_SIZE,
+  listOffsetFromPage,
+} from "@/lib/list-pagination";
 import { crmEnquiriesNewDraftRoute } from "@/lib/routes/master-routes";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function EnquiriesPageClient() {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
@@ -41,8 +47,6 @@ export function EnquiriesPageClient() {
   );
   const committedQ = urlState.q.trim();
   const searchActive = committedQ.length > 0;
-  const offset = enquiriesListOffset(urlState.page, PAGE_SIZE);
-
   const replaceListUrl = React.useCallback(
     (patch: Partial<typeof urlState>) => {
       const next = { ...urlState, ...patch };
@@ -63,11 +67,12 @@ export function EnquiriesPageClient() {
 
   const listStatus = enquiriesListApiStatus(urlState.statusView);
 
-  const browseQuery = useEnquiriesList({
-    limit: PAGE_SIZE,
-    offset,
-    status: listStatus,
+  const browseQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("enquiry-orders", "list"),
+    page: urlState.page,
+    listQuery: { limit: PAGE_SIZE, status: listStatus },
     enabled: queriesEnabled && !searchActive,
+    fetchPage: listEnquiries,
   });
 
   const searchScanQuery = useQuery({
@@ -79,6 +84,9 @@ export function EnquiriesPageClient() {
   });
 
   const listQuery = searchActive ? searchScanQuery : browseQuery;
+  const offset = searchActive
+    ? listOffsetFromPage(urlState.page, PAGE_SIZE)
+    : browseQuery.browseOffset;
 
   const listPresentation = React.useMemo(() => {
     const items = listQuery.data?.items ?? [];
@@ -93,7 +101,7 @@ export function EnquiriesPageClient() {
     const filtered = items.filter((row) =>
       enquiryMatchesListSearch(row, committedQ)
     );
-    const pageOffset = enquiriesListOffset(urlState.page, PAGE_SIZE);
+    const pageOffset = listOffsetFromPage(urlState.page, PAGE_SIZE);
     return {
       enquiries: filtered.slice(pageOffset, pageOffset + PAGE_SIZE),
       total: filtered.length,
@@ -159,8 +167,11 @@ export function EnquiriesPageClient() {
             offset={listPresentation.offset}
             limit={listPresentation.limit}
             onPageChange={(nextOffset) => {
-              const nextPage = Math.floor(nextOffset / PAGE_SIZE) + 1;
-              replaceListUrl({ page: nextPage });
+              replaceListUrl({
+                page: searchActive
+                  ? Math.floor(nextOffset / PAGE_SIZE) + 1
+                  : browseQuery.pageFromNextOffset(nextOffset),
+              });
             }}
             statusView={urlState.statusView}
             onStatusViewChange={onStatusViewChange}

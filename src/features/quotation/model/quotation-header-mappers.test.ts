@@ -42,9 +42,8 @@ describe("quotationHeaderToReferenceWire", () => {
 });
 
 describe("quotationHeaderAfterDraftPatchSave", () => {
-  it("keeps saved header when patch response still has old lead_id", () => {
+  it("merges party from patch response and keeps other header fields the user saved", () => {
     const customerId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-    const leadId = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     const headerSaved = {
       ...QUOTATION_HEADER_DEFAULTS,
       partyValue: `customer:${customerId}`,
@@ -63,10 +62,10 @@ describe("quotationHeaderAfterDraftPatchSave", () => {
         refName: "REF",
         salesExecutiveId: headerSaved.salesExecutiveId,
         backupExecutiveIds: [],
-        leadId,
-        customerId: null,
-        leadName: "Sharada",
-        customerName: null,
+        leadId: null,
+        customerId,
+        leadName: null,
+        customerName: "Acme",
         mobileNumber: "9848625353",
         referredBy: null,
         termsAndConditions: null,
@@ -79,6 +78,9 @@ describe("quotationHeaderAfterDraftPatchSave", () => {
       detailsEditable: true,
     });
 
-    expect(result).toEqual(headerSaved);
+    expect(result.partyValue).toBe(`customer:${customerId}`);
+    expect(result.partyTypeLabel).toBe("Customer");
+    expect(result.mobile).toBe("9000000001");
+    expect(result.salesExecutiveId).toBe(headerSaved.salesExecutiveId);
   });
 });

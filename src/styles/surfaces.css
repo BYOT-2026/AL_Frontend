@@ -83,7 +83,7 @@
 .surface-table-glass {
   min-width: 0;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: visible;
   border-radius: var(--radius-lg, 0.5rem);
   border: var(--border-width-default) solid
     color-mix(in oklab, var(--border) 60%, transparent);

@@ -20,22 +20,26 @@ import { updateUserById } from "@/features/users/api/update-user";
 import { EditUserDialog } from "@/features/users/components/edit-user-dialog";
 import { NewUserDialog } from "@/features/users/components/new-user-dialog";
 import { UsersScreen } from "@/features/users/components/users-screen";
-import { useUsersList } from "@/features/users/hooks/use-users-list";
+import { listUsers } from "@/features/users/api/list-users";
 import {
   parseUsersListUrl,
   usersListApiStatus,
-  usersListOffset,
   usersListUrlPatch,
   type UsersListViewFilter,
 } from "@/features/users/model/users-list-url";
 import { toCreateUserRequest } from "@/features/users/types/create-user.types";
 import type { RoleOption } from "@/features/users/types/role-option";
 import type { UserListItem } from "@/features/users/types/user-list-item";
-import { joinPersonName } from "@/features/users/types/user-profile.types";
+import {
+  joinPersonName,
+  splitPersonName,
+} from "@/features/users/types/user-profile.types";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function UsersPageClient() {
   const auth = useAuth();
@@ -53,7 +57,6 @@ export function UsersPageClient() {
     () => parseUsersListUrl(searchParams),
     [searchParams]
   );
-  const offset = usersListOffset(urlState.page, PAGE_SIZE);
   const replaceListUrl = React.useCallback(
     (patch: Partial<typeof urlState>) => {
       const next = { ...urlState, ...patch };
@@ -69,12 +72,31 @@ export function UsersPageClient() {
   const [statusUpdatingUserId, setStatusUpdatingUserId] = React.useState<
     string | null
   >(null);
-  const listQuery = useUsersList({
-    limit: PAGE_SIZE,
-    offset,
-    status: usersListApiStatus(urlState.statusView),
+  const listQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("users", "list"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      status: usersListApiStatus(urlState.statusView),
+    },
     enabled: canManage,
+    fetchPage: listUsers,
   });
+
+  const usersForTable = React.useMemo((): UserListItem[] => {
+    return listQuery.presentation.items.map((user) => {
+      const { firstName, lastName } = splitPersonName(user.name);
+      return {
+        id: user.id,
+        username: user.login,
+        firstName,
+        lastName,
+        role: user.role,
+        status: user.status,
+        phone: user.phone,
+      };
+    });
+  }, [listQuery.presentation.items]);
   const roleCodes = React.useMemo(
     () => (rolesQuery.data ?? []).map((role) => role.code),
     [rolesQuery.data]
@@ -155,7 +177,7 @@ export function UsersPageClient() {
     <>
       <DashboardChrome title="Users" actions={headerActions} />
       <UsersScreen
-        users={listQuery.data?.users ?? []}
+        users={usersForTable}
         roles={roles}
         statusView={urlState.statusView}
         onStatusViewChange={(statusView: UsersListViewFilter) =>
@@ -165,11 +187,11 @@ export function UsersPageClient() {
         isError={listQuery.isError}
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
-        total={listQuery.data?.total ?? 0}
-        offset={listQuery.data?.offset ?? offset}
-        limit={listQuery.data?.limit ?? PAGE_SIZE}
+        total={listQuery.presentation.total}
+        offset={listQuery.presentation.offset}
+        limit={listQuery.presentation.limit}
         onPageChange={(nextOffset) =>
-          replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
+          replaceListUrl({ page: listQuery.pageFromNextOffset(nextOffset) })
         }
         onEditUser={openEdit}
         onUserStatusChange={handleUserStatusChange}

@@ -102,10 +102,15 @@ export type CreateGrnScreenProps = {
   onCreateFacility?: (lineIndex: number) => void;
   onSave: (values: GrnFormValues) => Promise<void>;
   onSubmitGrn: (values: GrnFormValues) => Promise<void>;
+  /** When set, validated submit opens confirmation instead of calling `onSubmitGrn` immediately. */
+  onRequestSubmitGrn?: () => void;
 };
 
 export type CreateGrnScreenHandle = {
   save: () => void;
+  /** Validates the form, then runs `onRequestSubmitGrn` when provided. */
+  requestSubmitGrn: () => void;
+  /** Validates the form, then calls `onSubmitGrn`. */
   submitGrn: () => void;
   getValues: () => GrnFormValues;
   selectSupplier: (supplierId: string) => void;
@@ -245,6 +250,7 @@ export const CreateGrnScreen = React.forwardRef<
     onDirtyChange,
     onSave,
     onSubmitGrn,
+    onRequestSubmitGrn,
   },
   ref
 ) {
@@ -365,6 +371,14 @@ export const CreateGrnScreen = React.forwardRef<
       notifyValidationFailure(invalid, "Complete the required fields before submitting")
   );
 
+  const runRequestSubmit = handleSubmit(
+    () => {
+      onRequestSubmitGrn?.();
+    },
+    (invalid) =>
+      notifyValidationFailure(invalid, "Complete the required fields before submitting")
+  );
+
   const onFormSubmit = React.useCallback(
     (event: React.FormEvent<HTMLFormElement>) => {
       event.preventDefault();
@@ -374,12 +388,16 @@ export const CreateGrnScreen = React.forwardRef<
           ? submitter.dataset.action
           : undefined;
       if (action === "submit-grn") {
-        void runSubmit();
+        if (onRequestSubmitGrn) {
+          void runRequestSubmit();
+        } else {
+          void runSubmit();
+        }
         return;
       }
       void runSave();
     },
-    [runSave, runSubmit]
+    [onRequestSubmitGrn, runRequestSubmit, runSave, runSubmit]
   );
 
   const pending = isSaving || isSubmitting;
@@ -484,6 +502,13 @@ export const CreateGrnScreen = React.forwardRef<
       save: () => {
         void runSave();
       },
+      requestSubmitGrn: () => {
+        if (onRequestSubmitGrn) {
+          void runRequestSubmit();
+          return;
+        }
+        void runSubmit();
+      },
       submitGrn: () => {
         void runSubmit();
       },
@@ -496,6 +521,8 @@ export const CreateGrnScreen = React.forwardRef<
       getValues,
       handleLineItemChange,
       handleSupplierChange,
+      onRequestSubmitGrn,
+      runRequestSubmit,
       runSave,
       runSubmit,
       selectLineFacility,

@@ -32,6 +32,11 @@ import {
   GLASS_TABLE_SHELL_CLASS,
   TABLE_ROW_ACTION_BUTTON_CLASS,
 } from "@/lib/status-styles";
+import {
+  hasNextListPage,
+  nextListPageOffset,
+  previousListPageOffset,
+} from "@/lib/list-pagination";
 import { cn } from "@/lib/utils";
 
 const ROLE_TABLE_COLUMNS = 5;
@@ -95,7 +100,11 @@ export function RolesScreen({
   );
 
   const canPrev = offset > 0;
-  const canNext = offset + ROLES_PAGE_SIZE < visibleRoles.length;
+  const canNext = hasNextListPage(
+    offset,
+    paginatedRoles.length,
+    visibleRoles.length
+  );
 
   const searchActive = searchQuery.trim().length > 0;
   const statusFilterActive =
@@ -216,7 +225,7 @@ export function RolesScreen({
             variant="outline"
             disabled={isLoading || !canPrev}
             onClick={() =>
-              setOffset(Math.max(0, offset - ROLES_PAGE_SIZE))
+              setOffset(previousListPageOffset(offset, ROLES_PAGE_SIZE))
             }
           >
             Previous
@@ -226,7 +235,15 @@ export function RolesScreen({
             size="sm"
             variant="outline"
             disabled={isLoading || !canNext}
-            onClick={() => setOffset(offset + ROLES_PAGE_SIZE)}
+            onClick={() =>
+              setOffset(
+                nextListPageOffset(
+                  offset,
+                  paginatedRoles.length,
+                  ROLES_PAGE_SIZE
+                )
+              )
+            }
           >
             Next
           </Button>

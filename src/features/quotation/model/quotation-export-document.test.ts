@@ -26,6 +26,7 @@ describe("buildQuotationExportDocument", () => {
   const fullCombinedExportContent = {
     includeDescription: true,
     includeImage: true,
+    includeRemarks: true,
   };
 
   it("places description after item and image url last", () => {
@@ -176,7 +177,7 @@ describe("buildQuotationExportDocument", () => {
     ]);
   });
 
-  it("omits description and image columns when export content options are off", () => {
+  it("omits optional combined columns when export content options are off", () => {
     const row = createEmptyQuotationUiRow();
     row.catalogItemKey = "item:550e8400-e29b-41d4-a716-446655440000";
     row.qty = "1";
@@ -189,6 +190,7 @@ describe("buildQuotationExportDocument", () => {
       enableGstBreakdown: false,
       includeDescription: false,
       includeImage: false,
+      includeRemarks: false,
       rows: [row],
       tableOptions: {
         ...tableOptions,
@@ -202,14 +204,12 @@ describe("buildQuotationExportDocument", () => {
       "Qty",
       "Price",
       "Amount",
-      "Remarks",
     ]);
     expect(doc.tables[0]?.rows[0]?.cells).toEqual([
       "Panel A",
       "1",
       "500.00",
       "1000.00",
-      "",
     ]);
     expect(doc.tables[0]?.rows[0]?.imageUrl).toBeNull();
   });

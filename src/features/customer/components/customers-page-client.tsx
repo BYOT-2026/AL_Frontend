@@ -11,7 +11,7 @@ import { createCustomer } from "@/features/customer/api/create-customer";
 import { updateCustomerById } from "@/features/customer/api/update-customer";
 import { CustomerDialog } from "@/features/customer/components/customer-dialog";
 import { CustomersScreen } from "@/features/customer/components/customers-screen";
-import { useCustomersList } from "@/features/customer/hooks/use-customers-list";
+import { listCustomers } from "@/features/customer/api/list-customers";
 import {
   customerToFormValues,
   toCustomerCreateRequest,
@@ -19,7 +19,6 @@ import {
 } from "@/features/customer/model/customer-form-mappers";
 import {
   customersListApiStatus,
-  customersListOffset,
   customersListUrlPatch,
   parseCustomersListUrl,
   type CustomersListViewFilter,
@@ -28,9 +27,11 @@ import type { Customer } from "@/features/customer/model/customer.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function CustomersPageClient() {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
@@ -43,8 +44,6 @@ export function CustomersPageClient() {
     () => parseCustomersListUrl(searchParams),
     [searchParams]
   );
-  const offset = customersListOffset(urlState.page, PAGE_SIZE);
-
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editCustomer, setEditCustomer] = React.useState<Customer | null>(null);
@@ -67,12 +66,16 @@ export function CustomersPageClient() {
     onCommit: onSearchCommit,
   });
 
-  const listQuery = useCustomersList({
-    limit: PAGE_SIZE,
-    offset,
-    status: customersListApiStatus(urlState.statusView),
-    q: urlState.q || undefined,
+  const listQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("customers", "list"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      status: customersListApiStatus(urlState.statusView),
+      q: urlState.q || undefined,
+    },
     enabled: queriesEnabled,
+    fetchPage: listCustomers,
   });
 
   const invalidateList = React.useCallback(async () => {
@@ -102,18 +105,18 @@ export function CustomersPageClient() {
         }
       />
       <CustomersScreen
-        customers={listQuery.data?.items ?? []}
+        customers={listQuery.presentation.items}
         searchQuery={searchInput}
         onSearchQueryChange={setSearchInput}
         isLoading={listQuery.isLoading}
         isError={listQuery.isError}
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
-        total={listQuery.data?.total ?? 0}
-        offset={listQuery.data?.offset ?? offset}
-        limit={listQuery.data?.limit ?? PAGE_SIZE}
+        total={listQuery.presentation.total}
+        offset={listQuery.presentation.offset}
+        limit={listQuery.presentation.limit}
         onPageChange={(nextOffset) =>
-          replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
+          replaceListUrl({ page: listQuery.pageFromNextOffset(nextOffset) })
         }
         onEditCustomer={openEdit}
         statusView={urlState.statusView}

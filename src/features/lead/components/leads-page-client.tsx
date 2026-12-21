@@ -19,7 +19,7 @@ import { updateLeadById } from "@/features/lead/api/update-lead";
 import { leadToCustomerFormValues } from "@/features/lead/model/lead-to-customer-form";
 import { LeadDialog } from "@/features/lead/components/lead-dialog";
 import { LeadsScreen } from "@/features/lead/components/leads-screen";
-import { useLeadsList } from "@/features/lead/hooks/use-leads-list";
+import { listLeads } from "@/features/lead/api/list-leads";
 import {
   leadToFormValues,
   toLeadCreateRequest,
@@ -27,7 +27,6 @@ import {
 } from "@/features/lead/model/lead-form-mappers";
 import {
   leadsListApiConverted,
-  leadsListOffset,
   leadsListUrlPatch,
   parseLeadsListUrl,
   type LeadsListViewFilter,
@@ -36,10 +35,12 @@ import type { Lead } from "@/features/lead/model/lead.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { isActiveLeadOrMock } from "@/lib/masters/master-record-status";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function LeadsPageClient() {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
@@ -52,8 +53,6 @@ export function LeadsPageClient() {
     () => parseLeadsListUrl(searchParams),
     [searchParams]
   );
-  const offset = leadsListOffset(urlState.page, PAGE_SIZE);
-
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editLead, setEditLead] = React.useState<Lead | null>(null);
@@ -83,12 +82,16 @@ export function LeadsPageClient() {
     onCommit: onSearchCommit,
   });
 
-  const listQuery = useLeadsList({
-    limit: PAGE_SIZE,
-    offset,
-    converted: leadsListApiConverted(urlState.statusView),
-    q: urlState.q || undefined,
+  const listQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("leads", "list"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      converted: leadsListApiConverted(urlState.statusView),
+      q: urlState.q || undefined,
+    },
     enabled: queriesEnabled,
+    fetchPage: listLeads,
   });
 
   const invalidateList = React.useCallback(async () => {
@@ -128,18 +131,18 @@ export function LeadsPageClient() {
         }
       />
       <LeadsScreen
-        leads={listQuery.data?.items ?? []}
+        leads={listQuery.presentation.items}
         searchQuery={searchInput}
         onSearchQueryChange={setSearchInput}
         isLoading={listQuery.isLoading}
         isError={listQuery.isError}
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
-        total={listQuery.data?.total ?? 0}
-        offset={listQuery.data?.offset ?? offset}
-        limit={listQuery.data?.limit ?? PAGE_SIZE}
+        total={listQuery.presentation.total}
+        offset={listQuery.presentation.offset}
+        limit={listQuery.presentation.limit}
         onPageChange={(nextOffset) =>
-          replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
+          replaceListUrl({ page: listQuery.pageFromNextOffset(nextOffset) })
         }
         onEditLead={(lead) => openLeadDialog(lead, "edit")}
         onViewLead={(lead) => openLeadDialog(lead, "view")}

@@ -52,12 +52,14 @@ export type BuildQuotationExportTableOptions = Parameters<
 export type QuotationExportContentOptions = {
   includeDescription: boolean;
   includeImage: boolean;
+  includeRemarks: boolean;
 };
 
 const DEFAULT_QUOTATION_EXPORT_CONTENT_OPTIONS: QuotationExportContentOptions =
   {
     includeDescription: false,
     includeImage: false,
+    includeRemarks: false,
   };
 
 function lineToExportRow(
@@ -96,19 +98,18 @@ function lineToExportRow(
 
 function combinedExportColumns(
   includeGst: boolean,
-  includeDescription: boolean,
-  includeImage: boolean
+  content: QuotationExportContentOptions
 ): readonly string[] {
   const gst = includeGst ? (["GST rate", "GST value"] as const) : [];
   return [
     "Item",
-    ...(includeDescription ? (["Description"] as const) : []),
+    ...(content.includeDescription ? (["Description"] as const) : []),
     "Qty",
     "Price",
     "Amount",
     ...gst,
-    "Remarks",
-    ...(includeImage ? ([QUOTATION_EXPORT_IMAGE_COLUMN_HEADER] as const) : []),
+    ...(content.includeRemarks ? (["Remarks"] as const) : []),
+    ...(content.includeImage ? ([QUOTATION_EXPORT_IMAGE_COLUMN_HEADER] as const) : []),
   ] as const;
 }
 
@@ -137,15 +138,11 @@ function combinedTableFromLines(
   includeGst: boolean,
   content: QuotationExportContentOptions
 ): QuotationExportTable {
-  const columnHeaders = combinedExportColumns(
-    includeGst,
-    content.includeDescription,
-    content.includeImage
-  );
+  const columnHeaders = combinedExportColumns(includeGst, content);
   const rows = lines.map((line) =>
     lineToExportRow(line, {
       includeGst,
-      includeRemarks: true,
+      includeRemarks: content.includeRemarks,
       includeDescription: content.includeDescription,
       includeImage: content.includeImage,
     })
@@ -199,6 +196,7 @@ export function buildQuotationExportDocument(input: {
   companyAddress?: string | null;
   includeDescription?: boolean;
   includeImage?: boolean;
+  includeRemarks?: boolean;
 }): QuotationExportDocument {
   const { combined, bySplit } = buildQuotationSplitPreviewTablesFromUiRows(
     input.rows,
@@ -211,6 +209,9 @@ export function buildQuotationExportDocument(input: {
       DEFAULT_QUOTATION_EXPORT_CONTENT_OPTIONS.includeDescription,
     includeImage:
       input.includeImage ?? DEFAULT_QUOTATION_EXPORT_CONTENT_OPTIONS.includeImage,
+    includeRemarks:
+      input.includeRemarks ??
+      DEFAULT_QUOTATION_EXPORT_CONTENT_OPTIONS.includeRemarks,
   };
   const tables: QuotationExportTable[] = [];
 

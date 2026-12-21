@@ -11,14 +11,13 @@ import { createFacility } from "@/features/facility/api/create-facility";
 import { updateFacility } from "@/features/facility/api/update-facility";
 import { FacilityDialog } from "@/features/facility/components/facility-dialog";
 import { FacilitiesScreen } from "@/features/facility/components/facilities-screen";
-import { useFacilitiesList } from "@/features/facility/hooks/use-facilities-list";
+import { listFacilities } from "@/features/facility/api/list-facilities";
 import {
   facilityToFormValues,
   toFacilityCreateRequest,
   toFacilityUpdateRequest,
 } from "@/features/facility/model/facility-form-mappers";
 import {
-  facilitiesListOffset,
   facilitiesListUrlPatch,
   parseFacilitiesListUrl,
 } from "@/features/facility/model/facilities-list-url";
@@ -26,9 +25,11 @@ import type { Facility } from "@/features/facility/model/facility.types";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function FacilitiesPageClient() {
   const canManage = useRequirePermission("facilities.manage");
@@ -41,8 +42,6 @@ export function FacilitiesPageClient() {
     () => parseFacilitiesListUrl(searchParams),
     [searchParams]
   );
-  const offset = facilitiesListOffset(urlState.page, PAGE_SIZE);
-
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editFacility, setEditFacility] = React.useState<Facility | null>(null);
@@ -71,12 +70,16 @@ export function FacilitiesPageClient() {
     onCommit: onSearchCommit,
   });
 
-  const listQuery = useFacilitiesList({
-    limit: PAGE_SIZE,
-    offset,
-    q: urlState.q || undefined,
-    kind: urlState.kind,
+  const listQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("facilities", "list"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      q: urlState.q || undefined,
+      kind: urlState.kind,
+    },
     enabled: canManage,
+    fetchPage: listFacilities,
   });
 
   const invalidateList = React.useCallback(async () => {
@@ -110,18 +113,18 @@ export function FacilitiesPageClient() {
         }
       />
       <FacilitiesScreen
-        facilities={listQuery.data?.items ?? []}
+        facilities={listQuery.presentation.items}
         searchQuery={searchInput}
         onSearchQueryChange={setSearchInput}
         isLoading={listQuery.isLoading}
         isError={listQuery.isError}
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
-        total={listQuery.data?.total ?? 0}
-        offset={listQuery.data?.offset ?? offset}
-        limit={listQuery.data?.limit ?? PAGE_SIZE}
+        total={listQuery.presentation.total}
+        offset={listQuery.presentation.offset}
+        limit={listQuery.presentation.limit}
         onPageChange={(nextOffset) =>
-          replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
+          replaceListUrl({ page: listQuery.pageFromNextOffset(nextOffset) })
         }
         onEditFacility={openEdit}
       />

@@ -12,7 +12,7 @@ import { updateItemById } from "@/features/item/api/update-item";
 import { ItemDialog } from "@/features/item/components/item-dialog";
 import { ItemPriceListDrawer } from "@/features/item/components/item-price-list-drawer";
 import { ItemsScreen } from "@/features/item/components/items-screen";
-import { useItemsList } from "@/features/item/hooks/use-items-list";
+import { listItems } from "@/features/item/api/list-items";
 import {
   itemToFormValues,
   toItemCreateRequest,
@@ -20,7 +20,6 @@ import {
 } from "@/features/item/model/item-form-mappers";
 import {
   itemsListApiStatus,
-  itemsListOffset,
   itemsListUrlPatch,
   parseItemsListUrl,
   type ItemsListViewFilter,
@@ -34,9 +33,11 @@ import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { persistCatalogSkuFormImage } from "@/lib/masters/persist-catalog-sku-form";
+import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
+import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
 
 export function ItemsPageClient() {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
@@ -49,8 +50,6 @@ export function ItemsPageClient() {
     () => parseItemsListUrl(searchParams),
     [searchParams]
   );
-  const offset = itemsListOffset(urlState.page, PAGE_SIZE);
-
   const [createOpen, setCreateOpen] = React.useState(false);
   const [editOpen, setEditOpen] = React.useState(false);
   const [editItem, setEditItem] = React.useState<Item | null>(null);
@@ -74,12 +73,16 @@ export function ItemsPageClient() {
     onCommit: onSearchCommit,
   });
 
-  const listQuery = useItemsList({
-    limit: PAGE_SIZE,
-    offset,
-    status: itemsListApiStatus(urlState.statusView),
-    q: urlState.q || undefined,
+  const listQuery = useConsolidatedBrowseListQuery({
+    queryKey: createQueryKey("items", "list"),
+    page: urlState.page,
+    listQuery: {
+      limit: PAGE_SIZE,
+      status: itemsListApiStatus(urlState.statusView),
+      q: urlState.q || undefined,
+    },
     enabled: queriesEnabled,
+    fetchPage: listItems,
   });
 
   const invalidateList = React.useCallback(async () => {
@@ -128,18 +131,18 @@ export function ItemsPageClient() {
       />
       <ItemPriceListDrawer open={priceListOpen} onOpenChange={setPriceListOpen} />
       <ItemsScreen
-        items={listQuery.data?.items ?? []}
+        items={listQuery.presentation.items}
         searchQuery={searchInput}
         onSearchQueryChange={setSearchInput}
         isLoading={listQuery.isLoading}
         isError={listQuery.isError}
         errorMessage={userFacingApiMessage(listQuery.error)}
         onRetry={() => void listQuery.refetch()}
-        total={listQuery.data?.total ?? 0}
-        offset={listQuery.data?.offset ?? offset}
-        limit={listQuery.data?.limit ?? PAGE_SIZE}
+        total={listQuery.presentation.total}
+        offset={listQuery.presentation.offset}
+        limit={listQuery.presentation.limit}
         onPageChange={(nextOffset) =>
-          replaceListUrl({ page: Math.floor(nextOffset / PAGE_SIZE) + 1 })
+          replaceListUrl({ page: listQuery.pageFromNextOffset(nextOffset) })
         }
         onEditItem={openEdit}
         statusView={urlState.statusView}

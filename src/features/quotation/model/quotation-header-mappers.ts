@@ -28,6 +28,19 @@ export function quotationDetailToHeaderValues(
   };
 }
 
+export function quotationHeaderToPartyPatchWire(
+  header: QuotationHeaderFormValues
+): Pick<
+  components["schemas"]["QuotationPatchRequest"],
+  "lead_id" | "customer_id"
+> {
+  const party = parseEnquiryPartyValue(header.partyValue);
+  return {
+    lead_id: party?.kind === "lead" ? party.id : null,
+    customer_id: party?.kind === "customer" ? party.id : null,
+  };
+}
+
 export function quotationHeaderToReferenceWire(
   header: QuotationHeaderFormValues
 ): QuotationReferenceWire {
@@ -52,11 +65,7 @@ export function isQuotationLinkedToEnquiry(
   return Boolean(detail?.enquiryId?.trim());
 }
 
-/**
- * After PATCH, OpenAPI `QuotationPatchRequest` does not yet carry `reference`
- * (party / executives). Keep the header the user saved instead of overwriting
- * with stale `lead_id` / `customer_id` from the response.
- */
+/** After PATCH, keep executives/mobile the user edited; party ids come from the server. */
 export function quotationHeaderAfterDraftPatchSave(input: {
   savedDetail: QuotationDetailModel;
   headerSaved: QuotationHeaderFormValues;
@@ -65,5 +74,10 @@ export function quotationHeaderAfterDraftPatchSave(input: {
   if (!input.detailsEditable) {
     return quotationDetailToHeaderValues(input.savedDetail);
   }
-  return input.headerSaved;
+  const fromServer = quotationDetailToHeaderValues(input.savedDetail);
+  return {
+    ...input.headerSaved,
+    partyValue: fromServer.partyValue || input.headerSaved.partyValue,
+    partyTypeLabel: fromServer.partyTypeLabel || input.headerSaved.partyTypeLabel,
+  };
 }

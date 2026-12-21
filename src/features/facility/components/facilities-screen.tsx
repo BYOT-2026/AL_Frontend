@@ -26,6 +26,7 @@ import {
   GLASS_TABLE_SHELL_CLASS,
   TABLE_ROW_ACTION_BUTTON_CLASS,
 } from "@/lib/status-styles";
+import { ListBrowsePagination } from "@/components/shared/list-browse-pagination";
 import { cn } from "@/lib/utils";
 
 const FACILITY_TABLE_COLUMNS = 6;
@@ -61,8 +62,6 @@ export function FacilitiesScreen({
   onPageChange,
   onEditFacility,
 }: FacilitiesScreenProps) {
-  const canPrev = offset > 0;
-  const canNext = offset + limit < total;
   const searchActive = searchQuery.trim().length > 0;
 
   return (
@@ -169,26 +168,14 @@ export function FacilitiesScreen({
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!canPrev}
-            onClick={() => onPageChange?.(Math.max(0, offset - limit))}
-          >
-            Previous
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!canNext}
-            onClick={() => onPageChange?.(offset + limit)}
-          >
-            Next
-          </Button>
-        </div>
+        <ListBrowsePagination
+          offset={offset}
+          limit={limit}
+          total={total}
+          itemCount={facilities.length}
+          isLoading={isLoading}
+          onPageChange={onPageChange}
+        />
       </ContentArea>
     </PageContainer>
   );
