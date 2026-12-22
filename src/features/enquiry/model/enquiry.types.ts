@@ -42,6 +42,7 @@ const enquiryHeaderWireSchema = {
   sales_executive_name: z.string().nullable().optional(),
   backup_executive_names: z.array(z.string().nullable()).nullable().optional(),
   mobile_number: z.string().nullable(),
+  is_pos_sale: z.boolean().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 };
@@ -77,6 +78,7 @@ export const enquiryDetailResponseDtoSchema = z.object({
   sales_executive_name: z.string().nullable().optional(),
   backup_executive_names: z.array(z.string().nullable()).nullable().optional(),
   mobile_number: z.string().nullable(),
+  is_pos_sale: z.boolean().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
   items: z.array(enquiryItemResponseDtoSchema),
@@ -106,6 +108,7 @@ export const enquiryResponseDtoSchema = z.object({
   sales_executive_name: z.string().nullable().optional(),
   backup_executive_names: z.array(z.string().nullable()).nullable().optional(),
   mobile_number: z.string().nullable(),
+  is_pos_sale: z.boolean().nullable().optional(),
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -148,6 +151,7 @@ export const enquiryCreateRequestSchema = z.object({
   lead_id: apiIdSchema.nullable().optional(),
   customer_id: apiIdSchema.nullable().optional(),
   mobile_number: z.string().max(10).nullable().optional(),
+  is_pos_sale: z.boolean().nullable().optional(),
 });
 
 export const enquiryItemEditRequestSchema = z
@@ -195,6 +199,7 @@ export const enquiryUpdateRequestSchema = z
     lead_id: apiIdSchema.nullable().optional(),
     customer_id: apiIdSchema.nullable().optional(),
     mobile_number: z.string().max(10).nullable().optional(),
+    is_pos_sale: z.boolean().nullable().optional(),
     items: z.array(enquiryItemEditRequestSchema).optional(),
   })
   .strict();
@@ -261,6 +266,7 @@ export type Enquiry = {
   customerId: string | null;
   customerName: string | null;
   mobileNumber: string | null;
+  isPosSale: boolean | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -368,6 +374,7 @@ function normalizeEnquiryHeaderBase(
     customerId: dto.customer_id,
     customerName: dto.customer_name ?? null,
     mobileNumber: dto.mobile_number,
+    isPosSale: dto.is_pos_sale ?? null,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
   };
@@ -400,6 +407,7 @@ export function normalizeEnquiryListItem(
     customerId: dto.customer_id,
     customerName: dto.customer_name,
     mobileNumber: dto.mobile_number,
+    isPosSale: null,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
   };

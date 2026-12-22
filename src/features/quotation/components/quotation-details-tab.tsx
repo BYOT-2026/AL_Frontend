@@ -10,6 +10,7 @@ import {
   SearchableSelect,
   type SearchableOption,
 } from "@/components/ui/searchable-select";
+import { ReferencePosSaleField } from "@/components/shared/reference-pos-sale-field";
 import { sanitizeMobileDigitsInput } from "@/lib/forms/validation";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Enquiry } from "@/features/enquiry/model/enquiry.types";
@@ -93,6 +94,16 @@ function quotationReferredBy(
   if (fromHeader) return fromHeader;
   const fromEnquiry = enquiry?.referredBy?.trim() ?? "";
   return fromEnquiry === "" ? "—" : fromEnquiry;
+}
+
+function quotationPosSale(
+  detail: QuotationDetailModel | null | undefined,
+  enquiry: Enquiry | null | undefined,
+  header: QuotationHeaderFormValues
+): boolean {
+  if (detail?.isPosSale != null) return detail.isPosSale;
+  if (enquiry?.isPosSale != null) return enquiry.isPosSale;
+  return Boolean(header.isPosSale);
 }
 
 function ReadonlyQuotationDetailsFields({
@@ -258,6 +269,12 @@ function ReadonlyQuotationDetailsFields({
           value={backupLabel}
         />
       </FormField>
+      <ReferencePosSaleField
+        id="quotation-is-pos-sale-readonly"
+        checked={quotationPosSale(detail, enquiry, header)}
+        disabled
+        onCheckedChange={() => undefined}
+      />
     </section>
   );
 }
@@ -455,6 +472,13 @@ export function QuotationDetailsTab({
           aria-invalid={Boolean(backupExecutiveError)}
         />
       </FormField>
+
+      <ReferencePosSaleField
+        id="quotation-is-pos-sale"
+        checked={header.isPosSale ?? false}
+        disabled={!editable}
+        onCheckedChange={(isPosSale) => onHeaderChange({ isPosSale })}
+      />
     </section>
   );
 }

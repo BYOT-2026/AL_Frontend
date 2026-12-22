@@ -47,6 +47,17 @@ export function formatItemComboboxDetailLine(
     .join(" • ");
 }
 
+export function findItemComboboxOption(
+  groups: readonly ItemComboboxGroup[],
+  itemId: string
+): ItemComboboxOption | undefined {
+  for (const group of groups) {
+    const match = group.items.find((item) => item.id === itemId);
+    if (match) return match;
+  }
+  return undefined;
+}
+
 export function itemComboboxOptionSearchValue(
   item: ItemComboboxOption
 ): string {

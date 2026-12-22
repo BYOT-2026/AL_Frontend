@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { toCatalogItemKey } from "@/features/quotation/model/catalog-item-key";
-import {
-  createEmptyQuotationLine,
-  createEmptyQuotationServiceItem,
-} from "@/features/quotation/model/quotation-form.schema";
+import { createEmptyQuotationLine } from "@/features/quotation/model/quotation-form.schema";
 import {
   quotationFormUsesMockCatalogKeys,
   quotationSubmitMasterDataMessage,
@@ -24,33 +21,23 @@ describe("quotationSubmitMasterDataMessage", () => {
     ).toBe("");
   });
 
-  it("maps UI rows for line-item vs accessory mock highlights", () => {
+  it("highlights line rows that still use temp catalog keys", () => {
     const mockLine = createEmptyQuotationUiRow();
     mockLine.catalogItemKey = toCatalogItemKey("temp", mockId);
 
     const serviceLine = createEmptyQuotationUiRow();
     serviceLine.maintainStock = false;
     serviceLine.catalogItemKey = toCatalogItemKey("item", customerId);
-    serviceLine.serviceItems = [
-      {
-        clientKey: "accessory-1",
-        catalogItemKey: toCatalogItemKey("temp", mockId),
-        qty: "1",
-      },
-    ];
 
     const targets = quotationUiMockHighlightTargets([mockLine, serviceLine]);
     expect(targets.lineItemRowIds.has(mockLine.id)).toBe(true);
-    expect(targets.accessoryRowIds.has(serviceLine.id)).toBe(true);
+    expect(targets.lineItemRowIds.has(serviceLine.id)).toBe(false);
   });
 
-  it("flags accessory mocks on service lines", () => {
+  it("flags mock temp keys on any line", () => {
     const line = createEmptyQuotationLine();
     line.maintainStock = false;
-    line.catalogItemKey = toCatalogItemKey("item", customerId);
-    const accessory = createEmptyQuotationServiceItem();
-    accessory.catalogItemKey = toCatalogItemKey("temp", mockId);
-    line.serviceItems = [accessory];
+    line.catalogItemKey = toCatalogItemKey("temp", mockId);
     expect(quotationFormUsesMockCatalogKeys([line])).toBe(true);
     expect(
       quotationSubmitMasterDataMessage(`customer:${customerId}`, [line])

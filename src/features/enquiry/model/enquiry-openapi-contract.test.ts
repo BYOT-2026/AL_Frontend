@@ -33,6 +33,7 @@ const OPENAPI_KEYS = {
     "referred_by",
     "sales_executive",
     "status",
+    "is_pos_sale",
   ],
   EnquiryUpdateRequest: [
     "backup_executive",
@@ -45,6 +46,7 @@ const OPENAPI_KEYS = {
     "referred_by",
     "sales_executive",
     "status",
+    "is_pos_sale",
   ],
   EnquiryItemEditRequest: [
     "id",
@@ -109,6 +111,7 @@ const OPENAPI_KEYS = {
     "sales_executive",
     "status",
     "updated_at",
+    "is_pos_sale",
   ],
   MediaFileResponse: ["filename", "type", "url"],
   EnquiryGetResponse: [
@@ -129,6 +132,7 @@ const OPENAPI_KEYS = {
     "sales_executive",
     "status",
     "updated_at",
+    "is_pos_sale",
   ],
   EnquiryDetailResponse: [
     "backup_executive",
@@ -147,6 +151,7 @@ const OPENAPI_KEYS = {
     "sales_executive",
     "status",
     "updated_at",
+    "is_pos_sale",
   ],
   EnquirySubmitResponse: [
     "backup_executive",
@@ -166,6 +171,7 @@ const OPENAPI_KEYS = {
     "sales_executive",
     "status",
     "updated_at",
+    "is_pos_sale",
   ],
   EnquiryListItemResponse: [
     "backup_executive",

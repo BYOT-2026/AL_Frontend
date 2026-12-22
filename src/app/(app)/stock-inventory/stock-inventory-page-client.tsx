@@ -33,12 +33,7 @@ import { listStockAdjustments } from "@/features/stock-adjustment/api/list-stock
 import { StockTransfersListScreen } from "@/features/stock-transfer/components/stock-transfers-list-screen";
 import { stockTransferMatchesSearch } from "@/features/stock-transfer/model/stock-transfer-list-search";
 import { listStockTransfers } from "@/features/stock-transfer/api/list-stock-transfers";
-import { listItems } from "@/features/item/api/list-items";
 import { buildInventoryFacilityColumnsFromItems } from "@/lib/inventory/inventory-facility-columns";
-import {
-  mergeInventoryWithStockCatalog,
-  mergedInventoryListTotal,
-} from "@/lib/inventory/merge-inventory-catalog";
 import { isApiError } from "@/lib/api/errors";
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
@@ -139,6 +134,7 @@ export function StockInventoryPageClient() {
       limit: PAGE_SIZE,
       status: listApiStatus,
       q: urlState.q || undefined,
+      include_zero: true,
     },
     enabled: activeTab === "list",
     fetchPage: listInventory,
@@ -180,42 +176,8 @@ export function StockInventoryPageClient() {
     isApiError(inventoryQuery.error) &&
     inventoryQuery.error.category === "authorization";
 
-  const stockCatalogQuery = useConsolidatedBrowseListQuery({
-    queryKey: createQueryKey("items", "list", "stock-catalog"),
-    page: urlState.page,
-    listQuery: {
-      limit: PAGE_SIZE,
-      status: listApiStatus,
-      q: urlState.q || undefined,
-      is_stock_item: true,
-    },
-    enabled:
-      activeTab === "list" && inventoryQuery.isSuccess && !listAccessDenied,
-    fetchPage: listItems,
-  });
-
-  const mergedInventoryItems = React.useMemo(
-    () =>
-      mergeInventoryWithStockCatalog(
-        inventoryQuery.presentation.items,
-        stockCatalogQuery.presentation.items
-      ),
-    [inventoryQuery.presentation.items, stockCatalogQuery.presentation.items]
-  );
-
-  const listTotal = React.useMemo(
-    () =>
-      mergedInventoryListTotal(
-        inventoryQuery.presentation.total,
-        stockCatalogQuery.presentation.total,
-        mergedInventoryItems.length
-      ),
-    [
-      inventoryQuery.presentation.total,
-      mergedInventoryItems.length,
-      stockCatalogQuery.presentation.total,
-    ]
-  );
+  const listItems = inventoryQuery.presentation.items;
+  const listTotal = inventoryQuery.presentation.total;
 
   const listResultSummary = React.useMemo(() => {
     return listSearchActive
@@ -227,8 +189,8 @@ export function StockInventoryPageClient() {
     if (facilityColumnsQuery.columns.length > 0) {
       return facilityColumnsQuery.columns;
     }
-    return buildInventoryFacilityColumnsFromItems(mergedInventoryItems);
-  }, [facilityColumnsQuery.columns, mergedInventoryItems]);
+    return buildInventoryFacilityColumnsFromItems(listItems);
+  }, [facilityColumnsQuery.columns, listItems]);
 
   const adjustmentsOffset = adjustmentsQuery.presentation.offset;
   const adjustmentsLimit = adjustmentsQuery.presentation.limit;
@@ -354,13 +316,10 @@ export function StockInventoryPageClient() {
         facilitiesLoading={
           facilityColumnsQuery.isLoading && facilityColumns.length === 0
         }
-        items={mergedInventoryItems}
+        items={listItems}
         searchActive={listSearchActive}
         statusFilterActive={urlState.statusView !== "all"}
-        isLoading={
-          inventoryQuery.isLoading ||
-          (mergedInventoryItems.length === 0 && stockCatalogQuery.isLoading)
-        }
+        isLoading={inventoryQuery.isLoading}
         accessDenied={listAccessDenied}
         accessDeniedMessage={userFacingApiMessage(inventoryQuery.error)}
         isError={inventoryQuery.isError && !listAccessDenied}

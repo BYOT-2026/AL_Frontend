@@ -21,3 +21,39 @@ describe("documentQuickLinksFromReferenceQuickLinks", () => {
     expect(links[1]?.href).toContain("22222222-2222-4222-8222-222222222222");
   });
 });
+it("uses the API document list and omits the current document", async () => {
+  const { normalizeReferenceQuickLinks } =
+    await import("@/features/sales-cycle/model/reference-quick-links.mapper");
+  const links = documentQuickLinksFromReferenceQuickLinks(
+    normalizeReferenceQuickLinks(
+      {
+        reference_id: "ref",
+        items: [
+          {
+            id: "q",
+            document_type: "quotation",
+            number: "q-1",
+            status: "converted",
+          },
+          {
+            id: "so",
+            document_type: "sales_order",
+            number: "so-1",
+            status: "confirmed",
+          },
+          {
+            id: "final",
+            document_type: "final_order",
+            number: "fo-1",
+            status: "draft",
+          },
+        ],
+      },
+      "so"
+    )
+  );
+  expect(links.map((link) => link.href)).toEqual([
+    "/selling-quotations/q",
+    "/selling-final-orders/final",
+  ]);
+});

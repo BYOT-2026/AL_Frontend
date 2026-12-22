@@ -5,7 +5,6 @@ import type { QuotationUiRow } from "@/features/quotation/model/quotation-ui-row
 
 export type QuotationUiMockHighlightTargets = {
   lineItemRowIds: ReadonlySet<string>;
-  accessoryRowIds: ReadonlySet<string>;
 };
 
 export function quotationPartyNeedsLeadConversion(partyValue: string): boolean {
@@ -19,10 +18,6 @@ export function quotationCatalogKeysFromFormLines(
   for (const line of lines) {
     const lineKey = line.catalogItemKey?.trim() ?? "";
     if (lineKey) keys.push(lineKey);
-    for (const service of line.serviceItems ?? []) {
-      const serviceKey = service.catalogItemKey.trim();
-      if (serviceKey) keys.push(serviceKey);
-    }
   }
   return keys;
 }
@@ -46,23 +41,15 @@ export function quotationUiMockHighlightTargets(
   rows: readonly QuotationUiRow[]
 ): QuotationUiMockHighlightTargets {
   const lineItemRowIds = new Set<string>();
-  const accessoryRowIds = new Set<string>();
 
   for (const row of rows) {
     if (row.isSplitChild) continue;
-
     if (catalogKeyIsMock(row.catalogItemKey)) {
       lineItemRowIds.add(row.id);
-      continue;
-    }
-
-    const serviceItems = row.serviceItems ?? [];
-    if (serviceItems.some((item) => catalogKeyIsMock(item.catalogItemKey))) {
-      accessoryRowIds.add(row.id);
     }
   }
 
-  return { lineItemRowIds, accessoryRowIds };
+  return { lineItemRowIds };
 }
 
 /** Submit requires a customer party and item-master catalog keys only. */

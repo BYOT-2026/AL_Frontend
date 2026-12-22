@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFacilityBreakdownDirectory } from "@/features/facility";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -55,6 +56,7 @@ import {
 import type { Lead } from "@/features/lead/model/lead.types";
 import { leadToCustomerFormValues } from "@/features/lead/model/lead-to-customer-form";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import { DOCUMENT_REVIEW_FIELDSET_CLASS } from "@/lib/document-review-styles";
 import { useUnsavedChangesGuard } from "@/features/dashboard/providers/unsaved-changes-provider";
 import { listAllInventoryForQuotationHints } from "@/features/quotation/api/list-all-inventory-for-hints";
 import { listAllItems } from "@/features/item/api/list-all-items";
@@ -64,7 +66,6 @@ import {
   downloadQuotationExportDocument,
   type QuotationExportFormat,
 } from "@/features/quotation/export/download-quotation-export-document";
-import { listQuotationItemServiceItems } from "@/features/quotation/api/list-quotation-item-service-items";
 import { listQuotationItemSplits } from "@/features/quotation/api/list-quotation-item-splits";
 import { saveQuotationDraftById } from "@/features/quotation/api/save-quotation-draft";
 import { submitQuotationById } from "@/features/quotation/api/submit-quotation";
@@ -84,7 +85,6 @@ import { useUsersList } from "@/features/users/hooks/use-users-list";
 import {
   catalogItemKeyFromQuotationLineItem,
   mergeQuotationLineItemsIntoComboboxGroups,
-  quotationAccessorySelectGroups,
   quotationItemComboboxGroups,
   resolveQuotationCatalogItemDescription,
   resolveQuotationCatalogItemImageUrl,
@@ -185,13 +185,11 @@ import {
   toItemUpdateRequest,
 } from "@/features/item/model/item-form-mappers";
 import { mockToItemFormValues } from "@/features/temp-item/model/mock-to-item-form";
-import { toggleQuotationServiceItemCatalogKey } from "@/features/quotation/model/quotation-service-items";
 import type { Item } from "@/features/item/model/item.types";
 import { createTempItem } from "@/features/temp-item/api/create-temp-item";
 import { updateTempItemById } from "@/features/temp-item/api/update-temp-item";
 import { MockDialog } from "@/features/temp-item/components/mock-dialog";
 import {
-  TEMP_ITEM_ACCESSORY_MOCK_FORM_DEFAULTS,
   TEMP_ITEM_FORM_DEFAULTS,
   type TempItemFormValues,
 } from "@/features/temp-item/model/temp-item-form.schema";
@@ -205,10 +203,10 @@ import { useTempItemsList } from "@/features/temp-item/hooks/use-temp-items-list
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { persistCatalogSkuFormImage } from "@/lib/masters/persist-catalog-sku-form";
 
-type QuotationMockCreateIntent = "lineItem" | "serviceTag";
 import {
   SELLING_QUOTATIONS_ROUTE,
   sellingQuotationDetailRoute,
+  sellingSalesOrderDetailRoute,
 } from "@/lib/routes/master-routes";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatCatalogMoneyForDisplay } from "@/lib/masters/format-catalog-money";
@@ -241,6 +239,9 @@ export function CreateQuotationPageClient({
   const searchParams = useSearchParams();
   const enquiryIdParam = searchParams.get("enquiry_id");
   const activeTab = parseQuotationDetailTab(searchParams.get("tab"));
+  const facilityDirectory = useFacilityBreakdownDirectory(
+    queriesEnabled && activeTab === "quotation"
+  );
   const activityFocusId = parseQuotationDetailActivityId(
     searchParams.get(QUOTATION_DETAIL_ACTIVITY_ID_PARAM)
   );
@@ -286,8 +287,6 @@ export function CreateQuotationPageClient({
   const [mockCreateRowId, setMockCreateRowId] = React.useState<string | null>(
     null
   );
-  const [mockCreateIntent, setMockCreateIntent] =
-    React.useState<QuotationMockCreateIntent>("lineItem");
   const [editCatalogItem, setEditCatalogItem] = React.useState<Item | null>(
     null
   );
@@ -305,8 +304,7 @@ export function CreateQuotationPageClient({
   );
 
   const detail =
-    quotationIdFromRoute &&
-    quotationQuery.data?.id === quotationIdFromRoute
+    quotationIdFromRoute && quotationQuery.data?.id === quotationIdFromRoute
       ? quotationQuery.data
       : undefined;
   const fromEnquiry = isQuotationLinkedToEnquiry(detail);
@@ -341,7 +339,10 @@ export function CreateQuotationPageClient({
   const salesExecutiveNameById = React.useMemo(() => {
     const map = new Map<string, string>();
     for (const user of usersQuery.data?.users ?? []) {
-      const name = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+      const name = [user.firstName, user.lastName]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
       map.set(user.id, name || user.username);
     }
     return map;
@@ -409,20 +410,7 @@ export function CreateQuotationPageClient({
     const detailItems = quotationQuery.data?.items;
     if (!detailItems?.length) return base;
     return mergeQuotationLineItemsIntoComboboxGroups(base, detailItems);
-  }, [
-    itemsQuery.data,
-    quotationQuery.data?.items,
-    tempItemsQuery.data?.items,
-  ]);
-
-  const accessoryOptionGroups = React.useMemo(
-    () =>
-      quotationAccessorySelectGroups(
-        itemsQuery.data ?? [],
-        tempItemsQuery.data?.items ?? []
-      ),
-    [itemsQuery.data, tempItemsQuery.data?.items]
-  );
+  }, [itemsQuery.data, quotationQuery.data?.items, tempItemsQuery.data?.items]);
 
   const loadQuotationLineMaps = React.useCallback(
     async (items: { id: string }[]) => {
@@ -430,22 +418,14 @@ export function CreateQuotationPageClient({
         string,
         Awaited<ReturnType<typeof listQuotationItemSplits>>
       >();
-      const serviceItemsByItemId = new Map<
-        string,
-        Awaited<ReturnType<typeof listQuotationItemServiceItems>>
-      >();
       await Promise.all(
         items.map(async (item) => {
           if (!item.id) return;
-          const [splits, serviceItems] = await Promise.all([
-            listQuotationItemSplits(item.id).catch(() => []),
-            listQuotationItemServiceItems(item.id).catch(() => []),
-          ]);
+          const splits = await listQuotationItemSplits(item.id).catch(() => []);
           splitsByItemId.set(item.id, splits);
-          serviceItemsByItemId.set(item.id, serviceItems);
         })
       );
-      return { splitsByItemId, serviceItemsByItemId };
+      return { splitsByItemId };
     },
     []
   );
@@ -506,19 +486,20 @@ export function CreateQuotationPageClient({
 
   React.useEffect(() => {
     if (!quotationIdFromRoute) return;
-    if (!quotationQuery.data || quotationQuery.data.id !== quotationIdFromRoute) {
+    if (
+      !quotationQuery.data ||
+      quotationQuery.data.id !== quotationIdFromRoute
+    ) {
       return;
     }
     if (hydratedFromServer) return;
 
     void (async () => {
       const detail = quotationQuery.data;
-      const { splitsByItemId, serviceItemsByItemId } =
-        await loadQuotationLineMaps(detail.items);
+      const { splitsByItemId } = await loadQuotationLineMaps(detail.items);
       const hydrated = quotationDetailToUiRows(
         detail,
         splitsByItemId,
-        serviceItemsByItemId,
         itemGroups
       );
       setRows(hydrated.rows);
@@ -608,13 +589,16 @@ export function CreateQuotationPageClient({
     });
   }, [queryClient, quotationIdFromRoute]);
 
-  const selectParty = React.useCallback((party: EnquiryPartyOption) => {
-    handleHeaderChange({
-      partyValue: party.value,
-      mobile: party.mobile,
-      partyTypeLabel: party.typeLabel,
-    });
-  }, [handleHeaderChange]);
+  const selectParty = React.useCallback(
+    (party: EnquiryPartyOption) => {
+      handleHeaderChange({
+        partyValue: party.value,
+        mobile: party.mobile,
+        partyTypeLabel: party.typeLabel,
+      });
+    },
+    [handleHeaderChange]
+  );
 
   const syncPartyFieldsFromMaster = React.useCallback(
     async (phone: string, typeLabel: "Customer" | "Lead") => {
@@ -721,17 +705,19 @@ export function CreateQuotationPageClient({
         description: quotationGstRateGapUserMessage(missing.length),
       });
     },
-    [catalogHints, catalogTempItems, markDirty, persistGstBreakdownPreference, rows]
+    [
+      catalogHints,
+      catalogTempItems,
+      markDirty,
+      persistGstBreakdownPreference,
+      rows,
+    ]
   );
 
-  const openMockCreate = React.useCallback(
-    (rowId: string, intent: QuotationMockCreateIntent = "lineItem") => {
-      setMockCreateIntent(intent);
-      setMockCreateRowId(rowId);
-      setMockCreateOpen(true);
-    },
-    []
-  );
+  const openMockCreate = React.useCallback((rowId: string) => {
+    setMockCreateRowId(rowId);
+    setMockCreateOpen(true);
+  }, []);
 
   const refreshQuotationCatalog = React.useCallback(async () => {
     await Promise.all([
@@ -761,8 +747,9 @@ export function CreateQuotationPageClient({
       }
       if (parsed.kind === "item") {
         const item =
-          itemsQuery.data?.find((catalogItem) => catalogItem.id === parsed.id) ??
-          null;
+          itemsQuery.data?.find(
+            (catalogItem) => catalogItem.id === parsed.id
+          ) ?? null;
         if (!item) {
           toast.error("Could not load item", {
             description: "Try refreshing the page or re-select the line item.",
@@ -773,7 +760,8 @@ export function CreateQuotationPageClient({
         return;
       }
       const mock =
-        tempItemsQuery.data?.items.find((temp) => temp.id === parsed.id) ?? null;
+        tempItemsQuery.data?.items.find((temp) => temp.id === parsed.id) ??
+        null;
       if (!mock) {
         toast.error("Could not load mock", {
           description: "Try refreshing the page or re-select the line item.",
@@ -821,8 +809,7 @@ export function CreateQuotationPageClient({
     ? "editable"
     : "readonly";
   const showQuotationExportActions = Boolean(activeQuotationId);
-  const headerPending =
-    isSaving || isSubmitting || quotationQuery.isLoading;
+  const headerPending = isSaving || isSubmitting || quotationQuery.isLoading;
 
   const formValuesFromUi = React.useCallback(
     () =>
@@ -844,12 +831,7 @@ export function CreateQuotationPageClient({
         catalogHints,
         catalogTempItems,
       }),
-    [
-      catalogHints,
-      catalogTempItems,
-      enableGstBreakdown,
-      formValuesFromUi,
-    ]
+    [catalogHints, catalogTempItems, enableGstBreakdown, formValuesFromUi]
   );
 
   const validateSubmitGates = React.useCallback(
@@ -872,10 +854,7 @@ export function CreateQuotationPageClient({
 
   const submitMasterMockHighlights = React.useMemo(() => {
     if (!highlightSubmitMasterData) {
-      return {
-        lineItemRowIds: new Set<string>(),
-        accessoryRowIds: new Set<string>(),
-      };
+      return { lineItemRowIds: new Set<string>() };
     }
     return quotationUiMockHighlightTargets(rows);
   }, [highlightSubmitMasterData, rows]);
@@ -888,9 +867,7 @@ export function CreateQuotationPageClient({
     if (!highlightSubmitMasterData) return;
     const needsLead = quotationPartyNeedsLeadConversion(header.partyValue);
     const mockTargets = quotationUiMockHighlightTargets(rows);
-    const needsMock =
-      mockTargets.lineItemRowIds.size > 0 ||
-      mockTargets.accessoryRowIds.size > 0;
+    const needsMock = mockTargets.lineItemRowIds.size > 0;
     if (!needsLead && !needsMock) {
       setHighlightSubmitMasterData(false);
     }
@@ -933,8 +910,7 @@ export function CreateQuotationPageClient({
           itemsQuery.refetch(),
           tempItemsQuery.refetch(),
         ]);
-        const exportCatalogItems =
-          itemsRefetch.data ?? itemsQuery.data ?? [];
+        const exportCatalogItems = itemsRefetch.data ?? itemsQuery.data ?? [];
         const exportCatalogTempItems =
           tempItemsRefetch.data?.items ?? catalogTempItems;
 
@@ -967,10 +943,10 @@ export function CreateQuotationPageClient({
           includeRemarks: contentOptions.includeRemarks,
           rows,
           tableOptions: {
-            catalogGroups: itemGroups,
             resolveItemLabel: (key) =>
               resolveQuotationCatalogItemLabel(key, itemGroups),
-            resolveUom: (key) => resolveQuotationCatalogItemUom(key, itemGroups),
+            resolveUom: (key) =>
+              resolveQuotationCatalogItemUom(key, itemGroups),
             resolveItemDescription: (key) =>
               resolveQuotationCatalogItemDescription(
                 key,
@@ -1118,7 +1094,9 @@ export function CreateQuotationPageClient({
     const params = new URLSearchParams(searchParams.toString());
     params.delete(QUOTATION_DETAIL_ACTIVITY_ID_PARAM);
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
   }, [activityFocusId, pathname, router, searchParams]);
 
   const referenceQuickLinksQuery = useReferenceQuickLinks(
@@ -1132,7 +1110,24 @@ export function CreateQuotationPageClient({
     },
     queriesEnabled && Boolean(detail?.referenceId)
   );
-  const quickLinks = referenceQuickLinksQuery.data ?? [];
+  const linkedSalesOrderHref = detail?.salesOrderId
+    ? sellingSalesOrderDetailRoute(detail.salesOrderId)
+    : null;
+  const quickLinks = [
+    ...(referenceQuickLinksQuery.data ?? []),
+    ...(linkedSalesOrderHref &&
+    !referenceQuickLinksQuery.data?.some(
+      (link) => link.href === linkedSalesOrderHref
+    )
+      ? [
+          {
+            id: linkedSalesOrderHref,
+            label: "Sales order",
+            href: linkedSalesOrderHref,
+          },
+        ]
+      : []),
+  ];
 
   const persistSave = async (): Promise<string | null> => {
     if (promptQuotationGstRateGapsIfNeeded()) {
@@ -1192,8 +1187,7 @@ export function CreateQuotationPageClient({
         const patchBody = quotationFormToPatchRequest(parsed.data, {
           header: headerForSave,
         });
-        const previousItems =
-          quotationQuery.data?.items ?? detail?.items ?? [];
+        const previousItems = quotationQuery.data?.items ?? detail?.items ?? [];
         const updated = await saveQuotationDraftById(quotationId, {
           previousItems,
           patch: patchBody,
@@ -1201,12 +1195,10 @@ export function CreateQuotationPageClient({
         });
         savedId = updated.id;
         queryClient.setQueryData(quotationDetailQueryKey(quotationId), updated);
-        const { splitsByItemId, serviceItemsByItemId } =
-          await loadQuotationLineMaps(updated.items);
+        const { splitsByItemId } = await loadQuotationLineMaps(updated.items);
         const hydrated = quotationDetailToUiRows(
           updated,
           splitsByItemId,
-          serviceItemsByItemId,
           itemGroups,
           { enableSplit: parsed.data.enableSplit }
         );
@@ -1228,18 +1220,16 @@ export function CreateQuotationPageClient({
       } else {
         const created = await createQuotation(
           quotationFormToCreateRequest(parsed.data, {
-            enquiryId: fromEnquiry ? detail?.enquiryId ?? null : null,
+            enquiryId: fromEnquiry ? (detail?.enquiryId ?? null) : null,
             header: headerForSave,
           })
         );
         savedId = created.id;
         setQuotationId(created.id);
-        const { splitsByItemId, serviceItemsByItemId } =
-          await loadQuotationLineMaps(created.items);
+        const { splitsByItemId } = await loadQuotationLineMaps(created.items);
         const hydrated = quotationDetailToUiRows(
           created,
           splitsByItemId,
-          serviceItemsByItemId,
           itemGroups,
           { enableSplit: parsed.data.enableSplit }
         );
@@ -1314,6 +1304,9 @@ export function CreateQuotationPageClient({
       toast.success("Quotation submitted");
       setHighlightSubmitMasterData(false);
       setIsDirty(false);
+      if (updated.salesOrderId) {
+        router.push(sellingSalesOrderDetailRoute(updated.salesOrderId));
+      }
     } catch (error) {
       toast.error("Could not submit quotation", {
         description: userFacingApiMessage(error),
@@ -1393,9 +1386,7 @@ export function CreateQuotationPageClient({
             type="button"
             variant="outline"
             size="sm"
-            disabled={
-              headerPending || (Boolean(activeQuotationId) && !isDirty)
-            }
+            disabled={headerPending || (Boolean(activeQuotationId) && !isDirty)}
             onClick={() => void persistSave()}
           >
             {isSaving ? (
@@ -1459,9 +1450,12 @@ export function CreateQuotationPageClient({
             onValueChange={(value) =>
               setQuotationTab(value as QuotationDetailTab)
             }
-            className="min-w-0 w-full gap-4"
+            className={cn(
+              "w-full min-w-0 gap-4",
+              readOnly && DOCUMENT_REVIEW_FIELDSET_CLASS
+            )}
           >
-            <div className="relative min-w-0 w-full pb-3">
+            <div className="relative w-full min-w-0 pb-3">
               <DocumentQuickLinksRail
                 className={QUOTATION_QUICK_LINKS_RAIL_CLASS}
                 links={quickLinks}
@@ -1469,10 +1463,12 @@ export function CreateQuotationPageClient({
               <div
                 className={cn(
                   "flex min-w-0 flex-col gap-4",
-                  quickLinks.length > 0 ? QUOTATION_TAB_ROW_INSET_CLASS : undefined
+                  quickLinks.length > 0
+                    ? QUOTATION_TAB_ROW_INSET_CLASS
+                    : undefined
                 )}
               >
-                <div className="-mx-1 min-w-0 overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="-mx-1 min-w-0 [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   <TabsList
                     variant="line"
                     className="w-max max-w-none gap-3 pr-2 sm:gap-4"
@@ -1551,26 +1547,20 @@ export function CreateQuotationPageClient({
                 }}
                 itemComboboxGroups={itemGroups}
                 catalogHints={catalogHints}
-                accessoryOptionGroups={accessoryOptionGroups}
+                facilityDirectory={facilityDirectory}
                 catalogLoading={catalogLoading}
                 catalogTempItems={catalogTempItems}
                 readOnly={readOnly}
                 highlightMockLineItemRowIds={
                   submitMasterMockHighlights.lineItemRowIds
                 }
-                highlightMockAccessoryRowIds={
-                  submitMasterMockHighlights.accessoryRowIds
-                }
-                onCreateMock={
-                  readOnly ? undefined : openMockCreate
-                }
+                onCreateMock={readOnly ? undefined : openMockCreate}
                 onEditLineItem={readOnly ? undefined : onEditLineItem}
-                onEditCatalogKey={readOnly ? undefined : onEditCatalogKey}
               />
             </TabsContent>
 
             <TabsContent value="activity" className="relative min-w-0">
-              <section className="min-w-0 w-full">
+              <section className="w-full min-w-0">
                 <DocumentActivityTimelineTab
                   referenceId={detail?.referenceId ?? null}
                   documentNumber={
@@ -1588,7 +1578,7 @@ export function CreateQuotationPageClient({
             </TabsContent>
 
             <TabsContent value="ledgers" className="relative min-w-0">
-              <section className="min-w-0 w-full">
+              <section className="w-full min-w-0">
                 <EmptyState
                   title="No ledger entries"
                   description="Ledger links for this quotation are not available in Phase 1."
@@ -1605,18 +1595,15 @@ export function CreateQuotationPageClient({
           setMockCreateOpen(open);
           if (!open) {
             setMockCreateRowId(null);
-            setMockCreateIntent("lineItem");
           }
         }}
         mode="create"
-        defaultValues={
-          mockCreateIntent === "serviceTag"
-            ? TEMP_ITEM_ACCESSORY_MOCK_FORM_DEFAULTS
-            : TEMP_ITEM_FORM_DEFAULTS
-        }
+        defaultValues={TEMP_ITEM_FORM_DEFAULTS}
         onSubmitForm={async (values) => {
           try {
-            const created = await createTempItem(toTempItemCreateRequest(values));
+            const created = await createTempItem(
+              toTempItemCreateRequest(values)
+            );
             await persistCatalogSkuFormImage(
               { kind: "temp", id: created.id },
               values
@@ -1642,15 +1629,6 @@ export function CreateQuotationPageClient({
               setRows((prev) =>
                 prev.map((row) => {
                   if (row.id !== mockCreateRowId) return row;
-                  if (mockCreateIntent === "serviceTag") {
-                    return {
-                      ...row,
-                      serviceItems: toggleQuotationServiceItemCatalogKey(
-                        row.serviceItems ?? [],
-                        catalogKey
-                      ),
-                    };
-                  }
                   return applyQuotationCatalogKeyToUiRow(
                     row,
                     catalogKey,
@@ -1663,7 +1641,6 @@ export function CreateQuotationPageClient({
             }
             setMockCreateOpen(false);
             setMockCreateRowId(null);
-            setMockCreateIntent("lineItem");
             toast.success("Mock created");
           } catch (error) {
             toast.error("Could not create mock", {
@@ -1885,10 +1862,7 @@ export function CreateQuotationPageClient({
             );
             await invalidateCustomers();
             await invalidateLeads();
-            await Promise.all([
-              customersQuery.refetch(),
-              leadsQuery.refetch(),
-            ]);
+            await Promise.all([customersQuery.refetch(), leadsQuery.refetch()]);
             selectParty({
               value: `customer:${created.id}`,
               label: created.name,

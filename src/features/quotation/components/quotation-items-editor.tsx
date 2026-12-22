@@ -1,6 +1,10 @@
 "use client";
 
 import * as React from "react";
+import {
+  withKnownFacilities,
+  type FacilityBreakdownDirectory,
+} from "@/lib/inventory/facility-breakdown";
 import { CopyPlus, CornerDownRight, Plus, X } from "lucide-react";
 
 import type { ItemComboboxGroup } from "@/components/erp/item-combobox";
@@ -13,16 +17,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-  QuotationAccessoryAvailableStockPopover,
   QuotationAvailableStockPopover,
   QuotationAvailableStockTotal,
   quotationAvailableStockTotalDisplay,
 } from "@/features/quotation/components/quotation-available-stock-popover";
-import {
-  quotationAccessoryAvailablePillDisplay,
-  quotationAccessoryStockSections,
-} from "@/features/quotation/model/quotation-accessory-stock-display";
-import { QuotationLineAccessoriesSelect } from "@/features/quotation/components/quotation-line-accessories-select";
 import { QuotationSplitNameSelect } from "@/features/quotation/components/quotation-split-name-select";
 import { parseCatalogItemKey } from "@/features/quotation/model/catalog-item-key";
 import {
@@ -56,7 +54,7 @@ import {
   applyQuotationCatalogKeyToUiRow,
   quotationUiRowIsLastInSplitGroup,
   quotationUiRowIsLastTableRow,
-  quotationUiRowShowsAccessoryTagger,
+  quotationUiRowIsServiceCatalogLine,
   quotationUiRowParentLineIndex,
   quotationUiRowIsSplitContinuation,
   type QuotationLineSplitBalanceDisplay,
@@ -77,22 +75,27 @@ import {
   GLASS_TABLE_SHELL_CLASS,
   statusBadgeClass,
 } from "@/lib/status-styles";
+import {
+  DOCUMENT_DETAILS_READONLY_INPUT_CLASS,
+  DOCUMENT_REVIEW_FIELDSET_CLASS,
+} from "@/lib/document-review-styles";
+import { BelowDlpUnitPriceHint } from "@/components/shared/below-dlp-unit-price-hint";
 import { cn } from "@/lib/utils";
 
 const QUOTATION_LINE_TABLE_HEAD_CLASS = cn(
   "h-auto min-h-8 py-2 align-middle text-xs font-medium leading-tight md:text-sm"
 );
 const QUOTATION_LINE_CELL_CLASS = "py-2 align-middle text-sm";
-const QUOTATION_LINE_HEAD = cn(
-  QUOTATION_LINE_TABLE_HEAD_CLASS,
-  "!text-center"
-);
+const QUOTATION_LINE_HEAD = cn(QUOTATION_LINE_TABLE_HEAD_CLASS, "!text-center");
 const QUOTATION_LINE_HEAD_ITEM = cn(
   QUOTATION_LINE_TABLE_HEAD_CLASS,
   "!text-left"
 );
 const QUOTATION_LINE_CELL_LEFT = cn(QUOTATION_LINE_CELL_CLASS, "!text-left");
-const QUOTATION_LINE_CELL_CENTER = cn(QUOTATION_LINE_CELL_CLASS, "!text-center");
+const QUOTATION_LINE_CELL_CENTER = cn(
+  QUOTATION_LINE_CELL_CLASS,
+  "!text-center"
+);
 const QUOTATION_LINE_INPUT_CLASS =
   "h-8 w-full min-w-0 text-inherit text-sm tabular-nums";
 const QUOTATION_LINE_COMBOBOX_CLASS = "h-8 text-sm [&_input]:text-sm";
@@ -168,18 +171,13 @@ export type QuotationItemsEditorProps = {
   onTermsChange: (terms: string) => void;
   itemComboboxGroups: ItemComboboxGroup[];
   catalogHints: QuotationCatalogHints;
-  accessoryOptionGroups: ItemComboboxGroup[];
+  facilityDirectory?: FacilityBreakdownDirectory;
   catalogLoading?: boolean;
   catalogTempItems?: readonly TempItem[];
   readOnly?: boolean;
   highlightMockLineItemRowIds?: ReadonlySet<string>;
-  highlightMockAccessoryRowIds?: ReadonlySet<string>;
-  onCreateMock?: (
-    rowId: string,
-    intent?: "lineItem" | "serviceTag"
-  ) => void;
+  onCreateMock?: (rowId: string) => void;
   onEditLineItem?: (rowId: string) => void;
-  onEditCatalogKey?: (catalogKey: string) => void;
 };
 
 const QUOTATION_GST_RATE_MISSING_PILL_CLASS = cn(
@@ -198,21 +196,28 @@ export function QuotationItemsEditor({
   onTermsChange,
   itemComboboxGroups,
   catalogHints,
-  accessoryOptionGroups,
+  facilityDirectory,
   catalogLoading = false,
   catalogTempItems = [],
   readOnly = false,
   highlightMockLineItemRowIds,
-  highlightMockAccessoryRowIds,
   onCreateMock,
   onEditLineItem,
-  onEditCatalogKey,
 }: QuotationItemsEditorProps) {
-  const accessoryOptions = React.useMemo(
-    () => accessoryOptionGroups.flatMap((group) => group.items),
-    [accessoryOptionGroups]
+  const breakdownDirectory = React.useMemo(
+    () =>
+      withKnownFacilities(
+        facilityDirectory,
+        [...catalogHints.stockByItemId.values()].flatMap((stock) =>
+          stock.facilities.map((facility) => ({
+            id: facility.facilityId,
+            name: facility.facilityName,
+            kind: facility.facilityKind === "store" ? "store" : "warehouse",
+          }))
+        )
+      ),
+    [catalogHints.stockByItemId, facilityDirectory]
   );
-
   const showLineItemEditActions =
     !readOnly && (Boolean(onCreateMock) || Boolean(onEditLineItem));
   const missingGstRateRowIds = React.useMemo(() => {
@@ -224,10 +229,10 @@ export function QuotationItemsEditor({
   const splitPreviewTables = React.useMemo(() => {
     if (!enableSplit) return { combined: [], bySplit: [] };
     return buildQuotationSplitPreviewTablesFromUiRows(rows, {
-      catalogGroups: itemComboboxGroups,
       resolveItemLabel: (key) =>
         resolveQuotationCatalogItemLabel(key, itemComboboxGroups),
-      resolveUom: (key) => resolveQuotationCatalogItemUom(key, itemComboboxGroups),
+      resolveUom: (key) =>
+        resolveQuotationCatalogItemUom(key, itemComboboxGroups),
       resolveAmount: (row, qty) =>
         quotationLineAmountForDisplay(qty, row.unitPrice, row.lineTotal),
       formatPrice: (unitPrice) => formatCatalogMoneyForDisplay(unitPrice),
@@ -310,8 +315,7 @@ export function QuotationItemsEditor({
         const used = prev
           .filter((line) => line.catalogItemKey === anchorRow.catalogItemKey)
           .reduce(
-            (sum, line) =>
-              sum + (Number(line.splitQty || line.qty) || 0),
+            (sum, line) => sum + (Number(line.splitQty || line.qty) || 0),
             0
           );
         const remaining = Math.max(1, (Number(anchorRow.qty) || 0) - used);
@@ -337,7 +341,11 @@ export function QuotationItemsEditor({
 
   return (
     <section
-      className={cn("flex min-w-0 w-full flex-col gap-6", className)}
+      className={cn(
+        "flex w-full min-w-0 flex-col gap-6",
+        readOnly && DOCUMENT_REVIEW_FIELDSET_CLASS,
+        className
+      )}
     >
       <div
         className={cn(
@@ -353,14 +361,19 @@ export function QuotationItemsEditor({
           <TableHeader>
             <TableRow>
               <TableHead
-                className={cn(QUOTATION_LINE_HEAD_ITEM, QUOTATION_LINE_COL.item)}
+                className={cn(
+                  QUOTATION_LINE_HEAD_ITEM,
+                  QUOTATION_LINE_COL.item
+                )}
               >
                 <QuotationLineItemColumnHeader
                   reserveEditSlot={showLineItemEditActions}
                   required
                 />
               </TableHead>
-              <TableHead className={cn(QUOTATION_LINE_HEAD, QUOTATION_LINE_COL.qty)}>
+              <TableHead
+                className={cn(QUOTATION_LINE_HEAD, QUOTATION_LINE_COL.qty)}
+              >
                 Qty<span className="text-destructive"> *</span>
               </TableHead>
               <TableHead
@@ -374,19 +387,28 @@ export function QuotationItemsEditor({
                 Amount
               </TableHead>
               <TableHead
-                className={cn(QUOTATION_LINE_HEAD, QUOTATION_LINE_COL.available)}
+                className={cn(
+                  QUOTATION_LINE_HEAD,
+                  QUOTATION_LINE_COL.available
+                )}
               >
                 Available
               </TableHead>
               {enableGstBreakdown ? (
                 <>
                   <TableHead
-                    className={cn(QUOTATION_LINE_HEAD, QUOTATION_LINE_COL.gstRate)}
+                    className={cn(
+                      QUOTATION_LINE_HEAD,
+                      QUOTATION_LINE_COL.gstRate
+                    )}
                   >
                     GST rate
                   </TableHead>
                   <TableHead
-                    className={cn(QUOTATION_LINE_HEAD, QUOTATION_LINE_COL.gstValue)}
+                    className={cn(
+                      QUOTATION_LINE_HEAD,
+                      QUOTATION_LINE_COL.gstValue
+                    )}
                   >
                     GST value
                   </TableHead>
@@ -406,7 +428,7 @@ export function QuotationItemsEditor({
                     className={cn(
                       QUOTATION_LINE_HEAD,
                       QUOTATION_LINE_COL.splitQty,
-                      "whitespace-normal leading-tight"
+                      "leading-tight whitespace-normal"
                     )}
                   >
                     Split Qty
@@ -414,7 +436,10 @@ export function QuotationItemsEditor({
                 </>
               ) : (
                 <TableHead
-                  className={cn(QUOTATION_LINE_HEAD, QUOTATION_LINE_COL.remarksSplit)}
+                  className={cn(
+                    QUOTATION_LINE_HEAD,
+                    QUOTATION_LINE_COL.remarksSplit
+                  )}
                 >
                   Remarks
                 </TableHead>
@@ -453,14 +478,19 @@ export function QuotationItemsEditor({
               );
               const showStockPopover =
                 catalogItem?.kind === "item" && stockBreakdown !== undefined;
+              const catalogDlp =
+                catalogItem?.kind === "item"
+                  ? catalogHints.dlpByItemId.get(catalogItem.id)
+                  : undefined;
               if (isContinuation) {
                 const splitAnchorParentIndex =
                   quotationUiRowParentLineIndex(rows, index) ?? index;
                 const splitAnchorRow = rows[splitAnchorParentIndex] ?? row;
-                const splitChildIsServiceLine = quotationUiRowShowsAccessoryTagger(
-                  splitAnchorRow,
-                  itemComboboxGroups
-                );
+                const splitChildIsServiceLine =
+                  quotationUiRowIsServiceCatalogLine(
+                    splitAnchorRow,
+                    itemComboboxGroups
+                  );
                 return (
                   <TableRow key={row.id} className="bg-muted/20">
                     <TableCell
@@ -504,11 +534,12 @@ export function QuotationItemsEditor({
                         <Input
                           className={cn(
                             QUOTATION_LINE_INPUT_CLASS,
-                            QUOTATION_SPLIT_QTY_FIELD_CLASS
+                            QUOTATION_SPLIT_QTY_FIELD_CLASS,
+                            readOnly && DOCUMENT_DETAILS_READONLY_INPUT_CLASS
                           )}
                           value={row.splitQty}
                           inputMode="decimal"
-                          disabled={readOnly}
+                          readOnly={readOnly}
                           aria-label="Split quantity"
                           onChange={(event) =>
                             updateRow(row.id, {
@@ -574,23 +605,10 @@ export function QuotationItemsEditor({
                 );
               }
 
-              const isServiceLine = quotationUiRowShowsAccessoryTagger(
+              const isServiceLine = quotationUiRowIsServiceCatalogLine(
                 row,
                 itemComboboxGroups
               );
-              const accessoryStockSections = isServiceLine
-                ? quotationAccessoryStockSections(
-                    row.serviceItems ?? [],
-                    catalogHints,
-                    (catalogKey) =>
-                      accessoryOptions.find((opt) => opt.id === catalogKey)
-                        ?.itemName ?? catalogKey
-                  )
-                : [];
-              const accessoryAvailableDisplay =
-                quotationAccessoryAvailablePillDisplay(accessoryStockSections);
-              const showAccessoryStockPopover =
-                isServiceLine && accessoryStockSections.length > 0;
               const amount = quotationLineAmountForDisplay(
                 row.qty,
                 row.unitPrice,
@@ -610,8 +628,6 @@ export function QuotationItemsEditor({
                 enableGstBreakdown && missingGstRateRowIds.has(row.id);
               const highlightMockLineItem =
                 highlightMockLineItemRowIds?.has(row.id) ?? false;
-              const highlightMockAccessories =
-                highlightMockAccessoryRowIds?.has(row.id) ?? false;
 
               return (
                 <TableRow key={row.id}>
@@ -630,9 +646,7 @@ export function QuotationItemsEditor({
                       disabled={readOnly}
                       comboboxClassName={QUOTATION_LINE_COMBOBOX_CLASS}
                       onCreateMock={
-                        onCreateMock
-                          ? () => onCreateMock(row.id)
-                          : undefined
+                        onCreateMock ? () => onCreateMock(row.id) : undefined
                       }
                       onEditLineItem={
                         onEditLineItem
@@ -642,117 +656,72 @@ export function QuotationItemsEditor({
                       aria-invalid={highlightMockLineItem}
                     />
                   </TableCell>
-                  {isServiceLine ? (
-                    <TableCell
-                      className={cn(
-                        QUOTATION_LINE_CELL_CENTER,
-                        QUOTATION_LINE_COL.qty
-                      )}
-                    >
-                      <div className="flex w-full justify-center">
-                        <QuotationLineAccessoriesSelect
-                          className="max-w-full"
-                          value={row.serviceItems ?? []}
-                          optionGroups={accessoryOptionGroups}
-                          disabled={readOnly}
-                          onCreateMock={
-                            onCreateMock && !readOnly
-                              ? () => onCreateMock(row.id, "serviceTag")
-                              : undefined
-                          }
-                          onValueChange={(serviceItems) =>
-                            updateRow(row.id, { serviceItems })
-                          }
-                          onEditCatalogKey={onEditCatalogKey}
-                          aria-invalid={highlightMockAccessories}
-                        />
-                      </div>
-                    </TableCell>
-                  ) : (
-                    <>
-                      <TableCell
-                        className={cn(
-                          QUOTATION_LINE_CELL_CENTER,
-                          QUOTATION_LINE_COL.qty
-                        )}
-                      >
-                        <div className="flex justify-center">
-                          <Input
-                            className={cn(
-                              QUOTATION_LINE_INPUT_CLASS,
-                              QUOTATION_LINE_COL.qty,
-                              "max-w-full text-center"
-                            )}
-                            value={row.qty}
-                            inputMode="decimal"
-                            disabled={readOnly}
-                            onChange={(event) =>
-                              updateRow(row.id, {
-                                qty: sanitizeQuotationLineQtyInput(
-                                  event.target.value
-                                ),
-                              })
-                            }
-                          />
-                        </div>
-                      </TableCell>
-                      <TableCell
-                        className={cn(
-                          QUOTATION_LINE_CELL_CENTER,
-                          QUOTATION_LINE_COL.price
-                        )}
-                      >
-                        <div className="flex justify-center">
-                          <Input
-                            className={cn(
-                              QUOTATION_LINE_INPUT_CLASS,
-                              QUOTATION_LINE_COL.price,
-                              "max-w-full text-center"
-                            )}
-                            value={row.unitPrice}
-                            inputMode="decimal"
-                            disabled={readOnly}
-                            onChange={(event) =>
-                              updateRow(row.id, {
-                                unitPrice: sanitizeQuotationLinePriceInput(
-                                  event.target.value
-                                ),
-                              })
-                            }
-                          />
-                        </div>
-                      </TableCell>
-                    </>
-                  )}
-                  {isServiceLine ? (
-                    <TableCell
-                      className={cn(
-                        QUOTATION_LINE_CELL_CENTER,
-                        QUOTATION_LINE_COL.price
-                      )}
-                    >
-                      <div className="flex justify-center">
+                  <TableCell
+                    className={cn(
+                      QUOTATION_LINE_CELL_CENTER,
+                      QUOTATION_LINE_COL.qty
+                    )}
+                  >
+                    <div className="flex justify-center">
+                      {isServiceLine ? (
+                        <span className="text-muted-foreground text-xs">—</span>
+                      ) : (
                         <Input
                           className={cn(
                             QUOTATION_LINE_INPUT_CLASS,
-                            QUOTATION_LINE_COL.price,
-                            "max-w-full text-center"
+                            QUOTATION_LINE_COL.qty,
+                            "max-w-full text-center",
+                            readOnly && DOCUMENT_DETAILS_READONLY_INPUT_CLASS
                           )}
-                          value={row.unitPrice}
+                          value={row.qty}
+                          aria-label="Quantity"
                           inputMode="decimal"
-                          disabled={readOnly}
-                          aria-label="Unit price"
+                          readOnly={readOnly}
                           onChange={(event) =>
                             updateRow(row.id, {
-                              unitPrice: sanitizeQuotationLinePriceInput(
+                              qty: sanitizeQuotationLineQtyInput(
                                 event.target.value
                               ),
+                              lineTotal: undefined,
                             })
                           }
                         />
-                      </div>
-                    </TableCell>
-                  ) : null}
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell
+                    className={cn(
+                      QUOTATION_LINE_CELL_CENTER,
+                      QUOTATION_LINE_COL.price
+                    )}
+                  >
+                    <div className="flex flex-col items-center justify-center">
+                      <Input
+                        className={cn(
+                          QUOTATION_LINE_INPUT_CLASS,
+                          QUOTATION_LINE_COL.price,
+                          "max-w-full text-center",
+                          readOnly && DOCUMENT_DETAILS_READONLY_INPUT_CLASS
+                        )}
+                        value={row.unitPrice}
+                        aria-label="Unit price"
+                        inputMode="decimal"
+                        readOnly={readOnly}
+                        onChange={(event) =>
+                          updateRow(row.id, {
+                            unitPrice: sanitizeQuotationLinePriceInput(
+                              event.target.value
+                            ),
+                            lineTotal: undefined,
+                          })
+                        }
+                      />
+                      <BelowDlpUnitPriceHint
+                        unitPrice={row.unitPrice}
+                        dlp={catalogDlp}
+                      />
+                    </div>
+                  </TableCell>
                   <TableCell
                     className={cn(
                       QUOTATION_LINE_CELL_CENTER,
@@ -769,25 +738,15 @@ export function QuotationItemsEditor({
                     )}
                   >
                     <div className="flex justify-center">
-                      {showAccessoryStockPopover ? (
-                        <QuotationAccessoryAvailableStockPopover
-                          sections={accessoryStockSections}
-                          totalDisplay={accessoryAvailableDisplay}
-                          disabled={readOnly}
-                        />
-                      ) : isServiceLine ? (
+                      {isServiceLine ? (
                         <span className="text-muted-foreground text-xs">—</span>
                       ) : showStockPopover ? (
                         <QuotationAvailableStockPopover
                           totalDisplay={availableTotalDisplay}
                           facilities={stockBreakdown.facilities}
+                          directory={breakdownDirectory}
                           totalRaw={stockBreakdown.total}
-                          uom={
-                            stockBreakdown.uom ??
-                            row.uom ??
-                            null
-                          }
-                          disabled={readOnly}
+                          uom={stockBreakdown.uom ?? row.uom ?? null}
                         />
                       ) : availableTotalDisplay === "—" ? (
                         <span className="text-muted-foreground text-xs">—</span>
@@ -838,10 +797,13 @@ export function QuotationItemsEditor({
                         )}
                       >
                         <Input
-                          className={QUOTATION_LINE_INPUT_CLASS}
+                          className={cn(
+                            QUOTATION_LINE_INPUT_CLASS,
+                            readOnly && DOCUMENT_DETAILS_READONLY_INPUT_CLASS
+                          )}
                           value={row.remarks}
                           placeholder="Remarks…"
-                          disabled={readOnly}
+                          readOnly={readOnly}
                           aria-label="Line remarks"
                           onChange={(event) =>
                             updateRow(row.id, { remarks: event.target.value })
@@ -875,10 +837,13 @@ export function QuotationItemsEditor({
                       )}
                     >
                       <Input
-                        className={QUOTATION_LINE_INPUT_CLASS}
+                        className={cn(
+                          QUOTATION_LINE_INPUT_CLASS,
+                          readOnly && DOCUMENT_DETAILS_READONLY_INPUT_CLASS
+                        )}
                         value={row.remarks}
                         placeholder="Remarks…"
-                        disabled={readOnly}
+                        readOnly={readOnly}
                         onChange={(event) =>
                           updateRow(row.id, { remarks: event.target.value })
                         }
@@ -1036,9 +1001,12 @@ function MotionSafeTerms({
         id="quotation-terms"
         rows={6}
         value={terms}
-        disabled={readOnly}
+        readOnly={readOnly}
         placeholder="Enter payment terms, delivery timeline, warranty, or validity…"
-        className="min-h-[9rem] resize-y"
+        className={cn(
+          "min-h-[9rem] resize-y",
+          readOnly && DOCUMENT_DETAILS_READONLY_INPUT_CLASS
+        )}
         onChange={(event) => onTermsChange(event.target.value)}
       />
     </FormField>

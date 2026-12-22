@@ -98,6 +98,19 @@
   --status-indigo-bg-dark: color-mix(in oklab, #6366f1 15%, transparent);
   --status-indigo-fg-dark: #818cf8;
 
+  /* Sales slip surfaces — V8 Folder.css slip-doc-dc / slip-doc-sample */
+  --status-slip-dc-bg: #fce7f3;
+  --status-slip-dc-fg: #9d174d;
+  --status-slip-dc-border-dark: #f472b6;
+  --status-slip-dc-bg-dark: #2a121e;
+  --status-slip-dc-fg-dark: #f472b6;
+
+  --status-slip-sample-bg: #cffafe;
+  --status-slip-sample-fg: #155e75;
+  --status-slip-sample-border-dark: #22d3ee;
+  --status-slip-sample-bg-dark: #0f2930;
+  --status-slip-sample-fg-dark: #22d3ee;
+
   /* Partial — Workflow orange override (Tailwind orange-200/950/500/300) */
   --status-partial-bg: #ffedd5; /* orange-200 */
   --status-partial-fg: #431407; /* orange-950 */

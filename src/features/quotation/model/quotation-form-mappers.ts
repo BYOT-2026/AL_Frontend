@@ -2,7 +2,6 @@ import { parseCatalogItemKey } from "@/features/quotation/model/catalog-item-key
 import {
   quotationHeaderToPartyPatchWire,
   quotationHeaderToReferenceWire,
-  type QuotationReferenceWire,
 } from "@/features/quotation/model/quotation-header-mappers";
 import type { QuotationHeaderFormValues } from "@/features/quotation/model/quotation-header.schema";
 import { isPositiveInventoryQty } from "@/lib/inventory/inventory-qty-math";
@@ -10,14 +9,14 @@ import type { QuotationSplit } from "@/features/quotation/model/quotation.types"
 import type { QuotationDetailModel } from "@/features/quotation/model/quotation.types";
 import {
   createEmptyQuotationLine,
-  createEmptyQuotationSplitLine,
   type QuotationFormValues,
 } from "@/features/quotation/model/quotation-form.schema";
-import { catalogItemKeyFromQuotationLineItem } from "@/features/quotation/lib/quotation-item-combobox";
+import {
+  catalogItemKeyFromQuotationLineItem,
+  resolveQuotationCatalogMaintainStock,
+} from "@/features/quotation/lib/quotation-item-combobox";
 import type { ItemComboboxGroup } from "@/components/erp/item-combobox";
-import { quotationServiceItemsToFormRows } from "@/features/quotation/model/quotation-service-items";
 import { sumStockOnHand } from "@/features/quotation/model/quotation-stock-display";
-import type { QuotationServiceItem } from "@/features/quotation/model/quotation.types";
 import {
   catalogMoneyToWire,
   formatCatalogMoneyForDisplay,
@@ -32,47 +31,20 @@ export type QuotationPatchRequest =
 
 export type QuotationPatchRequestBody = QuotationPatchRequest;
 
-type QuotationServiceItemWire =
-  components["schemas"]["ServiceItemCreateRequest"];
-type QuotationServiceItemEditWire =
-  components["schemas"]["ServiceItemEditRequest"];
 type QuotationItemWire = components["schemas"]["QuotationItemCreateRequest"];
 type QuotationItemEditWire = components["schemas"]["QuotationItemEditRequest"];
 
-function mapServiceItemsToWire(
-  serviceItems: QuotationFormValues["lines"][number]["serviceItems"]
-): QuotationServiceItemWire[] {
-  const rows: QuotationServiceItemWire[] = [];
-  for (const row of serviceItems ?? []) {
-    const parsed = parseCatalogItemKey(row.catalogItemKey);
-    if (!parsed) continue;
-    rows.push({
-      item_id: parsed.kind === "item" ? parsed.id : null,
-      temp_item_id: parsed.kind === "temp" ? parsed.id : null,
-      qty: row.qty.trim() || "1",
-    });
-  }
-  return rows;
-}
+/** OpenAPI requires qty; service catalog lines do not collect quantity in the UI. */
+const QUOTATION_SERVICE_LINE_QTY_WIRE = "1";
 
-function mapServiceItemsToEditWire(
-  serviceItems: QuotationFormValues["lines"][number]["serviceItems"]
-): QuotationServiceItemEditWire[] {
-  return (serviceItems ?? [])
-    .map((row) => {
-      const parsed = parseCatalogItemKey(row.catalogItemKey);
-      if (!parsed) return null;
-      const wire: QuotationServiceItemEditWire = {
-        item_id: parsed.kind === "item" ? parsed.id : null,
-        temp_item_id: parsed.kind === "temp" ? parsed.id : null,
-        qty: row.qty.trim() || "1",
-      };
-      if (row.serverServiceItemId) {
-        wire.id = row.serverServiceItemId;
-      }
-      return wire;
-    })
-    .filter((row): row is QuotationServiceItemEditWire => row != null);
+function quotationLineQtyWire(
+  line: QuotationFormValues["lines"][number]
+): string | null {
+  if (line.maintainStock === false) {
+    return QUOTATION_SERVICE_LINE_QTY_WIRE;
+  }
+  const qty = line.qty.trim();
+  return isPositiveInventoryQty(qty) ? qty : null;
 }
 
 function lineToWireItem(
@@ -86,20 +58,18 @@ function lineToWireItem(
     catalogMoneyToWire(line.unitPrice.trim()) ??
     (line.unitPrice.trim() === "" ? null : line.unitPrice.trim());
 
+  const qtyWire = quotationLineQtyWire(line);
+  if (!qtyWire) return null;
+
   if (line.maintainStock === false) {
-    const service_items = mapServiceItemsToWire(line.serviceItems);
-    if (service_items.length === 0) return null;
     return {
       item_id: parsed.kind === "item" ? parsed.id : null,
       temp_item_id: parsed.kind === "temp" ? parsed.id : null,
-      qty: line.qty.trim() || "1",
+      qty: qtyWire,
       unit_price: unitPriceWire,
       remarks: line.remarks?.trim() || null,
-      service_items,
     };
   }
-
-  if (!isPositiveInventoryQty(line.qty.trim())) return null;
 
   const splits =
     enableSplit
@@ -118,7 +88,7 @@ function lineToWireItem(
   return {
     item_id: parsed.kind === "item" ? parsed.id : null,
     temp_item_id: parsed.kind === "temp" ? parsed.id : null,
-    qty: line.qty.trim(),
+    qty: qtyWire,
     unit_price: unitPriceWire,
     remarks: line.remarks?.trim() || null,
     ...(enableSplit && splits.length > 0 ? { splits } : {}),
@@ -178,10 +148,6 @@ export function quotationFormToPatchRequest(
                   split_value: split.splitQty.trim(),
                 }))
             : [],
-      service_items:
-        line.maintainStock === false
-          ? mapServiceItemsToEditWire(line.serviceItems)
-          : null,
     });
   }
 
@@ -206,23 +172,39 @@ export function splitsToFormLines(
   }));
 }
 
+function maintainStockForDetailItem(
+  item: QuotationDetailModel["items"][number],
+  catalogGroups: readonly ItemComboboxGroup[]
+): boolean {
+  const catalogItemKey = catalogItemKeyFromQuotationLineItem(
+    item,
+    catalogGroups
+  );
+  if (catalogItemKey) {
+    return resolveQuotationCatalogMaintainStock(catalogItemKey, catalogGroups);
+  }
+  if (item.itemType?.trim().toLowerCase() === "service") {
+    return false;
+  }
+  return item.typeOfSupply?.trim().toLowerCase() !== "service";
+}
+
 export function quotationItemToFormLine(
   item: QuotationDetailModel["items"][number],
   splits: readonly QuotationSplit[] = [],
-  serviceItems: readonly QuotationServiceItem[] = [],
-  maintainStock = true,
   catalogGroups: readonly ItemComboboxGroup[] = []
 ): QuotationFormValues["lines"][number] {
   const catalogItemKey = catalogItemKeyFromQuotationLineItem(
     item,
     catalogGroups
   );
+  const maintainStock = maintainStockForDetailItem(item, catalogGroups);
 
   return {
     clientKey: crypto.randomUUID(),
     serverLineId: item.id,
     catalogItemKey,
-    qty: formatInventoryQtyForDisplay(item.qty),
+    qty: maintainStock ? formatInventoryQtyForDisplay(item.qty) : "",
     unitPrice: item.unitPrice
       ? formatCatalogMoneyForDisplay(item.unitPrice)
       : "",
@@ -233,7 +215,6 @@ export function quotationItemToFormLine(
       : "",
     remarks: item.remarks?.trim() ?? "",
     maintainStock,
-    serviceItems: quotationServiceItemsToFormRows(serviceItems),
     splits: splitsToFormLines(splits),
   };
 }
@@ -241,28 +222,13 @@ export function quotationItemToFormLine(
 export async function quotationDetailToFormValues(
   detail: QuotationDetailModel,
   loadSplits: (quotationItemId: string) => Promise<QuotationSplit[]>,
-  loadServiceItems: (
-    quotationItemId: string
-  ) => Promise<QuotationServiceItem[]> = async () => [],
   catalogGroups: readonly ItemComboboxGroup[] = []
 ): Promise<QuotationFormValues> {
   const lines = await Promise.all(
     detail.items.map(async (item) => {
       const splits =
         item.id ? await loadSplits(item.id).catch(() => []) : [];
-      const serviceItems =
-        item.id ? await loadServiceItems(item.id).catch(() => []) : [];
-      const maintainStock =
-        serviceItems.length > 0 || item.noOfSubItems > 0
-          ? false
-          : true;
-      return quotationItemToFormLine(
-        item,
-        splits,
-        serviceItems,
-        maintainStock,
-        catalogGroups
-      );
+      return quotationItemToFormLine(item, splits, catalogGroups);
     })
   );
 

@@ -10,6 +10,7 @@ const row = (status: string | null): InventoryItem => ({
   brand: null,
   uom: null,
   status,
+  category: null,
   facilities: [],
   total: "1",
 });

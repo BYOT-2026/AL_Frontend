@@ -1,8 +1,5 @@
 import type { QuotationFormValues } from "@/features/quotation/model/quotation-form.schema";
-import type { ItemComboboxGroup } from "@/components/erp/item-combobox";
-import { resolveQuotationCatalogMaintainStock } from "@/features/quotation/lib/quotation-item-combobox";
 import type { QuotationUiRow } from "@/features/quotation/model/quotation-ui-rows";
-import { quotationUiRowIsServiceLine } from "@/features/quotation/model/quotation-ui-rows";
 
 export type QuotationSplitPreviewLine = {
   lineClientKey: string;
@@ -65,7 +62,6 @@ export function flattenQuotationSplitPreviewGroups(
 export function buildQuotationSplitPreviewTablesFromUiRows(
   rows: readonly QuotationUiRow[],
   options: {
-    catalogGroups?: readonly ItemComboboxGroup[];
     resolveItemLabel: (catalogItemKey: string) => string;
     resolveUom: (catalogItemKey: string) => string | null;
     resolveAmount: (row: QuotationUiRow, qty: string) => string;
@@ -86,20 +82,13 @@ export function buildQuotationSplitPreviewTablesFromUiRows(
     qty: string
   ): QuotationSplitPreviewTableLine => {
     const catalogKey = row.catalogItemKey.trim();
-    const serviceLine =
-      options.catalogGroups && catalogKey
-        ? !resolveQuotationCatalogMaintainStock(
-            catalogKey,
-            options.catalogGroups
-          )
-        : quotationUiRowIsServiceLine(row);
-    const qtyDisplay = serviceLine ? "—" : qty.trim() || "—";
+    const qtyDisplay = qty.trim() || "—";
     const uom = options.resolveUom(catalogKey);
-    const uomDisplay = serviceLine ? "—" : uom?.trim() ? uom : "—";
+    const uomDisplay = uom?.trim() ? uom : "—";
     const priceText = options.formatPrice(row.unitPrice);
     const priceDisplay = priceText.trim() ? priceText : "—";
-    const amount = options.resolveAmount(row, serviceLine ? "1" : qty);
-    const gst = options.resolveGstBreakdown?.(row, serviceLine ? "1" : qty);
+    const amount = options.resolveAmount(row, qty);
+    const gst = options.resolveGstBreakdown?.(row, qty);
     const descriptionDisplay = catalogKey
       ? (options.resolveItemDescription?.(catalogKey)?.trim() ?? "")
       : "";

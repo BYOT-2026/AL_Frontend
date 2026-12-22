@@ -11,7 +11,8 @@ import { createAppApiClient } from "@/lib/api/client";
 import { createApiError, isApiError } from "@/lib/api/errors";
 
 export type ReferenceQuickLinksContext = {
-  currentStage: "enquiry" | "quotation";
+  currentStage: "enquiry" | "quotation" | "sales_order";
+  salesOrderId?: string | null;
   enquiryId?: string | null;
   quotationId?: string | null;
   enquiryNumber?: string | null;
@@ -19,7 +20,8 @@ export type ReferenceQuickLinksContext = {
 };
 
 async function getReferenceQuickLinksFromApi(
-  referenceId: string
+  referenceId: string,
+  currentId: string | null | undefined
 ): Promise<ReferenceQuickLinksModel | null> {
   const api = createAppApiClient();
   try {
@@ -35,7 +37,7 @@ async function getReferenceQuickLinksFromApi(
         cause: { data, issues: parsed.error.issues },
       });
     }
-    return normalizeReferenceQuickLinks(parsed.data);
+    return normalizeReferenceQuickLinks(parsed.data, currentId);
   } catch (error) {
     if (isApiError(error) && error.category === "not_found") {
       return null;
@@ -78,6 +80,9 @@ async function getReferenceQuickLinksFallback(
   if (context.currentStage === "enquiry") {
     return { previous: null, next: quotationStage };
   }
+  if (context.currentStage === "sales_order") {
+    return { previous: enquiryStage, next: quotationStage };
+  }
   return { previous: enquiryStage, next: null };
 }
 
@@ -88,7 +93,13 @@ export async function getReferenceQuickLinks(
   const trimmed = referenceId.trim();
   if (!trimmed) return [];
 
-  const fromApi = await getReferenceQuickLinksFromApi(trimmed);
+  const currentId =
+    context.currentStage === "enquiry"
+      ? context.enquiryId
+      : context.currentStage === "quotation"
+        ? context.quotationId
+        : context.salesOrderId;
+  const fromApi = await getReferenceQuickLinksFromApi(trimmed, currentId);
   const model =
     fromApi ?? (await getReferenceQuickLinksFallback(trimmed, context));
 

@@ -45,15 +45,16 @@ export const quotationDetailResponseDtoSchema = z.object({
   backup_executive: z.array(apiIdSchema).nullable(),
   lead_id: apiIdSchema.nullable(),
   customer_id: apiIdSchema.nullable(),
-  lead_name: z.string().nullable().optional(),
-  customer_name: z.string().nullable().optional(),
   mobile_number: z.string().nullable(),
   referred_by: z.string().nullable(),
+  is_credited: z.boolean().nullable(),
+  is_pos_sale: z.boolean().nullable().optional(),
   terms_and_conditions: z.string().nullable(),
   reason: z.string().nullable(),
   created_at: z.string(),
   updated_at: z.string(),
   items: z.array(quotationItemResponseDtoSchema),
+  sales_order_id: apiIdSchema.nullable().optional(),
 });
 
 export const quotationListItemResponseDtoSchema = z.object({
@@ -62,6 +63,7 @@ export const quotationListItemResponseDtoSchema = z.object({
   status: z.string(),
   reference_id: apiIdSchema,
   enquiry_id: apiIdSchema.nullable(),
+  enquiry_number: z.string().nullable(),
   sales_executive: apiIdSchema.nullable(),
   sales_executive_name: z.string().nullable(),
   backup_executive: z.array(apiIdSchema).nullable(),
@@ -106,11 +108,14 @@ export type QuotationDetailModel = {
   customerName: string | null;
   mobileNumber: string | null;
   referredBy: string | null;
+  isCredited: boolean | null;
+  isPosSale: boolean | null;
   termsAndConditions: string | null;
   reason: string | null;
   createdAt: string;
   updatedAt: string;
   items: QuotationItemModel[];
+  salesOrderId: string | null;
 };
 
 export type QuotationItemModel = {
@@ -139,6 +144,7 @@ export type QuotationListItemModel = {
   status: string;
   referenceId: string;
   enquiryId: string | null;
+  enquiryNumber: string | null;
   backupExecutiveIds: string[] | null;
   backupExecutiveNames: (string | null)[];
   salesExecutiveName: string | null;
@@ -188,15 +194,18 @@ export function normalizeQuotationDetail(
     backupExecutiveIds: dto.backup_executive,
     leadId: dto.lead_id,
     customerId: dto.customer_id,
-    leadName: dto.lead_name ?? null,
-    customerName: dto.customer_name ?? null,
+    leadName: null,
+    customerName: null,
     mobileNumber: dto.mobile_number,
     referredBy: dto.referred_by,
+    isCredited: dto.is_credited,
+    isPosSale: dto.is_pos_sale ?? null,
     termsAndConditions: dto.terms_and_conditions,
     reason: dto.reason,
     createdAt: dto.created_at,
     updatedAt: dto.updated_at,
     items: dto.items.map(normalizeItem),
+    salesOrderId: dto.sales_order_id ?? null,
   };
 }
 
@@ -209,6 +218,7 @@ export function normalizeQuotationListItem(
     status: dto.status,
     referenceId: dto.reference_id,
     enquiryId: dto.enquiry_id,
+    enquiryNumber: dto.enquiry_number,
     backupExecutiveIds: dto.backup_executive,
     backupExecutiveNames: dto.backup_executive_names,
     salesExecutiveName: dto.sales_executive_name,
@@ -224,19 +234,3 @@ export function normalizeQuotationListItem(
 export const splitListResponseDtoSchema = z.object({
   items: z.array(splitResponseDtoSchema),
 });
-
-export const serviceItemResponseDtoSchema = z.object({
-  id: apiIdSchema,
-  item_id: apiIdSchema.nullable(),
-  temp_item_id: apiIdSchema.nullable(),
-  item_name: z.string().nullable(),
-  brand: z.string().nullable(),
-  uom: z.string().nullable(),
-  qty: z.string(),
-});
-
-export const serviceItemListResponseDtoSchema = z.object({
-  items: z.array(serviceItemResponseDtoSchema),
-});
-
-export type QuotationServiceItem = z.infer<typeof serviceItemResponseDtoSchema>;

@@ -15,8 +15,8 @@ export const inventoryItemResponseDtoSchema = z.object({
   item_name: z.string(),
   brand: z.string().nullable(),
   uom: z.string().nullable(),
-  /** Present when the inventory API includes item master status. */
-  status: z.string().nullable().optional(),
+  status: z.string(),
+  category: z.string().nullable(),
   facilities: z.array(inventoryFacilityResponseDtoSchema),
   total: z.string(),
 });
@@ -42,6 +42,7 @@ export type InventoryItem = {
   brand: string | null;
   uom: string | null;
   status: string | null;
+  category: string | null;
   facilities: InventoryFacility[];
   total: string;
 };
@@ -67,6 +68,7 @@ export function normalizeInventoryItem(
     brand: dto.brand,
     uom: dto.uom,
     status: dto.status ?? null,
+    category: dto.category ?? null,
     facilities: dto.facilities.map(normalizeInventoryFacility),
     total: dto.total,
   };
@@ -77,6 +79,7 @@ export const listInventoryQuerySchema = z.object({
   q: z.string().trim().optional(),
   brand: z.string().trim().optional(),
   category: z.string().trim().optional(),
+  include_zero: z.boolean().optional(),
   limit: z.number().int().min(1).max(100).optional(),
   offset: z.number().int().min(0).optional(),
 });

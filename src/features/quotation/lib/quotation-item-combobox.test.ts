@@ -6,8 +6,6 @@ import type { TempItem } from "@/features/temp-item/model/temp-item.types";
 import {
   catalogItemKeyFromQuotationLineItem,
   mergeQuotationLineItemsIntoComboboxGroups,
-  quotationAccessorySelectGroups,
-  quotationAccessorySelectOptions,
   quotationItemComboboxGroups,
   resolveQuotationCatalogItemLabel,
   resolveQuotationCatalogMaintainStock,
@@ -66,19 +64,30 @@ const accessoryItem = {
   isStockItem: true,
 } as Item;
 
+const accessoryMock: TempItem = {
+  ...stockMock,
+  id: "cccccccc-dddd-eeee-ffff-aaaaaaaaaaaa",
+  skuName: "Magnetic Track",
+  itemType: "accessory",
+};
+
 describe("quotationItemComboboxGroups", () => {
-  it("excludes accessory SKUs from the primary line item picker", () => {
+  it("includes accessory SKUs in the primary line item picker", () => {
     const groups = quotationItemComboboxGroups(
       [productItem, accessoryItem],
-      []
+      [accessoryMock]
     );
     const items = groups.find((group) => group.label === "Items")?.items ?? [];
-    expect(items.some((row) => row.id === toCatalogItemKey("item", productItemId))).toBe(
-      true
-    );
+    const mocks = groups.find((group) => group.label === "Mocks")?.items ?? [];
+    expect(
+      items.some((row) => row.id === toCatalogItemKey("item", productItemId))
+    ).toBe(true);
     expect(
       items.some((row) => row.id === toCatalogItemKey("item", accessoryItemId))
-    ).toBe(false);
+    ).toBe(true);
+    expect(
+      mocks.some((row) => row.id === toCatalogItemKey("temp", accessoryMock.id))
+    ).toBe(true);
   });
 
   it("maps mock maintain stock from API like the edit form", () => {
@@ -90,48 +99,6 @@ describe("quotationItemComboboxGroups", () => {
     expect(mocks.find((row) => row.id === serviceKey)?.maintainStock).toBe(
       false
     );
-  });
-});
-
-describe("quotationAccessorySelectOptions", () => {
-  it("lists only accessory goods for service-line tagging", () => {
-    const options = quotationAccessorySelectOptions([productItem, accessoryItem]);
-    expect(options).toHaveLength(1);
-    expect(options[0]?.value).toBe(toCatalogItemKey("item", accessoryItemId));
-  });
-
-  it("includes accessory mocks created from tag flow", () => {
-    const accessoryMock: TempItem = {
-      ...stockMock,
-      id: "ffffffff-1111-2222-3333-444444444444",
-      skuName: "Bracket mock",
-      itemType: "accessory",
-    };
-    const options = quotationAccessorySelectOptions(
-      [productItem],
-      [accessoryMock, serviceMock]
-    );
-    expect(options).toHaveLength(1);
-    expect(options[0]?.value).toBe(toCatalogItemKey("temp", accessoryMock.id));
-    expect(options[0]?.label).toBe("Bracket mock");
-  });
-});
-
-describe("quotationAccessorySelectGroups", () => {
-  it("separates item masters and mocks", () => {
-    const accessoryMock: TempItem = {
-      ...stockMock,
-      id: "ffffffff-1111-2222-3333-444444444444",
-      skuName: "Bracket mock",
-      itemType: "accessory",
-    };
-    const groups = quotationAccessorySelectGroups(
-      [productItem, accessoryItem],
-      [accessoryMock]
-    );
-    expect(groups.map((group) => group.label)).toEqual(["Items", "Mocks"]);
-    expect(groups[0]?.items[0]?.itemName).toBe("Screws");
-    expect(groups[1]?.items[0]?.itemName).toBe("Bracket mock");
   });
 });
 
@@ -162,7 +129,10 @@ describe("resolveQuotationCatalogMaintainStock", () => {
     } as Item;
     const groups = quotationItemComboboxGroups([serviceItem], []);
     expect(
-      resolveQuotationCatalogMaintainStock(toCatalogItemKey("item", itemId), groups)
+      resolveQuotationCatalogMaintainStock(
+        toCatalogItemKey("item", itemId),
+        groups
+      )
     ).toBe(false);
   });
 });
@@ -178,8 +148,8 @@ describe("resolveQuotationCatalogItemLabel", () => {
 });
 
 describe("mergeQuotationLineItemsIntoComboboxGroups", () => {
-  it("adds quotation lines that are excluded from the primary picker", () => {
-    const base = quotationItemComboboxGroups([productItem, accessoryItem], []);
+  it("adds quotation lines that are missing from the catalog picker", () => {
+    const base = quotationItemComboboxGroups([productItem], []);
     const lineItem = {
       id: "line-1",
       lineNumber: 1,

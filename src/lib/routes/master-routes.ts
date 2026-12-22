@@ -33,6 +33,35 @@ export function sellingQuotationDetailRoute(quotationId: string): string {
   return `${SELLING_QUOTATIONS_ROUTE}/${encodeURIComponent(quotationId)}`;
 }
 
+export const SELLING_SALES_ORDERS_ROUTE = "/selling-sales-orders";
+export const SELLING_SALES_ORDERS_NEW_ROUTE = `${SELLING_SALES_ORDERS_ROUTE}/new`;
+
+export function sellingSalesOrderDetailRoute(salesOrderId: string): string {
+  return `${SELLING_SALES_ORDERS_ROUTE}/${encodeURIComponent(salesOrderId)}`;
+}
+
+export const SELLING_FINAL_ORDERS_ROUTE = "/selling-final-orders";
+
+export function sellingFinalOrderDetailRoute(finalOrderId: string): string {
+  return `${SELLING_FINAL_ORDERS_ROUTE}/${encodeURIComponent(finalOrderId)}`;
+}
+
+export const BUYING_PURCHASE_LIST_ROUTE = "/buying-purchase-list";
+
+/** Submitted tab filtered to a purchase-list batch number. */
+export function buyingPurchaseListSubmittedBatchRoute(batchNo: string): string {
+  const params = new URLSearchParams({ tab: "submitted" });
+  const q = batchNo.trim();
+  if (q) params.set("q", q);
+  return `${BUYING_PURCHASE_LIST_ROUTE}?${params.toString()}`;
+}
+export const BUYING_PURCHASE_ORDERS_ROUTE = "/buying-purchase-orders";
+export const BUYING_PURCHASE_ORDERS_NEW_ROUTE = `${BUYING_PURCHASE_ORDERS_ROUTE}/new`;
+
+export function buyingPurchaseOrderDetailRoute(purchaseOrderId: string): string {
+  return `${BUYING_PURCHASE_ORDERS_ROUTE}/${encodeURIComponent(purchaseOrderId)}`;
+}
+
 export const BUYING_SUPPLIERS_ROUTE = "/buying-suppliers";
 export const BUYING_GRNS_ROUTE = "/buying-grns";
 export const BUYING_GRNS_NEW_ROUTE = `${BUYING_GRNS_ROUTE}/new`;
@@ -50,6 +79,9 @@ export const MASTER_APP_ROUTES = [
   CRM_ENQUIRIES_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
+  SELLING_SALES_ORDERS_ROUTE,
+  BUYING_PURCHASE_LIST_ROUTE,
+  BUYING_PURCHASE_ORDERS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
   BUYING_GRNS_ROUTE,
 ] as const;
@@ -92,7 +124,10 @@ export function masterModuleNavIdForPath(
     pathname === SELLING_CUSTOMERS_ROUTE ||
     pathname.startsWith(`${SELLING_CUSTOMERS_ROUTE}/`) ||
     pathname === SELLING_QUOTATIONS_ROUTE ||
-    pathname.startsWith(`${SELLING_QUOTATIONS_ROUTE}/`)
+    pathname.startsWith(`${SELLING_QUOTATIONS_ROUTE}/`) ||
+    pathname === SELLING_SALES_ORDERS_ROUTE ||
+    pathname.startsWith(`${SELLING_SALES_ORDERS_ROUTE}/`) ||
+    pathname.startsWith(`${SELLING_FINAL_ORDERS_ROUTE}/`)
   ) {
     return "selling";
   }
@@ -100,7 +135,11 @@ export function masterModuleNavIdForPath(
     pathname === BUYING_SUPPLIERS_ROUTE ||
     pathname.startsWith(`${BUYING_SUPPLIERS_ROUTE}/`) ||
     pathname === BUYING_GRNS_ROUTE ||
-    pathname.startsWith(`${BUYING_GRNS_ROUTE}/`)
+    pathname.startsWith(`${BUYING_GRNS_ROUTE}/`) ||
+    pathname === BUYING_PURCHASE_LIST_ROUTE ||
+    pathname.startsWith(`${BUYING_PURCHASE_LIST_ROUTE}/`) ||
+    pathname === BUYING_PURCHASE_ORDERS_ROUTE ||
+    pathname.startsWith(`${BUYING_PURCHASE_ORDERS_ROUTE}/`)
   ) {
     return "buying";
   }

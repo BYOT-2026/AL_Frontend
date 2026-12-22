@@ -44,18 +44,16 @@ describe("quotationSaveFormSchema", () => {
     );
   });
 
-  it("surfaces accessory tagging when a service line item is selected", () => {
+  it("saves and submits a priced service line without accessories", () => {
     const line = createEmptyQuotationLine();
     line.catalogItemKey = "item:00000000-0000-4000-8000-000000000002";
     line.maintainStock = false;
     line.qty = "1";
     line.unitPrice = "500";
-    const parsed = quotationSaveFormSchema.safeParse(minimalSaveForm([line]));
-    expect(parsed.success).toBe(false);
-    if (parsed.success) return;
-    expect(quotationSaveValidationToastMessage(parsed.error)).toBe(
-      "Tag at least one accessory"
-    );
+    const form = minimalSaveForm([line]);
+    expect(quotationSaveFormSchema.safeParse(form).success).toBe(true);
+    expect(quotationSubmitFormSchema.safeParse(form).success).toBe(true);
+    expect(quotationDownloadFormSchema.safeParse(form).success).toBe(true);
   });
 
   it("surfaces unit price when item and qty are set", () => {

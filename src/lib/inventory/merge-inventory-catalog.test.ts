@@ -33,6 +33,7 @@ describe("mergeInventoryWithStockCatalog", () => {
       brand: "Brand",
       uom: "PCS",
       status: "active",
+      category: null,
       facilities: [],
       total: "4.000",
     };
@@ -49,6 +50,7 @@ describe("mergeInventoryWithStockCatalog", () => {
       brand: "Brand",
       uom: "PCS",
       status: null,
+      category: null,
       facilities: [],
       total: "4",
     };
@@ -67,6 +69,7 @@ describe("mergeInventoryWithStockCatalog", () => {
       brand: "Brand",
       uom: "PCS",
       status: null,
+      category: null,
       facilities: [{ facilityId: "f1", facilityName: "Store", facilityKind: "store", onHand: "5" }],
       total: "5",
     };

@@ -361,6 +361,7 @@ describe("enquiryDetailToSubmitRequest", () => {
       leadId: null,
       customerId: null,
       mobileNumber: null,
+      isPosSale: null,
       createdAt: "",
       updatedAt: "",
       items: [
@@ -412,6 +413,7 @@ describe("resolveEnquirySubmitRequest", () => {
       leadId: null,
       customerId: null,
       mobileNumber: null,
+      isPosSale: null,
       createdAt: "",
       updatedAt: "",
       items: [
@@ -491,6 +493,7 @@ describe("enquiryFormValuesWithServerLineIdsFromDetail", () => {
         leadId: "11111111-1111-4111-8111-111111111111",
         customerId: null,
         mobileNumber: "9845012345",
+        isPosSale: null,
         createdAt: "",
         updatedAt: "",
         items: [

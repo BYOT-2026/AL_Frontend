@@ -2,7 +2,6 @@ import type {
   ItemComboboxGroup,
   ItemComboboxOption,
 } from "@/components/erp/item-combobox";
-import type { SearchableOption } from "@/components/ui/searchable-select";
 import type { Item } from "@/features/item/model/item.types";
 import type { TempItem } from "@/features/temp-item/model/temp-item.types";
 import { resolveCatalogSkuImageUrl } from "@/lib/masters/catalog-sku-image-url";
@@ -17,15 +16,6 @@ import {
   parseMasterActiveDisabledStatus,
 } from "@/lib/masters/master-record-status";
 import { resolveIsStockItemFromApi } from "@/lib/masters/catalog-sku-form-mappers";
-
-function isCatalogAccessoryItemType(itemType: string | null | undefined): boolean {
-  return itemType?.trim().toLowerCase() === "accessory";
-}
-
-/** Primary line picker: products and mocks, not accessory SKUs (those are tagged on service lines). */
-function isQuotationPrimaryLineCatalogItem(item: Item | TempItem): boolean {
-  return !isCatalogAccessoryItemType(item.itemType);
-}
 
 function stockItemToOption(item: Item): ItemComboboxOption {
   return {
@@ -64,18 +54,12 @@ export function quotationItemComboboxGroups(
 ): ItemComboboxGroup[] {
   const stock = items
     .filter(
-      (item) =>
-        parseMasterActiveDisabledStatus(item.status) !== "disabled" &&
-        isQuotationPrimaryLineCatalogItem(item)
+      (item) => parseMasterActiveDisabledStatus(item.status) !== "disabled"
     )
     .map(stockItemToOption);
 
   const mocks = tempItems
-    .filter(
-      (item) =>
-        isActiveLeadOrMock(item.status) &&
-        isQuotationPrimaryLineCatalogItem(item)
-    )
+    .filter((item) => isActiveLeadOrMock(item.status))
     .map(tempItemToOption);
 
   const groups: ItemComboboxGroup[] = [];
@@ -91,7 +75,9 @@ export function findQuotationCatalogComboboxOption(
   const key = catalogKey.trim();
   if (!key) return null;
   for (const group of groups) {
-    const match = group.items.find((item) => catalogItemKeysEqual(item.id, key));
+    const match = group.items.find((item) =>
+      catalogItemKeysEqual(item.id, key)
+    );
     if (match) return match;
   }
   return null;
@@ -133,7 +119,7 @@ export function catalogItemKeyFromQuotationLineItem(
 
 const QUOTATION_ON_DOCUMENT_GROUP_LABEL = "On this quotation";
 
-/** Keep line items selectable when they are not in the primary picker (e.g. accessory SKUs). */
+/** Keep saved lines selectable when they are missing from the current catalog. */
 export function mergeQuotationLineItemsIntoComboboxGroups(
   groups: readonly ItemComboboxGroup[],
   lineItems: readonly QuotationItemModel[]
@@ -195,66 +181,6 @@ function sortItemComboboxOptions(
   return [...rows].sort((a, b) => a.itemName.localeCompare(b.itemName));
 }
 
-function quotationAccessoryItemOptions(
-  items: readonly Item[]
-): ItemComboboxOption[] {
-  return sortItemComboboxOptions(
-    items
-      .filter(
-        (item) =>
-          parseMasterActiveDisabledStatus(item.status) !== "disabled" &&
-          item.isStockItem !== false &&
-          isCatalogAccessoryItemType(item.itemType)
-      )
-      .map(stockItemToOption)
-  );
-}
-
-function quotationAccessoryMockOptions(
-  tempItems: readonly TempItem[]
-): ItemComboboxOption[] {
-  return sortItemComboboxOptions(
-    tempItems
-      .filter(
-        (item) =>
-          isActiveLeadOrMock(item.status) &&
-          item.isStockItem !== false &&
-          isCatalogAccessoryItemType(item.itemType)
-      )
-      .map(tempItemToOption)
-  );
-}
-
-/** Accessory catalog for service-line tagging, grouped like the line item picker. */
-export function quotationAccessorySelectGroups(
-  items: readonly Item[],
-  tempItems: readonly TempItem[] = []
-): ItemComboboxGroup[] {
-  const groups: ItemComboboxGroup[] = [];
-  const itemOptions = quotationAccessoryItemOptions(items);
-  const mockOptions = quotationAccessoryMockOptions(tempItems);
-  if (itemOptions.length > 0) {
-    groups.push({ label: "Items", items: itemOptions });
-  }
-  if (mockOptions.length > 0) {
-    groups.push({ label: "Mocks", items: mockOptions });
-  }
-  return groups;
-}
-
-/** Flat list (labels, tests); prefer {@link quotationAccessorySelectGroups} in UI. */
-export function quotationAccessorySelectOptions(
-  items: readonly Item[],
-  tempItems: readonly TempItem[] = []
-): SearchableOption[] {
-  return quotationAccessorySelectGroups(items, tempItems).flatMap((group) =>
-    group.items.map((item) => ({
-      value: item.id,
-      label: item.itemName,
-    }))
-  );
-}
-
 export function resolveQuotationCatalogItemUom(
   catalogKey: string,
   groups: readonly ItemComboboxGroup[]
@@ -289,8 +215,11 @@ export function resolveQuotationCatalogItemDescription(
   tempItems: readonly TempItem[]
 ): string {
   return (
-    findQuotationCatalogSkuMedia(catalogKey, items, tempItems)?.description?.trim() ??
-    ""
+    findQuotationCatalogSkuMedia(
+      catalogKey,
+      items,
+      tempItems
+    )?.description?.trim() ?? ""
   );
 }
 
@@ -300,6 +229,7 @@ export function resolveQuotationCatalogItemImageUrl(
   tempItems: readonly TempItem[]
 ): string | null {
   const raw =
-    findQuotationCatalogSkuMedia(catalogKey, items, tempItems)?.imageUrl ?? null;
+    findQuotationCatalogSkuMedia(catalogKey, items, tempItems)?.imageUrl ??
+    null;
   return resolveCatalogSkuImageUrl(raw);
 }

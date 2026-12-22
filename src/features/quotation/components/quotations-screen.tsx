@@ -5,6 +5,7 @@ import Link from "next/link";
 import { TableActionsHead } from "@/components/shared/table-serial-column";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/error-state";
+import { ListSearchInput } from "@/components/ui/list-search-input";
 import {
   Table,
   TableBody,
@@ -15,7 +16,6 @@ import {
 } from "@/components/ui/table";
 import { TruncatedTextWithTooltip } from "@/components/shared/truncated-text-with-tooltip";
 import { QuotationStatusBadge } from "@/features/quotation/components/quotation-status-badge";
-import type { QuotationListEnquiryLookup } from "@/features/quotation/hooks/use-quotation-list-enquiry-lookups";
 import {
   formatEnquiryDate,
   formatEnquiryNumberForDisplay,
@@ -47,7 +47,6 @@ const QUOTATION_ROW_ACTION_LINK_CLASS = cn(
 
 type QuotationsScreenProps = {
   items: QuotationListItemModel[];
-  enquiryLookupByReferenceId?: ReadonlyMap<string, QuotationListEnquiryLookup>;
   total: number;
   offset?: number;
   limit?: number;
@@ -55,11 +54,12 @@ type QuotationsScreenProps = {
   error: unknown;
   onRetry?: () => void;
   onPageChange?: (nextOffset: number) => void;
+  searchQuery?: string;
+  onSearchQueryChange?: (q: string) => void;
 };
 
 export function QuotationsScreen({
   items,
-  enquiryLookupByReferenceId,
   total,
   offset = 0,
   limit = 50,
@@ -67,12 +67,25 @@ export function QuotationsScreen({
   error,
   onRetry,
   onPageChange,
+  searchQuery = "",
+  onSearchQueryChange,
 }: QuotationsScreenProps) {
+  const searchActive = searchQuery.trim().length > 0;
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
+        <ListSearchInput
+          className="h-8 w-full max-w-none min-w-0 flex-1 basis-[12rem] sm:max-w-md"
+          placeholder="Search quotations…"
+          aria-label="Search quotations"
+          value={searchQuery}
+          onChange={(event) => onSearchQueryChange?.(event.target.value)}
+        />
         <p className="text-muted-foreground w-full text-sm sm:ml-auto sm:w-auto">
-          {total} quotation{total === 1 ? "" : "s"}
+          {searchActive
+            ? `${total} matching quotation${total === 1 ? "" : "s"}`
+            : `${total} quotation${total === 1 ? "" : "s"}`}
         </p>
       </div>
 
@@ -116,7 +129,9 @@ export function QuotationsScreen({
                     colSpan={QUOTATION_TABLE_COLUMNS}
                     className={EMPTY_TABLE_CELL_CLASS}
                   >
-                    No quotations yet — create one to start selling
+                    {searchActive
+                      ? "No quotations match your search."
+                      : "No quotations yet — create one to start selling"}
                   </TableCell>
                 </TableRow>
               ) : (
@@ -124,10 +139,8 @@ export function QuotationsScreen({
                   const numberLabel = formatQuotationNumberForDisplay(
                     row.quotationNumber
                   );
-                  const enquiryLookup =
-                    enquiryLookupByReferenceId?.get(row.referenceId) ?? null;
                   const enquiryNumberLabel = formatEnquiryNumberForDisplay(
-                    enquiryLookup?.enquiryNumber
+                    row.enquiryNumber ?? undefined
                   );
                   const hasEnquiry = Boolean(row.enquiryId?.trim());
                   const backupExecutiveLabel =

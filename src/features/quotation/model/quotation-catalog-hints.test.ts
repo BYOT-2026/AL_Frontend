@@ -28,6 +28,7 @@ describe("buildQuotationCatalogHints", () => {
         brand: null,
         uom: "PCS",
         status: "active",
+        category: null,
         total: "10.000",
         facilities: [
           {

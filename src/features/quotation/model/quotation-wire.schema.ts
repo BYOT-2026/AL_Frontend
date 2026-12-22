@@ -10,4 +10,5 @@ export const referenceInputSchema = z.object({
   customer_id: apiIdSchema.nullable().optional(),
   mobile_number: z.string().nullable().optional(),
   referred_by: z.string().max(200).nullable().optional(),
+  is_pos_sale: z.boolean().optional(),
 });

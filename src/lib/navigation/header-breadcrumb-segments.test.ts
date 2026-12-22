@@ -4,15 +4,21 @@ import { headerBreadcrumbSegmentsForPathname } from "@/lib/navigation/header-bre
 import {
   BUYING_GRNS_NEW_ROUTE,
   BUYING_GRNS_ROUTE,
+  BUYING_PURCHASE_ORDERS_NEW_ROUTE,
+  BUYING_PURCHASE_ORDERS_ROUTE,
+  buyingPurchaseOrderDetailRoute,
   CRM_ENQUIRIES_NEW_ROUTE,
   CRM_ENQUIRIES_ROUTE,
   SELLING_QUOTATIONS_NEW_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
+  SELLING_SALES_ORDERS_NEW_ROUTE,
+  SELLING_SALES_ORDERS_ROUTE,
   STOCK_INVENTORY_ADJUSTMENTS_NEW_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_INVENTORY_TRANSFERS_NEW_ROUTE,
   crmEnquiryDetailRoute,
   sellingQuotationDetailRoute,
+  sellingSalesOrderDetailRoute,
 } from "@/lib/routes/master-routes";
 
 describe("headerBreadcrumbSegmentsForPathname", () => {
@@ -49,6 +55,40 @@ describe("headerBreadcrumbSegmentsForPathname", () => {
     expect(segments?.[1]?.href).toContain("tab=transfers");
   });
 
+  it("links purchase order list under Buying", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(BUYING_PURCHASE_ORDERS_ROUTE)?.map(
+        (row) => row.label
+      )
+    ).toEqual(["Buying", "Purchase Order"]);
+  });
+
+  it("appends purchase order create under Buying", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(BUYING_PURCHASE_ORDERS_NEW_ROUTE)?.map(
+        (row) => row.label
+      )
+    ).toEqual(["Buying", "Purchase Order", "New"]);
+    expect(
+      headerBreadcrumbSegmentsForPathname(BUYING_PURCHASE_ORDERS_NEW_ROUTE)?.[1]
+        ?.href
+    ).toBe(BUYING_PURCHASE_ORDERS_ROUTE);
+  });
+
+  it("appends purchase order detail placeholder for UUID routes", () => {
+    const purchaseOrderId = "d3eebc99-9c0b-4ef8-bb6d-6bb9bd380a44";
+    expect(
+      headerBreadcrumbSegmentsForPathname(
+        buyingPurchaseOrderDetailRoute(purchaseOrderId)
+      )?.map((row) => row.label)
+    ).toEqual(["Buying", "Purchase Order", "Details"]);
+    expect(
+      headerBreadcrumbSegmentsForPathname(
+        buyingPurchaseOrderDetailRoute(purchaseOrderId)
+      )?.[1]?.href
+    ).toBe(BUYING_PURCHASE_ORDERS_ROUTE);
+  });
+
   it("appends GRN create under buying", () => {
     expect(
       headerBreadcrumbSegmentsForPathname(BUYING_GRNS_NEW_ROUTE)?.map(
@@ -77,6 +117,40 @@ describe("headerBreadcrumbSegmentsForPathname", () => {
     expect(
       headerBreadcrumbSegmentsForPathname(CRM_ENQUIRIES_NEW_ROUTE)?.[1]?.href
     ).toBe(CRM_ENQUIRIES_ROUTE);
+  });
+
+  it("links sales order list under Selling", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(SELLING_SALES_ORDERS_ROUTE)?.map(
+        (row) => row.label
+      )
+    ).toEqual(["Selling", "Sales Order"]);
+  });
+
+  it("appends sales order create under Selling", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(SELLING_SALES_ORDERS_NEW_ROUTE)?.map(
+        (row) => row.label
+      )
+    ).toEqual(["Selling", "Sales Order", "New"]);
+    expect(
+      headerBreadcrumbSegmentsForPathname(SELLING_SALES_ORDERS_NEW_ROUTE)?.[1]
+        ?.href
+    ).toBe(SELLING_SALES_ORDERS_ROUTE);
+  });
+
+  it("appends sales order detail placeholder for UUID routes", () => {
+    const salesOrderId = "c2eebc99-9c0b-4ef8-bb6d-6bb9bd380a33";
+    expect(
+      headerBreadcrumbSegmentsForPathname(
+        sellingSalesOrderDetailRoute(salesOrderId)
+      )?.map((row) => row.label)
+    ).toEqual(["Selling", "Sales Order", "Details"]);
+    expect(
+      headerBreadcrumbSegmentsForPathname(
+        sellingSalesOrderDetailRoute(salesOrderId)
+      )?.[1]?.href
+    ).toBe(SELLING_SALES_ORDERS_ROUTE);
   });
 
   it("links sales quotation list under Selling", () => {

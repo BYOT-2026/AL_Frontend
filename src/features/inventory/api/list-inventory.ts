@@ -27,6 +27,7 @@ export async function listInventory(
       ...(params.q ? { q: params.q } : {}),
       ...(params.brand ? { brand: params.brand } : {}),
       ...(params.category ? { category: params.category } : {}),
+      ...(params.include_zero === true ? { include_zero: true } : {}),
       ...(params.limit !== undefined ? { limit: params.limit } : {}),
       ...(params.offset !== undefined ? { offset: params.offset } : {}),
     },

@@ -18,10 +18,7 @@ import {
   createEmptyQuotationLine,
   createEmptyQuotationSplitLine,
   type QuotationFormValues,
-  type QuotationServiceItemFormValues,
 } from "@/features/quotation/model/quotation-form.schema";
-import { quotationServiceItemsToFormRows } from "@/features/quotation/model/quotation-service-items";
-import type { QuotationServiceItem } from "@/features/quotation/model/quotation.types";
 import { sumStockOnHand } from "@/features/quotation/model/quotation-stock-display";
 import type {
   QuotationDetailModel,
@@ -55,7 +52,6 @@ export type QuotationUiRow = {
   stockOnHand?: string;
   lineTotal?: string;
   maintainStock?: boolean;
-  serviceItems?: QuotationServiceItemFormValues[];
 };
 
 export function createEmptyQuotationUiRow(): QuotationUiRow {
@@ -68,11 +64,10 @@ export function createEmptyQuotationUiRow(): QuotationUiRow {
     splitName: "",
     splitQty: "",
     maintainStock: true,
-    serviceItems: [],
   };
 }
 
-/** Service line (maintain stock off): tag accessories instead of stock qty/price. */
+/** Service line (maintain stock off). */
 export function quotationUiRowIsServiceLine(
   row: Pick<QuotationUiRow, "maintainStock">
 ): boolean {
@@ -80,20 +75,24 @@ export function quotationUiRowIsServiceLine(
 }
 
 /** Use catalog maintain-stock (goods vs services), not stale row flags after item change. */
-export function quotationUiRowShowsAccessoryTagger(
+export function quotationUiRowIsServiceCatalogLine(
   row: QuotationUiRow,
   groups: readonly ItemComboboxGroup[]
 ): boolean {
   const key = row.catalogItemKey.trim();
   if (!key) return quotationUiRowIsServiceLine(row);
-  return !resolveQuotationCatalogMaintainStock(key, groups);
+  const option = findQuotationCatalogComboboxOption(key, groups);
+  return option ? option.maintainStock === false : quotationUiRowIsServiceLine(row);
 }
 
 function quotationLineMaintainStockFromDetailItem(
-  item: Pick<QuotationItemModel, "typeOfSupply">,
+  item: Pick<QuotationItemModel, "typeOfSupply" | "itemType">,
   catalogKey: string,
   catalogGroups: readonly ItemComboboxGroup[]
 ): boolean {
+  if (item.itemType?.trim().toLowerCase() === "service") {
+    return false;
+  }
   if (item.typeOfSupply?.trim()) {
     return resolveIsStockItemFromApi({
       isStockItem: null,
@@ -132,19 +131,14 @@ export function applyQuotationCatalogKeyToUiRow(
   if (!catalogKey.trim()) {
     next.unitPrice = "";
     next.stockOnHand = undefined;
-    next.serviceItems = [];
     return next;
   }
 
   if (!maintainStock) {
     next.stockOnHand = undefined;
-    if (row.maintainStock !== false) {
-      next.serviceItems = [];
-    }
+    next.qty = "";
     return next;
   }
-
-  next.serviceItems = [];
   const stock = quotationStockOnHandForCatalogKey(catalogKey, hints);
   next.stockOnHand = stock ?? "";
   return next;
@@ -159,26 +153,11 @@ export function quotationRowsAfterTempMockConvertedToItem(
   hints: QuotationCatalogHints
 ): QuotationUiRow[] {
   const fromKey = toCatalogItemKey("temp", tempItemId);
-  return rows.map((row) => {
-    const serviceItems = row.serviceItems?.map((service) =>
-      service.catalogItemKey.trim() === fromKey
-        ? { ...service, catalogItemKey: itemCatalogKey }
-        : service
-    );
-    let next =
-      row.catalogItemKey.trim() === fromKey
-        ? applyQuotationCatalogKeyToUiRow(
-            row,
-            itemCatalogKey,
-            groups,
-            hints
-          )
-        : row;
-    if (serviceItems) {
-      next = { ...next, serviceItems };
-    }
-    return next;
-  });
+  return rows.map((row) =>
+    row.catalogItemKey.trim() === fromKey
+      ? applyQuotationCatalogKeyToUiRow(row, itemCatalogKey, groups, hints)
+      : row
+  );
 }
 
 export function quotationUiRowIsStockCatalogKey(
@@ -326,7 +305,6 @@ export function quotationFormValuesToUiRows(
         stockOnHand: line.stockOnHand,
         lineTotal: line.lineTotal,
         maintainStock: line.maintainStock ?? true,
-        serviceItems: line.serviceItems ?? [],
       });
       continue;
     }
@@ -344,7 +322,6 @@ export function quotationFormValuesToUiRows(
       stockOnHand: line.stockOnHand,
       lineTotal: line.lineTotal,
       maintainStock: line.maintainStock ?? true,
-      serviceItems: line.serviceItems ?? [],
     });
 
     if (!values.enableSplit) continue;
@@ -392,9 +369,7 @@ function quotationUiParentRowIsTrailingBlankPlaceholder(
   ) {
     return false;
   }
-  return !(row.serviceItems ?? []).some((service) =>
-    service.catalogItemKey.trim()
-  );
+  return true;
 }
 
 export function quotationUiRowsToFormValues(input: {
@@ -455,11 +430,8 @@ export function quotationUiRowsToFormValues(input: {
 
     const maintainStock =
       catalogGroups && catalogItemKey
-        ? resolveQuotationCatalogMaintainStock(catalogItemKey, catalogGroups)
+        ? !quotationUiRowIsServiceCatalogLine(row, catalogGroups)
         : row.maintainStock ?? true;
-    const serviceItems =
-      maintainStock === false ? row.serviceItems ?? [] : [];
-
     lines.push({
       clientKey: row.id,
       serverLineId: row.serverLineId,
@@ -471,7 +443,6 @@ export function quotationUiRowsToFormValues(input: {
       stockOnHand: row.stockOnHand,
       lineTotal: row.lineTotal,
       maintainStock,
-      serviceItems,
       splits,
     });
   }
@@ -532,15 +503,11 @@ export type QuotationDetailToUiRowsOptions = {
 export function quotationDetailToUiRows(
   detail: QuotationDetailModel,
   splitsByItemId: ReadonlyMap<string, readonly QuotationSplit[]>,
-  serviceItemsByItemId: ReadonlyMap<string, readonly QuotationServiceItem[]> = new Map(),
   catalogGroups: readonly ItemComboboxGroup[] = [],
   options?: QuotationDetailToUiRowsOptions
 ): { rows: QuotationUiRow[]; enableSplit: boolean; terms: string } {
   const lines = detail.items.map((item) => {
     const splits = splitsByItemId.get(item.id) ?? [];
-    const serviceItems = quotationServiceItemsToFormRows(
-      serviceItemsByItemId.get(item.id) ?? []
-    );
     const catalogItemKey = catalogItemKeyFromQuotationLineItem(
       item,
       catalogGroups
@@ -554,7 +521,7 @@ export function quotationDetailToUiRows(
       clientKey: crypto.randomUUID(),
       serverLineId: item.id,
       catalogItemKey,
-      qty: formatInventoryQtyForDisplay(item.qty),
+      qty: maintainStock ? formatInventoryQtyForDisplay(item.qty) : "",
       unitPrice: item.unitPrice
         ? formatCatalogMoneyForDisplay(item.unitPrice)
         : "",
@@ -565,7 +532,6 @@ export function quotationDetailToUiRows(
         : "",
       remarks: item.remarks?.trim() ?? "",
       maintainStock,
-      serviceItems,
       splits: splits.map((split) => ({
         clientKey: crypto.randomUUID(),
         serverSplitId: split.id,
@@ -609,11 +575,6 @@ export function quotationUiRowsHaveSavableLine(
 ): boolean {
   return rows.some((row) => {
     if (row.isSplitChild || row.catalogItemKey.trim() === "") return false;
-    if (quotationUiRowIsServiceLine(row)) {
-      return (row.serviceItems ?? []).some((service) =>
-        service.catalogItemKey.trim()
-      );
-    }
     return isPositiveInventoryQty(row.qty.trim());
   });
 }

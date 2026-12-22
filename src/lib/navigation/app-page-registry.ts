@@ -5,12 +5,15 @@ import {
 } from "@/lib/routes/configuration-routes";
 import {
   BUYING_GRNS_ROUTE,
+  BUYING_PURCHASE_LIST_ROUTE,
+  BUYING_PURCHASE_ORDERS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
   CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
+  SELLING_SALES_ORDERS_ROUTE,
   STOCK_FACILITIES_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_ITEMS_ROUTE,
@@ -96,6 +99,22 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     permission: "grn.manage",
   },
   {
+    id: "buying-purchase-list",
+    label: "Purchase List",
+    href: BUYING_PURCHASE_LIST_ROUTE,
+    group: "Buying",
+    keywords: ["purchase list", "procurement", "buying", "queue"],
+    permission: "purchase_list.manage",
+  },
+  {
+    id: "buying-purchase-orders",
+    label: "Purchase Order",
+    href: BUYING_PURCHASE_ORDERS_ROUTE,
+    group: "Buying",
+    keywords: ["purchase order", "po", "buying", "procurement"],
+    permission: "purchase_order.manage",
+  },
+  {
     id: "selling-customers",
     label: "Customers",
     href: SELLING_CUSTOMERS_ROUTE,
@@ -108,6 +127,13 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     href: SELLING_QUOTATIONS_ROUTE,
     group: "Selling",
     keywords: ["quotation", "quote", "qtn", "selling"],
+  },
+  {
+    id: "selling-sales-orders",
+    label: "Sales Order",
+    href: SELLING_SALES_ORDERS_ROUTE,
+    group: "Selling",
+    keywords: ["sales order", "so", "order", "selling"],
   },
   {
     id: "stock-inventory",

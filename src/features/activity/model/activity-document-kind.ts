@@ -1,4 +1,4 @@
-export type ActivityDocumentKind = "enquiry" | "quotation";
+export type ActivityDocumentKind = "enquiry" | "quotation" | "sales-order";
 
 export function activityTimelineUnsavedDescription(
   documentKind: ActivityDocumentKind
@@ -8,5 +8,7 @@ export function activityTimelineUnsavedDescription(
       return "Save this quotation before logging an interaction or scheduling a follow-up.";
     case "enquiry":
       return "Save this enquiry before logging an interaction or scheduling a follow-up.";
+    case "sales-order":
+      return "Save this sales order before logging an interaction or scheduling a follow-up.";
   }
 }

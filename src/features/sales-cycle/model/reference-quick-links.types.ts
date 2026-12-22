@@ -1,32 +1,28 @@
 import { z } from "zod";
-
+import type { components } from "@/lib/api-types";
 import { apiIdSchema } from "@/lib/api/id";
 
-export const referenceQuickLinkStageDtoSchema = z.object({
-  stage: z.string(),
-  document_id: apiIdSchema,
-  document_number: z.string(),
-});
-
 export const referenceQuickLinksResponseDtoSchema = z.object({
-  previous: referenceQuickLinkStageDtoSchema.nullable().optional(),
-  next: referenceQuickLinkStageDtoSchema.nullable().optional(),
-});
+  reference_id: apiIdSchema,
+  items: z.array(
+    z.object({
+      document_type: z.string(),
+      id: apiIdSchema,
+      number: z.string(),
+      status: z.string(),
+    })
+  ),
+}) satisfies z.ZodType<components["schemas"]["QuickLinksResponse"]>;
 
-export type ReferenceQuickLinkStageDto = z.infer<
-  typeof referenceQuickLinkStageDtoSchema
->;
-export type ReferenceQuickLinksResponseDto = z.infer<
-  typeof referenceQuickLinksResponseDtoSchema
->;
-
+export type ReferenceQuickLinksResponseDto =
+  components["schemas"]["QuickLinksResponse"];
 export type ReferenceQuickLinkStage = {
   stage: string;
   documentId: string;
   documentNumber: string;
 };
-
 export type ReferenceQuickLinksModel = {
   previous: ReferenceQuickLinkStage | null;
   next: ReferenceQuickLinkStage | null;
+  items?: ReferenceQuickLinkStage[];
 };

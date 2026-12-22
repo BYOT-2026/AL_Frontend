@@ -15,6 +15,7 @@ describe("inventory display", () => {
         brand: null,
         uom: null,
         status: null,
+        category: null,
         facilities: [],
         total: "0",
       })
@@ -30,6 +31,7 @@ describe("inventory display", () => {
         brand: "philips",
         uom: "PCS",
         status: null,
+        category: null,
         facilities: [],
         total: "0",
       })

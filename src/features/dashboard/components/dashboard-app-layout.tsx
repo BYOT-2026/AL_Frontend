@@ -27,6 +27,7 @@ import { setAuthUser } from "@/lib/auth/session";
 import { hrefForConfigurationOption } from "@/features/dashboard/lib/configuration-options";
 import { signOut } from "@/lib/auth/sign-out";
 import { isConfigurationAppRoute } from "@/lib/routes/configuration-routes";
+import { useInventoryEventsSubscription } from "@/features/inventory/hooks/use-inventory-events-subscription";
 import { useToggleSearchShortcut } from "@/lib/hooks/use-toggle-search-shortcut";
 import { resolveAppHeaderTitle } from "@/lib/navigation/resolve-app-header-title";
 import { masterModuleNavIdForPath } from "@/lib/routes/master-routes";
@@ -60,6 +61,7 @@ function DashboardAppLayoutInner({
 }) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
+  useInventoryEventsSubscription();
   const { user: authUser } = useAuth();
   const profile = useProfileSession();
   const chrome = useDashboardChromeState();

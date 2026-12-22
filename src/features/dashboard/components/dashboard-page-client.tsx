@@ -1,8 +1,8 @@
 "use client";
 
-import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
+import { ApprovalsPageClient } from "@/features/approval";
 
-/** Overview home — shell title only; main chrome lives in `(app)/layout`. */
+/** Overview home — approval requests for the signed-in user. */
 export function DashboardPageClient() {
-  return <DashboardChrome title="Overview" />;
+  return <ApprovalsPageClient />;
 }

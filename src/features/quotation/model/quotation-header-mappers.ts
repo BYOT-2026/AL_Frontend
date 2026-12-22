@@ -2,8 +2,13 @@ import type { QuotationDetailModel } from "@/features/quotation/model/quotation.
 import type { QuotationHeaderFormValues } from "@/features/quotation/model/quotation-header.schema";
 import { parseEnquiryPartyValue } from "@/features/quotation/model/quotation-header.schema";
 import type { components } from "@/lib/api-types";
+import {
+  OPENAPI_REFERENCE_POS_SALE_ENABLED,
+  referenceInputWithPosSale,
+  type ReferenceInputWire,
+} from "@/lib/reference/reference-input-wire";
 
-export type QuotationReferenceWire = components["schemas"]["ReferenceInput"];
+export type QuotationReferenceWire = ReferenceInputWire;
 
 export function quotationDetailToHeaderValues(
   detail: QuotationDetailModel
@@ -25,6 +30,9 @@ export function quotationDetailToHeaderValues(
     salesExecutiveId: detail.salesExecutiveId?.trim() ?? "",
     backupExecutiveIds: detail.backupExecutiveIds ?? [],
     referredBy: detail.referredBy?.trim() ?? "",
+    isPosSale: OPENAPI_REFERENCE_POS_SALE_ENABLED
+      ? Boolean(detail.isPosSale)
+      : false,
   };
 }
 
@@ -45,7 +53,7 @@ export function quotationHeaderToReferenceWire(
   header: QuotationHeaderFormValues
 ): QuotationReferenceWire {
   const party = parseEnquiryPartyValue(header.partyValue);
-  return {
+  const base: components["schemas"]["ReferenceInput"] = {
     sales_executive: header.salesExecutiveId.trim() || null,
     backup_executive:
       header.backupExecutiveIds.length > 0
@@ -55,7 +63,9 @@ export function quotationHeaderToReferenceWire(
     customer_id: party?.kind === "customer" ? party.id : null,
     mobile_number: header.mobile.trim() || null,
     referred_by: header.referredBy?.trim() || null,
+    is_pos_sale: header.isPosSale ?? false,
   };
+  return referenceInputWithPosSale(base, header.isPosSale ?? false);
 }
 
 /** Quotation was created from enquiry submit (`enquiry_id` set). */

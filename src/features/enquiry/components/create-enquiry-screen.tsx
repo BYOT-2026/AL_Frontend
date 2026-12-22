@@ -21,6 +21,7 @@ import {
   DocumentQuickLinksRail,
   type DocumentQuickLink,
 } from "@/components/shared/document-quick-links-rail";
+import { ReferencePosSaleField } from "@/components/shared/reference-pos-sale-field";
 import { RemarksText } from "@/components/shared/remarks-table-cell";
 import { Button } from "@/components/ui/button";
 import { DocumentActivityTimelineTab } from "@/features/activity/components/document-activity-timeline-tab";
@@ -310,6 +311,7 @@ export const CreateEnquiryScreen = React.forwardRef<
   const watchedSalesExecutiveId = useWatch({ control, name: "salesExecutiveId" }) ?? "";
   const watchedBackupExecutiveIds =
     useWatch({ control, name: "backupExecutiveIds" }) ?? [];
+  const watchedIsPosSale = useWatch({ control, name: "isPosSale" }) ?? false;
   const watchedLines = useWatch({ control, name: "lines" });
   const showRequirementExtractColumns =
     enquiryLinesShowExtractColumns(watchedLines);
@@ -527,6 +529,19 @@ export const CreateEnquiryScreen = React.forwardRef<
                     )}
                   />
                 </FormField>
+
+                <Controller
+                  control={control}
+                  name="isPosSale"
+                  render={({ field }) => (
+                    <ReferencePosSaleField
+                      id="enquiry-is-pos-sale"
+                      checked={field.value ?? false}
+                      disabled={!draftEditable}
+                      onCheckedChange={field.onChange}
+                    />
+                  )}
+                />
               </section>
               ) : (
                 <EnquiryDetailsReadonlyFields
@@ -539,6 +554,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                   referredBy={watchedReferredBy}
                   salesExecutiveId={watchedSalesExecutiveId}
                   backupExecutiveIds={watchedBackupExecutiveIds}
+                  isPosSale={watchedIsPosSale}
                   executiveOptions={executiveOptions}
                 />
               )}

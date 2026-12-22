@@ -21,6 +21,7 @@ import {
   type EnquiryItemsRequest,
   type EnquiryUpdateRequest,
 } from "@/features/enquiry/model/enquiry.types";
+import { OPENAPI_REFERENCE_POS_SALE_ENABLED } from "@/lib/reference/reference-input-wire";
 import { isPositiveInventoryQty } from "@/lib/inventory/inventory-qty-math";
 import {
   createEmptyEnquiryLine,
@@ -193,6 +194,9 @@ function enquiryFormHeaderWire(values: EnquiryFormValues) {
     mobile_number: values.mobile.trim() || null,
     referred_by: values.referredBy?.trim() ? values.referredBy.trim() : null,
     reason: values.reason?.trim() ? values.reason.trim() : null,
+    ...(OPENAPI_REFERENCE_POS_SALE_ENABLED
+      ? { is_pos_sale: values.isPosSale ?? false }
+      : {}),
   };
 }
 
@@ -421,6 +425,7 @@ export function enquiryDetailToFormValues(detail: EnquiryDetail): EnquiryFormVal
       (id) => id !== (detail.salesExecutive ?? "")
     ),
     referredBy: detail.referredBy ?? "",
+    isPosSale: detail.isPosSale ?? false,
     reason: detail.reason ?? "",
     lines,
   };

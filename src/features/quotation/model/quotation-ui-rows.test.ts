@@ -190,19 +190,12 @@ describe("quotationRowsAfterTempMockConvertedToItem", () => {
   const hints = buildQuotationCatalogHints([], []);
   const groups = [] as const;
 
-  it("rewrites line and tagged service keys", () => {
+  it("rewrites the line catalog key after mock conversion", () => {
     const rows = [
       {
         ...createEmptyQuotationUiRow(),
         id: "line",
         catalogItemKey: tempKey,
-        serviceItems: [
-          {
-            clientKey: "s1",
-            catalogItemKey: tempKey,
-            qty: "1",
-          },
-        ],
       },
     ];
     const next = quotationRowsAfterTempMockConvertedToItem(
@@ -213,6 +206,5 @@ describe("quotationRowsAfterTempMockConvertedToItem", () => {
       hints
     );
     expect(next[0]?.catalogItemKey).toBe(itemKey);
-    expect(next[0]?.serviceItems?.[0]?.catalogItemKey).toBe(itemKey);
   });
 });

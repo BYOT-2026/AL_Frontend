@@ -4,7 +4,24 @@ import {
   enquiryItemComboboxGroups,
   resolveEnquiryCatalogItemLabel,
 } from "@/features/enquiry/lib/enquiry-item-combobox";
+import type { Item } from "@/features/item/model/item.types";
 import { toCatalogItemKey } from "@/features/enquiry/model/enquiry-form.schema";
+
+describe("enquiryItemComboboxGroups", () => {
+  it("includes accessory SKUs as enquiry line items", () => {
+    const accessory = {
+      id: "accessory-1",
+      skuName: "Screws",
+      status: "active",
+      itemType: "accessory",
+      isStockItem: true,
+    } as Item;
+    const groups = enquiryItemComboboxGroups([accessory], []);
+    expect(groups[0]?.items.map((row) => row.id)).toEqual([
+      toCatalogItemKey("item", "accessory-1"),
+    ]);
+  });
+});
 
 describe("resolveEnquiryCatalogItemLabel", () => {
   it("finds the display name for a catalog key", () => {

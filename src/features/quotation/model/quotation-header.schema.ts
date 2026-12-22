@@ -13,6 +13,7 @@ export const quotationHeaderFormSchema = z
     salesExecutiveId: z.string().min(1, "Sales executive is required"),
     backupExecutiveIds: z.array(z.string().uuid()),
     referredBy: z.string().max(200, "Referred by is too long").optional(),
+    isPosSale: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {
     if (!isValidEnquiryPartyValue(data.partyValue)) {
@@ -51,6 +52,7 @@ export const QUOTATION_HEADER_DEFAULTS: QuotationHeaderFormValues = {
   salesExecutiveId: "",
   backupExecutiveIds: [],
   referredBy: "",
+  isPosSale: false,
 };
 
 export function quotationHeaderFromPartyValue(

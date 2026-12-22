@@ -41,6 +41,7 @@ export const enquiryFormSchema = z.object({
   salesExecutiveId: z.string().min(1, "Sales executive is required"),
   backupExecutiveIds: z.array(z.string().uuid()),
   referredBy: z.string().max(200, "Referred by is too long").optional(),
+  isPosSale: z.boolean().optional(),
   reason: z.string().max(2000).optional(),
   lines: z.array(enquiryLineFormSchema).min(1, "Add at least one item"),
 });
@@ -116,6 +117,7 @@ export const ENQUIRY_FORM_DEFAULTS: Omit<EnquiryFormValues, "partyValue"> & {
   salesExecutiveId: "",
   backupExecutiveIds: [],
   referredBy: "",
+  isPosSale: false,
   reason: "",
   lines: [createEmptyEnquiryLine()],
 };

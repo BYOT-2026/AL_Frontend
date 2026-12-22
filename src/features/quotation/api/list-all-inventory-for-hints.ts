@@ -14,6 +14,7 @@ export async function listAllInventoryForQuotationHints(): Promise<
   while (offset < total) {
     const page = await listInventory({
       status: "active",
+      include_zero: true,
       limit: PAGE_SIZE,
       offset,
     });

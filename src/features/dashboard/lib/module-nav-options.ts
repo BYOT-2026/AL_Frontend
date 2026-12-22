@@ -1,12 +1,15 @@
 import type { PermissionKey } from "@/lib/permissions";
 import {
   BUYING_GRNS_ROUTE,
+  BUYING_PURCHASE_LIST_ROUTE,
+  BUYING_PURCHASE_ORDERS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
   CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
+  SELLING_SALES_ORDERS_ROUTE,
   STOCK_FACILITIES_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_ITEMS_ROUTE,
@@ -47,6 +50,18 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
       permission: "grn.manage",
     },
     {
+      id: "buying-purchase-list",
+      label: "Purchase List",
+      href: BUYING_PURCHASE_LIST_ROUTE,
+      permission: "purchase_list.manage",
+    },
+    {
+      id: "buying-purchase-orders",
+      label: "Purchase Order",
+      href: BUYING_PURCHASE_ORDERS_ROUTE,
+      permission: "purchase_order.manage",
+    },
+    {
       id: "buying-suppliers",
       label: "Suppliers",
       href: BUYING_SUPPLIERS_ROUTE,
@@ -63,6 +78,11 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = 
       id: "selling-quotations",
       label: "Sales Quotation",
       href: SELLING_QUOTATIONS_ROUTE,
+    },
+    {
+      id: "selling-sales-orders",
+      label: "Sales Order",
+      href: SELLING_SALES_ORDERS_ROUTE,
     },
   ],
   stock: [

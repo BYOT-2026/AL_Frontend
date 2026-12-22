@@ -27,6 +27,9 @@ export function EnquiryPartySelect({
   disabled = false,
   onNewLead,
   onNewCustomer,
+  customersOnly = false,
+  placeholder,
+  searchPlaceholder,
   "aria-invalid": ariaInvalid,
 }: {
   value: string;
@@ -39,6 +42,9 @@ export function EnquiryPartySelect({
   disabled?: boolean;
   onNewLead?: () => void;
   onNewCustomer?: () => void;
+  customersOnly?: boolean;
+  placeholder?: string;
+  searchPlaceholder?: string;
   "aria-invalid"?: boolean;
 }) {
   const partyGroups = React.useMemo((): SearchableGroup[] => {
@@ -50,6 +56,11 @@ export function EnquiryPartySelect({
       .filter((row) => row.typeLabel === "Customer")
       .sort((a, b) => a.label.localeCompare(b.label))
       .map(toSelectOption);
+    if (customersOnly) {
+      return customers.length === 0
+        ? []
+        : [{ label: "Customers", options: customers }];
+    }
     const leads = options
       .filter((row) => row.typeLabel === "Lead")
       .sort((a, b) => a.label.localeCompare(b.label))
@@ -58,9 +69,10 @@ export function EnquiryPartySelect({
       { label: "Customers", options: customers },
       { label: "Leads", options: leads },
     ];
-  }, [options]);
+  }, [customersOnly, options]);
 
-  const canEditParty = Boolean(onEditParty) && value.trim() !== "" && !editDisabled;
+  const canEditParty =
+    Boolean(onEditParty) && value.trim() !== "" && !editDisabled;
 
   return (
     <div className={cn("flex w-full items-center gap-2")}>
@@ -72,9 +84,21 @@ export function EnquiryPartySelect({
           const party = options.find((row) => row.value === next) ?? null;
           onPartyChange?.(party);
         }}
-        placeholder={loading ? "Loading…" : "Select customer or lead"}
-        searchPlaceholder="Search customers and leads…"
-        emptyText="No matching parties."
+        placeholder={
+          loading
+            ? "Loading…"
+            : (placeholder ??
+              (customersOnly
+                ? "Select customer only"
+                : "Select customer or lead"))
+        }
+        searchPlaceholder={
+          searchPlaceholder ??
+          (customersOnly ? "Search customers…" : "Search customers and leads…")
+        }
+        emptyText={
+          customersOnly ? "No matching customers." : "No matching parties."
+        }
         groups={partyGroups}
         footerAction={
           onNewCustomer

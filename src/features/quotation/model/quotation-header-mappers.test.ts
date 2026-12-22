@@ -24,6 +24,7 @@ describe("quotationHeaderToReferenceWire", () => {
       customer_id: null,
       mobile_number: "9876543210",
       referred_by: "Trade fair",
+      is_pos_sale: false,
     });
   });
 
@@ -68,11 +69,14 @@ describe("quotationHeaderAfterDraftPatchSave", () => {
         customerName: "Acme",
         mobileNumber: "9848625353",
         referredBy: null,
+        isCredited: null,
+        isPosSale: null,
         termsAndConditions: null,
         reason: null,
         createdAt: "2026-01-01T00:00:00Z",
         updatedAt: "2026-01-01T00:00:00Z",
         items: [],
+        salesOrderId: null,
       },
       headerSaved,
       detailsEditable: true,

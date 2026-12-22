@@ -1,10 +1,12 @@
 import { CONFIGURATION_SETTINGS_ROUTE } from "@/lib/routes/configuration-routes";
 import {
   BUYING_GRNS_ROUTE,
+  BUYING_PURCHASE_ORDERS_ROUTE,
   CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
+  SELLING_SALES_ORDERS_ROUTE,
   STOCK_INVENTORY_ROUTE,
 } from "@/lib/routes/master-routes";
 import type { AppHeaderBreadcrumbSegment } from "@/components/shared/app-header-breadcrumb";
@@ -48,6 +50,13 @@ const NESTED_SUFFIX_BY_PAGE_ID: Record<string, NestedSuffixRule[]> = {
       parentHref: BUYING_GRNS_ROUTE,
     },
   ],
+  "buying-purchase-orders": [
+    {
+      suffix: "/new",
+      extra: [{ label: "New" }],
+      parentHref: BUYING_PURCHASE_ORDERS_ROUTE,
+    },
+  ],
   "crm-enquiries": [
     {
       suffix: "/new",
@@ -62,6 +71,13 @@ const NESTED_SUFFIX_BY_PAGE_ID: Record<string, NestedSuffixRule[]> = {
       parentHref: SELLING_QUOTATIONS_ROUTE,
     },
   ],
+  "selling-sales-orders": [
+    {
+      suffix: "/new",
+      extra: [{ label: "New" }],
+      parentHref: SELLING_SALES_ORDERS_ROUTE,
+    },
+  ],
 };
 
 const BUYING_GRN_ID_REMAINDER =
@@ -70,6 +86,10 @@ const BUYING_GRN_ID_REMAINDER =
 const CRM_ENQUIRY_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
 
 const SELLING_QUOTATION_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
+
+const SELLING_SALES_ORDER_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
+
+const BUYING_PURCHASE_ORDER_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
 
 function buyingGrnDetailBreadcrumb(
   remainder: string
@@ -106,6 +126,32 @@ function sellingQuotationDetailBreadcrumb(
   return [
     { label: "Selling", href: GROUP_LANDING_HREF.Selling },
     { label: "Sales Quotation", href: SELLING_QUOTATIONS_ROUTE },
+    { label: "Details" },
+  ];
+}
+
+function sellingSalesOrderDetailBreadcrumb(
+  remainder: string
+): AppHeaderBreadcrumbSegment[] | null {
+  if (!SELLING_SALES_ORDER_ID_REMAINDER.test(remainder)) {
+    return null;
+  }
+  return [
+    { label: "Selling", href: GROUP_LANDING_HREF.Selling },
+    { label: "Sales Order", href: SELLING_SALES_ORDERS_ROUTE },
+    { label: "Details" },
+  ];
+}
+
+function buyingPurchaseOrderDetailBreadcrumb(
+  remainder: string
+): AppHeaderBreadcrumbSegment[] | null {
+  if (!BUYING_PURCHASE_ORDER_ID_REMAINDER.test(remainder)) {
+    return null;
+  }
+  return [
+    { label: "Buying", href: GROUP_LANDING_HREF.Buying },
+    { label: "Purchase Order", href: BUYING_PURCHASE_ORDERS_ROUTE },
     { label: "Details" },
   ];
 }
@@ -199,6 +245,20 @@ export function headerBreadcrumbSegmentsForPathname(
     const quotationDetail = sellingQuotationDetailBreadcrumb(remainder);
     if (quotationDetail) {
       return quotationDetail;
+    }
+  }
+
+  if (page.id === "selling-sales-orders" && remainder) {
+    const salesOrderDetail = sellingSalesOrderDetailBreadcrumb(remainder);
+    if (salesOrderDetail) {
+      return salesOrderDetail;
+    }
+  }
+
+  if (page.id === "buying-purchase-orders" && remainder) {
+    const purchaseOrderDetail = buyingPurchaseOrderDetailBreadcrumb(remainder);
+    if (purchaseOrderDetail) {
+      return purchaseOrderDetail;
     }
   }
 

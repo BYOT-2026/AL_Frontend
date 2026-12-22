@@ -7,6 +7,28 @@ import {
 import { createEmptyQuotationUiRow } from "@/features/quotation/model/quotation-ui-rows";
 
 describe("buildQuotationSplitPreviewTablesFromUiRows", () => {
+  it("uses the entered service quantity in previews and amounts", () => {
+    const service = {
+      ...createEmptyQuotationUiRow(),
+      catalogItemKey: "item:550e8400-e29b-41d4-a716-446655440000",
+      maintainStock: false,
+      qty: "3",
+      unitPrice: "500",
+    };
+    const { combined } = buildQuotationSplitPreviewTablesFromUiRows([service], {
+      resolveItemLabel: () => "Installation",
+      resolveUom: () => null,
+      resolveAmount: (_row, qty) => qty === "3" ? "1500" : "500",
+      formatPrice: (value) => value,
+      resolveGstBreakdown: (_row, qty) => ({ gstRate: "18", gstValue: qty === "3" ? "270" : "90" }),
+    });
+    expect(combined[0]).toMatchObject({
+      qtyDisplay: "3",
+      amountDisplay: "1500",
+      gstValueDisplay: "270",
+    });
+  });
+
   it("groups split child rows into stacked preview buckets", () => {
     const parent = createEmptyQuotationUiRow();
     parent.catalogItemKey = "item:550e8400-e29b-41d4-a716-446655440000";

@@ -16,13 +16,6 @@ export const quotationSplitLineFormSchema = z.object({
   remarks: z.string().optional(),
 });
 
-export const quotationServiceItemFormSchema = z.object({
-  clientKey: z.string(),
-  serverServiceItemId: z.string().optional(),
-  catalogItemKey: z.string(),
-  qty: z.string(),
-});
-
 export const quotationLineFormSchema = z.object({
   clientKey: z.string(),
   serverLineId: z.string().optional(),
@@ -34,9 +27,8 @@ export const quotationLineFormSchema = z.object({
   lineTotal: z.string().optional(),
   /** Line / split remarks (UI + export; not on OpenAPI quotation items yet). */
   remarks: z.string().optional(),
-  /** When false, this is a service line: tagged accessories (`serviceItems`) instead of stock qty/price. */
+  /** When false, the line is a service and does not show stock availability. */
   maintainStock: z.boolean().optional(),
-  serviceItems: z.array(quotationServiceItemFormSchema).optional(),
   splits: z.array(quotationSplitLineFormSchema),
 });
 
@@ -52,10 +44,6 @@ export type QuotationLineFormValues = z.infer<typeof quotationLineFormSchema>;
 export type QuotationSplitLineFormValues = z.infer<
   typeof quotationSplitLineFormSchema
 >;
-export type QuotationServiceItemFormValues = z.infer<
-  typeof quotationServiceItemFormSchema
->;
-
 export const QUOTATION_FORM_DEFAULTS: QuotationFormValues = {
   enableSplit: false,
   termsAndConditions: "",
@@ -72,16 +60,7 @@ export function createEmptyQuotationLine(): QuotationLineFormValues {
     unitPrice: "",
     remarks: "",
     maintainStock: true,
-    serviceItems: [],
     splits: [],
-  };
-}
-
-export function createEmptyQuotationServiceItem(): QuotationServiceItemFormValues {
-  return {
-    clientKey: crypto.randomUUID(),
-    catalogItemKey: "",
-    qty: "",
   };
 }
 
@@ -99,7 +78,7 @@ export function sanitizeQuotationLineQtyInput(value: string): string {
 }
 
 export function sanitizeQuotationLinePriceInput(value: string): string {
-  let next = value.replace(/-/g, "").replace(/[^\d.]/g, "");
+  const next = value.replace(/-/g, "").replace(/[^\d.]/g, "");
   const firstDot = next.indexOf(".");
   if (firstDot === -1) return next;
   const whole = next.slice(0, firstDot);
@@ -149,13 +128,7 @@ function quotationLineIsCompleteForSave(
   const key = line.catalogItemKey?.trim() ?? "";
   if (!key) return false;
   if (!isQuotationUnitPriceForSave(line.unitPrice)) return false;
-  if (line.maintainStock === false) {
-    const tagged = (line.serviceItems ?? []).filter((row) =>
-      row.catalogItemKey.trim()
-    );
-    if (tagged.length === 0) return false;
-    return tagged.every((row) => isPositiveInventoryQty(row.qty.trim()));
-  }
+  if (line.maintainStock === false) return true;
   return isPositiveInventoryQty(line.qty.trim());
 }
 
@@ -192,38 +165,10 @@ export const quotationSaveFormSchema = quotationFormSchema.superRefine(
         continue;
       }
 
-      if (line.maintainStock === false) {
-        const tagged = (line.serviceItems ?? []).filter((row) =>
-          row.catalogItemKey.trim()
-        );
-        if (tagged.length === 0) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Tag at least one accessory",
-            path: ["lines", i, "serviceItems"],
-          });
-        } else {
-          for (let j = 0; j < tagged.length; j += 1) {
-            if (!isPositiveInventoryQty(tagged[j]!.qty)) {
-              ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: "Enter quantity for each accessory",
-                path: ["lines", i, "serviceItems", j, "qty"],
-              });
-            }
-          }
-        }
-        if (!isQuotationUnitPriceForSave(line.unitPrice)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Enter unit price",
-            path: ["lines", i, "unitPrice"],
-          });
-        }
-        continue;
-      }
-
-      if (!isPositiveInventoryQty(line.qty.trim())) {
+      if (
+        line.maintainStock !== false &&
+        !isPositiveInventoryQty(line.qty.trim())
+      ) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "Enter quantity greater than zero",

@@ -1,5 +1,6 @@
 export type QuotationsListUrlState = {
   page: number;
+  q: string;
 };
 
 export function parseQuotationsListUrl(
@@ -8,15 +9,19 @@ export function parseQuotationsListUrl(
   const rawPage = Number(searchParams.get("page") ?? "1");
   const page =
     Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1;
-  return { page };
+  return {
+    page,
+    q: searchParams.get("q") ?? "",
+  };
 }
 
 export function quotationsListUrlPatch(
-  patch: Partial<QuotationsListUrlState>
+  state: QuotationsListUrlState
 ): string {
   const params = new URLSearchParams();
-  const page = patch.page ?? 1;
-  if (page > 1) params.set("page", String(page));
+  if (state.page > 1) params.set("page", String(state.page));
+  const q = state.q.trim();
+  if (q) params.set("q", q);
   const serialized = params.toString();
   return serialized ? `?${serialized}` : "";
 }

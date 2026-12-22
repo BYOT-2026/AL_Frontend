@@ -9,15 +9,14 @@ import { useAuthenticatedQueriesEnabled } from "@/features/auth/hooks/use-authen
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { listQuotations } from "@/features/quotation/api/list-quotations";
 import { QuotationsScreen } from "@/features/quotation/components/quotations-screen";
-import { useQuotationListEnquiryLookups } from "@/features/quotation/hooks/use-quotation-list-enquiry-lookups";
 import {
   parseQuotationsListUrl,
   quotationsListUrlPatch,
 } from "@/features/quotation/model/quotations-list-url";
+import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
 import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
-import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { SELLING_QUOTATIONS_NEW_ROUTE } from "@/lib/routes/master-routes";
 
 const PAGE_SIZE = ERP_LIST_PAGE_SIZE;
@@ -41,18 +40,26 @@ export function QuotationsPageClient() {
     [pathname, router, urlState]
   );
 
+  const onSearchCommit = React.useCallback(
+    (q: string) => replaceListUrl({ page: 1, q }),
+    [replaceListUrl]
+  );
+
+  const { searchInput, setSearchInput } = useDebouncedListSearchQuery({
+    urlQ: urlState.q,
+    onCommit: onSearchCommit,
+  });
+
   const listQuery = useConsolidatedBrowseListQuery({
     queryKey: createQueryKey("quotations", "list"),
     page: urlState.page,
-    listQuery: { limit: PAGE_SIZE },
+    listQuery: {
+      limit: PAGE_SIZE,
+      q: urlState.q.trim() || undefined,
+    },
     enabled: queriesEnabled,
     fetchPage: listQuotations,
   });
-
-  const enquiryLookupByReferenceId = useQuotationListEnquiryLookups(
-    listQuery.presentation.items,
-    queriesEnabled && !listQuery.error
-  );
 
   return (
     <>
@@ -73,12 +80,13 @@ export function QuotationsPageClient() {
         <ContentArea className="gap-6">
           <QuotationsScreen
             items={listQuery.presentation.items}
-            enquiryLookupByReferenceId={enquiryLookupByReferenceId}
             total={listQuery.presentation.total}
             offset={listQuery.presentation.offset}
             limit={listQuery.presentation.limit}
             isLoading={listQuery.isLoading}
             error={listQuery.error}
+            searchQuery={searchInput}
+            onSearchQueryChange={setSearchInput}
             onRetry={() => void listQuery.refetch()}
             onPageChange={(nextOffset) =>
               replaceListUrl({ page: listQuery.pageFromNextOffset(nextOffset) })

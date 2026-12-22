@@ -66,6 +66,7 @@ function priceListItemDetailsMeta(row: PriceListRow): string {
     brand: row.brand,
     uom: row.uom.trim() === "—" ? null : row.uom.trim() || null,
     status: null,
+    category: null,
     facilities: [],
     total: "0",
   });

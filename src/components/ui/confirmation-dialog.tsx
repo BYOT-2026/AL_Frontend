@@ -50,11 +50,13 @@ export function ConfirmationDialog({
         <DialogHeader className="shrink-0">
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        {description ? (
+        {description ?
           <GlassIamDialogScrollArea>
-            <DialogDescription className="m-0">{description}</DialogDescription>
+            {typeof description === "string" ?
+              <DialogDescription className="m-0">{description}</DialogDescription>
+            : <div className="text-muted-foreground m-0 text-sm">{description}</div>}
           </GlassIamDialogScrollArea>
-        ) : null}
+        : null}
         <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
           <Button
             type="button"

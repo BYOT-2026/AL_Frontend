@@ -73,6 +73,26 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: "/selling/sales-order",
+        destination: "/selling-sales-orders",
+        permanent: false,
+      },
+      {
+        source: "/selling/sales-order/:path*",
+        destination: "/selling-sales-orders/:path*",
+        permanent: false,
+      },
+      {
+        source: "/selling/sales-orders",
+        destination: "/selling-sales-orders",
+        permanent: false,
+      },
+      {
+        source: "/selling/sales-orders/:path*",
+        destination: "/selling-sales-orders/:path*",
+        permanent: false,
+      },
+      {
         source: "/buying/suppliers",
         destination: "/buying-suppliers",
         permanent: false,

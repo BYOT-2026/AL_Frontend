@@ -14,4 +14,10 @@ describe("activityTimelineUnsavedDescription", () => {
       "Save this enquiry before logging an interaction or scheduling a follow-up."
     );
   });
+
+  it("uses sales order copy for sales orders", () => {
+    expect(activityTimelineUnsavedDescription("sales-order")).toBe(
+      "Save this sales order before logging an interaction or scheduling a follow-up."
+    );
+  });
 });

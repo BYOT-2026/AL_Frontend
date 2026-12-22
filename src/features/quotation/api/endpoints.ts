@@ -12,6 +12,4 @@ export const QUOTATION_API = {
     `/api/v1/quotations/${encodeURIComponent(quotationId)}/items/${encodeURIComponent(quotationItemId)}`,
   itemSplits: (quotationItemId: string) =>
     `/api/v1/quotation-items/${encodeURIComponent(quotationItemId)}/splits`,
-  itemServiceItems: (quotationItemId: string) =>
-    `/api/v1/quotation-items/${encodeURIComponent(quotationItemId)}/service-items`,
 } as const;

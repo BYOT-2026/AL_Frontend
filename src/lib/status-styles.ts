@@ -35,6 +35,35 @@ export const STATUS_TONE = {
 
 export type StatusTone = keyof typeof STATUS_TONE;
 
+/** Cyan sample slip surface — V8 slip-doc-sample / demo slip cards. */
+export const SLIP_SAMPLE_SURFACE_CLASS =
+  "border-[color-mix(in_oklab,var(--status-slip-sample-fg)_20%,transparent)] bg-[var(--status-slip-sample-bg)] text-[var(--status-slip-sample-fg)] hover:bg-[color-mix(in_oklab,var(--status-slip-sample-bg)_80%,var(--status-slip-sample-fg)_20%)] dark:border-[color-mix(in_oklab,var(--status-slip-sample-border-dark)_45%,transparent)] dark:bg-[var(--status-slip-sample-bg-dark)] dark:text-[var(--status-slip-sample-fg-dark)] dark:hover:bg-[color-mix(in_oklab,var(--status-slip-sample-bg-dark)_85%,var(--status-slip-sample-fg-dark)_15%)]";
+
+/** Issued / unbilled slip cards on the sales order (V8 pink DC, cyan sample, indigo regular). */
+export const SLIP_KIND_CARD_CLASS = {
+  dc: "border-[color-mix(in_oklab,var(--status-slip-dc-fg)_20%,transparent)] bg-[var(--status-slip-dc-bg)] text-[var(--status-slip-dc-fg)] hover:bg-[color-mix(in_oklab,var(--status-slip-dc-bg)_80%,var(--status-slip-dc-fg)_20%)] dark:border-[color-mix(in_oklab,var(--status-slip-dc-border-dark)_45%,transparent)] dark:bg-[var(--status-slip-dc-bg-dark)] dark:text-[var(--status-slip-dc-fg-dark)] dark:hover:bg-[color-mix(in_oklab,var(--status-slip-dc-bg-dark)_85%,var(--status-slip-dc-fg-dark)_15%)]",
+  sample: SLIP_SAMPLE_SURFACE_CLASS,
+  regular:
+    "border-[color-mix(in_oklab,var(--status-indigo-fg)_20%,transparent)] bg-[var(--status-indigo-bg)] text-[var(--status-indigo-fg)] hover:bg-[color-mix(in_oklab,var(--status-indigo-bg)_80%,var(--status-indigo-fg)_20%)] dark:border-[color-mix(in_oklab,var(--status-indigo-border-dark)_45%,transparent)] dark:bg-[var(--status-indigo-bg-dark)] dark:text-[var(--status-indigo-fg-dark)] dark:hover:bg-[color-mix(in_oklab,var(--status-indigo-bg-dark)_85%,var(--status-indigo-fg-dark)_15%)]",
+} as const;
+
+export type SlipKindVisual = keyof typeof SLIP_KIND_CARD_CLASS;
+
+/** Compact type chip for ledgers — same colours as slip cards. */
+export const SLIP_KIND_BADGE_CLASS: Record<SlipKindVisual, string> = {
+  dc: "rounded-full border-0 bg-[var(--status-slip-dc-bg)] px-2.5 py-0.5 font-medium text-[var(--status-slip-dc-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-slip-dc-border-dark)_30%,transparent)] dark:bg-[var(--status-slip-dc-bg-dark)] dark:text-[var(--status-slip-dc-fg-dark)]",
+  sample:
+    "rounded-full border-0 bg-[var(--status-slip-sample-bg)] px-2.5 py-0.5 font-medium text-[var(--status-slip-sample-fg)] dark:border dark:border-[color-mix(in_oklab,var(--status-slip-sample-border-dark)_30%,transparent)] dark:bg-[var(--status-slip-sample-bg-dark)] dark:text-[var(--status-slip-sample-fg-dark)]",
+  regular: STATUS_TONE.indigo,
+};
+
+/** Create slip actions beside Unissued and Unbilled (matches V8 sales-cart-editor). */
+export const SLIP_CREATE_BUTTON_CLASS = {
+  regular: SLIP_KIND_CARD_CLASS.regular,
+  dc: SLIP_KIND_CARD_CLASS.dc,
+  sample: SLIP_SAMPLE_SURFACE_CLASS,
+} as const;
+
 /** Map a status label to a visual tone (presentation only). */
 export function statusToneFor(status: string): StatusTone {
   const s = status.trim().toLowerCase();

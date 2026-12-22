@@ -21,6 +21,7 @@ export function stockCatalogRowToInventoryItem(
     brand: item.brand,
     uom: item.uom,
     status: item.status,
+    category: null,
     facilities: [],
     total: "0",
   };

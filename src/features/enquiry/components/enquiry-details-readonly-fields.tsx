@@ -2,6 +2,7 @@
 
 import * as React from "react";
 
+import { ReferencePosSaleField } from "@/components/shared/reference-pos-sale-field";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import type { EnquiryPartyOption } from "@/features/enquiry/components/enquiry-party-select";
@@ -43,6 +44,7 @@ export function EnquiryDetailsReadonlyFields({
   referredBy,
   salesExecutiveId,
   backupExecutiveIds,
+  isPosSale,
   executiveOptions,
   className,
 }: {
@@ -54,6 +56,7 @@ export function EnquiryDetailsReadonlyFields({
   referredBy: string;
   salesExecutiveId: string;
   backupExecutiveIds: readonly string[];
+  isPosSale?: boolean;
   executiveOptions: readonly { value: string; label: string }[];
   className?: string;
 }) {
@@ -165,6 +168,12 @@ export function EnquiryDetailsReadonlyFields({
           value={backupLabel}
         />
       </FormField>
+      <ReferencePosSaleField
+        id="enquiry-is-pos-sale-readonly"
+        checked={isPosSale ?? enquiry?.isPosSale ?? false}
+        disabled
+        onCheckedChange={() => undefined}
+      />
     </section>
   );
 }

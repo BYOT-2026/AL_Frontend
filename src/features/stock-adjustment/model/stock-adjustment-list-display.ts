@@ -29,6 +29,7 @@ export function stockAdjustmentListItemDetailsFromRow(
     brand: row.brand,
     uom: row.uom,
     status: row.itemStatus,
+    category: null,
     facilities: [],
     total: "0",
   };
@@ -61,6 +62,7 @@ export function stockAdjustmentListItemDetails(
         brand: null,
         uom: null,
         status: null,
+        category: null,
         facilities: [],
         total: "0",
       }),
@@ -75,6 +77,7 @@ export function stockAdjustmentListItemDetails(
     brand: lookup?.brand ?? null,
     uom: lookup?.uom ?? null,
     status: lookup?.status ?? null,
+    category: null,
     facilities: [],
     total: "0",
   };

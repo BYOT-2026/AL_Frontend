@@ -21,6 +21,7 @@ const baseRow = {
   customerId: null,
   customerName: null,
   mobileNumber: "9666987272",
+  isPosSale: null,
   createdAt: "2026-12-15T00:00:00Z",
   updatedAt: "2026-12-15T00:00:00Z",
 } satisfies Enquiry;

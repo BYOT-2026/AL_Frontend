@@ -70,6 +70,7 @@ function stockTransferRowToInventoryItem(
     brand: lookup.brand,
     uom: lookup.uom,
     status: lookup.status ?? null,
+    category: null,
     facilities: [],
     total: "0",
   };
@@ -121,6 +122,7 @@ export function stockTransferListItemDetails(
         brand: null,
         uom: null,
         status: null,
+        category: null,
         facilities: [],
         total: "0",
       }),
