@@ -124,7 +124,7 @@ export function SearchableSelect({
       <PopoverContent
         align="start"
         sideOffset={4}
-        className="border-border/60 surface-portal w-[var(--anchor-width)] overflow-hidden rounded-lg p-0 shadow-xl"
+        className="border-border/60 surface-portal w-max max-w-(--available-width) min-w-(--anchor-width) overflow-hidden rounded-lg p-0 shadow-xl"
       >
         <PopoverTitle className="sr-only">
           {placeholder || "Select option"}
@@ -151,29 +151,29 @@ export function SearchableSelect({
                         groupIndex
                       );
                       return (
-                      <CommandGroup
-                        key={group.label}
-                        heading={group.label}
-                        className={section.commandGroupClassName}
-                      >
-                        {group.options.map((option) => (
-                          <CommandItem
-                            key={option.value}
-                            value={`${group.label} ${option.label}`}
-                            selected={value === option.value}
-                            onSelect={() => {
-                              if (allowDeselect && value === option.value) {
-                                onValueChange("");
-                              } else {
-                                onValueChange(option.value);
-                              }
-                              setOpen(false);
-                            }}
-                          >
-                            {option.label}
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
+                        <CommandGroup
+                          key={group.label}
+                          heading={group.label}
+                          className={section.commandGroupClassName}
+                        >
+                          {group.options.map((option) => (
+                            <CommandItem
+                              key={option.value}
+                              value={`${group.label} ${option.label}`}
+                              selected={value === option.value}
+                              onSelect={() => {
+                                if (allowDeselect && value === option.value) {
+                                  onValueChange("");
+                                } else {
+                                  onValueChange(option.value);
+                                }
+                                setOpen(false);
+                              }}
+                            >
+                              {option.label}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
                       );
                     })
                 ) : (
@@ -230,7 +230,7 @@ export function SearchableSelect({
                         setOpen(false);
                         footerAction.onSelect();
                       }}
-                      className="text-primary font-medium [&>span]:overflow-visible [&>span]:whitespace-normal [&>span]:text-clip"
+                      className="text-primary font-medium [&>span]:overflow-visible [&>span]:text-clip [&>span]:whitespace-normal"
                     >
                       {footerAction.label}
                     </CommandItem>

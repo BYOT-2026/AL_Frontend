@@ -7,7 +7,7 @@ import { toast } from "sonner";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
 import { DocumentHeaderStatusBadges } from "@/components/shared/document-header-status-badges";
-import { DocumentQuickLinksRail } from "@/components/shared/document-quick-links-rail";
+import { DocumentQuickLinksEdgePill } from "@/components/shared/document-quick-links-edge-pill";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -60,8 +60,6 @@ import { SalesOrderEditAccessDialog } from "@/features/sales-order/components/sa
 import { useFacilityBreakdownDirectory } from "@/features/facility";
 import { SalesOrderLinesTable } from "@/features/sales-order/components/sales-order-lines-table";
 import { SalesOrderLedgersTab } from "@/features/sales-order/components/sales-order-ledgers-tab";
-import { SalesOrderFinanceDialog } from "./sales-order-finance-dialog";
-import { SalesOrderReturnDialog } from "./sales-order-return-dialog";
 import type { SalesOrderRecordAction } from "@/features/sales-order/model/sales-order-record-actions";
 import { withKnownFacilities } from "@/lib/inventory/facility-breakdown";
 import type { FulfillmentMode } from "./sales-order-fulfillment-dialog";
@@ -99,11 +97,7 @@ import {
 } from "@/features/sales-order/model/sales-order-list-display";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
-import { cn } from "@/lib/utils";
-
-const SALES_ORDER_QUICK_LINKS_RAIL_CLASS =
-  "absolute top-0 right-0 bottom-3 z-10 hidden xl:flex xl:min-h-[6.5rem]";
-const SALES_ORDER_TAB_ROW_INSET_CLASS = "xl:pr-48";
+import { SELLING_SALES_ORDERS_ROUTE } from "@/lib/routes/master-routes";
 
 export type SalesOrderDetailPageClientProps = {
   salesOrderId: string;
@@ -262,14 +256,7 @@ export function SalesOrderDetailPageClient({
       removedIds,
       newLines,
     });
-  }, [
-    canEditLines,
-    detail,
-    headerCart.data,
-    lineDrafts,
-    removedIds,
-    newLines,
-  ]);
+  }, [canEditLines, detail, headerCart.data, lineDrafts, removedIds, newLines]);
   const salesExecutiveName = detail
     ? salesOrderListSalesExecutiveName(detail)
     : null;
@@ -507,14 +494,24 @@ export function SalesOrderDetailPageClient({
                 }
                 setConfirmOpen(true);
               }}
+              onBack={() => router.push(SELLING_SALES_ORDERS_ROUTE)}
               onCancel={() => setCancelOpen(true)}
-              onRecordPayment={() => setRecordAction("payment")}
+              onRecordPayment={() => {
+                setRecordAction("payment");
+                setSalesOrderTab("ledgers");
+              }}
               onRecordReturn={
                 detail.status === "confirmed" || detail.status === "submitted"
-                  ? () => setRecordAction("return")
+                  ? () => {
+                      setRecordAction("return");
+                      setSalesOrderTab("ledgers");
+                    }
                   : undefined
               }
-              onRecordExpense={() => setRecordAction("expense")}
+              onRecordExpense={() => {
+                setRecordAction("expense");
+                setSalesOrderTab("ledgers");
+              }}
               onRequestEditAccess={() => setEditAccessOpen(true)}
               onSave={saveLines}
             />
@@ -549,19 +546,9 @@ export function SalesOrderDetailPageClient({
                 }
                 className="w-full min-w-0 gap-4"
               >
+                <DocumentQuickLinksEdgePill links={quickLinks} />
                 <div className="relative w-full min-w-0 pb-3">
-                  <DocumentQuickLinksRail
-                    className={SALES_ORDER_QUICK_LINKS_RAIL_CLASS}
-                    links={quickLinks}
-                  />
-                  <div
-                    className={cn(
-                      "flex min-w-0 flex-col gap-4",
-                      quickLinks.length > 0
-                        ? SALES_ORDER_TAB_ROW_INSET_CLASS
-                        : undefined
-                    )}
-                  >
+                  <div className="flex min-w-0 flex-col gap-4">
                     <div className="-mx-1 min-w-0 [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                       <TabsList
                         variant="line"
@@ -615,12 +602,6 @@ export function SalesOrderDetailPageClient({
                 </TabsContent>
 
                 <TabsContent value="sales-cart" className="relative min-w-0">
-                  {quickLinks.length > 0 && (
-                    <DocumentQuickLinksRail
-                      links={quickLinks}
-                      className="mb-3 w-full items-start xl:hidden"
-                    />
-                  )}
                   <SalesOrderFulfillmentPanel
                     order={detail}
                     items={itemsQuery.data ?? []}
@@ -633,11 +614,20 @@ export function SalesOrderDetailPageClient({
                     setSelectedLines={setSelectedCartLines}
                     selected={selectedSlips}
                     setSelected={setSelectedSlips}
-                    lines={(cart, selection) => (
+                    lines={(
+                      cart,
+                      selection,
+                      returns,
+                      returnsReady,
+                      returnsFailed
+                    ) => (
                       <div className="space-y-3">
                         <SalesOrderLinesTable
                           lines={detail.lines}
                           cartLines={cart?.lines}
+                          returns={returns}
+                          returnsReady={returnsReady}
+                          returnsFailed={returnsFailed}
                           selection={selection}
                           busy={busy}
                           newRows={
@@ -698,16 +688,30 @@ export function SalesOrderDetailPageClient({
                 </TabsContent>
 
                 <TabsContent value="ledgers" className="relative min-w-0">
-                  <section
-                    className={cn(
-                      "w-full min-w-0",
-                      quickLinks.length > 0 && SALES_ORDER_TAB_ROW_INSET_CLASS
-                    )}
-                  >
+                  <section className="w-full min-w-0">
                     <SalesOrderLedgersTab
+                      key={recordAction ?? "ledgers"}
                       referenceId={detail.referenceId}
                       partyName={partyName}
-                      facilityDirectory={facilityDirectory}
+                      facilityDirectory={withKnownFacilities(
+                        facilityDirectory,
+                        (headerCart.data?.lines ?? []).flatMap((line) =>
+                          [
+                            ...line.available_facilities,
+                            ...line.issued_facilities,
+                          ].map((facility) => ({
+                            id: facility.facility_id,
+                            name: facility.facility_name,
+                          }))
+                        )
+                      )}
+                      order={detail}
+                      recordAction={recordAction}
+                      onCloseRecord={() => setRecordAction(null)}
+                      onRecorded={async (message) => {
+                        await refresh();
+                        toast.success(message);
+                      }}
                     />
                   </section>
                 </TabsContent>
@@ -717,38 +721,6 @@ export function SalesOrderDetailPageClient({
         </ContentArea>
       </PageContainer>
 
-      {detail && (recordAction === "payment" || recordAction === "expense") && (
-        <SalesOrderFinanceDialog
-          action={recordAction}
-          order={detail}
-          onClose={() => setRecordAction(null)}
-          onSaved={async (message) => {
-            await refresh();
-            toast.success(message);
-          }}
-        />
-      )}
-      {detail && recordAction === "return" && (
-        <SalesOrderReturnDialog
-          order={detail}
-          directory={withKnownFacilities(
-            facilityDirectory,
-            (headerCart.data?.lines ?? []).flatMap((line) =>
-              [...line.available_facilities, ...line.issued_facilities].map(
-                (facility) => ({
-                  id: facility.facility_id,
-                  name: facility.facility_name,
-                })
-              )
-            )
-          )}
-          onClose={() => setRecordAction(null)}
-          onSaved={async (message) => {
-            await refresh();
-            toast.success(message);
-          }}
-        />
-      )}
       <ConfirmationDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}

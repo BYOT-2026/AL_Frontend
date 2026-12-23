@@ -142,14 +142,10 @@ export function UserAccountMenu({
 
   return (
     <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
-      {showTooltip ? (
-        <Tooltip disabled={menuOpen}>
-          <TooltipTrigger render={accountTrigger} />
-          <TooltipContent side="right">{hoverLabel}</TooltipContent>
-        </Tooltip>
-      ) : (
-        accountTrigger
-      )}
+      <Tooltip disabled={menuOpen || !showTooltip}>
+        <TooltipTrigger render={accountTrigger} />
+        <TooltipContent side="right">{hoverLabel}</TooltipContent>
+      </Tooltip>
       <DropdownMenuContent
         side={menuSide}
         align={menuAlign}
@@ -158,10 +154,7 @@ export function UserAccountMenu({
         className={glassMenuContentClass}
       >
         <DropdownMenuGroup className="flex flex-col items-start gap-0.5">
-          <DropdownMenuItem
-            onClick={onProfile}
-            className={glassMenuPillClass}
-          >
+          <DropdownMenuItem onClick={onProfile} className={glassMenuPillClass}>
             Profile
           </DropdownMenuItem>
           <DropdownMenuItem

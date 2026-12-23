@@ -19,7 +19,7 @@ import { createQueryKey } from "@/lib/query/query-keys";
 
 export function ApprovalsPageClient() {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
-  const { isBootstrapping } = useAuth();
+  const { isBootstrapping, user } = useAuth();
   const queryClient = useQueryClient();
   const listQuery = useApprovalsList(
     { status: "pending", limit: 50, offset: 0 },
@@ -84,6 +84,7 @@ export function ApprovalsPageClient() {
           listQuery.error ? userFacingApiMessage(listQuery.error) : undefined
         }
         busyId={busyId}
+        currentUserId={user?.id ?? null}
         onRetry={() => void listQuery.refetch()}
         onApprove={(approval, editPolicy) =>
           void onApprove(approval, editPolicy)

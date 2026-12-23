@@ -58,7 +58,9 @@ export function buyingPurchaseListSubmittedBatchRoute(batchNo: string): string {
 export const BUYING_PURCHASE_ORDERS_ROUTE = "/buying-purchase-orders";
 export const BUYING_PURCHASE_ORDERS_NEW_ROUTE = `${BUYING_PURCHASE_ORDERS_ROUTE}/new`;
 
-export function buyingPurchaseOrderDetailRoute(purchaseOrderId: string): string {
+export function buyingPurchaseOrderDetailRoute(
+  purchaseOrderId: string
+): string {
   return `${BUYING_PURCHASE_ORDERS_ROUTE}/${encodeURIComponent(purchaseOrderId)}`;
 }
 
@@ -127,6 +129,7 @@ export function masterModuleNavIdForPath(
     pathname.startsWith(`${SELLING_QUOTATIONS_ROUTE}/`) ||
     pathname === SELLING_SALES_ORDERS_ROUTE ||
     pathname.startsWith(`${SELLING_SALES_ORDERS_ROUTE}/`) ||
+    pathname === SELLING_FINAL_ORDERS_ROUTE ||
     pathname.startsWith(`${SELLING_FINAL_ORDERS_ROUTE}/`)
   ) {
     return "selling";

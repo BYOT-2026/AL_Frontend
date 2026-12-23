@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { salesCartQuantityPreview } from "./sales-cart-quantity-preview";
+import {
+  draftCartStockPreview,
+  salesCartQuantityPreview,
+} from "./sales-cart-quantity-preview";
 
 const cart = {
   ordered_qty: "300.000",
@@ -42,6 +45,16 @@ describe("draft quantity preview", () => {
       estimated: true,
       pending: null,
       shortage: null,
+    });
+  });
+  it("computes pending and shortage for an unsaved draft row", () => {
+    expect(draftCartStockPreview("4", "1.5")).toEqual({
+      pending: "4",
+      shortage: "2.5",
+    });
+    expect(draftCartStockPreview("1", "4")).toEqual({
+      pending: "1",
+      shortage: "0",
     });
   });
 });

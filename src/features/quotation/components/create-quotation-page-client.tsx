@@ -7,10 +7,7 @@ import { ChevronDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
-import {
-  DocumentQuickLinksRail,
-  type DocumentQuickLink,
-} from "@/components/shared/document-quick-links-rail";
+import { DocumentQuickLinksEdgePill } from "@/components/shared/document-quick-links-edge-pill";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,7 +16,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -61,12 +57,14 @@ import { useUnsavedChangesGuard } from "@/features/dashboard/providers/unsaved-c
 import { listAllInventoryForQuotationHints } from "@/features/quotation/api/list-all-inventory-for-hints";
 import { listAllItems } from "@/features/item/api/list-all-items";
 import { createQuotation } from "@/features/quotation/api/create-quotation";
+import { QuotationCreditAdvanceDialog } from "@/features/quotation/components/quotation-credit-advance-dialog";
 import { QuotationExportDownloadDialog } from "@/features/quotation/components/quotation-export-download-dialog";
 import {
   downloadQuotationExportDocument,
   type QuotationExportFormat,
 } from "@/features/quotation/export/download-quotation-export-document";
 import { listQuotationItemSplits } from "@/features/quotation/api/list-quotation-item-splits";
+import { getQuotationById } from "@/features/quotation/api/get-quotation";
 import { saveQuotationDraftById } from "@/features/quotation/api/save-quotation-draft";
 import { submitQuotationById } from "@/features/quotation/api/submit-quotation";
 import {
@@ -97,6 +95,7 @@ import {
 } from "@/features/quotation/model/quotation-form-mappers";
 import { resolveQuotationPartyDisplayName } from "@/features/quotation/model/quotation-party-display";
 import {
+  QUOTATION_SPLIT_OVER_ALLOCATED_MESSAGE,
   quotationSaveFormSchema,
   quotationSaveValidationToastMessage,
 } from "@/features/quotation/model/quotation-form.schema";
@@ -217,13 +216,6 @@ import {
 } from "@/lib/masters/master-record-status";
 import { cn } from "@/lib/utils";
 
-/** Beside tabs only (enquiry pattern); tab panels below stay full width. */
-const QUOTATION_QUICK_LINKS_RAIL_CLASS =
-  "absolute top-0 right-0 bottom-3 z-10 hidden xl:flex xl:min-h-[6.5rem]";
-
-/** Keeps tabs/toggles clear of the rail; do not apply to quotation line table. */
-const QUOTATION_TAB_ROW_INSET_CLASS = "xl:pr-48";
-
 export type CreateQuotationPageClientProps = {
   quotationId?: string;
 };
@@ -283,6 +275,8 @@ export function CreateQuotationPageClient({
     backupExecutiveIds?: string;
     referredBy?: string;
   }>({});
+  const [splitAllocationErrorByRowId, setSplitAllocationErrorByRowId] =
+    React.useState<Record<string, string>>({});
   const [mockCreateOpen, setMockCreateOpen] = React.useState(false);
   const [mockCreateRowId, setMockCreateRowId] = React.useState<string | null>(
     null
@@ -1176,9 +1170,24 @@ export function CreateQuotationPageClient({
     const formValues = formValuesFromUi();
     const parsed = quotationSaveFormSchema.safeParse(formValues);
     if (!parsed.success) {
+      const nextSplitErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        if (
+          issue.message === QUOTATION_SPLIT_OVER_ALLOCATED_MESSAGE &&
+          issue.path[0] === "lines" &&
+          typeof issue.path[1] === "number"
+        ) {
+          const line = formValues.lines[issue.path[1]];
+          if (line?.clientKey) {
+            nextSplitErrors[line.clientKey] = issue.message;
+          }
+        }
+      }
+      setSplitAllocationErrorByRowId(nextSplitErrors);
       toast.error(quotationSaveValidationToastMessage(parsed.error));
       return null;
     }
+    setSplitAllocationErrorByRowId({});
 
     setIsSaving(true);
     try {
@@ -1188,11 +1197,12 @@ export function CreateQuotationPageClient({
           header: headerForSave,
         });
         const previousItems = quotationQuery.data?.items ?? detail?.items ?? [];
-        const updated = await saveQuotationDraftById(quotationId, {
+        await saveQuotationDraftById(quotationId, {
           previousItems,
           patch: patchBody,
           formLines: parsed.data.lines,
         });
+        const updated = await getQuotationById(quotationId);
         savedId = updated.id;
         queryClient.setQueryData(quotationDetailQueryKey(quotationId), updated);
         const { splitsByItemId } = await loadQuotationLineMaps(updated.items);
@@ -1288,7 +1298,7 @@ export function CreateQuotationPageClient({
     setSubmitConfirmOpen(true);
   };
 
-  const confirmSubmitQuotation = async () => {
+  const confirmSubmitQuotation = async (isCredited: boolean) => {
     let id = quotationId;
     if (!id || isDirty) {
       id = await persistSave();
@@ -1297,7 +1307,7 @@ export function CreateQuotationPageClient({
 
     setIsSubmitting(true);
     try {
-      const updated = await submitQuotationById(id);
+      const updated = await submitQuotationById(id, isCredited);
       queryClient.setQueryData(quotationDetailQueryKey(id), updated);
       await invalidateQuotationListAndDetail(queryClient, id);
       setSubmitConfirmOpen(false);
@@ -1317,21 +1327,18 @@ export function CreateQuotationPageClient({
   };
 
   const submitToSalesOrderConfirmation = (
-    <ConfirmationDialog
+    <QuotationCreditAdvanceDialog
       open={submitConfirmOpen}
       onOpenChange={(open) => {
         if (!isSubmitting) setSubmitConfirmOpen(open);
       }}
-      title="Submit quotation to sales order?"
-      description={
+      quotationNumberLabel={
         detail?.quotationNumber
-          ? `${formatQuotationNumberForDisplay(detail.quotationNumber)} will be submitted to the sales order stage. This quotation can no longer be edited as a draft.`
-          : "This quotation will be submitted to the sales order stage and can no longer be edited as a draft."
+          ? formatQuotationNumberForDisplay(detail.quotationNumber)
+          : undefined
       }
-      confirmLabel="Submit to sales order"
-      confirmVariant="saveSubmit"
       busy={isSubmitting}
-      onConfirm={() => void confirmSubmitQuotation()}
+      onConfirm={(isCredited) => void confirmSubmitQuotation(isCredited)}
     />
   );
 
@@ -1455,19 +1462,9 @@ export function CreateQuotationPageClient({
               readOnly && DOCUMENT_REVIEW_FIELDSET_CLASS
             )}
           >
+            <DocumentQuickLinksEdgePill links={quickLinks} />
             <div className="relative w-full min-w-0 pb-3">
-              <DocumentQuickLinksRail
-                className={QUOTATION_QUICK_LINKS_RAIL_CLASS}
-                links={quickLinks}
-              />
-              <div
-                className={cn(
-                  "flex min-w-0 flex-col gap-4",
-                  quickLinks.length > 0
-                    ? QUOTATION_TAB_ROW_INSET_CLASS
-                    : undefined
-                )}
-              >
+              <div className="flex min-w-0 flex-col gap-4">
                 <div className="-mx-1 min-w-0 [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   <TabsList
                     variant="line"
@@ -1554,6 +1551,7 @@ export function CreateQuotationPageClient({
                 highlightMockLineItemRowIds={
                   submitMasterMockHighlights.lineItemRowIds
                 }
+                splitAllocationErrorByRowId={splitAllocationErrorByRowId}
                 onCreateMock={readOnly ? undefined : openMockCreate}
                 onEditLineItem={readOnly ? undefined : onEditLineItem}
               />

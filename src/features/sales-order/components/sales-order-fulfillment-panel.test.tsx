@@ -14,14 +14,19 @@ const {
   getSalesSlip,
   listInventory,
   listAllFacilities,
+  listSalesOrderReturns,
 } = vi.hoisted(() => ({
   getSalesCart: vi.fn(),
   listSalesOrderSlips: vi.fn(),
   getSalesSlip: vi.fn(),
   listInventory: vi.fn(),
   listAllFacilities: vi.fn(),
+  listSalesOrderReturns: vi.fn(),
 }));
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+}));
 vi.mock("@/features/sales-order/api/get-sales-cart", () => ({ getSalesCart }));
 vi.mock("@/features/sales-order/api/sales-fulfillment", () => ({
   listSalesOrderSlips,
@@ -30,6 +35,9 @@ vi.mock("@/features/sales-order/api/sales-fulfillment", () => ({
 vi.mock("@/features/inventory", () => ({ listInventory }));
 vi.mock("@/features/facility/api/list-all-facilities", () => ({
   listAllFacilities,
+}));
+vi.mock("@/features/sales-order/api/list-sales-order-returns", () => ({
+  listSalesOrderReturns,
 }));
 
 const order: SalesOrderDetail = {
@@ -180,6 +188,7 @@ describe("SalesOrderFulfillmentPanel slip view", () => {
     "shows the facility that issued a %s slip",
     async (kind) => {
       getSalesCart.mockResolvedValue(cart);
+      listSalesOrderReturns.mockResolvedValue([]);
       listInventory.mockResolvedValue({
         items: [],
         limit: 100,
@@ -249,4 +258,58 @@ describe("SalesOrderFulfillmentPanel slip view", () => {
       expect(getSalesSlip).toHaveBeenCalledWith("slip-1");
     }
   );
+
+  it("keeps a fully returned slip in Issued and Unbilled without a billing checkbox", async () => {
+    getSalesCart.mockResolvedValue(cart);
+    listSalesOrderReturns.mockResolvedValue([]);
+    listInventory.mockResolvedValue({
+      items: [],
+      limit: 100,
+      offset: 0,
+      total: 0,
+    });
+    listAllFacilities.mockResolvedValue([]);
+    listSalesOrderSlips.mockResolvedValue({
+      items: [
+        {
+          ...slip("dc", []),
+          id: "slip-returned",
+          slip_number: "dc-2",
+          status: "returned",
+          lines: [
+            {
+              ...slip("dc", []).lines[0],
+              returned_qty: "100.000",
+            },
+          ],
+        },
+      ],
+      total: 1,
+      limit: 20,
+      offset: 0,
+    });
+
+    renderPanel();
+
+    await screen.findByRole("button", { name: /dc-2/i });
+    const unbilledHeading = screen.getByRole("heading", {
+      name: "Issued and Unbilled",
+    });
+    const billedHeading = screen.getByRole("heading", {
+      name: "Issued and Billed",
+    });
+    const unbilled = unbilledHeading.closest("section");
+    const billed = billedHeading.closest("section");
+    expect(unbilled).not.toBeNull();
+    expect(billed).not.toBeNull();
+    expect(
+      within(unbilled!).getByRole("button", { name: /dc-2/i })
+    ).toBeInTheDocument();
+    expect(
+      within(unbilled!).queryByRole("checkbox", { name: "Select dc-2" })
+    ).not.toBeInTheDocument();
+    expect(
+      within(billed!).queryByRole("button", { name: /dc-2/i })
+    ).not.toBeInTheDocument();
+  });
 });

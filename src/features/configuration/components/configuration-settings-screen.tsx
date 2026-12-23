@@ -28,6 +28,7 @@ import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome
 import { createSetting } from "@/features/settings/api/create-setting";
 import { ensureDefaultAdjustmentTags } from "@/features/settings/api/ensure-default-adjustment-tags";
 import { ensureDefaultEnquiryCancelReasons } from "@/features/settings/api/ensure-default-enquiry-cancel-reasons";
+import { ensureDefaultExpenseCategories } from "@/features/settings/api/ensure-default-expense-categories";
 import { ensureDefaultQuotationSplitNames } from "@/features/settings/api/ensure-default-quotation-split-names";
 import { ensureDefaultCatalogTaxSettings } from "@/features/settings/api/ensure-default-catalog-tax-settings";
 import { ensureDefaultPartyGeoSettings } from "@/features/settings/api/ensure-default-party-geo-settings";
@@ -59,6 +60,7 @@ import {
   formatGstApplicabilityForDisplay,
   formatTaxabilityTypeForDisplay,
 } from "@/lib/settings/catalog-tax-setting";
+import { formatExpenseCategoryForDisplay } from "@/lib/settings/expense-categories-setting";
 import { formatQuotationSplitNameForDisplay } from "@/lib/settings/quotation-split-name-setting";
 import { CompanyDetailsSettingsCard } from "@/features/configuration/components/company-details-settings-card";
 import { cn } from "@/lib/utils";
@@ -103,6 +105,7 @@ export function ConfigurationSettingsScreen() {
       DROPDOWN_SETTING_TYPE.adjustmentTag,
       DROPDOWN_SETTING_TYPE.reasonCode,
       DROPDOWN_SETTING_TYPE.quotationSplitName,
+      DROPDOWN_SETTING_TYPE.expenseCategories,
       DROPDOWN_SETTING_TYPE.country,
       DROPDOWN_SETTING_TYPE.state,
       DROPDOWN_SETTING_TYPE.gstApplicability,
@@ -122,6 +125,9 @@ export function ConfigurationSettingsScreen() {
       }
       if (selectedType === DROPDOWN_SETTING_TYPE.quotationSplitName) {
         return ensureDefaultQuotationSplitNames();
+      }
+      if (selectedType === DROPDOWN_SETTING_TYPE.expenseCategories) {
+        return ensureDefaultExpenseCategories();
       }
       if (
         selectedType === DROPDOWN_SETTING_TYPE.country ||
@@ -145,12 +151,7 @@ export function ConfigurationSettingsScreen() {
       .catch(() => {
         /* seed is best-effort; empty state remains editable */
       });
-  }, [
-    invalidate,
-    listQuery.data?.total,
-    listQuery.isSuccess,
-    selectedType,
-  ]);
+  }, [invalidate, listQuery.data?.total, listQuery.isSuccess, selectedType]);
 
   React.useEffect(() => {
     if (selectedType !== DROPDOWN_SETTING_TYPE.gstRate) return;
@@ -167,16 +168,13 @@ export function ConfigurationSettingsScreen() {
 
   const onAddValue = async (event: React.FormEvent) => {
     event.preventDefault();
-    const parsed = settingValueInputSchemaForType(selectedType).safeParse(
-      newValue
-    );
+    const parsed =
+      settingValueInputSchemaForType(selectedType).safeParse(newValue);
     if (!parsed.success) {
       setValueError(parsed.error.issues[0]?.message ?? "Invalid value");
       return;
     }
-    if (
-      settingValueDuplicateAmong(items, selectedType, parsed.data)
-    ) {
+    if (settingValueDuplicateAmong(items, selectedType, parsed.data)) {
       setValueError(settingValueDuplicateMessage);
       return;
     }
@@ -217,9 +215,8 @@ export function ConfigurationSettingsScreen() {
     event.preventDefault();
     if (!valueEdit) return;
 
-    const parsed = settingValueInputSchemaForType(selectedType).safeParse(
-      editDraft
-    );
+    const parsed =
+      settingValueInputSchemaForType(selectedType).safeParse(editDraft);
     if (!parsed.success) {
       setEditError(parsed.error.issues[0]?.message ?? "Invalid value");
       return;
@@ -233,7 +230,8 @@ export function ConfigurationSettingsScreen() {
       return;
     }
     const unchanged =
-      parsed.data === formatSettingValueForDisplay(selectedType, valueEdit.value);
+      parsed.data ===
+      formatSettingValueForDisplay(selectedType, valueEdit.value);
     if (unchanged) {
       closeValueEdit();
       return;
@@ -289,9 +287,12 @@ export function ConfigurationSettingsScreen() {
             onValueChange={(value) =>
               setSettingsTab(value as SettingsScreenTab)
             }
-            className="min-w-0 w-full gap-4"
+            className="w-full min-w-0 gap-4"
           >
-            <TabsList variant="line" className="w-max max-w-none gap-3 sm:gap-4">
+            <TabsList
+              variant="line"
+              className="w-max max-w-none gap-3 sm:gap-4"
+            >
               <TabsTrigger value="company" className="flex-none px-0">
                 Company settings
               </TabsTrigger>
@@ -305,110 +306,112 @@ export function ConfigurationSettingsScreen() {
             </TabsContent>
 
             <TabsContent value="page" className="min-w-0">
-          <div
-            className={cn(
-              "border-border/60 grid grid-cols-1 rounded-lg border",
-              "max-md:overflow-visible",
-              "md:max-h-[min(calc(100dvh-10rem),42rem)] md:min-h-72 md:grid-cols-[minmax(10rem,12rem)_1fr] md:overflow-hidden"
-            )}
-          >
-            <nav
-              aria-label="Setting types"
-              className={cn(
-                "border-border/60 gap-1.5 p-2",
-                "flex snap-x snap-mandatory flex-row overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch]",
-                "border-b md:snap-none md:flex-col md:overflow-visible md:border-b-0 md:border-r"
-              )}
-            >
-              {DROPDOWN_SETTING_TYPES.map((type) => (
-                <SettingTypeNavItem
-                  key={type}
-                  label={dropdownSettingTypeLabel(type)}
-                  active={selectedType === type}
-                  count={
-                    selectedType === type && listQuery.data
-                      ? listQuery.data.total
-                      : undefined
-                  }
-                  onClick={() => setSelectedType(type)}
-                />
-              ))}
-            </nav>
-
-            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-3 sm:gap-6 sm:p-4 max-md:overflow-visible">
-              <form
-                className="flex w-full flex-col gap-3 sm:flex-row sm:items-end"
-                onSubmit={(event) => void onAddValue(event)}
+              <div
+                className={cn(
+                  "border-border/60 grid grid-cols-1 rounded-lg border",
+                  "max-md:overflow-visible",
+                  "md:max-h-[min(calc(100dvh-10rem),42rem)] md:min-h-72 md:grid-cols-[minmax(10rem,12rem)_1fr] md:overflow-hidden"
+                )}
               >
-                <FormField
-                  label="Value"
-                  htmlFor="settings-new-value"
-                  required
-                  error={valueError ?? undefined}
-                  className="min-w-0 flex-1"
+                <nav
+                  aria-label="Setting types"
+                  className={cn(
+                    "border-border/60 gap-1.5 p-2",
+                    "flex snap-x snap-mandatory flex-row overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch]",
+                    "border-b md:snap-none md:flex-col md:overflow-visible md:border-r md:border-b-0"
+                  )}
                 >
-                  <Input
-                    id="settings-new-value"
-                    value={newValue}
-                    maxLength={
-                      selectedType === DROPDOWN_SETTING_TYPE.gstRate ? 20 : 200
-                    }
-                    inputMode={
-                      selectedType === DROPDOWN_SETTING_TYPE.gstRate
-                        ? "numeric"
-                        : undefined
-                    }
-                    disabled={isSaving}
-                    aria-invalid={Boolean(valueError)}
-                    onChange={(event) => {
-                      const raw = event.target.value;
-                      setNewValue(
-                        selectedType === DROPDOWN_SETTING_TYPE.gstRate
-                          ? sanitizeGstRateSettingInput(raw)
-                          : raw
-                      );
-                      if (valueError) setValueError(null);
-                    }}
-                  />
-                </FormField>
-                <Button
-                  type="submit"
-                  size="sm"
-                  variant="saveSubmit"
-                  disabled={isSaving || !newValue.trim()}
-                  className="h-9 w-full shrink-0 sm:mb-0.5 sm:w-auto"
-                >
-                  Add
-                </Button>
-              </form>
+                  {DROPDOWN_SETTING_TYPES.map((type) => (
+                    <SettingTypeNavItem
+                      key={type}
+                      label={dropdownSettingTypeLabel(type)}
+                      active={selectedType === type}
+                      count={
+                        selectedType === type && listQuery.data
+                          ? listQuery.data.total
+                          : undefined
+                      }
+                      onClick={() => setSelectedType(type)}
+                    />
+                  ))}
+                </nav>
 
-              {listQuery.isError ? (
-                <ErrorState
-                  title="Could not load values"
-                  description={userFacingApiMessage(listQuery.error)}
-                >
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => void listQuery.refetch()}
+                <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-3 max-md:overflow-visible sm:gap-6 sm:p-4">
+                  <form
+                    className="flex w-full flex-col gap-3 sm:flex-row sm:items-end"
+                    onSubmit={(event) => void onAddValue(event)}
                   >
-                    Retry
-                  </Button>
-                </ErrorState>
-              ) : (
-                <SettingValuesPills
-                  className="min-h-0 flex-1"
-                  settingType={selectedType}
-                  items={items}
-                  isLoading={listQuery.isLoading}
-                  updatingId={updatingId}
-                  onToggle={onToggleStatus}
-                  onEdit={openValueEdit}
-                />
-              )}
-            </div>
-          </div>
+                    <FormField
+                      label="Value"
+                      htmlFor="settings-new-value"
+                      required
+                      error={valueError ?? undefined}
+                      className="min-w-0 flex-1"
+                    >
+                      <Input
+                        id="settings-new-value"
+                        value={newValue}
+                        maxLength={
+                          selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                            ? 20
+                            : 200
+                        }
+                        inputMode={
+                          selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                            ? "numeric"
+                            : undefined
+                        }
+                        disabled={isSaving}
+                        aria-invalid={Boolean(valueError)}
+                        onChange={(event) => {
+                          const raw = event.target.value;
+                          setNewValue(
+                            selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                              ? sanitizeGstRateSettingInput(raw)
+                              : raw
+                          );
+                          if (valueError) setValueError(null);
+                        }}
+                      />
+                    </FormField>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="saveSubmit"
+                      disabled={isSaving || !newValue.trim()}
+                      className="h-9 w-full shrink-0 sm:mb-0.5 sm:w-auto"
+                    >
+                      Add
+                    </Button>
+                  </form>
+
+                  {listQuery.isError ? (
+                    <ErrorState
+                      title="Could not load values"
+                      description={userFacingApiMessage(listQuery.error)}
+                    >
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => void listQuery.refetch()}
+                      >
+                        Retry
+                      </Button>
+                    </ErrorState>
+                  ) : (
+                    <SettingValuesPills
+                      className="min-h-0 flex-1"
+                      settingType={selectedType}
+                      items={items}
+                      isLoading={listQuery.isLoading}
+                      updatingId={updatingId}
+                      onToggle={onToggleStatus}
+                      onEdit={openValueEdit}
+                    />
+                  )}
+                </div>
+              </div>
             </TabsContent>
           </Tabs>
 
@@ -428,36 +431,38 @@ export function ConfigurationSettingsScreen() {
                 onSubmit={(event) => void onSaveValueEdit(event)}
               >
                 <GlassIamDialogScrollArea>
-                <FormField
-                  label="Value"
-                  htmlFor="settings-edit-value"
-                  required
-                  error={editError ?? undefined}
-                >
-                  <Input
-                    id="settings-edit-value"
-                    value={editDraft}
-                    maxLength={
-                      selectedType === DROPDOWN_SETTING_TYPE.gstRate ? 20 : 200
-                    }
-                    inputMode={
-                      selectedType === DROPDOWN_SETTING_TYPE.gstRate
-                        ? "numeric"
-                        : undefined
-                    }
-                    disabled={isEditSaving}
-                    aria-invalid={Boolean(editError)}
-                    onChange={(event) => {
-                      const raw = event.target.value;
-                      setEditDraft(
+                  <FormField
+                    label="Value"
+                    htmlFor="settings-edit-value"
+                    required
+                    error={editError ?? undefined}
+                  >
+                    <Input
+                      id="settings-edit-value"
+                      value={editDraft}
+                      maxLength={
                         selectedType === DROPDOWN_SETTING_TYPE.gstRate
-                          ? sanitizeGstRateSettingInput(raw)
-                          : raw
-                      );
-                      if (editError) setEditError(null);
-                    }}
-                  />
-                </FormField>
+                          ? 20
+                          : 200
+                      }
+                      inputMode={
+                        selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                          ? "numeric"
+                          : undefined
+                      }
+                      disabled={isEditSaving}
+                      aria-invalid={Boolean(editError)}
+                      onChange={(event) => {
+                        const raw = event.target.value;
+                        setEditDraft(
+                          selectedType === DROPDOWN_SETTING_TYPE.gstRate
+                            ? sanitizeGstRateSettingInput(raw)
+                            : raw
+                        );
+                        if (editError) setEditError(null);
+                      }}
+                    />
+                  </FormField>
                 </GlassIamDialogScrollArea>
               </form>
               <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
@@ -505,9 +510,7 @@ function SettingTypeNavItem({
       variant="ghost"
       size="sm"
       aria-current={active ? "true" : undefined}
-      aria-label={
-        count !== undefined ? `${label} (${count} values)` : label
-      }
+      aria-label={count !== undefined ? `${label} (${count} values)` : label}
       onClick={onClick}
       className={cn(
         "h-auto min-h-9 justify-between gap-2 px-3 py-2 text-left",
@@ -550,6 +553,9 @@ function formatSettingValueForDisplay(
   }
   if (settingType === DROPDOWN_SETTING_TYPE.quotationSplitName) {
     return formatQuotationSplitNameForDisplay(value);
+  }
+  if (settingType === DROPDOWN_SETTING_TYPE.expenseCategories) {
+    return formatExpenseCategoryForDisplay(value);
   }
   return value;
 }

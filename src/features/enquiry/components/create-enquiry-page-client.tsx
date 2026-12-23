@@ -82,6 +82,7 @@ import { validateEnquiryRequirementsFile } from "@/features/enquiry/model/valida
 import {
   defaultSalesExecutiveIdForAuthUser,
   ENQUIRY_FORM_DEFAULTS,
+  ENQUIRY_DUPLICATE_ITEM_MESSAGE,
   enquirySubmitFormSchema,
   isValidEnquiryPartyValue,
   parseCatalogItemKey,
@@ -90,6 +91,7 @@ import {
   type EnquiryFormValues,
 } from "@/features/enquiry/model/enquiry-form.schema";
 import type { EnquiryItem } from "@/features/enquiry/model/enquiry.types";
+import { duplicateDocumentLineItemMessage } from "@/lib/document-line-uniqueness";
 import {
   formatEnquiryNumberForDisplay,
   formatEnquiryStatus,
@@ -166,7 +168,9 @@ export function CreateEnquiryPageClient({
   );
   const queryClient = useQueryClient();
   const formRef = React.useRef<CreateEnquiryScreenHandle>(null);
-  const newDraftSessionParam = searchParams.get(ENQUIRY_NEW_DRAFT_SESSION_QUERY);
+  const newDraftSessionParam = searchParams.get(
+    ENQUIRY_NEW_DRAFT_SESSION_QUERY
+  );
   const [newEnquiryMountNonce] = React.useState(() => crypto.randomUUID());
   /** Set only while creating on `/new` before the router moves to `/{id}`. */
   const [pendingEnquiryId, setPendingEnquiryId] = React.useState<string | null>(
@@ -278,14 +282,19 @@ export function CreateEnquiryPageClient({
 
   const newEnquiryFormInstanceKey = React.useMemo(() => {
     if (enquiryIdFromRoute) return enquiryIdFromRoute;
-    if (newDraftSessionParam?.trim()) return `new-${newDraftSessionParam.trim()}`;
+    if (newDraftSessionParam?.trim())
+      return `new-${newDraftSessionParam.trim()}`;
     return `new-${newEnquiryMountNonce}`;
   }, [enquiryIdFromRoute, newDraftSessionParam, newEnquiryMountNonce]);
 
   React.useEffect(() => {
     if (enquiryIdFromRoute) return;
     resetNewEnquiryClientState();
-  }, [enquiryIdFromRoute, newEnquiryFormInstanceKey, resetNewEnquiryClientState]);
+  }, [
+    enquiryIdFromRoute,
+    newEnquiryFormInstanceKey,
+    resetNewEnquiryClientState,
+  ]);
 
   const customersQuery = useCustomersList({
     limit: 100,
@@ -409,8 +418,7 @@ export function CreateEnquiryPageClient({
   ]);
 
   const readOnly =
-    Boolean(enquiryDetail) &&
-    !isEnquiryDraftStatus(enquiryDetail?.status);
+    Boolean(enquiryDetail) && !isEnquiryDraftStatus(enquiryDetail?.status);
 
   const navigationBlocked = isDocumentNavigationBlocked({
     editable: !readOnly,
@@ -423,9 +431,7 @@ export function CreateEnquiryPageClient({
     isSaving ||
     isSubmitting ||
     requirementsUploadPending ||
-    (Boolean(enquiryIdFromRoute) &&
-      !enquiryDetail &&
-      enquiryQuery.isLoading);
+    (Boolean(enquiryIdFromRoute) && !enquiryDetail && enquiryQuery.isLoading);
 
   const headerTitle = React.useMemo(() => {
     const unsaved = !activeEnquiryId || isDirty;
@@ -454,12 +460,7 @@ export function CreateEnquiryPageClient({
         ) : null}
       </DocumentHeaderStatusBadges>
     );
-  }, [
-    activeEnquiryId,
-    enquiryDetail?.reason,
-    enquiryDetail?.status,
-    isDirty,
-  ]);
+  }, [activeEnquiryId, enquiryDetail?.reason, enquiryDetail?.status, isDirty]);
 
   const breadcrumbLastLabel = React.useMemo(() => {
     const number = enquiryDetail?.enquiryNumber;
@@ -532,8 +533,7 @@ export function CreateEnquiryPageClient({
       }
       setLineItemEditLineIndex(lineIndex);
       if (kind === "item") {
-        const item =
-          itemsCatalog.items.find((row) => row.id === id) ?? null;
+        const item = itemsCatalog.items.find((row) => row.id === id) ?? null;
         if (!item) {
           toast.error("Could not load item", {
             description: "Try refreshing the page or re-select the line item.",
@@ -598,7 +598,9 @@ export function CreateEnquiryPageClient({
 
   const setEnquiryTab = React.useCallback(
     (tab: EnquiryDetailTab) => {
-      router.replace(`${pathname}${enquiryDetailTabQuery(tab)}`, { scroll: false });
+      router.replace(`${pathname}${enquiryDetailTabQuery(tab)}`, {
+        scroll: false,
+      });
     },
     [pathname, router]
   );
@@ -618,7 +620,9 @@ export function CreateEnquiryPageClient({
     const params = new URLSearchParams(searchParams.toString());
     params.delete(ENQUIRY_DETAIL_ACTIVITY_ID_PARAM);
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    router.replace(query ? `${pathname}?${query}` : pathname, {
+      scroll: false,
+    });
   }, [activityFocusId, pathname, router, searchParams]);
 
   const persistSave = React.useCallback(
@@ -633,6 +637,14 @@ export function CreateEnquiryPageClient({
       if (!values.salesExecutiveId.trim()) {
         toast.error("Sales executive is required");
         throw new Error("sales_executive");
+      }
+      const duplicateMessage = duplicateDocumentLineItemMessage(
+        values.lines.map((line) => line.catalogItemKey ?? ""),
+        ENQUIRY_DUPLICATE_ITEM_MESSAGE
+      );
+      if (duplicateMessage) {
+        toast.error(duplicateMessage);
+        throw new Error("duplicate_item");
       }
 
       let saveEnquiryId = enquiryIdFromRoute ?? pendingEnquiryId;
@@ -717,6 +729,7 @@ export function CreateEnquiryPageClient({
     } catch (error) {
       if (error instanceof Error && error.message === "party") return;
       if (error instanceof Error && error.message === "sales_executive") return;
+      if (error instanceof Error && error.message === "duplicate_item") return;
       toast.error("Could not save enquiry", {
         description: userFacingApiMessage(error),
       });
@@ -799,7 +812,14 @@ export function CreateEnquiryPageClient({
     } finally {
       setIsSubmitting(false);
     }
-  }, [enquiryQuery, invalidateEnquiry, isSubmitting, persistSave, queryClient, router]);
+  }, [
+    enquiryQuery,
+    invalidateEnquiry,
+    isSubmitting,
+    persistSave,
+    queryClient,
+    router,
+  ]);
 
   const submitToQuotationConfirmation = (
     <ConfirmationDialog
@@ -914,7 +934,9 @@ export function CreateEnquiryPageClient({
           const lines = enquiryItemsToFormLines(result.items);
           formRef.current?.form.setValue("lines", lines, { shouldDirty: true });
           setIsDirty(true);
-          const activeCount = result.items.filter((item) => !item.isDeleted).length;
+          const activeCount = result.items.filter(
+            (item) => !item.isDeleted
+          ).length;
           const parts: string[] = [];
           if (activeCount > 0) {
             parts.push(`${activeCount} item line(s) added`);
@@ -929,7 +951,10 @@ export function CreateEnquiryPageClient({
       } catch (error) {
         toast.dismiss(readingToastId);
         if (error instanceof Error && error.message === "party") return;
-        if (error instanceof Error && error.message === "sales_executive") return;
+        if (error instanceof Error && error.message === "sales_executive")
+          return;
+        if (error instanceof Error && error.message === "duplicate_item")
+          return;
         toast.error("Could not read requirements file", {
           description: userFacingApiMessage(error),
         });
@@ -993,9 +1018,7 @@ export function CreateEnquiryPageClient({
             type="button"
             variant="outline"
             size="sm"
-            disabled={
-              headerPending || (Boolean(activeEnquiryId) && !isDirty)
-            }
+            disabled={headerPending || (Boolean(activeEnquiryId) && !isDirty)}
             onClick={onSave}
           >
             {isSaving ? (
@@ -1034,11 +1057,7 @@ export function CreateEnquiryPageClient({
     </>
   );
 
-  if (
-    enquiryIdFromRoute &&
-    enquiryQuery.isError &&
-    !enquiryDetail
-  ) {
+  if (enquiryIdFromRoute && enquiryQuery.isError && !enquiryDetail) {
     return (
       <>
         <DashboardChrome title={headerTitle} actions={headerActions} />
@@ -1094,9 +1113,7 @@ export function CreateEnquiryPageClient({
         executiveOptions={executiveOptions}
         executivesLoading={usersQuery.isLoading}
         itemComboboxGroups={itemGroups}
-        itemsCatalogLoading={
-          itemsCatalog.isLoading || tempItemsQuery.isLoading
-        }
+        itemsCatalogLoading={itemsCatalog.isLoading || tempItemsQuery.isLoading}
         onDirtyChange={setIsDirty}
         onEditParty={readOnly ? undefined : onEditParty}
         onNewLead={readOnly ? undefined : () => setCreateLeadOpen(true)}
@@ -1135,7 +1152,9 @@ export function CreateEnquiryPageClient({
         mode="create"
         onSubmitForm={async (values) => {
           try {
-            const created = await createTempItem(toTempItemCreateRequest(values));
+            const created = await createTempItem(
+              toTempItemCreateRequest(values)
+            );
             await invalidateTempItems();
             await tempItemsQuery.refetch();
             if (mockCreateLineIndex != null) {
@@ -1380,10 +1399,7 @@ export function CreateEnquiryPageClient({
             );
             await invalidateCustomers();
             await invalidateLeads();
-            await Promise.all([
-              customersQuery.refetch(),
-              leadsQuery.refetch(),
-            ]);
+            await Promise.all([customersQuery.refetch(), leadsQuery.refetch()]);
             selectParty({
               value: `customer:${created.id}`,
               label: created.name,

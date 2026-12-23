@@ -10,13 +10,17 @@ import {
   activityCapturedStageLabel,
   isActivityDocumentStageReason,
 } from "@/features/activity/model/activity-stage-label";
+import { prettyActivityRemark } from "@/features/activity/model/activity-pretty-remark";
 import type { Activity } from "@/features/activity/model/activity.types";
 import type { LucideIcon } from "lucide-react";
 
 export type ActivityStatusTone = "success" | "danger" | "muted";
 
 function normalizeToken(value: string | null | undefined): string {
-  return (value ?? "").trim().toLowerCase().replace(/[\s_-]+/g, "");
+  return (value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "");
 }
 
 export function formatActivityChainDateLabel(isoDate: string): string {
@@ -75,11 +79,15 @@ function isDocumentStageReason(text: string): boolean {
   return isActivityDocumentStageReason(text);
 }
 
-function systemLogKnownLabel(...candidates: (string | null | undefined)[]): string | null {
+function systemLogKnownLabel(
+  ...candidates: (string | null | undefined)[]
+): string | null {
   for (const raw of candidates) {
     const text = raw?.trim() ?? "";
     if (!text) continue;
-    const key = normalizeToken(text) as keyof typeof ACTIVITY_SYSTEM_LOG_REMARK_LABELS;
+    const key = normalizeToken(
+      text
+    ) as keyof typeof ACTIVITY_SYSTEM_LOG_REMARK_LABELS;
     const label = ACTIVITY_SYSTEM_LOG_REMARK_LABELS[key];
     if (label) return label;
   }
@@ -97,10 +105,12 @@ export function systemLogNarrative(
   const reason = activity.reason?.trim() ?? "";
 
   if (remarks && !isDocumentStageReason(remarks)) {
-    if (remarks.includes(" ") || remarks.length > 12) return remarks;
+    if (remarks.includes(" ") || remarks.length > 12) {
+      return prettyActivityRemark(remarks);
+    }
   }
   if (reason && !isDocumentStageReason(reason) && reason.includes(" ")) {
-    return reason;
+    return prettyActivityRemark(reason);
   }
 
   const known = systemLogKnownLabel(
@@ -109,10 +119,14 @@ export function systemLogNarrative(
     activity.type,
     activity.status
   );
-  if (known) return known;
+  if (known) return prettyActivityRemark(known);
 
-  if (remarks && !isDocumentStageReason(remarks)) return remarks;
-  if (reason && !isDocumentStageReason(reason)) return reason;
+  if (remarks && !isDocumentStageReason(remarks)) {
+    return prettyActivityRemark(remarks);
+  }
+  if (reason && !isDocumentStageReason(reason)) {
+    return prettyActivityRemark(reason);
+  }
   return null;
 }
 
@@ -192,7 +206,8 @@ export function activityShowsTimelineStatus(
 }
 
 export function formatActivityKindLabel(
-  activity: Pick<Activity, "type" | "via"> & Partial<Pick<Activity, "remarks" | "status" | "reason">>
+  activity: Pick<Activity, "type" | "via"> &
+    Partial<Pick<Activity, "remarks" | "status" | "reason">>
 ): string {
   if (isSystemLogActivity(activity)) {
     return formatActivitySystemLogTitle(activity);
@@ -317,7 +332,11 @@ export function activityToChainItemView(
     icon,
     body,
     outcome,
-    remarks: isSystemLog ? null : activity.remarks?.trim() || null,
+    remarks: isSystemLog
+      ? null
+      : activity.remarks?.trim()
+        ? prettyActivityRemark(activity.remarks)
+        : null,
     metaRight,
     actor: isSystemLog ? ACTIVITY_SYSTEM_CHAIN_ACTOR : actor,
     canLogOutcome: activityFollowUpAwaitingOutcome(activity),

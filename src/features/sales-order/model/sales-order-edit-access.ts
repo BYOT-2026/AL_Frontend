@@ -32,6 +32,7 @@ export type SalesOrderEditAccessBadge = {
 export function salesOrderEditAccessBadge(
   detail: SalesOrderDetail
 ): SalesOrderEditAccessBadge | null {
+  if (detail.status !== "confirmed") return null;
   if (detail.isAlwaysApprove) {
     return { status: "Approved always", tone: "info" };
   }

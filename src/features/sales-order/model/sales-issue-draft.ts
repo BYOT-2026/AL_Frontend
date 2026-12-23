@@ -4,6 +4,7 @@ import {
 } from "@/features/sales-order/model/sales-order.types";
 import {
   goodsAllocationLine,
+  type FinalOrderRequest,
   type SlipLineRequest,
 } from "@/features/sales-order/model/sales-fulfillment";
 import {
@@ -18,9 +19,20 @@ export type IssueLineDraft = {
 };
 export type IssueDraft = Record<string, IssueLineDraft>;
 
+function accessoryQuantitiesFromDraft(
+  accessories: Record<string, Record<string, string>>
+) {
+  return Object.entries(accessories).flatMap(([item_id, facilityMap]) =>
+    Object.entries(facilityMap)
+      .filter(([, qty]) => isPositiveInventoryQty(qty))
+      .map(([facility_id, qty]) => ({ item_id, facility_id, qty }))
+  );
+}
+
 export function issueLinesFromDraft(
   lines: readonly SalesOrderLine[],
-  draft: IssueDraft
+  draft: IssueDraft,
+  skipServiceLineIds: ReadonlySet<string> = new Set()
 ): SlipLineRequest[] {
   return lines.flatMap((line) => {
     const entry = draft[line.id];
@@ -29,12 +41,8 @@ export function issueLinesFromDraft(
       const request = goodsAllocationLine(line.id, entry.allocations);
       return request ? [request] : [];
     }
-    const accessories = Object.entries(entry.accessories).flatMap(
-      ([item_id, facilityMap]) =>
-        Object.entries(facilityMap)
-          .filter(([, qty]) => isPositiveInventoryQty(qty))
-          .map(([facility_id, qty]) => ({ item_id, facility_id, qty }))
-    );
+    if (skipServiceLineIds.has(line.id)) return [];
+    const accessories = accessoryQuantitiesFromDraft(entry.accessories);
     if (!entry.noAccessories && accessories.length === 0) return [];
     return [
       {
@@ -44,6 +52,22 @@ export function issueLinesFromDraft(
         accessories: entry.noAccessories ? [] : accessories,
       },
     ];
+  });
+}
+
+export function extraSlipAccessoriesFromDraft(
+  lines: readonly SalesOrderLine[],
+  draft: IssueDraft,
+  issuedSlipLineIds: ReadonlyMap<string, string>
+): NonNullable<FinalOrderRequest["extra_slip_accessories"]> {
+  return lines.flatMap((line) => {
+    if (!salesOrderLineIsService(line)) return [];
+    const slipLineId = issuedSlipLineIds.get(line.id);
+    const entry = draft[line.id];
+    if (!slipLineId || !entry) return [];
+    const accessories = accessoryQuantitiesFromDraft(entry.accessories);
+    if (accessories.length === 0) return [];
+    return [{ sales_slip_line_id: slipLineId, accessories }];
   });
 }
 

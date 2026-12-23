@@ -78,15 +78,26 @@ describe("ConfigurationSettingsScreen", () => {
     expect(
       screen.getByRole("tab", { name: "Company settings" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Page settings" })).toBeInTheDocument();
-    expect(screen.getByRole("region", { name: "Company details" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: "Page settings" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Company details" })
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Page settings" }));
-    expect(screen.getByRole("navigation", { name: "Setting types" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("navigation", { name: "Setting types" })
+    ).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Brand (1 values)" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "GST rate" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "GST rate" })
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Units" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Expense Categories" })
+    ).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: /value/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
     expect(screen.getByLabelText("Active values")).toBeInTheDocument();

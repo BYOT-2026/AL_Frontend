@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import type { InventoryItem } from "@/features/inventory/model/inventory.types";
 import type { Item } from "@/features/item/model/item.types";
 import { salesOrderLineAmountPreview } from "@/features/sales-order/model/sales-order-line-amount-preview";
 import {
@@ -97,26 +98,29 @@ export function SalesOrderDraftRowFields({
         />
       </TableCell>
       <TableCell className="text-center">
-        <Input
-          aria-label={`Ordered quantity row ${serial}`}
-          className="mx-auto h-8 w-20 text-center tabular-nums"
-          type="text"
-          inputMode="decimal"
-          value={row.orderedQty}
-          readOnly={service}
-          onChange={(event) =>
-            onChange({
-              orderedQty: sanitizeSalesOrderLineQtyInput(event.target.value),
-            })
-          }
-        />
+        {service ? (
+          "—"
+        ) : (
+          <Input
+            aria-label={`Ordered quantity row ${serial}`}
+            className="mx-auto h-8 w-20 text-center tabular-nums"
+            type="text"
+            inputMode="decimal"
+            value={row.orderedQty}
+            onChange={(event) =>
+              onChange({
+                orderedQty: sanitizeSalesOrderLineQtyInput(event.target.value),
+              })
+            }
+          />
+        )}
       </TableCell>
       <TableCell className={alignMoneyEnd ? "text-right" : "text-center"}>
         <Input
           aria-label={`Unit price row ${serial}`}
           className={
             alignMoneyEnd
-              ? "ml-auto h-7 w-28 pr-0 text-right text-xs tabular-nums md:text-xs"
+              ? "ml-auto h-7 w-28 text-right text-xs tabular-nums md:text-xs"
               : "mx-auto h-8 w-28 text-center tabular-nums"
           }
           type="text"
@@ -147,6 +151,7 @@ export type SalesOrderCartDraftEditorProps = {
   rows: SalesOrderCartDraftRow[];
   itemGroups: ItemComboboxGroup[];
   itemsById: ReadonlyMap<string, Item>;
+  inventoryByItemId?: ReadonlyMap<string, InventoryItem>;
   onRowsChange: (rows: SalesOrderCartDraftRow[]) => void;
 };
 

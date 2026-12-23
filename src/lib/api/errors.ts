@@ -18,12 +18,15 @@ export type ErrorCategory =
 
 export type FieldErrors = Record<string, string[] | string>;
 
+export type ApiErrorDetail = Record<string, unknown>;
+
 export type NormalizedApiError = {
   category: ErrorCategory;
   message: string;
   status?: number;
   code?: string;
   fieldErrors?: FieldErrors;
+  details?: readonly ApiErrorDetail[];
   requestId?: string;
   retryable: boolean;
   /** Original cause for debugging — never render directly to end users. */
@@ -35,6 +38,7 @@ export class ApiError extends Error {
   readonly status?: number;
   readonly code?: string;
   readonly fieldErrors?: FieldErrors;
+  readonly details?: readonly ApiErrorDetail[];
   readonly requestId?: string;
   readonly retryable: boolean;
   readonly cause?: unknown;
@@ -46,6 +50,7 @@ export class ApiError extends Error {
     this.status = init.status;
     this.code = init.code;
     this.fieldErrors = init.fieldErrors;
+    this.details = init.details;
     this.requestId = init.requestId;
     this.retryable = init.retryable;
     this.cause = init.cause;
@@ -58,6 +63,7 @@ export class ApiError extends Error {
       status: this.status,
       code: this.code,
       fieldErrors: this.fieldErrors,
+      details: this.details,
       requestId: this.requestId,
       retryable: this.retryable,
     };
@@ -168,6 +174,17 @@ type NestedErrorEnvelope = {
   requestId?: unknown;
 };
 
+function domainErrorDetails(
+  details: unknown
+): readonly ApiErrorDetail[] | undefined {
+  if (!Array.isArray(details)) return undefined;
+  const entries = details.filter(
+    (item): item is ApiErrorDetail =>
+      Boolean(item) && typeof item === "object" && !Array.isArray(item)
+  );
+  return entries.length > 0 ? entries : undefined;
+}
+
 function fieldErrorsFromDetails(details: unknown): FieldErrors | undefined {
   if (!Array.isArray(details)) return undefined;
   const fieldErrors: FieldErrors = {};
@@ -183,8 +200,11 @@ function fieldErrorsFromDetails(details: unknown): FieldErrors | undefined {
       : [];
     // Prefer the leaf field name: ["body", "login"] → "login"
     const field =
-      loc.filter((part) => part !== "body" && part !== "query" && part !== "path").at(-1) ??
-      "form";
+      loc
+        .filter(
+          (part) => part !== "body" && part !== "query" && part !== "path"
+        )
+        .at(-1) ?? "form";
     const existing = fieldErrors[field];
     if (!existing) {
       fieldErrors[field] = msg;
@@ -228,6 +248,7 @@ export function extractBackendErrorHints(
   const pydanticDetails =
     nested?.details ??
     (Array.isArray(record.errors) ? record.errors : undefined);
+  const details = domainErrorDetails(pydanticDetails);
   const detailFieldErrors = fieldErrorsFromDetails(pydanticDetails);
   const firstDetailMessage = detailFieldErrors
     ? Object.values(detailFieldErrors).flatMap((value) =>
@@ -248,6 +269,7 @@ export function extractBackendErrorHints(
       normalizeFieldErrors(record.fieldErrors) ??
       normalizeFieldErrors(record.errors) ??
       normalizeFieldErrors(record.fields),
+    details,
     requestId:
       asString(record.requestId) ??
       asString(record.correlationId) ??
@@ -291,6 +313,7 @@ export function normalizeHttpError(input: {
       defaultMessageForCategory(category),
     code: hints.code,
     fieldErrors: hints.fieldErrors,
+    details: hints.details,
     requestId: hints.requestId,
     retryable,
     cause: input.cause,

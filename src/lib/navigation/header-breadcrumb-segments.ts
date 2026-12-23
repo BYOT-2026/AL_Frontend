@@ -7,6 +7,7 @@ import {
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
   SELLING_SALES_ORDERS_ROUTE,
+  SELLING_FINAL_ORDERS_ROUTE,
   STOCK_INVENTORY_ROUTE,
 } from "@/lib/routes/master-routes";
 import type { AppHeaderBreadcrumbSegment } from "@/components/shared/app-header-breadcrumb";
@@ -89,6 +90,8 @@ const SELLING_QUOTATION_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
 
 const SELLING_SALES_ORDER_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
 
+const SELLING_FINAL_ORDER_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
+
 const BUYING_PURCHASE_ORDER_ID_REMAINDER = BUYING_GRN_ID_REMAINDER;
 
 function buyingGrnDetailBreadcrumb(
@@ -143,6 +146,19 @@ function sellingSalesOrderDetailBreadcrumb(
   ];
 }
 
+function sellingFinalOrderDetailBreadcrumb(
+  remainder: string
+): AppHeaderBreadcrumbSegment[] | null {
+  if (!SELLING_FINAL_ORDER_ID_REMAINDER.test(remainder)) {
+    return null;
+  }
+  return [
+    { label: "Selling", href: GROUP_LANDING_HREF.Selling },
+    { label: "Final Order", href: SELLING_FINAL_ORDERS_ROUTE },
+    { label: "Details" },
+  ];
+}
+
 function buyingPurchaseOrderDetailBreadcrumb(
   remainder: string
 ): AppHeaderBreadcrumbSegment[] | null {
@@ -172,8 +188,7 @@ function findRegistryPageForPath(
   if (!page) {
     return null;
   }
-  const remainder =
-    path === page.href ? "" : path.slice(page.href.length);
+  const remainder = path === page.href ? "" : path.slice(page.href.length);
   return { page, remainder };
 }
 
@@ -198,9 +213,7 @@ function segmentsForRegistryPage(
 ): AppHeaderBreadcrumbSegment[] {
   const groupHref = GROUP_LANDING_HREF[page.group];
   const segments: AppHeaderBreadcrumbSegment[] = [
-    groupHref
-      ? { label: page.group, href: groupHref }
-      : { label: page.group },
+    groupHref ? { label: page.group, href: groupHref } : { label: page.group },
   ];
 
   if (linkPageLabel) {
@@ -252,6 +265,13 @@ export function headerBreadcrumbSegmentsForPathname(
     const salesOrderDetail = sellingSalesOrderDetailBreadcrumb(remainder);
     if (salesOrderDetail) {
       return salesOrderDetail;
+    }
+  }
+
+  if (page.id === "selling-final-orders" && remainder) {
+    const finalOrderDetail = sellingFinalOrderDetailBreadcrumb(remainder);
+    if (finalOrderDetail) {
+      return finalOrderDetail;
     }
   }
 

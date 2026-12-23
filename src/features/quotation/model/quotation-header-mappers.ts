@@ -40,12 +40,15 @@ export function quotationHeaderToPartyPatchWire(
   header: QuotationHeaderFormValues
 ): Pick<
   components["schemas"]["QuotationPatchRequest"],
-  "lead_id" | "customer_id"
+  "lead_id" | "customer_id" | "mobile_number" | "referred_by" | "is_pos_sale"
 > {
   const party = parseEnquiryPartyValue(header.partyValue);
   return {
     lead_id: party?.kind === "lead" ? party.id : null,
     customer_id: party?.kind === "customer" ? party.id : null,
+    mobile_number: header.mobile.trim() || null,
+    referred_by: header.referredBy?.trim() || null,
+    is_pos_sale: header.isPosSale ?? false,
   };
 }
 
@@ -56,9 +59,7 @@ export function quotationHeaderToReferenceWire(
   const base: components["schemas"]["ReferenceInput"] = {
     sales_executive: header.salesExecutiveId.trim() || null,
     backup_executive:
-      header.backupExecutiveIds.length > 0
-        ? header.backupExecutiveIds
-        : null,
+      header.backupExecutiveIds.length > 0 ? header.backupExecutiveIds : null,
     lead_id: party?.kind === "lead" ? party.id : null,
     customer_id: party?.kind === "customer" ? party.id : null,
     mobile_number: header.mobile.trim() || null,
@@ -75,7 +76,7 @@ export function isQuotationLinkedToEnquiry(
   return Boolean(detail?.enquiryId?.trim());
 }
 
-/** After PATCH, keep executives/mobile the user edited; party ids come from the server. */
+/** After PATCH, party, mobile, and referred by come from the saved quotation. */
 export function quotationHeaderAfterDraftPatchSave(input: {
   savedDetail: QuotationDetailModel;
   headerSaved: QuotationHeaderFormValues;
@@ -88,6 +89,9 @@ export function quotationHeaderAfterDraftPatchSave(input: {
   return {
     ...input.headerSaved,
     partyValue: fromServer.partyValue || input.headerSaved.partyValue,
-    partyTypeLabel: fromServer.partyTypeLabel || input.headerSaved.partyTypeLabel,
+    partyTypeLabel:
+      fromServer.partyTypeLabel || input.headerSaved.partyTypeLabel,
+    mobile: fromServer.mobile,
+    referredBy: fromServer.referredBy,
   };
 }

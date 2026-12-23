@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { InventoryItem } from "@/features/inventory";
 import { createApiError } from "@/lib/api/errors";
 import { SalesOrderFulfillmentDialog } from "@/features/sales-order/components/sales-order-fulfillment-dialog";
@@ -70,6 +70,12 @@ const inventory: InventoryItem[] = [
         facilityKind: "warehouse",
         onHand: "4.000",
       },
+      {
+        facilityId: "store",
+        facilityName: "Store",
+        facilityKind: "store",
+        onHand: "2.000",
+      },
     ],
   },
 ];
@@ -77,6 +83,9 @@ const inventory: InventoryItem[] = [
 describe("Sales Order fulfillment dialog", () => {
   beforeEach(() => {
     post.mockReset();
+  });
+  afterEach(() => {
+    cleanup();
   });
 
   it("opens the allocation form with the lines selected in the cart", () => {
@@ -191,7 +200,7 @@ describe("Sales Order fulfillment dialog", () => {
     );
     await waitFor(() =>
       expect(
-        screen.getByRole("button", { name: "Create Draft Final Order" })
+        screen.getByRole("button", { name: "Create Billed Final Order" })
       ).toBeEnabled()
     );
     expect(
@@ -199,7 +208,7 @@ describe("Sales Order fulfillment dialog", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.getByText(
-        "One Draft Final Order will be created for the lines below.",
+        "One Billed Final Order will be created for the lines below.",
         {
           exact: false,
         }
@@ -227,6 +236,608 @@ describe("Sales Order fulfillment dialog", () => {
         slip_ids: ["slip-1"],
         direct_lines: [],
       })
+    );
+  });
+
+  it("refreshes the billing preview after a service amount changes", async () => {
+    const servicePreview = {
+      total_amount: "5000.00",
+      closes_order: false,
+      lines: [
+        {
+          sales_order_line_id: "service-1",
+          sales_slip_line_id: "slip-line-1",
+          item_id: "svc-1",
+          item_name: "ITC",
+          uom: "NOS",
+          source_kind: "service",
+          source_number: "dc-1",
+          qty: "1.000",
+          unit_price: "5000.00",
+          tax_rate: "18.00",
+          line_total: "5000.00",
+          remaining_service_amount: "5000.00",
+          service_amount_locked: false,
+        },
+      ],
+    };
+    post.mockResolvedValueOnce({ data: servicePreview }).mockResolvedValueOnce({
+      data: {
+        ...servicePreview,
+        total_amount: "2500.00",
+        lines: [
+          {
+            ...servicePreview.lines[0],
+            unit_price: "2500.00",
+            line_total: "2500.00",
+          },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    render(
+      <SalesOrderFulfillmentDialog
+        mode="review"
+        order={{
+          ...order,
+          lines: [
+            {
+              id: "service-1",
+              lineNo: 1,
+              itemId: "svc-1",
+              itemName: "ITC",
+              skuCode: "ITC",
+              orderedQty: "1",
+              issuedQty: "1",
+              unitPrice: "5000",
+              lineTotal: "5000",
+              supplyTypeSnapshot: "services",
+              taxRate: "18",
+              uom: "NOS",
+            },
+          ],
+        }}
+        inventory={inventory}
+        items={[]}
+        slipIds={["slip-1"]}
+        slipNumbers={["dc-1"]}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Create Billed Final Order" })
+      ).toBeEnabled()
+    );
+    const amount = screen.getByRole("textbox", {
+      name: "Billing amount for ITC",
+    });
+    await user.clear(amount);
+    await user.type(amount, "2500");
+    expect(
+      screen.queryByRole("button", { name: "Refresh Preview" })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Create Billed Final Order" })
+    ).toBeDisabled();
+    await waitFor(() =>
+      expect(post).toHaveBeenLastCalledWith(
+        "/api/v1/sales-orders/so-1/final-orders/preview",
+        expect.objectContaining({
+          service_charges: [
+            { sales_order_line_id: "service-1", amount: "2500" },
+          ],
+        })
+      )
+    );
+    expect(await screen.findByText("₹2,500.00")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Create Billed Final Order" })
+    ).toBeEnabled();
+  });
+
+  it("opens Express Bill as New REG and bills the remaining split", async () => {
+    post.mockResolvedValue({
+      data: {
+        total_amount: "2000.00",
+        closes_order: true,
+        lines: [
+          {
+            sales_order_line_id: "line-1",
+            sales_slip_line_id: null,
+            item_id: "item-1",
+            item_name: "Pendant",
+            uom: "PCS",
+            source_kind: "regular",
+            source_number: null,
+            qty: "4.000",
+            unit_price: "500.00",
+            tax_rate: "18.00",
+            line_total: "2000.00",
+            remaining_service_amount: null,
+            service_amount_locked: false,
+          },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    render(
+      <SalesOrderFulfillmentDialog
+        mode="express"
+        order={order}
+        inventory={inventory}
+        items={[]}
+        slipIds={[]}
+        issuedSlips={[]}
+        cartLines={[
+          {
+            id: "line-1",
+            pending_qty: "4",
+            remaining_service_amount: "0.00",
+            available_facilities: [
+              {
+                facility_id: "warehouse",
+                facility_name: "Warehouse",
+                qty: "4",
+              },
+              { facility_id: "store", facility_name: "Store", qty: "2" },
+            ],
+            issued_facilities: [],
+          } as never,
+        ]}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByRole("heading", { name: "New REG" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Enter a quantity for either facility. Express Bill fills the remaining quantity in the other facility.",
+        { exact: false }
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Remove Pendant from transaction" })
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Review Billing" })
+    ).toBeDisabled();
+    await user.type(
+      screen.getByRole("textbox", { name: "Warehouse quantity for Pendant" }),
+      "2"
+    );
+    expect(
+      screen.getByRole("textbox", { name: "Store quantity for Pendant" })
+    ).toHaveValue("2");
+    await user.click(screen.getByRole("button", { name: "Review Billing" }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        "/api/v1/sales-orders/so-1/final-orders/preview",
+        expect.objectContaining({
+          billing_scope: "sales_order",
+          slip_ids: [],
+          direct_lines: [
+            {
+              sales_order_line_id: "line-1",
+              qty: "4",
+              no_accessories_used: false,
+              allocations: [
+                { facility_id: "warehouse", qty: "2" },
+                { facility_id: "store", qty: "2" },
+              ],
+            },
+          ],
+        })
+      )
+    );
+  });
+
+  it("asks Express Bill to tag extra accessories for an issued unbilled service", async () => {
+    post.mockResolvedValue({
+      data: {
+        total_amount: "7000.00",
+        closes_order: true,
+        lines: [
+          {
+            sales_order_line_id: "line-1",
+            sales_slip_line_id: null,
+            item_id: "item-1",
+            item_name: "Pendant",
+            uom: "PCS",
+            source_kind: "regular",
+            source_number: null,
+            qty: "4.000",
+            unit_price: "500.00",
+            tax_rate: "18.00",
+            line_total: "2000.00",
+            remaining_service_amount: null,
+            service_amount_locked: false,
+          },
+          {
+            sales_order_line_id: "service-1",
+            sales_slip_line_id: "slip-line-1",
+            item_id: "svc-1",
+            item_name: "ITC",
+            uom: "NOS",
+            source_kind: "service",
+            source_number: "dc-1",
+            qty: "1.000",
+            unit_price: "5000.00",
+            tax_rate: "18.00",
+            line_total: "5000.00",
+            remaining_service_amount: "5000.00",
+            service_amount_locked: false,
+          },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    render(
+      <SalesOrderFulfillmentDialog
+        mode="express"
+        order={{
+          ...order,
+          lines: [
+            ...order.lines,
+            {
+              id: "service-1",
+              lineNo: 2,
+              itemId: "svc-1",
+              itemName: "ITC",
+              skuCode: "ITC",
+              orderedQty: "1",
+              issuedQty: "1",
+              unitPrice: "5000",
+              lineTotal: "5000",
+              supplyTypeSnapshot: "services",
+              taxRate: "18",
+              uom: "NOS",
+            },
+          ],
+        }}
+        inventory={[
+          ...inventory,
+          {
+            itemId: "nut-1",
+            skuCode: "NUT",
+            itemName: "Nut",
+            brand: null,
+            uom: "NOS",
+            status: "active",
+            category: null,
+            total: "10",
+            facilities: [
+              {
+                facilityId: "warehouse",
+                facilityName: "Warehouse",
+                facilityKind: "warehouse",
+                onHand: "10.000",
+              },
+              {
+                facilityId: "store",
+                facilityName: "Store",
+                facilityKind: "store",
+                onHand: "8.000",
+              },
+            ],
+          },
+        ]}
+        items={[
+          {
+            id: "nut-1",
+            skuCode: "NUT",
+            skuName: "Nut",
+            itemType: "accessory",
+            isStockItem: true,
+            status: "active",
+            uom: "NOS",
+          } as never,
+        ]}
+        slipIds={[]}
+        issuedSlips={[
+          {
+            id: "slip-1",
+            sales_order_id: "so-1",
+            reference_id: "reference-1",
+            slip_number: "dc-1",
+            kind: "dc",
+            status: "issued",
+            issue_date: "2026-12-22",
+            expected_return_date: null,
+            services_billed: false,
+            created_at: "2026-12-22T00:00:00Z",
+            remarks: null,
+            follow_up_activity_id: null,
+            lines: [
+              {
+                id: "slip-line-1",
+                sales_order_line_id: "service-1",
+                item_id: "svc-1",
+                item_name: "ITC",
+                uom: "NOS",
+                line_kind: "service",
+                qty: "1.000",
+                returned_qty: "0.000",
+                billed_qty: "0.000",
+                service_billed: false,
+                no_accessories_used: false,
+                allocations: [],
+                accessories: [
+                  {
+                    facility_id: "store",
+                    facility_name: "Store",
+                    qty: "5.000",
+                    item_id: "nut-1",
+                    item_name: "Nut",
+                    uom: "NOS",
+                    returned_qty: "0.000",
+                  },
+                ],
+              },
+            ],
+          },
+        ]}
+        cartLines={[
+          {
+            id: "line-1",
+            pending_qty: "4",
+            remaining_service_amount: "0.00",
+            available_facilities: [
+              {
+                facility_id: "warehouse",
+                facility_name: "Warehouse",
+                qty: "4",
+              },
+              { facility_id: "store", facility_name: "Store", qty: "2" },
+            ],
+            issued_facilities: [],
+          } as never,
+          {
+            id: "service-1",
+            pending_qty: "0",
+            remaining_service_amount: "5000.00",
+            available_facilities: [],
+            issued_facilities: [],
+          } as never,
+        ]}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+    expect(screen.getByText("ITC · Service")).toBeInTheDocument();
+    expect(
+      screen.getByText("Already tagged on dc-1: Nut 5")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Tag accessories (optional)" })
+    ).toBeInTheDocument();
+    await user.type(
+      screen.getByRole("textbox", { name: "Warehouse quantity for Pendant" }),
+      "2"
+    );
+    expect(
+      screen.getByRole("button", { name: "Review Billing" })
+    ).toBeEnabled();
+    await user.click(
+      screen.getByRole("button", { name: "Tag accessories (optional)" })
+    );
+    await user.click(screen.getByRole("checkbox", { name: "Nut" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(
+      screen.getByRole("button", { name: "Review Billing" })
+    ).toBeDisabled();
+    await user.type(
+      screen.getByRole("textbox", {
+        name: "Warehouse quantity for Nut under ITC",
+      }),
+      "3"
+    );
+    await user.click(screen.getByRole("button", { name: "Review Billing" }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        "/api/v1/sales-orders/so-1/final-orders/preview",
+        expect.objectContaining({
+          billing_scope: "sales_order",
+          slip_ids: [],
+          direct_lines: [
+            {
+              sales_order_line_id: "line-1",
+              qty: "4",
+              no_accessories_used: false,
+              allocations: [
+                { facility_id: "warehouse", qty: "2" },
+                { facility_id: "store", qty: "2" },
+              ],
+            },
+          ],
+          extra_slip_accessories: [
+            {
+              sales_slip_line_id: "slip-line-1",
+              accessories: [
+                { item_id: "nut-1", facility_id: "warehouse", qty: "3" },
+              ],
+            },
+          ],
+        })
+      )
+    );
+  });
+
+  it("bills an issued service from the selected slip in Combine Billing", async () => {
+    post.mockResolvedValue({
+      data: {
+        total_amount: "5000.00",
+        closes_order: false,
+        lines: [
+          {
+            sales_order_line_id: "service-1",
+            sales_slip_line_id: "slip-line-1",
+            item_id: "svc-1",
+            item_name: "ITC",
+            uom: "NOS",
+            source_kind: "service",
+            source_number: "dc-1",
+            qty: "1.000",
+            unit_price: "5000.00",
+            tax_rate: "18.00",
+            line_total: "5000.00",
+            remaining_service_amount: "5000.00",
+            service_amount_locked: false,
+          },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    render(
+      <SalesOrderFulfillmentDialog
+        mode="combine"
+        order={{
+          ...order,
+          lines: [
+            {
+              id: "service-1",
+              lineNo: 1,
+              itemId: "svc-1",
+              itemName: "ITC",
+              skuCode: "ITC",
+              orderedQty: "1",
+              issuedQty: "1",
+              unitPrice: "5000",
+              lineTotal: "5000",
+              supplyTypeSnapshot: "services",
+              taxRate: "18",
+              uom: "NOS",
+            },
+          ],
+        }}
+        inventory={[
+          {
+            itemId: "nut-1",
+            facilities: [
+              {
+                facilityId: "warehouse",
+                facilityName: "Warehouse",
+                onHand: "10.000",
+              },
+              {
+                facilityId: "store",
+                facilityName: "Store",
+                onHand: "8.000",
+              },
+            ],
+          },
+        ]}
+        items={[
+          {
+            id: "nut-1",
+            skuCode: "NUT",
+            skuName: "Nut",
+            itemType: "accessory",
+            isStockItem: true,
+            status: "active",
+            uom: "NOS",
+          } as never,
+        ]}
+        slipIds={["slip-1"]}
+        selectedLineIds={["service-1"]}
+        issuedSlips={[
+          {
+            id: "slip-1",
+            sales_order_id: "so-1",
+            reference_id: "reference-1",
+            slip_number: "dc-1",
+            kind: "dc",
+            status: "issued",
+            issue_date: "2026-12-22",
+            expected_return_date: null,
+            services_billed: false,
+            created_at: "2026-12-22T00:00:00Z",
+            remarks: null,
+            follow_up_activity_id: null,
+            lines: [
+              {
+                id: "slip-line-1",
+                sales_order_line_id: "service-1",
+                item_id: "svc-1",
+                item_name: "ITC",
+                uom: "NOS",
+                line_kind: "service",
+                qty: "1.000",
+                returned_qty: "0.000",
+                billed_qty: "0.000",
+                service_billed: false,
+                no_accessories_used: false,
+                allocations: [],
+                accessories: [
+                  {
+                    facility_id: "store",
+                    facility_name: "Store",
+                    qty: "5.000",
+                    item_id: "nut-1",
+                    item_name: "Nut",
+                    uom: "NOS",
+                    returned_qty: "0.000",
+                  },
+                ],
+              },
+            ],
+          },
+        ]}
+        cartLines={[
+          {
+            id: "service-1",
+            pending_qty: "0",
+            remaining_service_amount: "5000.00",
+            available_facilities: [],
+            issued_facilities: [],
+          } as never,
+        ]}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+    expect(screen.getByText("ITC · Service")).toBeInTheDocument();
+    expect(
+      screen.getByText("Already tagged on dc-1: Nut 5")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Tag accessories (optional)" })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Review Billing" })
+    ).toBeEnabled();
+    await user.click(
+      screen.getByRole("button", { name: "Tag accessories (optional)" })
+    );
+    await user.click(screen.getByRole("checkbox", { name: "Nut" }));
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    await user.type(
+      screen.getByRole("textbox", {
+        name: "Warehouse quantity for Nut under ITC",
+      }),
+      "3"
+    );
+    await user.click(screen.getByRole("button", { name: "Review Billing" }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        "/api/v1/sales-orders/so-1/final-orders/preview",
+        expect.objectContaining({
+          billing_scope: "slip",
+          slip_ids: ["slip-1"],
+          direct_lines: [],
+          extra_slip_accessories: [
+            {
+              sales_slip_line_id: "slip-line-1",
+              accessories: [
+                { item_id: "nut-1", facility_id: "warehouse", qty: "3" },
+              ],
+            },
+          ],
+        })
+      )
     );
   });
 });

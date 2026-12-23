@@ -14,6 +14,7 @@ import {
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
   SELLING_SALES_ORDERS_ROUTE,
+  SELLING_FINAL_ORDERS_ROUTE,
   STOCK_FACILITIES_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_ITEMS_ROUTE,
@@ -134,6 +135,13 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     href: SELLING_SALES_ORDERS_ROUTE,
     group: "Selling",
     keywords: ["sales order", "so", "order", "selling"],
+  },
+  {
+    id: "selling-final-orders",
+    label: "Final Order",
+    href: SELLING_FINAL_ORDERS_ROUTE,
+    group: "Selling",
+    keywords: ["final order", "invoice", "tally", "selling"],
   },
   {
     id: "stock-inventory",

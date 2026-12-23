@@ -22,10 +22,13 @@ import { SalesOrderSlipAccessoryPicker } from "@/features/sales-order/components
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
 import {
   allocationTotal,
+  expressBalanceAllocations,
+  issuedServiceAccessorySummary,
   slipFacilityAvailableQty,
   slipFacilityQtyError,
   slipLinePendingQty,
   slipPendingQtyError,
+  type IssuedServiceSource,
   type SlipFacilityColumn,
 } from "@/features/sales-order/model/sales-slip-create";
 import {
@@ -96,6 +99,8 @@ export function SalesOrderIssueLines({
   draft,
   accent,
   accessoriesRequired,
+  express = false,
+  issuedServiceSources,
   onChange,
 }: {
   lines: readonly SalesOrderLine[];
@@ -106,6 +111,8 @@ export function SalesOrderIssueLines({
   draft: IssueDraft;
   accent: "dc" | "regular";
   accessoriesRequired: boolean;
+  express?: boolean;
+  issuedServiceSources?: ReadonlyMap<string, IssuedServiceSource>;
   onChange: (draft: IssueDraft) => void;
 }) {
   const cartById = new Map((cartLines ?? []).map((line) => [line.id, line]));
@@ -132,7 +139,9 @@ export function SalesOrderIssueLines({
   if (!visible.length) {
     return (
       <p className="text-muted-foreground text-sm">
-        No order lines are available.
+        {express
+          ? "No new stock deductions are needed for this billing."
+          : "No order lines are available."}
       </p>
     );
   }
@@ -176,10 +185,12 @@ export function SalesOrderIssueLines({
                   </span>
                 </TableCell>
                 <TableCell className="text-center text-xs font-medium tabular-nums">
-                  {formatInventoryQtyForDisplay(total)}
-                  <p className="text-muted-foreground text-[10px]">
-                    Pending: {formatInventoryQtyForDisplay(pending)}
-                  </p>
+                  {formatInventoryQtyForDisplay(express ? pending : total)}
+                  {!express && (
+                    <p className="text-muted-foreground text-[10px]">
+                      Pending: {formatInventoryQtyForDisplay(pending)}
+                    </p>
+                  )}
                   {pendingError && (
                     <p className="text-destructive text-[10px] font-normal">
                       {pendingError}
@@ -207,10 +218,18 @@ export function SalesOrderIssueLines({
                         accent={accent}
                         onChange={(next) =>
                           update(line.id, {
-                            allocations: {
-                              ...entry.allocations,
-                              [column.facilityId]: next,
-                            },
+                            allocations: express
+                              ? expressBalanceAllocations(
+                                  entry.allocations,
+                                  column.facilityId,
+                                  next,
+                                  pending,
+                                  columns.map((item) => item.facilityId)
+                                )
+                              : {
+                                  ...entry.allocations,
+                                  [column.facilityId]: next,
+                                },
                           })
                         }
                       />
@@ -218,16 +237,18 @@ export function SalesOrderIssueLines({
                   );
                 })}
                 <TableCell className="text-center">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Remove ${itemName} from transaction`}
-                    onClick={() => remove(line.id)}
-                    className="text-muted-foreground hover:text-destructive h-7 w-7"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </Button>
+                  {!express && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${itemName} from transaction`}
+                      onClick={() => remove(line.id)}
+                      className="text-muted-foreground hover:text-destructive h-7 w-7"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             );
@@ -236,8 +257,11 @@ export function SalesOrderIssueLines({
             const entry = draft[line.id] ?? emptyLine;
             const itemName = line.itemName ?? line.skuCode ?? line.itemId;
             const selectedIds = Object.keys(entry.accessories);
+            const issuedSource = issuedServiceSources?.get(line.id);
+            const lineAccessoriesRequired =
+              accessoriesRequired && issuedSource === undefined;
             const missingChoice =
-              accessoriesRequired &&
+              lineAccessoriesRequired &&
               !entry.noAccessories &&
               selectedIds.length === 0;
             return (
@@ -248,10 +272,15 @@ export function SalesOrderIssueLines({
                       <h4 className="text-xs font-semibold">
                         {itemName} · Service
                       </h4>
+                      {issuedSource && (
+                        <p className="text-muted-foreground text-xs">
+                          {issuedServiceAccessorySummary(issuedSource)}
+                        </p>
+                      )}
                       <SalesOrderSlipAccessoryPicker
                         items={accessories}
                         selectedIds={selectedIds}
-                        required={accessoriesRequired}
+                        required={lineAccessoriesRequired}
                         noAccessoriesUsed={entry.noAccessories}
                         onNoAccessoriesChange={(checked) =>
                           update(line.id, {
@@ -283,16 +312,18 @@ export function SalesOrderIssueLines({
                     </div>
                   </TableCell>
                   <TableCell className="text-center">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="text-muted-foreground hover:text-destructive size-7"
-                      aria-label={`Remove ${itemName} service`}
-                      onClick={() => remove(line.id)}
-                    >
-                      <X className="size-3.5" />
-                    </Button>
+                    {!express && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="text-muted-foreground hover:text-destructive size-7"
+                        aria-label={`Remove ${itemName} service`}
+                        onClick={() => remove(line.id)}
+                      >
+                        <X className="size-3.5" />
+                      </Button>
+                    )}
                   </TableCell>
                 </TableRow>
                 {selectedIds.length > 0 && (

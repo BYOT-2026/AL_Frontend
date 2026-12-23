@@ -8,13 +8,13 @@ import { createAppApiClient } from "@/lib/api/client";
 import { createApiError } from "@/lib/api/errors";
 
 export async function submitQuotationById(
-  quotationId: string
+  quotationId: string,
+  isCredited: boolean
 ): Promise<QuotationDetailModel> {
   const api = createAppApiClient();
-  const { data } = await api.post<unknown>(
-    QUOTATION_API.submit(quotationId),
-    {}
-  );
+  const { data } = await api.post<unknown>(QUOTATION_API.submit(quotationId), {
+    is_credited: isCredited,
+  });
 
   const parsed = quotationDetailResponseDtoSchema.safeParse(data);
   if (!parsed.success) {

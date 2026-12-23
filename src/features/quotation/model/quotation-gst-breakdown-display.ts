@@ -4,30 +4,13 @@ import type { QuotationCatalogHints } from "@/features/quotation/model/quotation
 import { quotationResolvedGstRateForCatalogKey } from "@/features/quotation/model/quotation-catalog-hints";
 import type { QuotationLineFormValues } from "@/features/quotation/model/quotation-form.schema";
 import type { QuotationUiRow } from "@/features/quotation/model/quotation-ui-rows";
-import { formatCatalogMoneyForDisplay } from "@/lib/masters/format-catalog-money";
+import { formatGstRateForDisplay } from "@/lib/masters/format-gst-rate";
 import {
-  formatGstRateForDisplay,
-  formatGstRateSelectLabel,
-} from "@/lib/masters/format-gst-rate";
+  lineGstBreakdownForDisplay,
+  type LineGstBreakdownDisplay,
+} from "@/lib/pricing/gst-breakdown-display";
 
-export type QuotationLineGstBreakdownDisplay = {
-  gstRate: string;
-  gstValue: string;
-};
-
-const EMPTY_GST_BREAKDOWN: QuotationLineGstBreakdownDisplay = {
-  gstRate: "—",
-  gstValue: "—",
-};
-
-function parseDisplayMoney(value: string): number | null {
-  const trimmed = value.trim();
-  if (trimmed === "" || trimmed === "—") return null;
-  const normalized = trimmed.replace(/,/g, "");
-  if (!/^-?\d+(\.\d+)?$/.test(normalized)) return null;
-  const n = Number(normalized);
-  return Number.isFinite(n) ? n : null;
-}
+export type QuotationLineGstBreakdownDisplay = LineGstBreakdownDisplay;
 
 function parseGstRatePercent(value: string | null | undefined): number | null {
   const digits = formatGstRateForDisplay(value ?? "");
@@ -116,16 +99,16 @@ export function quotationUiRowIdsMissingGstRate(
     if (row.isSplitChild) continue;
     const key = row.catalogItemKey.trim();
     if (!key || !parseCatalogItemKey(key)) continue;
-    if (
-      !quotationCatalogKeyHasGstRate(key, hints, tempItems)
-    ) {
+    if (!quotationCatalogKeyHasGstRate(key, hints, tempItems)) {
       missing.push(row.id);
     }
   }
   return missing;
 }
 
-export function quotationGstRateGapUserMessage(missingLineCount: number): string {
+export function quotationGstRateGapUserMessage(
+  missingLineCount: number
+): string {
   if (missingLineCount <= 0) return "";
   return missingLineCount === 1
     ? "One line has no GST rate on its item. Highlighted cells need a rate from the item master."
@@ -140,26 +123,5 @@ export function quotationLineGstBreakdownForDisplay(
   lineAmountDisplay: string,
   gstRate: string | null | undefined
 ): QuotationLineGstBreakdownDisplay {
-  const amount = parseDisplayMoney(lineAmountDisplay);
-  const rate = parseGstRatePercent(gstRate);
-
-  if (rate == null) {
-    return EMPTY_GST_BREAKDOWN;
-  }
-
-  const gstRateLabel = formatGstRateSelectLabel(gstRate);
-  if (amount == null) {
-    return {
-      gstRate: gstRateLabel,
-      gstValue: "—",
-    };
-  }
-
-  const gstValue =
-    rate === 0 ? 0 : (amount * rate) / (100 + rate);
-
-  return {
-    gstRate: gstRateLabel,
-    gstValue: formatCatalogMoneyForDisplay(gstValue.toFixed(2)),
-  };
+  return lineGstBreakdownForDisplay(lineAmountDisplay, gstRate);
 }

@@ -4,6 +4,7 @@ import {
   createEmptyQuotationLine,
   createEmptyQuotationSplitLine,
   quotationDownloadFormSchema,
+  QUOTATION_DUPLICATE_ITEM_MESSAGE,
   quotationSaveFormSchema,
   quotationSaveValidationToastMessage,
   quotationSubmitFormSchema,
@@ -31,6 +32,25 @@ describe("quotationSaveFormSchema", () => {
     line.unitPrice = "100";
     const parsed = quotationSaveFormSchema.safeParse(minimalSaveForm([line]));
     expect(parsed.success).toBe(true);
+  });
+
+  it("rejects the same catalog item on two lines", () => {
+    const first = createEmptyQuotationLine();
+    first.catalogItemKey = "item:00000000-0000-4000-8000-000000000001";
+    first.qty = "1";
+    first.unitPrice = "100";
+    const second = createEmptyQuotationLine();
+    second.catalogItemKey = "item:00000000-0000-4000-8000-000000000001";
+    second.qty = "2";
+    second.unitPrice = "100";
+    const parsed = quotationSaveFormSchema.safeParse(
+      minimalSaveForm([first, second])
+    );
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    expect(quotationSaveValidationToastMessage(parsed.error)).toBe(
+      QUOTATION_DUPLICATE_ITEM_MESSAGE
+    );
   });
 
   it('shows "Select at least one item" only when no catalog key is chosen', () => {
@@ -80,7 +100,7 @@ describe("quotationSaveFormSchema", () => {
     );
   });
 
-  it('requires an item on a blank row above another filled row', () => {
+  it("requires an item on a blank row above another filled row", () => {
     const blank = createEmptyQuotationLine();
     const filled = createEmptyQuotationLine();
     filled.catalogItemKey = "item:00000000-0000-4000-8000-000000000005";
@@ -111,6 +131,61 @@ describe("quotationSaveFormSchema", () => {
 });
 
 describe("quotationSubmitFormSchema", () => {
+  it("rejects draft save when one split exceeds the line quantity", () => {
+    const line = createEmptyQuotationLine();
+    line.catalogItemKey = "item:00000000-0000-4000-8000-000000000008";
+    line.qty = "2";
+    line.unitPrice = "100";
+    const split = createEmptyQuotationSplitLine();
+    split.splitKey = "a1";
+    split.splitQty = "3";
+    line.splits = [split];
+    const parsed = quotationSaveFormSchema.safeParse(
+      minimalSaveForm([line], true)
+    );
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    expect(quotationSaveValidationToastMessage(parsed.error)).toBe(
+      "Split quantities exceed the line quantity"
+    );
+  });
+
+  it("rejects draft save when several splits together exceed the line quantity", () => {
+    const line = createEmptyQuotationLine();
+    line.catalogItemKey = "item:00000000-0000-4000-8000-000000000009";
+    line.qty = "2";
+    line.unitPrice = "100";
+    const splitA = createEmptyQuotationSplitLine();
+    splitA.splitKey = "a1";
+    splitA.splitQty = "1";
+    const splitB = createEmptyQuotationSplitLine();
+    splitB.splitKey = "a2";
+    splitB.splitQty = "2";
+    line.splits = [splitA, splitB];
+    const parsed = quotationSaveFormSchema.safeParse(
+      minimalSaveForm([line], true)
+    );
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    expect(quotationSaveValidationToastMessage(parsed.error)).toBe(
+      "Split quantities exceed the line quantity"
+    );
+  });
+
+  it("allows draft save when split quantities equal the line quantity", () => {
+    const line = createEmptyQuotationLine();
+    line.catalogItemKey = "item:00000000-0000-4000-8000-000000000010";
+    line.qty = "2";
+    line.unitPrice = "100";
+    const split = createEmptyQuotationSplitLine();
+    split.splitKey = "a1";
+    split.splitQty = "2";
+    line.splits = [split];
+    expect(
+      quotationSaveFormSchema.safeParse(minimalSaveForm([line], true)).success
+    ).toBe(true);
+  });
+
   it("allows save with non-zero split balance when split is enabled", () => {
     const line = createEmptyQuotationLine();
     line.catalogItemKey = "item:00000000-0000-4000-8000-000000000001";

@@ -4,11155 +4,11203 @@
  */
 
 export interface paths {
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Health */
-        get: operations["health_health_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/ready": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Ready */
-        get: operations["ready_ready_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/internal/nightly-logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Nightly Logout */
-        post: operations["nightly_logout_internal_nightly_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Login */
-        post: operations["login_api_v1_auth_login_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Refresh */
-        post: operations["refresh_api_v1_auth_refresh_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Logout */
-        post: operations["logout_api_v1_auth_logout_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Me */
-        get: operations["me_api_v1_auth_me_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/change-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Change Password */
-        post: operations["change_password_api_v1_auth_change_password_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/company": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read Company */
-        get: operations["read_company_api_v1_company_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Company */
-        patch: operations["update_company_api_v1_company_patch"];
-        trace?: never;
-    };
-    "/api/v1/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Users */
-        get: operations["list_users_api_v1_users_get"];
-        put?: never;
-        /** Create User */
-        post: operations["create_user_api_v1_users_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{user_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get User */
-        get: operations["get_user_api_v1_users__user_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete User */
-        delete: operations["delete_user_api_v1_users__user_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update User */
-        patch: operations["update_user_api_v1_users__user_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/users/{user_id}/reset-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reset Password */
-        post: operations["reset_password_api_v1_users__user_id__reset_password_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{user_id}/permissions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get User Permissions */
-        get: operations["get_user_permissions_api_v1_users__user_id__permissions_get"];
-        /** Update User Permissions */
-        put: operations["update_user_permissions_api_v1_users__user_id__permissions_put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/roles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Roles */
-        get: operations["list_roles_api_v1_roles_get"];
-        put?: never;
-        /** Create Role */
-        post: operations["create_role_api_v1_roles_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/roles/{role_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace Role */
-        put: operations["replace_role_api_v1_roles__role_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Role */
-        patch: operations["update_role_api_v1_roles__role_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/permissions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Permissions */
-        get: operations["list_permissions_api_v1_permissions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Settings */
-        get: operations["list_settings_api_v1_settings_get"];
-        put?: never;
-        /** Create Setting */
-        post: operations["create_setting_api_v1_settings_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/settings/{setting_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Setting */
-        get: operations["get_setting_api_v1_settings__setting_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Setting */
-        patch: operations["update_setting_api_v1_settings__setting_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/logins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Logins */
-        get: operations["list_logins_api_v1_logins_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/logins/first-daily": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List First Daily Logins */
-        get: operations["list_first_daily_logins_api_v1_logins_first_daily_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/activities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Activities */
-        get: operations["list_activities_api_v1_activities_get"];
-        put?: never;
-        /** Create Activity */
-        post: operations["create_activity_api_v1_activities_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/activities/{activity_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Activity */
-        patch: operations["update_activity_api_v1_activities__activity_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/approvals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Approvals */
-        get: operations["list_approvals_api_v1_approvals_get"];
-        put?: never;
-        /** Create Approval */
-        post: operations["create_approval_api_v1_approvals_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/approvals/{approval_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Approval */
-        get: operations["get_approval_api_v1_approvals__approval_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/approvals/{approval_id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Approve Approval */
-        post: operations["approve_approval_api_v1_approvals__approval_id__approve_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/approvals/{approval_id}/reject": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reject Approval */
-        post: operations["reject_approval_api_v1_approvals__approval_id__reject_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/facilities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Facilities */
-        get: operations["list_facilities_api_v1_facilities_get"];
-        put?: never;
-        /** Create Facility */
-        post: operations["create_facility_api_v1_facilities_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/facilities/{facility_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Facility */
-        get: operations["get_facility_api_v1_facilities__facility_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Facility */
-        patch: operations["update_facility_api_v1_facilities__facility_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/suppliers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Suppliers */
-        get: operations["list_suppliers_api_v1_suppliers_get"];
-        put?: never;
-        /** Create Supplier */
-        post: operations["create_supplier_api_v1_suppliers_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/suppliers/{supplier_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Supplier */
-        get: operations["get_supplier_api_v1_suppliers__supplier_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Supplier */
-        patch: operations["update_supplier_api_v1_suppliers__supplier_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Items */
-        get: operations["list_items_api_v1_items_get"];
-        put?: never;
-        /** Create Item */
-        post: operations["create_item_api_v1_items_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/items/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Search Items */
-        get: operations["search_items_api_v1_items_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/items/{item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Item */
-        get: operations["get_item_api_v1_items__item_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Item */
-        patch: operations["update_item_api_v1_items__item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/items/{item_id}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload Item Image */
-        post: operations["upload_item_image_api_v1_items__item_id__image_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/temp-items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Temp Items */
-        get: operations["list_temp_items_api_v1_temp_items_get"];
-        put?: never;
-        /** Create Temp Item */
-        post: operations["create_temp_item_api_v1_temp_items_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/temp-items/{temp_item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Temp Item */
-        get: operations["get_temp_item_api_v1_temp_items__temp_item_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Temp Item */
-        patch: operations["update_temp_item_api_v1_temp_items__temp_item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/temp-items/{temp_item_id}/image": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload Temp Item Image */
-        post: operations["upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/brands": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Brands */
-        get: operations["list_brands_api_v1_brands_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Categories */
-        get: operations["list_categories_api_v1_categories_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/customers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Customers */
-        get: operations["list_customers_api_v1_customers_get"];
-        put?: never;
-        /** Create Customer */
-        post: operations["create_customer_api_v1_customers_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/customers/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Search Customers */
-        get: operations["search_customers_api_v1_customers_search_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/customers/{customer_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Customer */
-        get: operations["get_customer_api_v1_customers__customer_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Customer */
-        patch: operations["update_customer_api_v1_customers__customer_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/leads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Leads */
-        get: operations["list_leads_api_v1_leads_get"];
-        put?: never;
-        /** Create Lead */
-        post: operations["create_lead_api_v1_leads_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/leads/{lead_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Lead */
-        get: operations["get_lead_api_v1_leads__lead_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Lead */
-        patch: operations["update_lead_api_v1_leads__lead_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/grns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Grns */
-        get: operations["list_grns_api_v1_grns_get"];
-        put?: never;
-        /** Create Grn */
-        post: operations["create_grn_api_v1_grns_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/grns/{grn_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Grn */
-        get: operations["get_grn_api_v1_grns__grn_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Grn */
-        patch: operations["update_grn_api_v1_grns__grn_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/grns/{grn_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit Grn */
-        post: operations["submit_grn_api_v1_grns__grn_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/grns/{grn_id}/amend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Amend Grn */
-        post: operations["amend_grn_api_v1_grns__grn_id__amend_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/grns/{grn_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel Grn */
-        post: operations["cancel_grn_api_v1_grns__grn_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/inventory": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Inventory */
-        get: operations["list_inventory_api_v1_inventory_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/inventory/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream Inventory */
-        get: operations["stream_inventory_api_v1_inventory_events_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/inventory/{item_id}/movements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Movements */
-        get: operations["list_movements_api_v1_inventory__item_id__movements_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock_adjustments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Adjustments */
-        get: operations["list_adjustments_api_v1_stock_adjustments_get"];
-        put?: never;
-        /** Create Adjustment */
-        post: operations["create_adjustment_api_v1_stock_adjustments_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/transfers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Transfers */
-        get: operations["list_transfers_api_v1_transfers_get"];
-        put?: never;
-        /** Create Transfer */
-        post: operations["create_transfer_api_v1_transfers_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/wastage": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Wastage */
-        get: operations["list_wastage_api_v1_wastage_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rtv": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Rtv */
-        get: operations["list_rtv_api_v1_rtv_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/rtv/{rtv_id}/send": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send Rtv */
-        post: operations["send_rtv_api_v1_rtv__rtv_id__send_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/enquiry-orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Enquiries */
-        get: operations["list_enquiries_api_v1_enquiry_orders_get"];
-        put?: never;
-        /** Create Enquiry */
-        post: operations["create_enquiry_api_v1_enquiry_orders_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/enquiry-orders/{enquiry_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Enquiry */
-        get: operations["get_enquiry_api_v1_enquiry_orders__enquiry_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Enquiry */
-        patch: operations["update_enquiry_api_v1_enquiry_orders__enquiry_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/enquiry-orders/{enquiry_id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add Enquiry Item */
-        post: operations["add_enquiry_item_api_v1_enquiry_orders__enquiry_id__items_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/enquiry-orders/{enquiry_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit Enquiry */
-        post: operations["submit_enquiry_api_v1_enquiry_orders__enquiry_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/quotations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Quotations */
-        get: operations["list_quotations_api_v1_quotations_get"];
-        put?: never;
-        /** Create Quotation */
-        post: operations["create_quotation_api_v1_quotations_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/quotations/{quotation_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Quotation */
-        get: operations["get_quotation_api_v1_quotations__quotation_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Quotation */
-        patch: operations["update_quotation_api_v1_quotations__quotation_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/quotations/{quotation_id}/items/{quotation_item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Quotation Item */
-        delete: operations["delete_quotation_item_api_v1_quotations__quotation_id__items__quotation_item_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/quotations/{quotation_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit Quotation */
-        post: operations["submit_quotation_api_v1_quotations__quotation_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/quotation-items/{quotation_item_id}/splits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Splits */
-        get: operations["list_splits_api_v1_quotation_items__quotation_item_id__splits_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Sales Orders */
-        get: operations["list_sales_orders_api_v1_sales_orders_get"];
-        put?: never;
-        /** Create Sales Order */
-        post: operations["create_sales_order_api_v1_sales_orders_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-orders/{sales_order_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Sales Order */
-        get: operations["get_sales_order_api_v1_sales_orders__sales_order_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Patch Sales Order */
-        patch: operations["patch_sales_order_api_v1_sales_orders__sales_order_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/sales-orders/{sales_order_id}/cart": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Sales Cart */
-        get: operations["get_sales_cart_api_v1_sales_orders__sales_order_id__cart_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-orders/{sales_order_id}/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm Sales Order */
-        post: operations["confirm_sales_order_api_v1_sales_orders__sales_order_id__confirm_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-orders/{sales_order_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel Sales Order */
-        post: operations["cancel_sales_order_api_v1_sales_orders__sales_order_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/references/{reference_id}/quick-links": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Quick Links */
-        get: operations["get_quick_links_api_v1_references__reference_id__quick_links_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-orders/{sales_order_id}/slips": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Slips */
-        get: operations["list_slips_api_v1_sales_orders__sales_order_id__slips_get"];
-        put?: never;
-        /** Create Slip */
-        post: operations["create_slip_api_v1_sales_orders__sales_order_id__slips_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-slips/{slip_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Slip */
-        get: operations["get_slip_api_v1_sales_slips__slip_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-orders/{sales_order_id}/final-orders/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Preview Final Order */
-        post: operations["preview_final_order_api_v1_sales_orders__sales_order_id__final_orders_preview_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-orders/{sales_order_id}/final-orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Final Order */
-        post: operations["create_final_order_api_v1_sales_orders__sales_order_id__final_orders_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/final-orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Final Orders */
-        get: operations["list_final_orders_api_v1_final_orders_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/final-orders/{final_order_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Final Order */
-        get: operations["get_final_order_api_v1_final_orders__final_order_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/final-orders/{final_order_id}/tally": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Tally */
-        patch: operations["update_tally_api_v1_final_orders__final_order_id__tally_patch"];
-        trace?: never;
-    };
-    "/api/v1/final-orders/{final_order_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit Final Order */
-        post: operations["submit_final_order_api_v1_final_orders__final_order_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sales-orders/{sales_order_id}/returns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Returns */
-        get: operations["list_returns_api_v1_sales_orders__sales_order_id__returns_get"];
-        put?: never;
-        /** Create Return */
-        post: operations["create_return_api_v1_sales_orders__sales_order_id__returns_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock-returns/{stock_return_id}/lines": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Append Return Lines */
-        post: operations["append_return_lines_api_v1_stock_returns__stock_return_id__lines_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/references/{reference_id}/ledgers/quantity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Quantity Ledger */
-        get: operations["get_quantity_ledger_api_v1_references__reference_id__ledgers_quantity_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/references/{reference_id}/ledgers/billing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Billing Ledger */
-        get: operations["get_billing_ledger_api_v1_references__reference_id__ledgers_billing_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/references/{reference_id}/transactions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Transactions */
-        get: operations["list_transactions_api_v1_references__reference_id__transactions_get"];
-        put?: never;
-        /** Create Transaction */
-        post: operations["create_transaction_api_v1_references__reference_id__transactions_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/references/{reference_id}/expenses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Reference Expenses */
-        get: operations["list_reference_expenses_api_v1_references__reference_id__expenses_get"];
-        put?: never;
-        /** Create Expense */
-        post: operations["create_expense_api_v1_references__reference_id__expenses_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/references/{reference_id}/ledgers/expenses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Expense Ledger */
-        get: operations["get_expense_ledger_api_v1_references__reference_id__ledgers_expenses_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-expenses": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Sale Expenses */
-        get: operations["list_sale_expenses_api_v1_sale_expenses_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-expenses/{expense_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Patch Sale Expense */
-        patch: operations["patch_sale_expense_api_v1_sale_expenses__expense_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/sale-expenses/{expense_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel Sale Expense */
-        post: operations["cancel_sale_expense_api_v1_sale_expenses__expense_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/sale-expenses/{expense_id}/mark-paid": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark Sale Expense Paid */
-        post: operations["mark_sale_expense_paid_api_v1_sale_expenses__expense_id__mark_paid_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-list/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Purchase List Items */
-        get: operations["list_purchase_list_items_api_v1_purchase_list_items_get"];
-        put?: never;
-        /** Create Purchase List Item */
-        post: operations["create_purchase_list_item_api_v1_purchase_list_items_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-list/items/{purchase_list_item_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Purchase List Item */
-        delete: operations["delete_purchase_list_item_api_v1_purchase_list_items__purchase_list_item_id__delete"];
-        options?: never;
-        head?: never;
-        /** Patch Purchase List Item */
-        patch: operations["patch_purchase_list_item_api_v1_purchase_list_items__purchase_list_item_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/purchase-list/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit Purchase List */
-        post: operations["submit_purchase_list_api_v1_purchase_list_submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-queue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Purchase Queue */
-        get: operations["get_purchase_queue_api_v1_purchase_queue_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-queue/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel Purchase Queue Items */
-        post: operations["cancel_purchase_queue_items_api_v1_purchase_queue_cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Purchase Orders */
-        get: operations["list_purchase_orders_api_v1_purchase_orders_get"];
-        put?: never;
-        /** Create Purchase Order */
-        post: operations["create_purchase_order_api_v1_purchase_orders_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-orders/{purchase_order_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Purchase Order */
-        get: operations["get_purchase_order_api_v1_purchase_orders__purchase_order_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Patch Purchase Order */
-        patch: operations["patch_purchase_order_api_v1_purchase_orders__purchase_order_id__patch"];
-        trace?: never;
-    };
-    "/api/v1/purchase-orders/{purchase_order_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit Purchase Order */
-        post: operations["submit_purchase_order_api_v1_purchase_orders__purchase_order_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-orders/{purchase_order_id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Cancel Purchase Order */
-        post: operations["cancel_purchase_order_api_v1_purchase_orders__purchase_order_id__cancel_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/purchase-orders/{purchase_order_id}/remarks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Add Purchase Order Remark */
-        post: operations["add_purchase_order_remark_api_v1_purchase_orders__purchase_order_id__remarks_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/by-reference/{reference_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Enquiry By Reference */
-        get: operations["enquiry_by_reference_api_v1_by_reference__reference_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/upload-requirements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload Requirements */
-        post: operations["upload_requirements_api_v1_upload_requirements_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
+  "/health": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Health */
+    get: operations["health_health_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/ready": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ready */
+    get: operations["ready_ready_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/internal/nightly-logout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Nightly Logout */
+    post: operations["nightly_logout_internal_nightly_logout_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/login": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Login */
+    post: operations["login_api_v1_auth_login_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/refresh": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Refresh */
+    post: operations["refresh_api_v1_auth_refresh_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/logout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Logout */
+    post: operations["logout_api_v1_auth_logout_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Me */
+    get: operations["me_api_v1_auth_me_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/change-password": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Change Password */
+    post: operations["change_password_api_v1_auth_change_password_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/company": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read Company */
+    get: operations["read_company_api_v1_company_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Company */
+    patch: operations["update_company_api_v1_company_patch"];
+    trace?: never;
+  };
+  "/api/v1/users": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Users */
+    get: operations["list_users_api_v1_users_get"];
+    put?: never;
+    /** Create User */
+    post: operations["create_user_api_v1_users_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/users/{user_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get User */
+    get: operations["get_user_api_v1_users__user_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete User */
+    delete: operations["delete_user_api_v1_users__user_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update User */
+    patch: operations["update_user_api_v1_users__user_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/users/{user_id}/reset-password": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reset Password */
+    post: operations["reset_password_api_v1_users__user_id__reset_password_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/users/{user_id}/permissions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get User Permissions */
+    get: operations["get_user_permissions_api_v1_users__user_id__permissions_get"];
+    /** Update User Permissions */
+    put: operations["update_user_permissions_api_v1_users__user_id__permissions_put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/roles": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Roles */
+    get: operations["list_roles_api_v1_roles_get"];
+    put?: never;
+    /** Create Role */
+    post: operations["create_role_api_v1_roles_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/roles/{role_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Replace Role */
+    put: operations["replace_role_api_v1_roles__role_id__put"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Role */
+    patch: operations["update_role_api_v1_roles__role_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/permissions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Permissions */
+    get: operations["list_permissions_api_v1_permissions_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Settings */
+    get: operations["list_settings_api_v1_settings_get"];
+    put?: never;
+    /** Create Setting */
+    post: operations["create_setting_api_v1_settings_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/settings/{setting_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Setting */
+    get: operations["get_setting_api_v1_settings__setting_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Setting */
+    patch: operations["update_setting_api_v1_settings__setting_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/logins": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Logins */
+    get: operations["list_logins_api_v1_logins_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/logins/first-daily": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List First Daily Logins */
+    get: operations["list_first_daily_logins_api_v1_logins_first_daily_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/activities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Activities */
+    get: operations["list_activities_api_v1_activities_get"];
+    put?: never;
+    /** Create Activity */
+    post: operations["create_activity_api_v1_activities_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/activities/{activity_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Activity */
+    patch: operations["update_activity_api_v1_activities__activity_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/approvals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Approvals */
+    get: operations["list_approvals_api_v1_approvals_get"];
+    put?: never;
+    /** Create Approval */
+    post: operations["create_approval_api_v1_approvals_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/approvals/{approval_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Approval */
+    get: operations["get_approval_api_v1_approvals__approval_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/approvals/{approval_id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Approval */
+    post: operations["approve_approval_api_v1_approvals__approval_id__approve_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/approvals/{approval_id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reject Approval */
+    post: operations["reject_approval_api_v1_approvals__approval_id__reject_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/facilities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Facilities */
+    get: operations["list_facilities_api_v1_facilities_get"];
+    put?: never;
+    /** Create Facility */
+    post: operations["create_facility_api_v1_facilities_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/facilities/{facility_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Facility */
+    get: operations["get_facility_api_v1_facilities__facility_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Facility */
+    patch: operations["update_facility_api_v1_facilities__facility_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/suppliers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Suppliers */
+    get: operations["list_suppliers_api_v1_suppliers_get"];
+    put?: never;
+    /** Create Supplier */
+    post: operations["create_supplier_api_v1_suppliers_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/suppliers/{supplier_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Supplier */
+    get: operations["get_supplier_api_v1_suppliers__supplier_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Supplier */
+    patch: operations["update_supplier_api_v1_suppliers__supplier_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Items */
+    get: operations["list_items_api_v1_items_get"];
+    put?: never;
+    /** Create Item */
+    post: operations["create_item_api_v1_items_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/items/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Search Items */
+    get: operations["search_items_api_v1_items_search_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/items/{item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Item */
+    get: operations["get_item_api_v1_items__item_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Item */
+    patch: operations["update_item_api_v1_items__item_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/items/{item_id}/image": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload Item Image */
+    post: operations["upload_item_image_api_v1_items__item_id__image_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/temp-items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Temp Items */
+    get: operations["list_temp_items_api_v1_temp_items_get"];
+    put?: never;
+    /** Create Temp Item */
+    post: operations["create_temp_item_api_v1_temp_items_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/temp-items/{temp_item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Temp Item */
+    get: operations["get_temp_item_api_v1_temp_items__temp_item_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Temp Item */
+    patch: operations["update_temp_item_api_v1_temp_items__temp_item_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/temp-items/{temp_item_id}/image": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload Temp Item Image */
+    post: operations["upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/brands": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Brands */
+    get: operations["list_brands_api_v1_brands_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/categories": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Categories */
+    get: operations["list_categories_api_v1_categories_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/customers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Customers */
+    get: operations["list_customers_api_v1_customers_get"];
+    put?: never;
+    /** Create Customer */
+    post: operations["create_customer_api_v1_customers_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/customers/search": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Search Customers */
+    get: operations["search_customers_api_v1_customers_search_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/customers/{customer_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Customer */
+    get: operations["get_customer_api_v1_customers__customer_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Customer */
+    patch: operations["update_customer_api_v1_customers__customer_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/leads": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Leads */
+    get: operations["list_leads_api_v1_leads_get"];
+    put?: never;
+    /** Create Lead */
+    post: operations["create_lead_api_v1_leads_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/leads/{lead_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Lead */
+    get: operations["get_lead_api_v1_leads__lead_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Lead */
+    patch: operations["update_lead_api_v1_leads__lead_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/grns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Grns */
+    get: operations["list_grns_api_v1_grns_get"];
+    put?: never;
+    /** Create Grn */
+    post: operations["create_grn_api_v1_grns_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/grns/{grn_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Grn */
+    get: operations["get_grn_api_v1_grns__grn_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Grn */
+    patch: operations["update_grn_api_v1_grns__grn_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/grns/{grn_id}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Grn */
+    post: operations["submit_grn_api_v1_grns__grn_id__submit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/grns/{grn_id}/amend": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Amend Grn */
+    post: operations["amend_grn_api_v1_grns__grn_id__amend_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/grns/{grn_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Grn */
+    post: operations["cancel_grn_api_v1_grns__grn_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/inventory": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Inventory */
+    get: operations["list_inventory_api_v1_inventory_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/inventory/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Stream Inventory */
+    get: operations["stream_inventory_api_v1_inventory_events_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/inventory/{item_id}/movements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Movements */
+    get: operations["list_movements_api_v1_inventory__item_id__movements_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock_adjustments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Adjustments */
+    get: operations["list_adjustments_api_v1_stock_adjustments_get"];
+    put?: never;
+    /** Create Adjustment */
+    post: operations["create_adjustment_api_v1_stock_adjustments_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/transfers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Transfers */
+    get: operations["list_transfers_api_v1_transfers_get"];
+    put?: never;
+    /** Create Transfer */
+    post: operations["create_transfer_api_v1_transfers_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/wastage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Wastage */
+    get: operations["list_wastage_api_v1_wastage_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/rtv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Rtv */
+    get: operations["list_rtv_api_v1_rtv_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/rtv/{rtv_id}/send": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Send Rtv */
+    post: operations["send_rtv_api_v1_rtv__rtv_id__send_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enquiry-orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Enquiries */
+    get: operations["list_enquiries_api_v1_enquiry_orders_get"];
+    put?: never;
+    /** Create Enquiry */
+    post: operations["create_enquiry_api_v1_enquiry_orders_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enquiry-orders/{enquiry_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Enquiry */
+    get: operations["get_enquiry_api_v1_enquiry_orders__enquiry_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Enquiry */
+    patch: operations["update_enquiry_api_v1_enquiry_orders__enquiry_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/enquiry-orders/{enquiry_id}/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add Enquiry Item */
+    post: operations["add_enquiry_item_api_v1_enquiry_orders__enquiry_id__items_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/enquiry-orders/{enquiry_id}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Enquiry */
+    post: operations["submit_enquiry_api_v1_enquiry_orders__enquiry_id__submit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quotations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Quotations */
+    get: operations["list_quotations_api_v1_quotations_get"];
+    put?: never;
+    /** Create Quotation */
+    post: operations["create_quotation_api_v1_quotations_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quotations/{quotation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Quotation */
+    get: operations["get_quotation_api_v1_quotations__quotation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Quotation */
+    patch: operations["update_quotation_api_v1_quotations__quotation_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/quotations/{quotation_id}/items/{quotation_item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Quotation Item */
+    delete: operations["delete_quotation_item_api_v1_quotations__quotation_id__items__quotation_item_id__delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quotations/{quotation_id}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Quotation */
+    post: operations["submit_quotation_api_v1_quotations__quotation_id__submit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/quotation-items/{quotation_item_id}/splits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Splits */
+    get: operations["list_splits_api_v1_quotation_items__quotation_item_id__splits_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Sales Orders */
+    get: operations["list_sales_orders_api_v1_sales_orders_get"];
+    put?: never;
+    /** Create Sales Order */
+    post: operations["create_sales_order_api_v1_sales_orders_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-orders/{sales_order_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Sales Order */
+    get: operations["get_sales_order_api_v1_sales_orders__sales_order_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Patch Sales Order */
+    patch: operations["patch_sales_order_api_v1_sales_orders__sales_order_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/sales-orders/{sales_order_id}/cart": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Sales Cart */
+    get: operations["get_sales_cart_api_v1_sales_orders__sales_order_id__cart_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-orders/{sales_order_id}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirm Sales Order */
+    post: operations["confirm_sales_order_api_v1_sales_orders__sales_order_id__confirm_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-orders/{sales_order_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Sales Order */
+    post: operations["cancel_sales_order_api_v1_sales_orders__sales_order_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/references/{reference_id}/quick-links": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Quick Links */
+    get: operations["get_quick_links_api_v1_references__reference_id__quick_links_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-orders/{sales_order_id}/slips": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Slips */
+    get: operations["list_slips_api_v1_sales_orders__sales_order_id__slips_get"];
+    put?: never;
+    /** Create Slip */
+    post: operations["create_slip_api_v1_sales_orders__sales_order_id__slips_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-slips/{slip_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Slip */
+    get: operations["get_slip_api_v1_sales_slips__slip_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-orders/{sales_order_id}/final-orders/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Preview Final Order */
+    post: operations["preview_final_order_api_v1_sales_orders__sales_order_id__final_orders_preview_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-orders/{sales_order_id}/final-orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create Final Order */
+    post: operations["create_final_order_api_v1_sales_orders__sales_order_id__final_orders_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/final-orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Final Orders */
+    get: operations["list_final_orders_api_v1_final_orders_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/final-orders/{final_order_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Final Order */
+    get: operations["get_final_order_api_v1_final_orders__final_order_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/final-orders/{final_order_id}/tally": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Tally */
+    patch: operations["update_tally_api_v1_final_orders__final_order_id__tally_patch"];
+    trace?: never;
+  };
+  "/api/v1/final-orders/{final_order_id}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Final Order */
+    post: operations["submit_final_order_api_v1_final_orders__final_order_id__submit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sales-orders/{sales_order_id}/returns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Returns */
+    get: operations["list_returns_api_v1_sales_orders__sales_order_id__returns_get"];
+    put?: never;
+    /** Create Return */
+    post: operations["create_return_api_v1_sales_orders__sales_order_id__returns_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/stock-returns/{stock_return_id}/lines": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Append Return Lines */
+    post: operations["append_return_lines_api_v1_stock_returns__stock_return_id__lines_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/references/{reference_id}/ledgers/quantity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Quantity Ledger */
+    get: operations["get_quantity_ledger_api_v1_references__reference_id__ledgers_quantity_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/references/{reference_id}/ledgers/billing": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Billing Ledger */
+    get: operations["get_billing_ledger_api_v1_references__reference_id__ledgers_billing_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/references/{reference_id}/transactions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Transactions */
+    get: operations["list_transactions_api_v1_references__reference_id__transactions_get"];
+    put?: never;
+    /** Create Transaction */
+    post: operations["create_transaction_api_v1_references__reference_id__transactions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/references/{reference_id}/expenses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Reference Expenses */
+    get: operations["list_reference_expenses_api_v1_references__reference_id__expenses_get"];
+    put?: never;
+    /** Create Expense */
+    post: operations["create_expense_api_v1_references__reference_id__expenses_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/references/{reference_id}/ledgers/expenses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Expense Ledger */
+    get: operations["get_expense_ledger_api_v1_references__reference_id__ledgers_expenses_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sale-expenses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Sale Expenses */
+    get: operations["list_sale_expenses_api_v1_sale_expenses_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sale-expenses/{expense_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Patch Sale Expense */
+    patch: operations["patch_sale_expense_api_v1_sale_expenses__expense_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/sale-expenses/{expense_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Sale Expense */
+    post: operations["cancel_sale_expense_api_v1_sale_expenses__expense_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sale-expenses/{expense_id}/mark-paid": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Mark Sale Expense Paid */
+    post: operations["mark_sale_expense_paid_api_v1_sale_expenses__expense_id__mark_paid_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/purchase-list/items": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Purchase List Items */
+    get: operations["list_purchase_list_items_api_v1_purchase_list_items_get"];
+    put?: never;
+    /** Create Purchase List Item */
+    post: operations["create_purchase_list_item_api_v1_purchase_list_items_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/purchase-list/items/{purchase_list_item_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Delete Purchase List Item */
+    delete: operations["delete_purchase_list_item_api_v1_purchase_list_items__purchase_list_item_id__delete"];
+    options?: never;
+    head?: never;
+    /** Patch Purchase List Item */
+    patch: operations["patch_purchase_list_item_api_v1_purchase_list_items__purchase_list_item_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/purchase-list/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Purchase List */
+    post: operations["submit_purchase_list_api_v1_purchase_list_submit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/purchase-queue": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Purchase Queue */
+    get: operations["get_purchase_queue_api_v1_purchase_queue_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/purchase-queue/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Purchase Queue Items */
+    post: operations["cancel_purchase_queue_items_api_v1_purchase_queue_cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/purchase-orders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Purchase Orders */
+    get: operations["list_purchase_orders_api_v1_purchase_orders_get"];
+    put?: never;
+    /** Create Purchase Order */
+    post: operations["create_purchase_order_api_v1_purchase_orders_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/purchase-orders/{purchase_order_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get Purchase Order */
+    get: operations["get_purchase_order_api_v1_purchase_orders__purchase_order_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Patch Purchase Order */
+    patch: operations["patch_purchase_order_api_v1_purchase_orders__purchase_order_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/purchase-orders/{purchase_order_id}/submit": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Submit Purchase Order */
+    post: operations["submit_purchase_order_api_v1_purchase_orders__purchase_order_id__submit_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/purchase-orders/{purchase_order_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Cancel Purchase Order */
+    post: operations["cancel_purchase_order_api_v1_purchase_orders__purchase_order_id__cancel_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/purchase-orders/{purchase_order_id}/remarks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Add Purchase Order Remark */
+    post: operations["add_purchase_order_remark_api_v1_purchase_orders__purchase_order_id__remarks_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/by-reference/{reference_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Enquiry By Reference */
+    get: operations["enquiry_by_reference_api_v1_by_reference__reference_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/upload-requirements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Upload Requirements */
+    post: operations["upload_requirements_api_v1_upload_requirements_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /** AccessoryQuantityRequest */
-        AccessoryQuantityRequest: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Qty */
-            qty: number | string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-        };
-        /** ActivityCreateRequest */
-        ActivityCreateRequest: {
-            /** Via */
-            via: string;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /**
-             * Time
-             * Format: time
-             */
-            time: string;
-            /** Remarks */
-            remarks?: string | null;
-            /** Type */
-            type: string;
-            /** Status */
-            status: string;
-            /** Document Number */
-            document_number?: string | null;
-            /**
-             * Reference Id
-             * Format: uuid
-             * @description Reference details ID in the signed-in user's company.
-             */
-            reference_id: string;
-            /** Reason */
-            reason?: string | null;
-        };
-        /** ActivityListResponse */
-        ActivityListResponse: {
-            /** Items */
-            items: components["schemas"]["ActivityResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** ActivityResponse */
-        ActivityResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Via */
-            via: string;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /**
-             * Time
-             * Format: time
-             */
-            time: string;
-            /** Remarks */
-            remarks: string | null;
-            /** Type */
-            type: string;
-            /** Status */
-            status: string;
-            /** Document Number */
-            document_number: string | null;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** ActivityUpdateRequest */
-        ActivityUpdateRequest: {
-            /** Via */
-            via?: string | null;
-            /** Date */
-            date?: string | null;
-            /** Time */
-            time?: string | null;
-            /** Remarks */
-            remarks?: string | null;
-            /** Type */
-            type?: string | null;
-            /** Status */
-            status?: string | null;
-            /** Document Number */
-            document_number?: string | null;
-            /** Reason */
-            reason?: string | null;
-        };
-        /** ApprovalApproveRequest */
-        ApprovalApproveRequest: {
-            /** Edit Policy */
-            edit_policy?: string | null;
-        };
-        /** ApprovalCreateRequest */
-        ApprovalCreateRequest: {
-            /**
-             * Sales Order Id
-             * Format: uuid
-             */
-            sales_order_id: string;
-            /** Reason */
-            reason: string;
-            /**
-             * Kind
-             * @default edit_access
-             */
-            kind: string;
-        };
-        /** ApprovalListResponse */
-        ApprovalListResponse: {
-            /** Items */
-            items: components["schemas"]["ApprovalResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** ApprovalRejectRequest */
-        ApprovalRejectRequest: {
-            /** Reason */
-            reason?: string | null;
-        };
-        /** ApprovalResponse */
-        ApprovalResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Sales Order Id */
-            sales_order_id: string | null;
-            /** Sales Order Number */
-            sales_order_number: string | null;
-            /** Financial Transaction Id */
-            financial_transaction_id?: string | null;
-            /** Financial Transaction Number */
-            financial_transaction_number?: string | null;
-            /** Financial Transaction Amount */
-            financial_transaction_amount?: string | null;
-            /**
-             * Target Type
-             * @default sales_order
-             * @enum {string}
-             */
-            target_type: "sales_order" | "financial_transaction" | "stock_return";
-            /** Stock Return Id */
-            stock_return_id?: string | null;
-            /** Stock Return Number */
-            stock_return_number?: string | null;
-            /** Kind */
-            kind: string;
-            /** Status */
-            status: string;
-            /** Edit Policy */
-            edit_policy: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Requested At
-             * Format: date-time
-             */
-            requested_at: string;
-            /**
-             * Requested By
-             * Format: uuid
-             */
-            requested_by: string;
-            /** Requested By Name */
-            requested_by_name: string;
-            /** Decided At */
-            decided_at: string | null;
-            /** Decided By */
-            decided_by: string | null;
-        };
-        /** BillingLedgerResponse */
-        BillingLedgerResponse: {
-            /** Items */
-            items: components["schemas"]["BillingLedgerRowResponse"][];
-            /** Net Balance */
-            net_balance: string;
-            /** Total */
-            total: number;
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-        };
-        /** BillingLedgerRowResponse */
-        BillingLedgerRowResponse: {
-            /**
-             * Entry Type
-             * @enum {string}
-             */
-            entry_type: "final_order" | "payment" | "refund" | "credit_note";
-            /**
-             * Document Id
-             * Format: uuid
-             */
-            document_id: string;
-            /** Document Number */
-            document_number: string;
-            /**
-             * Event Date
-             * Format: date
-             */
-            event_date: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Status */
-            status: string;
-            /** Particulars */
-            particulars: string;
-            /** Billed */
-            billed: string | null;
-            /** Money In */
-            money_in: string | null;
-            /** Money Out */
-            money_out: string | null;
-            /** Adjustment */
-            adjustment: string | null;
-            /** Balance */
-            balance: string | null;
-            /** Stock Return Id */
-            stock_return_id: string | null;
-            /** Tally Invoice No */
-            tally_invoice_no: string | null;
-        };
-        /** BillingLineResponse */
-        BillingLineResponse: {
-            /**
-             * Sales Order Line Id
-             * Format: uuid
-             */
-            sales_order_line_id: string;
-            /** Sales Slip Line Id */
-            sales_slip_line_id: string | null;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Name */
-            item_name: string | null;
-            /** Uom */
-            uom: string;
-            /** Source Kind */
-            source_kind: string;
-            /** Source Number */
-            source_number: string | null;
-            /** Qty */
-            qty: string;
-            /** Unit Price */
-            unit_price: string;
-            /** Tax Rate */
-            tax_rate: string | null;
-            /** Line Total */
-            line_total: string;
-            /** Remaining Service Amount */
-            remaining_service_amount: string | null;
-            /** Service Amount Locked */
-            service_amount_locked: boolean;
-        };
-        /** BillingPreviewResponse */
-        BillingPreviewResponse: {
-            /** Lines */
-            lines: components["schemas"]["BillingLineResponse"][];
-            /** Total Amount */
-            total_amount: string;
-            /** Closes Order */
-            closes_order: boolean;
-        };
-        /** Body_upload_item_image_api_v1_items__item_id__image_post */
-        Body_upload_item_image_api_v1_items__item_id__image_post: {
-            /** File */
-            file: string;
-        };
-        /** Body_upload_requirements_api_v1_upload_requirements_post */
-        Body_upload_requirements_api_v1_upload_requirements_post: {
-            /**
-             * Enquiry Id
-             * Format: uuid
-             */
-            enquiry_id: string;
-            /** File */
-            file: string[];
-        };
-        /** Body_upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post */
-        Body_upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post: {
-            /** File */
-            file: string;
-        };
-        /** ChangePasswordRequest */
-        ChangePasswordRequest: {
-            /** New Password */
-            new_password: string;
-        };
-        /** CompanyResponse */
-        CompanyResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Name */
-            name: string;
-            /** Address */
-            address: string | null;
-            /** Gstin */
-            gstin: string | null;
-            /** Pan */
-            pan: string | null;
-            /** Logo Url */
-            logo_url: string | null;
-            /** Fy Start Month */
-            fy_start_month: number | null;
-            /** Timezone */
-            timezone: string;
-            /**
-             * Nightly Logout Time
-             * Format: time
-             */
-            nightly_logout_time: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Updated By */
-            updated_by: string | null;
-        };
-        /** CompanyUpdateRequest */
-        CompanyUpdateRequest: {
-            /** Name */
-            name?: string | null;
-            /** Address */
-            address?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** Pan */
-            pan?: string | null;
-            /** Logo Url */
-            logo_url?: string | null;
-            /** Fy Start Month */
-            fy_start_month?: number | null;
-            /** Timezone */
-            timezone?: string | null;
-            /** Nightly Logout Time */
-            nightly_logout_time?: string | null;
-        };
-        /** CustomerBalanceSummaryResponse */
-        CustomerBalanceSummaryResponse: {
-            /** Total Billed */
-            total_billed: string;
-            /** Payments Received */
-            payments_received: string;
-            /** Refunds */
-            refunds: string;
-            /** Applied Credit Notes */
-            applied_credit_notes: string;
-            /** Pending Count */
-            pending_count: number;
-            /** Net Balance */
-            net_balance: string;
-        };
-        /** CustomerCreateRequest */
-        CustomerCreateRequest: {
-            /** Lead Id */
-            lead_id?: string | null;
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string;
-            /** Email */
-            email?: string | null;
-            /** Address */
-            address?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** State */
-            state?: string | null;
-            /** Pincode */
-            pincode?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Gst Type */
-            gst_type?: ("regular" | "unregistered") | null;
-            /** Pan */
-            pan?: string | null;
-        };
-        /** CustomerListResponse */
-        CustomerListResponse: {
-            /** Items */
-            items: components["schemas"]["CustomerResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** CustomerResponse */
-        CustomerResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Lead Id */
-            lead_id: string | null;
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string;
-            /** Email */
-            email: string | null;
-            /** Address */
-            address: string | null;
-            /** Gstin */
-            gstin: string | null;
-            /** State */
-            state: string | null;
-            /** Pincode */
-            pincode: string | null;
-            /** Country */
-            country: string | null;
-            /** Gst Type */
-            gst_type: string | null;
-            /** Pan */
-            pan: string | null;
-            /** Status */
-            status: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** CustomerSearchItemResponse */
-        CustomerSearchItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Name */
-            name: string;
-            /**
-             * Class
-             * @enum {string}
-             */
-            class: "customer" | "lead";
-        };
-        /** CustomerSearchResponse */
-        CustomerSearchResponse: {
-            /** Items */
-            items: components["schemas"]["CustomerSearchItemResponse"][];
-        };
-        /** CustomerUpdateRequest */
-        CustomerUpdateRequest: {
-            /** Name */
-            name?: string | null;
-            /** Phone */
-            phone?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Address */
-            address?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** State */
-            state?: string | null;
-            /** Pincode */
-            pincode?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Gst Type */
-            gst_type?: ("regular" | "unregistered") | null;
-            /** Pan */
-            pan?: string | null;
-            /** Status */
-            status?: ("active" | "disabled") | null;
-        };
-        /** EnquiryCreateRequest */
-        EnquiryCreateRequest: {
-            /** Backup Executive */
-            backup_executive?: string[] | null;
-            /**
-             * Enquiry Date
-             * Format: date
-             */
-            enquiry_date: string;
-            /**
-             * Status
-             * @default draft
-             */
-            status: string;
-            /** Referred By */
-            referred_by?: string | null;
-            /** Reason */
-            reason?: string | null;
-            /** Sales Executive */
-            sales_executive?: string | null;
-            /** Lead Id */
-            lead_id?: string | null;
-            /** Customer Id */
-            customer_id?: string | null;
-            /** Mobile Number */
-            mobile_number?: string | null;
-            /**
-             * Is Pos Sale
-             * @default false
-             */
-            is_pos_sale: boolean;
-        };
-        /** EnquiryDetailResponse */
-        EnquiryDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Enquiry Number */
-            enquiry_number: string;
-            /**
-             * Enquiry Date
-             * Format: date
-             */
-            enquiry_date: string;
-            /** Status */
-            status: string;
-            /** Referred By */
-            referred_by: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Ref Name */
-            ref_name: string;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Lead Id */
-            lead_id: string | null;
-            /** Customer Id */
-            customer_id: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Is Pos Sale */
-            is_pos_sale: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Items */
-            items: components["schemas"]["EnquiryItemResponse"][];
-        };
-        /** EnquiryFinalItemRequest */
-        EnquiryFinalItemRequest: {
-            /** Id */
-            id?: string | null;
-            /** Matched Item Id */
-            matched_item_id?: string | null;
-            /** Matched Temp Item Id */
-            matched_temp_item_id?: string | null;
-            /** Qty */
-            qty?: number | string | null;
-        };
-        /** EnquiryGetItemResponse */
-        EnquiryGetItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Line Number */
-            line_number: number;
-            /** Extracted Item Name */
-            extracted_item_name: string | null;
-            /** Extracted Sku Code */
-            extracted_sku_code: string | null;
-            /** Extracted Qty */
-            extracted_qty: string | null;
-            /** Matched Item Id */
-            matched_item_id: string | null;
-            /** Matched Temp Item Id */
-            matched_temp_item_id: string | null;
-            /** Qty */
-            qty: string | null;
-            /** Matching Status */
-            matching_status: string;
-            /** Is Deleted */
-            is_deleted: boolean;
-            /** Brand */
-            brand: string | null;
-            /** Uom */
-            uom: string | null;
-            /** Item Type */
-            item_type: string | null;
-            /** Type Of Supply */
-            type_of_supply: string | null;
-        };
-        /** EnquiryGetResponse */
-        EnquiryGetResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Enquiry Number */
-            enquiry_number: string;
-            /**
-             * Enquiry Date
-             * Format: date
-             */
-            enquiry_date: string;
-            /** Status */
-            status: string;
-            /** Referred By */
-            referred_by: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Ref Name */
-            ref_name: string;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Lead Id */
-            lead_id: string | null;
-            /** Customer Id */
-            customer_id: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Is Pos Sale */
-            is_pos_sale: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Items */
-            items: components["schemas"]["EnquiryGetItemResponse"][];
-            /** Media Files */
-            media_files: components["schemas"]["MediaFileResponse"][];
-        };
-        /** EnquiryItemCreateRequest */
-        EnquiryItemCreateRequest: {
-            /** Matched Item Id */
-            matched_item_id?: string | null;
-            /** Matched Temp Item Id */
-            matched_temp_item_id?: string | null;
-            /** Qty */
-            qty: number | string;
-        };
-        /** EnquiryItemEditRequest */
-        EnquiryItemEditRequest: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Matched Item Id */
-            matched_item_id?: string | null;
-            /** Matched Temp Item Id */
-            matched_temp_item_id?: string | null;
-            /** Qty */
-            qty?: number | string | null;
-            /**
-             * Is Deleted
-             * @default false
-             */
-            is_deleted: boolean;
-        };
-        /** EnquiryItemResponse */
-        EnquiryItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Line Number */
-            line_number: number;
-            /** Extracted Item Name */
-            extracted_item_name: string | null;
-            /** Extracted Sku Code */
-            extracted_sku_code: string | null;
-            /** Extracted Qty */
-            extracted_qty: string | null;
-            /** Matched Item Id */
-            matched_item_id: string | null;
-            /** Matched Temp Item Id */
-            matched_temp_item_id: string | null;
-            /** Qty */
-            qty: string | null;
-            /** Matching Status */
-            matching_status: string;
-            /** Is Deleted */
-            is_deleted: boolean;
-        };
-        /** EnquiryItemsRequest */
-        EnquiryItemsRequest: {
-            /** Items */
-            items: components["schemas"]["EnquiryFinalItemRequest"][];
-        };
-        /** EnquiryListItemResponse */
-        EnquiryListItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Enquiry Number */
-            enquiry_number: string;
-            /**
-             * Enquiry Date
-             * Format: date
-             */
-            enquiry_date: string;
-            /** Status */
-            status: string;
-            /** Referred By */
-            referred_by: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Sales Executive Name */
-            sales_executive_name: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Backup Executive Names */
-            backup_executive_names: (string | null)[];
-            /** Lead Id */
-            lead_id: string | null;
-            /** Lead Name */
-            lead_name: string | null;
-            /** Customer Id */
-            customer_id: string | null;
-            /** Customer Name */
-            customer_name: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Is Pos Sale */
-            is_pos_sale: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** EnquiryListResponse */
-        EnquiryListResponse: {
-            /** Items */
-            items: components["schemas"]["EnquiryListItemResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** EnquiryLookupResponse */
-        EnquiryLookupResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Enquiry Number */
-            enquiry_number: string;
-            /** Quotation Id */
-            quotation_id: string | null;
-            /** Quotation Number */
-            quotation_number: string | null;
-        };
-        /** EnquiryResponse */
-        EnquiryResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Enquiry Number */
-            enquiry_number: string;
-            /**
-             * Enquiry Date
-             * Format: date
-             */
-            enquiry_date: string;
-            /** Status */
-            status: string;
-            /** Referred By */
-            referred_by: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Ref Name */
-            ref_name: string;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Lead Id */
-            lead_id: string | null;
-            /** Customer Id */
-            customer_id: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Is Pos Sale */
-            is_pos_sale: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** EnquirySubmitResponse */
-        EnquirySubmitResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Enquiry Number */
-            enquiry_number: string;
-            /**
-             * Enquiry Date
-             * Format: date
-             */
-            enquiry_date: string;
-            /** Status */
-            status: string;
-            /** Referred By */
-            referred_by: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Ref Name */
-            ref_name: string;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Lead Id */
-            lead_id: string | null;
-            /** Customer Id */
-            customer_id: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Is Pos Sale */
-            is_pos_sale: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Items */
-            items: components["schemas"]["EnquiryItemResponse"][];
-            /**
-             * Quotation Id
-             * Format: uuid
-             */
-            quotation_id: string;
-        };
-        /** EnquiryUpdateRequest */
-        EnquiryUpdateRequest: {
-            /** Backup Executive */
-            backup_executive?: string[] | null;
-            /** Items */
-            items?: components["schemas"]["EnquiryItemEditRequest"][];
-            /** Enquiry Date */
-            enquiry_date?: string | null;
-            /** Status */
-            status?: string | null;
-            /** Referred By */
-            referred_by?: string | null;
-            /** Reason */
-            reason?: string | null;
-            /** Sales Executive */
-            sales_executive?: string | null;
-            /** Lead Id */
-            lead_id?: string | null;
-            /** Customer Id */
-            customer_id?: string | null;
-            /** Mobile Number */
-            mobile_number?: string | null;
-            /** Is Pos Sale */
-            is_pos_sale?: boolean | null;
-        };
-        /** FacilityCreateRequest */
-        FacilityCreateRequest: {
-            /** Name */
-            name: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "store" | "warehouse";
-            /** Address */
-            address?: string | null;
-            /** Phone */
-            phone?: string | null;
-        };
-        /** FacilityListResponse */
-        FacilityListResponse: {
-            /** Items */
-            items: components["schemas"]["FacilityResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** FacilityQtyResponse */
-        FacilityQtyResponse: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Facility Name */
-            facility_name: string;
-            /** Qty */
-            qty: string;
-        };
-        /** FacilityQuantityRequest */
-        FacilityQuantityRequest: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Qty */
-            qty: number | string;
-        };
-        /** FacilityResponse */
-        FacilityResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Name */
-            name: string;
-            /** Kind */
-            kind: string;
-            /** Address */
-            address: string | null;
-            /** Phone */
-            phone: string | null;
-            /** Status */
-            status: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** FacilityUpdateRequest */
-        FacilityUpdateRequest: {
-            /** Name */
-            name?: string | null;
-            /** Kind */
-            kind?: ("store" | "warehouse") | null;
-            /** Address */
-            address?: string | null;
-            /** Phone */
-            phone?: string | null;
-            /** Status */
-            status?: ("active" | "disabled") | null;
-        };
-        /** FinalOrderBillingRow */
-        FinalOrderBillingRow: {
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Name */
-            item_name: string;
-            /** Uom */
-            uom: string;
-            /** Qty */
-            qty: string;
-            /** Unit Price */
-            unit_price: string;
-            /** Line Total */
-            line_total: string;
-            /** Is Service */
-            is_service: boolean;
-            /** Source Line Ids */
-            source_line_ids: string[];
-        };
-        /** FinalOrderDetailResponse */
-        FinalOrderDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Final Order Number */
-            final_order_number: string;
-            /**
-             * Sales Order Id
-             * Format: uuid
-             */
-            sales_order_id: string;
-            /** Sales Order Number */
-            sales_order_number: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Customer Name */
-            customer_name: string | null;
-            /** Sales Executive Name */
-            sales_executive_name: string | null;
-            /**
-             * Billing Scope
-             * @enum {string}
-             */
-            billing_scope: "slip" | "sales_order";
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "submitted";
-            /**
-             * Bill Date
-             * Format: date
-             */
-            bill_date: string;
-            /** Total Amount */
-            total_amount: string;
-            /** Tally Invoice No */
-            tally_invoice_no: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Regular Slip Id */
-            regular_slip_id: string | null;
-            /** Tally Invoice Date */
-            tally_invoice_date: string | null;
-            /** Submitted At */
-            submitted_at: string | null;
-            /** Lines */
-            lines: components["schemas"]["FinalOrderLineResponse"][];
-            /** Billing Lines */
-            billing_lines: components["schemas"]["FinalOrderBillingRow"][];
-        };
-        /** FinalOrderLineResponse */
-        FinalOrderLineResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Sales Order Line Id
-             * Format: uuid
-             */
-            sales_order_line_id: string;
-            /** Sales Slip Line Id */
-            sales_slip_line_id: string | null;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Name */
-            item_name: string;
-            /** Uom */
-            uom: string;
-            /** Source Kind */
-            source_kind: string;
-            /** Source Number */
-            source_number: string | null;
-            /** Qty */
-            qty: string;
-            /** Unit Price */
-            unit_price: string;
-            /** Tax Rate */
-            tax_rate: string | null;
-            /** Line Total */
-            line_total: string;
-            /** Returned Qty */
-            returned_qty: string;
-        };
-        /** FinalOrderListResponse */
-        FinalOrderListResponse: {
-            /** Items */
-            items: components["schemas"]["FinalOrderResponse"][];
-            /** Total */
-            total: number;
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-        };
-        /** FinalOrderRequest */
-        FinalOrderRequest: {
-            /**
-             * Billing Scope
-             * @enum {string}
-             */
-            billing_scope: "slip" | "sales_order";
-            /**
-             * Bill Date
-             * Format: date
-             */
-            bill_date: string;
-            /** Slip Ids */
-            slip_ids?: string[];
-            /** Direct Lines */
-            direct_lines?: components["schemas"]["SlipLineRequest"][];
-            /** Service Charges */
-            service_charges?: components["schemas"]["ServiceChargeRequest"][];
-            /** Idempotency Key */
-            idempotency_key?: string | null;
-        };
-        /** FinalOrderResponse */
-        FinalOrderResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Final Order Number */
-            final_order_number: string;
-            /**
-             * Sales Order Id
-             * Format: uuid
-             */
-            sales_order_id: string;
-            /** Sales Order Number */
-            sales_order_number: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Customer Name */
-            customer_name: string | null;
-            /** Sales Executive Name */
-            sales_executive_name: string | null;
-            /**
-             * Billing Scope
-             * @enum {string}
-             */
-            billing_scope: "slip" | "sales_order";
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "draft" | "submitted";
-            /**
-             * Bill Date
-             * Format: date
-             */
-            bill_date: string;
-            /** Total Amount */
-            total_amount: string;
-            /** Tally Invoice No */
-            tally_invoice_no: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** FinancialTransactionCreateRequest */
-        FinancialTransactionCreateRequest: {
-            /**
-             * Tx Type
-             * @enum {string}
-             */
-            tx_type: "payment" | "refund" | "credit_note";
-            /** Amount */
-            amount: number | string;
-            /** Tx Date */
-            tx_date?: string | null;
-            /** Mode */
-            mode?: string | null;
-            /** Proof Url */
-            proof_url?: string | null;
-            /** Reference Note */
-            reference_note?: string | null;
-            /** Remarks */
-            remarks?: string | null;
-            /** Sales Order Id */
-            sales_order_id?: string | null;
-            /** Final Order Id */
-            final_order_id?: string | null;
-            /** Pending Credit Note Id */
-            pending_credit_note_id?: string | null;
-        };
-        /** FinancialTransactionListResponse */
-        FinancialTransactionListResponse: {
-            /** Items */
-            items: components["schemas"]["FinancialTransactionResponse"][];
-            summary: components["schemas"]["CustomerBalanceSummaryResponse"];
-        };
-        /** FinancialTransactionResponse */
-        FinancialTransactionResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Tx Number */
-            tx_number: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Sales Order Id */
-            sales_order_id: string | null;
-            /** Final Order Id */
-            final_order_id: string | null;
-            /** Stock Return Id */
-            stock_return_id: string | null;
-            /** Tx Type */
-            tx_type: string;
-            /** Status */
-            status: string;
-            /** Amount */
-            amount: string | null;
-            /**
-             * Tx Date
-             * Format: date
-             */
-            tx_date: string;
-            /** Mode */
-            mode: string | null;
-            /** Proof Url */
-            proof_url: string | null;
-            /** Reference Note */
-            reference_note: string | null;
-            /** Remarks */
-            remarks: string | null;
-            /** Particulars */
-            particulars: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Created By */
-            created_by: string | null;
-            /** Finalized At */
-            finalized_at: string | null;
-            /** Finalized By */
-            finalized_by: string | null;
-            /** Decision Reason */
-            decision_reason: string | null;
-        };
-        /** FirstDailyLoginListResponse */
-        FirstDailyLoginListResponse: {
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Items */
-            items: components["schemas"]["FirstDailyLoginResponse"][];
-        };
-        /** FirstDailyLoginResponse */
-        FirstDailyLoginResponse: {
-            /**
-             * User Id
-             * Format: uuid
-             */
-            user_id: string;
-            /** Login */
-            login: string;
-            /** Name */
-            name: string;
-            /** First Login At */
-            first_login_at: string | null;
-            /** Geo Place */
-            geo_place: string | null;
-        };
-        /** GrnAmendRequest */
-        GrnAmendRequest: {
-            /** Reason */
-            reason?: string | null;
-            /** Lines */
-            lines: components["schemas"]["GrnLineRequest"][];
-        };
-        /** GrnCreateRequest */
-        GrnCreateRequest: {
-            /** Supplier Id */
-            supplier_id?: string | null;
-            /** Invoice Number */
-            invoice_number?: string | null;
-            /** Invoice Date */
-            invoice_date?: string | null;
-            /** Lines */
-            lines?: components["schemas"]["GrnLineRequest"][];
-            /** Idempotency Key */
-            idempotency_key?: string | null;
-            /**
-             * Submit
-             * @default false
-             */
-            submit: boolean;
-        };
-        /** GrnDetailListResponse */
-        GrnDetailListResponse: {
-            /** Items */
-            items: components["schemas"]["GrnDetailResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** GrnDetailResponse */
-        GrnDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Grn Number */
-            grn_number: string;
-            /** Supplier Id */
-            supplier_id: string | null;
-            /** Invoice Number */
-            invoice_number: string | null;
-            /** Invoice Date */
-            invoice_date: string | null;
-            /** Status */
-            status: string;
-            /** Revision No */
-            revision_no: number;
-            /** Submitted At */
-            submitted_at: string | null;
-            /** Cancelled At */
-            cancelled_at: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Lines */
-            lines: components["schemas"]["GrnLineDetailResponse"][];
-            /** Revisions */
-            revisions: components["schemas"]["GrnRevisionDetailResponse"][];
-            /** Supplier Name */
-            supplier_name: string | null;
-            /** Created By Name */
-            created_by_name: string | null;
-        };
-        /** GrnLineDetailResponse */
-        GrnLineDetailResponse: {
-            /** Line No */
-            line_no: number;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty */
-            qty: string;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Revision No */
-            revision_no: number;
-            /** Item Name */
-            item_name: string | null;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Uom */
-            uom: string | null;
-            /** Facility Name */
-            facility_name: string | null;
-        };
-        /** GrnLineRequest */
-        GrnLineRequest: {
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Qty */
-            qty: number | string;
-        };
-        /** GrnLineResponse */
-        GrnLineResponse: {
-            /** Line No */
-            line_no: number;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty */
-            qty: string;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Revision No */
-            revision_no: number;
-        };
-        /** GrnResponse */
-        GrnResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Grn Number */
-            grn_number: string;
-            /** Supplier Id */
-            supplier_id: string | null;
-            /** Invoice Number */
-            invoice_number: string | null;
-            /** Invoice Date */
-            invoice_date: string | null;
-            /** Status */
-            status: string;
-            /** Revision No */
-            revision_no: number;
-            /** Submitted At */
-            submitted_at: string | null;
-            /** Cancelled At */
-            cancelled_at: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Lines */
-            lines: components["schemas"]["GrnLineResponse"][];
-            /** Revisions */
-            revisions: components["schemas"]["GrnRevisionResponse"][];
-        };
-        /** GrnRevisionDetailResponse */
-        GrnRevisionDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Revision No */
-            revision_no: number;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Created By */
-            created_by: string | null;
-            /** Created By Name */
-            created_by_name: string | null;
-        };
-        /** GrnRevisionResponse */
-        GrnRevisionResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Revision No */
-            revision_no: number;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Created By */
-            created_by: string | null;
-        };
-        /** GrnSubmitRequest */
-        GrnSubmitRequest: {
-            /** Lines */
-            lines?: components["schemas"]["GrnLineRequest"][] | null;
-        };
-        /** GrnUpdateRequest */
-        GrnUpdateRequest: {
-            /** Supplier Id */
-            supplier_id?: string | null;
-            /** Invoice Number */
-            invoice_number?: string | null;
-            /** Invoice Date */
-            invoice_date?: string | null;
-            /** Lines */
-            lines?: components["schemas"]["GrnLineRequest"][] | null;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
-        /** HealthResponse */
-        HealthResponse: {
-            /**
-             * Status
-             * @constant
-             */
-            status: "ok";
-        };
-        /** InventoryFacilityResponse */
-        InventoryFacilityResponse: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Facility Name */
-            facility_name: string;
-            /** Facility Kind */
-            facility_kind: string;
-            /** On Hand */
-            on_hand: string;
-        };
-        /** InventoryItemResponse */
-        InventoryItemResponse: {
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Item Name */
-            item_name: string;
-            /** Brand */
-            brand: string | null;
-            /** Uom */
-            uom: string | null;
-            /** Status */
-            status: string;
-            /** Category */
-            category: string | null;
-            /** Facilities */
-            facilities: components["schemas"]["InventoryFacilityResponse"][];
-            /** Total */
-            total: string;
-        };
-        /** InventoryListResponse */
-        InventoryListResponse: {
-            /** Items */
-            items: components["schemas"]["InventoryItemResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** ItemCreateRequest */
-        ItemCreateRequest: {
-            /** Description */
-            description?: string | null;
-            /** Image Url */
-            image_url?: string | null;
-            /** Temp Item Id */
-            temp_item_id?: string | null;
-            /** Sku Code */
-            sku_code?: string | null;
-            /** Sku Name */
-            sku_name: string;
-            /** Category */
-            category?: string | null;
-            /** Brand */
-            brand?: string | null;
-            /** Uom */
-            uom?: string | null;
-            /** Hsn */
-            hsn?: string | null;
-            /** Gst Rate */
-            gst_rate?: number | string | null;
-            /** Item Type */
-            item_type?: ("accessory" | "product") | null;
-            /** Dlp */
-            dlp?: number | string | null;
-            /** Gst Applicability */
-            gst_applicability?: string | null;
-            /** Taxability Type */
-            taxability_type?: string | null;
-            /** Type Of Supply */
-            type_of_supply?: ("goods" | "services") | null;
-            /**
-             * Is Stock Item
-             * @default true
-             */
-            is_stock_item: boolean;
-        };
-        /** ItemListResponse */
-        ItemListResponse: {
-            /** Items */
-            items: components["schemas"]["ItemResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** ItemResponse */
-        ItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Temp Item Id */
-            temp_item_id: string | null;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Sku Name */
-            sku_name: string;
-            /** Description */
-            description: string | null;
-            /** Image Url */
-            image_url: string | null;
-            /** Category */
-            category: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Uom */
-            uom: string | null;
-            /** Hsn */
-            hsn: string | null;
-            /** Gst Rate */
-            gst_rate: string | null;
-            /** Item Type */
-            item_type: string | null;
-            /** Dlp */
-            dlp: string | null;
-            /** Status */
-            status: string | null;
-            /** Gst Applicability */
-            gst_applicability: string | null;
-            /** Taxability Type */
-            taxability_type: string | null;
-            /** Type Of Supply */
-            type_of_supply: string | null;
-            /** Is Stock Item */
-            is_stock_item: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** ItemSearchItemResponse */
-        ItemSearchItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Sku Name */
-            sku_name: string;
-            /** Type Of Supply */
-            type_of_supply: string | null;
-            /** Item Type */
-            item_type: string | null;
-            /** Uom */
-            uom: string | null;
-            /**
-             * Class
-             * @enum {string}
-             */
-            class: "item" | "temp";
-        };
-        /** ItemSearchResponse */
-        ItemSearchResponse: {
-            /** Items */
-            items: components["schemas"]["ItemSearchItemResponse"][];
-        };
-        /** ItemUpdateRequest */
-        ItemUpdateRequest: {
-            /** Description */
-            description?: string | null;
-            /** Image Url */
-            image_url?: string | null;
-            /** Sku Code */
-            sku_code?: string | null;
-            /** Sku Name */
-            sku_name?: string | null;
-            /** Category */
-            category?: string | null;
-            /** Brand */
-            brand?: string | null;
-            /** Uom */
-            uom?: string | null;
-            /** Hsn */
-            hsn?: string | null;
-            /** Gst Rate */
-            gst_rate?: number | string | null;
-            /** Item Type */
-            item_type?: ("accessory" | "product") | null;
-            /** Dlp */
-            dlp?: number | string | null;
-            /** Status */
-            status?: ("active" | "disabled") | null;
-            /** Gst Applicability */
-            gst_applicability?: string | null;
-            /** Taxability Type */
-            taxability_type?: string | null;
-            /** Type Of Supply */
-            type_of_supply?: ("goods" | "services") | null;
-            /** Is Stock Item */
-            is_stock_item?: boolean | null;
-        };
-        /** LeadCreateRequest */
-        LeadCreateRequest: {
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string;
-            /** Email */
-            email?: string | null;
-            /** Address */
-            address?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** State */
-            state?: string | null;
-            /** Pincode */
-            pincode?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Gst Type */
-            gst_type?: ("regular" | "unregistered") | null;
-            /** Pan */
-            pan?: string | null;
-        };
-        /** LeadListResponse */
-        LeadListResponse: {
-            /** Items */
-            items: components["schemas"]["LeadResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** LeadResponse */
-        LeadResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string;
-            /** Email */
-            email: string | null;
-            /** Address */
-            address: string | null;
-            /** Gstin */
-            gstin: string | null;
-            /** State */
-            state: string | null;
-            /** Pincode */
-            pincode: string | null;
-            /** Country */
-            country: string | null;
-            /** Gst Type */
-            gst_type: string | null;
-            /** Pan */
-            pan: string | null;
-            /** Status */
-            status: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** LeadUpdateRequest */
-        LeadUpdateRequest: {
-            /** Name */
-            name?: string | null;
-            /** Phone */
-            phone?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Address */
-            address?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** State */
-            state?: string | null;
-            /** Pincode */
-            pincode?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Gst Type */
-            gst_type?: ("regular" | "unregistered") | null;
-            /** Pan */
-            pan?: string | null;
-            /** Status */
-            status?: ("active" | "converted") | null;
-        };
-        /** LinkedSalesOrderSummary */
-        LinkedSalesOrderSummary: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Sales Order Number */
-            sales_order_number: string;
-            /** Customer Name */
-            customer_name?: string | null;
-            /** Sales Executive Name */
-            sales_executive_name?: string | null;
-        };
-        /** LoginLogListResponse */
-        LoginLogListResponse: {
-            /** Items */
-            items: components["schemas"]["LoginLogResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** LoginLogResponse */
-        LoginLogResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** User Id */
-            user_id: string | null;
-            /** Attempted Login */
-            attempted_login: string;
-            /** Result */
-            result: string;
-            /**
-             * Logged In At
-             * Format: date-time
-             */
-            logged_in_at: string;
-            /** Device Browser */
-            device_browser: string | null;
-            /** Ip Address */
-            ip_address: string | null;
-            /** Geo Lat */
-            geo_lat: string | null;
-            /** Geo Lng */
-            geo_lng: string | null;
-            /** Geo Accuracy M */
-            geo_accuracy_m: string | null;
-            /** Geo Place */
-            geo_place: string | null;
-            /** Geo Source */
-            geo_source: string | null;
-        };
-        /**
-         * LoginRequest
-         * @description Sign-in body, including the browser's geolocation when the person allows it.
-         *
-         *     The frontend calls `navigator.geolocation.getCurrentPosition`. On success it
-         *     sends `geo_lat`, `geo_lng`, and `geo_accuracy_m` from `coords.latitude`,
-         *     `coords.longitude`, and `coords.accuracy` (metres), with `geo_source` set to
-         *     `browser`. If the person denies the prompt, or the browser has no position,
-         *     it omits the coordinates and sends `geo_source` of `denied`. This API does
-         *     not look up the IP address. `geo_source` of `ip` is only for a client that
-         *     already resolved a position itself.
-         */
-        LoginRequest: {
-            /** Login */
-            login: string;
-            /** Password */
-            password: string;
-            /**
-             * Geo Lat
-             * @description WGS84 latitude from the browser Geolocation API. Send with geo_lng.
-             */
-            geo_lat?: number | string | null;
-            /**
-             * Geo Lng
-             * @description WGS84 longitude from the browser Geolocation API. Send with geo_lat.
-             */
-            geo_lng?: number | string | null;
-            /**
-             * Geo Accuracy M
-             * @description coords.accuracy in metres. Only with both coordinates.
-             */
-            geo_accuracy_m?: number | string | null;
-            /** Geo Place */
-            geo_place?: string | null;
-            /**
-             * Geo Source
-             * @description browser with a fix, denied without one, or ip if the client resolved it.
-             */
-            geo_source?: ("browser" | "ip" | "denied") | null;
-        };
-        /** MeResponse */
-        MeResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Login */
-            login: string;
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string | null;
-            /** Profile Url */
-            profile_url: string | null;
-            /** Role */
-            role: string;
-            /** Status */
-            status: string;
-            /** Permissions */
-            permissions: string[];
-        };
-        /** MediaFileResponse */
-        MediaFileResponse: {
-            /** Url */
-            url: string;
-            /** Type */
-            type: string;
-            /** Filename */
-            filename: string | null;
-        };
-        /** PermissionListResponse */
-        PermissionListResponse: {
-            /** Items */
-            items: components["schemas"]["PermissionResponse"][];
-        };
-        /** PermissionResponse */
-        PermissionResponse: {
-            /** Key */
-            key: string;
-            /** Description */
-            description: string;
-            /** Is Visible */
-            is_visible: boolean;
-        };
-        /** PurchaseListItemCreateRequest */
-        PurchaseListItemCreateRequest: {
-            /**
-             * Source Type
-             * @default Manual
-             * @constant
-             */
-            source_type: "Manual";
-            /** Item Id */
-            item_id?: string | null;
-            /**
-             * Requested Qty
-             * @default 0
-             */
-            requested_qty: number | string;
-            /**
-             * Plant
-             * @default
-             */
-            plant: string;
-        };
-        /** PurchaseListItemPatchRequest */
-        PurchaseListItemPatchRequest: {
-            /** Item Id */
-            item_id?: string | null;
-            /** Requested Qty */
-            requested_qty?: number | string | null;
-            /** Plant */
-            plant?: string | null;
-        };
-        /** PurchaseListItemResponse */
-        PurchaseListItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Item Id */
-            item_id: string | null;
-            /** Item Code */
-            item_code: string | null;
-            /** Item Name */
-            item_name: string | null;
-            /** Uom */
-            uom: string;
-            /** Source Type */
-            source_type: string;
-            /** State */
-            state: string;
-            /** Required Qty */
-            required_qty: string;
-            /** Requested Qty */
-            requested_qty: string;
-            /** Plant */
-            plant: string;
-            /** Outstanding So Qty */
-            outstanding_so_qty?: string | null;
-            /** Available Stock */
-            available_stock?: string | null;
-            /** Pending Qty */
-            pending_qty?: string | null;
-            /** Allocated Qty */
-            allocated_qty?: string | null;
-            /** Reserved Qty */
-            reserved_qty?: string | null;
-            /** Cancelled Qty */
-            cancelled_qty?: string | null;
-            /** Reconciled Qty */
-            reconciled_qty?: string | null;
-            /** Item Status */
-            item_status?: string | null;
-            /** Batch No */
-            batch_no?: string | null;
-            /** Submitted At */
-            submitted_at?: string | null;
-            /** Manually Edited */
-            manually_edited?: boolean | null;
-            /** Customer Name */
-            customer_name?: string | null;
-            /** Sales Executive Name */
-            sales_executive_name?: string | null;
-            /** Created By */
-            created_by?: string | null;
-            /** Created By Name */
-            created_by_name?: string | null;
-            /** Sales Orders */
-            sales_orders?: components["schemas"]["LinkedSalesOrderSummary"][];
-            /**
-             * Purchase Order Allocations
-             * @description Active POs. Empty for draft rows or without purchase_order.manage.
-             */
-            purchase_order_allocations: components["schemas"]["PurchaseOrderAllocationResponse"][];
-        };
-        /** PurchaseListItemsResponse */
-        PurchaseListItemsResponse: {
-            /** Items */
-            items: components["schemas"]["PurchaseListItemResponse"][];
-        };
-        /** PurchaseListSubmitRequest */
-        PurchaseListSubmitRequest: {
-            /** Purchase List Item Ids */
-            purchase_list_item_ids: string[];
-            /** Idempotency Key */
-            idempotency_key?: string | null;
-        };
-        /** PurchaseListSubmitResponse */
-        PurchaseListSubmitResponse: {
-            /**
-             * Batch Id
-             * Format: uuid
-             */
-            batch_id: string;
-            /** Batch No */
-            batch_no: string;
-            /** Purchase List Item Ids */
-            purchase_list_item_ids: string[];
-        };
-        /** PurchaseOrderAllocationResponse */
-        PurchaseOrderAllocationResponse: {
-            /**
-             * Purchase Order Id
-             * Format: uuid
-             */
-            purchase_order_id: string;
-            /** Po No */
-            po_no: string;
-            /** Supplier Name */
-            supplier_name: string;
-            /**
-             * Allocated Qty
-             * @description Quantity reserved by a Draft PO or allocated by a Submitted PO.
-             */
-            allocated_qty: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "Draft" | "Submitted";
-        };
-        /** PurchaseOrderCreateRequest */
-        PurchaseOrderCreateRequest: {
-            /**
-             * Supplier Id
-             * Format: uuid
-             */
-            supplier_id: string;
-            /** Po Date */
-            po_date?: string | null;
-            /** Expected Delivery Date */
-            expected_delivery_date?: string | null;
-            /**
-             * Plant
-             * @default
-             */
-            plant: string;
-            /** Payment Terms */
-            payment_terms?: string | null;
-            /** Delivery Address */
-            delivery_address?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Idempotency Key */
-            idempotency_key?: string | null;
-            /** Lines */
-            lines: components["schemas"]["PurchaseOrderLineRequest"][];
-        };
-        /** PurchaseOrderDetailResponse */
-        PurchaseOrderDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Po No */
-            po_no: string;
-            /**
-             * Supplier Id
-             * Format: uuid
-             */
-            supplier_id: string;
-            /** Supplier Name */
-            supplier_name: string | null;
-            /**
-             * Po Date
-             * Format: date
-             */
-            po_date: string;
-            /** Expected Delivery Date */
-            expected_delivery_date: string | null;
-            /** Plant */
-            plant: string;
-            /** Payment Terms */
-            payment_terms: string | null;
-            /** Delivery Address */
-            delivery_address: string | null;
-            /** Notes */
-            notes: string | null;
-            /** Status */
-            status: string;
-            /**
-             * Line Count
-             * @default 0
-             */
-            line_count: number;
-            /**
-             * Total Qty
-             * @default 0.00
-             */
-            total_qty: string;
-            /** Created By */
-            created_by?: string | null;
-            /** Created By Name */
-            created_by_name?: string | null;
-            /** Remarks */
-            remarks?: components["schemas"]["PurchaseOrderRemarkResponse"][];
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Lines */
-            lines: components["schemas"]["PurchaseOrderLineResponse"][];
-        };
-        /** PurchaseOrderLinePatchRequest */
-        PurchaseOrderLinePatchRequest: {
-            /** Id */
-            id?: string | null;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id?: string;
-            /** Po Qty */
-            po_qty?: number | string;
-            /** Rate */
-            rate?: number | string;
-            /** Discount Pct */
-            discount_pct?: number | string;
-            /** Tax Pct */
-            tax_pct?: number | string;
-            /** Plant */
-            plant?: string;
-            /** Required Qty */
-            required_qty?: number | string;
-        };
-        /** PurchaseOrderLineRequest */
-        PurchaseOrderLineRequest: {
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Po Qty */
-            po_qty: number | string;
-            /**
-             * Rate
-             * @default 0
-             */
-            rate: number | string;
-            /**
-             * Discount Pct
-             * @default 0
-             */
-            discount_pct: number | string;
-            /**
-             * Tax Pct
-             * @default 0
-             */
-            tax_pct: number | string;
-            /**
-             * Plant
-             * @default
-             */
-            plant: string;
-            /**
-             * Required Qty
-             * @default 0
-             */
-            required_qty: number | string;
-        };
-        /** PurchaseOrderLineResponse */
-        PurchaseOrderLineResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Code */
-            item_code: string | null;
-            /** Item Name */
-            item_name: string;
-            /** Uom */
-            uom: string;
-            /** Required Qty */
-            required_qty: string;
-            /** Po Qty */
-            po_qty: string;
-            /** Rate */
-            rate: string;
-            /** Discount Pct */
-            discount_pct: string;
-            /** Tax Pct */
-            tax_pct: string;
-            /** Plant */
-            plant: string;
-        };
-        /** PurchaseOrderListResponse */
-        PurchaseOrderListResponse: {
-            /** Items */
-            items: components["schemas"]["PurchaseOrderResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** PurchaseOrderPatchRequest */
-        PurchaseOrderPatchRequest: {
-            /**
-             * Supplier Id
-             * Format: uuid
-             */
-            supplier_id?: string;
-            /**
-             * Po Date
-             * Format: date
-             */
-            po_date?: string;
-            /** Expected Delivery Date */
-            expected_delivery_date?: string | null;
-            /** Plant */
-            plant?: string;
-            /** Payment Terms */
-            payment_terms?: string | null;
-            /** Delivery Address */
-            delivery_address?: string | null;
-            /** Notes */
-            notes?: string | null;
-            /** Lines */
-            lines?: components["schemas"]["PurchaseOrderLinePatchRequest"][];
-        };
-        /** PurchaseOrderRemarkRequest */
-        PurchaseOrderRemarkRequest: {
-            /** Remarks */
-            remarks: string;
-        };
-        /** PurchaseOrderRemarkResponse */
-        PurchaseOrderRemarkResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Remarks */
-            remarks: string;
-            /** Created By */
-            created_by: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** PurchaseOrderResponse */
-        PurchaseOrderResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Po No */
-            po_no: string;
-            /**
-             * Supplier Id
-             * Format: uuid
-             */
-            supplier_id: string;
-            /** Supplier Name */
-            supplier_name: string | null;
-            /**
-             * Po Date
-             * Format: date
-             */
-            po_date: string;
-            /** Expected Delivery Date */
-            expected_delivery_date: string | null;
-            /** Plant */
-            plant: string;
-            /** Payment Terms */
-            payment_terms: string | null;
-            /** Delivery Address */
-            delivery_address: string | null;
-            /** Notes */
-            notes: string | null;
-            /** Status */
-            status: string;
-            /**
-             * Line Count
-             * @default 0
-             */
-            line_count: number;
-            /**
-             * Total Qty
-             * @default 0.00
-             */
-            total_qty: string;
-            /** Created By */
-            created_by?: string | null;
-            /** Created By Name */
-            created_by_name?: string | null;
-            /** Remarks */
-            remarks?: components["schemas"]["PurchaseOrderRemarkResponse"][];
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** PurchaseQueueCancelRequest */
-        PurchaseQueueCancelRequest: {
-            /** Queue Keys */
-            queue_keys: string[];
-        };
-        /** PurchaseQueueCancelResponse */
-        PurchaseQueueCancelResponse: {
-            /**
-             * Cancelled Count
-             * @description Number of purchase queue groups cancelled.
-             */
-            cancelled_count: number;
-        };
-        /** PurchaseQueueItemResponse */
-        PurchaseQueueItemResponse: {
-            /** Queue Key */
-            queue_key: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Code */
-            item_code: string | null;
-            /** Item Name */
-            item_name: string | null;
-            /** Uom */
-            uom: string;
-            /**
-             * Plant
-             * @description Send this exact value on the PO line, including an empty string.
-             */
-            plant: string;
-            /** Required Qty */
-            required_qty: string;
-            /** Requested Qty */
-            requested_qty: string;
-            /** Allocated Qty */
-            allocated_qty: string;
-            /** Reserved Qty */
-            reserved_qty: string;
-            /** Pending Qty */
-            pending_qty: string;
-            /** Purchase List Item Ids */
-            purchase_list_item_ids: string[];
-            /** Sales Orders */
-            sales_orders?: components["schemas"]["LinkedSalesOrderSummary"][];
-        };
-        /** PurchaseQueueResponse */
-        PurchaseQueueResponse: {
-            /** Items */
-            items: components["schemas"]["PurchaseQueueItemResponse"][];
-        };
-        /** QuantityLedgerFacilityResponse */
-        QuantityLedgerFacilityResponse: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Facility Name */
-            facility_name: string;
-            /** Issued */
-            issued: string;
-            /** Returned */
-            returned: string;
-        };
-        /** QuantityLedgerResponse */
-        QuantityLedgerResponse: {
-            /** Items */
-            items: components["schemas"]["QuantityLedgerRowResponse"][];
-            /** Total */
-            total: number;
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-        };
-        /** QuantityLedgerRowResponse */
-        QuantityLedgerRowResponse: {
-            /**
-             * Entry Type
-             * @enum {string}
-             */
-            entry_type: "dc" | "sample" | "final_order" | "material_return" | "sales_return";
-            /**
-             * Document Id
-             * Format: uuid
-             */
-            document_id: string;
-            /** Document Number */
-            document_number: string;
-            /**
-             * Event Date
-             * Format: date
-             */
-            event_date: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Name */
-            item_name: string;
-            /** Uom */
-            uom: string | null;
-            /** Issued */
-            issued: string;
-            /** Returned */
-            returned: string;
-            /** Billed */
-            billed: string;
-            /** Net */
-            net: string;
-            /** Unbilled */
-            unbilled: string;
-            /** Facilities */
-            facilities: components["schemas"]["QuantityLedgerFacilityResponse"][];
-        };
-        /** QuickLinkItemResponse */
-        QuickLinkItemResponse: {
-            /** Document Type */
-            document_type: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Number */
-            number: string;
-            /** Status */
-            status: string;
-        };
-        /** QuickLinksResponse */
-        QuickLinksResponse: {
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Items */
-            items: components["schemas"]["QuickLinkItemResponse"][];
-        };
-        /** QuotationCreateRequest */
-        QuotationCreateRequest: {
-            /** Enquiry Id */
-            enquiry_id?: string | null;
-            /** Reference Id */
-            reference_id?: string | null;
-            /**
-             * Status
-             * @default draft
-             */
-            status: string;
-            /** Terms And Conditions */
-            terms_and_conditions?: string | null;
-            /** Reason */
-            reason?: string | null;
-            reference?: components["schemas"]["ReferenceInput"] | null;
-            /** Items */
-            items?: components["schemas"]["QuotationItemCreateRequest"][];
-        };
-        /** QuotationDetailResponse */
-        QuotationDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Quotation Number */
-            quotation_number: string;
-            /** Status */
-            status: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Enquiry Id */
-            enquiry_id: string | null;
-            /** Ref Name */
-            ref_name: string;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Lead Id */
-            lead_id: string | null;
-            /** Customer Id */
-            customer_id: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Referred By */
-            referred_by: string | null;
-            /** Is Credited */
-            is_credited: boolean | null;
-            /** Is Pos Sale */
-            is_pos_sale: boolean;
-            /** Terms And Conditions */
-            terms_and_conditions: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Items */
-            items: components["schemas"]["QuotationItemResponse"][];
-            /** Sales Order Id */
-            sales_order_id?: string | null;
-        };
-        /** QuotationItemCreateRequest */
-        QuotationItemCreateRequest: {
-            /** Item Id */
-            item_id?: string | null;
-            /** Temp Item Id */
-            temp_item_id?: string | null;
-            /** Qty */
-            qty: number | string;
-            /** Unit Price */
-            unit_price?: number | string | null;
-            /** Converted Qty */
-            converted_qty?: number | string | null;
-            /** Remarks */
-            remarks?: string | null;
-            /** Splits */
-            splits?: components["schemas"]["SplitCreateRequest"][];
-        };
-        /** QuotationItemEditRequest */
-        QuotationItemEditRequest: {
-            /** Id */
-            id?: string | null;
-            /** Item Id */
-            item_id?: string | null;
-            /** Temp Item Id */
-            temp_item_id?: string | null;
-            /** Qty */
-            qty: number | string;
-            /** Unit Price */
-            unit_price?: number | string | null;
-            /** Converted Qty */
-            converted_qty?: number | string | null;
-            /** Remarks */
-            remarks?: string | null;
-            /** Splits */
-            splits?: components["schemas"]["SplitEditRequest"][] | null;
-        };
-        /** QuotationItemResponse */
-        QuotationItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Line Number */
-            line_number: number;
-            /** Item Id */
-            item_id: string | null;
-            /** Temp Item Id */
-            temp_item_id: string | null;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Item Name */
-            item_name: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Uom */
-            uom: string | null;
-            /** Item Type */
-            item_type: string | null;
-            /** Type Of Supply */
-            type_of_supply: string | null;
-            /** Qty */
-            qty: string;
-            /** Unit Price */
-            unit_price: string | null;
-            /** Line Total */
-            line_total: string | null;
-            /** Converted Qty */
-            converted_qty: string | null;
-            /** Remarks */
-            remarks: string | null;
-            /** No Of Sub Items */
-            no_of_sub_items: number;
-            /** Stock */
-            stock: components["schemas"]["StockBalanceResponse"][];
-        };
-        /** QuotationListItemResponse */
-        QuotationListItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Quotation Number */
-            quotation_number: string;
-            /** Status */
-            status: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Enquiry Id */
-            enquiry_id: string | null;
-            /** Enquiry Number */
-            enquiry_number: string | null;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Sales Executive Name */
-            sales_executive_name: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Backup Executive Names */
-            backup_executive_names: (string | null)[];
-            /** Lead Id */
-            lead_id: string | null;
-            /** Lead Name */
-            lead_name: string | null;
-            /** Customer Id */
-            customer_id: string | null;
-            /** Customer Name */
-            customer_name: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Referred By */
-            referred_by: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** QuotationListResponse */
-        QuotationListResponse: {
-            /** Items */
-            items: components["schemas"]["QuotationListItemResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** QuotationPatchRequest */
-        QuotationPatchRequest: {
-            /** Status */
-            status?: string | null;
-            /** Terms And Conditions */
-            terms_and_conditions?: string | null;
-            /** Reason */
-            reason?: string | null;
-            /** Lead Id */
-            lead_id?: string | null;
-            /** Customer Id */
-            customer_id?: string | null;
-            /** Is Pos Sale */
-            is_pos_sale?: boolean | null;
-            /** Items */
-            items?: components["schemas"]["QuotationItemEditRequest"][] | null;
-        };
-        /** ReferenceInput */
-        ReferenceInput: {
-            /** Sales Executive */
-            sales_executive?: string | null;
-            /** Backup Executive */
-            backup_executive?: string[] | null;
-            /** Lead Id */
-            lead_id?: string | null;
-            /** Customer Id */
-            customer_id?: string | null;
-            /** Mobile Number */
-            mobile_number?: string | null;
-            /** Referred By */
-            referred_by?: string | null;
-            /**
-             * Is Pos Sale
-             * @default false
-             */
-            is_pos_sale: boolean;
-        };
-        /** RequirementUploadResponse */
-        RequirementUploadResponse: {
-            /**
-             * Extraction Id
-             * Format: uuid
-             */
-            extraction_id: string;
-            /** Status */
-            status: string;
-            /** Timed Out */
-            timed_out: boolean;
-            /** Items */
-            items: components["schemas"]["EnquiryItemResponse"][];
-        };
-        /** ResetPasswordRequest */
-        ResetPasswordRequest: {
-            /** Temporary Password */
-            temporary_password: string;
-        };
-        /** RoleCreateRequest */
-        RoleCreateRequest: {
-            /** Code */
-            code: string;
-            /** Name */
-            name: string;
-            /** Permissions */
-            permissions?: string[];
-            /** Superior Roles */
-            superior_roles?: string[];
-            /**
-             * Status
-             * @default active
-             * @enum {string}
-             */
-            status: "active" | "disabled";
-        };
-        /** RoleListResponse */
-        RoleListResponse: {
-            /** Items */
-            items: components["schemas"]["RoleResponse"][];
-        };
-        /** RoleResponse */
-        RoleResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Code */
-            code: string;
-            /** Name */
-            name: string;
-            /** Is System */
-            is_system: boolean;
-            /** Status */
-            status: string;
-            /** Permissions */
-            permissions: string[];
-            /** Superior Roles */
-            superior_roles: string[];
-        };
-        /** RoleUpdateRequest */
-        RoleUpdateRequest: {
-            /** Name */
-            name?: string | null;
-            /** Permissions */
-            permissions?: string[] | null;
-            /** Superior Roles */
-            superior_roles?: string[] | null;
-            /** Status */
-            status?: ("active" | "disabled") | null;
-        };
-        /** RtvListResponse */
-        RtvListResponse: {
-            /** Items */
-            items: components["schemas"]["RtvResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** RtvResponse */
-        RtvResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty */
-            qty: string;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /**
-             * Stock Adjustment Id
-             * Format: uuid
-             */
-            stock_adjustment_id: string;
-            /** Reason */
-            reason: string;
-            /** Status */
-            status: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
-        /** SaleExpenseCreateRequest */
-        SaleExpenseCreateRequest: {
-            /** Category */
-            category: string;
-            /** Expense Date */
-            expense_date?: string | null;
-            /** Amount */
-            amount: number | string;
-            /** Remarks */
-            remarks?: string | null;
-            /** Sales Order Id */
-            sales_order_id?: string | null;
-        };
-        /** SaleExpenseLedgerResponse */
-        SaleExpenseLedgerResponse: {
-            /** Items */
-            items: components["schemas"]["SaleExpenseResponse"][];
-            /** Total Active */
-            total_active: string;
-            /** Total */
-            total: number;
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-        };
-        /** SaleExpenseListResponse */
-        SaleExpenseListResponse: {
-            /** Items */
-            items: components["schemas"]["SaleExpenseResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** SaleExpensePatchRequest */
-        SaleExpensePatchRequest: {
-            /** Amount */
-            amount?: number | string | null;
-            /** Remarks */
-            remarks?: string | null;
-            /** Category */
-            category?: string | null;
-        };
-        /** SaleExpenseReferenceListResponse */
-        SaleExpenseReferenceListResponse: {
-            /** Items */
-            items: components["schemas"]["SaleExpenseResponse"][];
-            /** Total Active */
-            total_active: string;
-        };
-        /** SaleExpenseResponse */
-        SaleExpenseResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Expense Number */
-            expense_number: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Sales Order Id */
-            sales_order_id: string | null;
-            /** Sales Order Number */
-            sales_order_number?: string | null;
-            /** Customer Name */
-            customer_name?: string | null;
-            /** Sales Executive Name */
-            sales_executive_name?: string | null;
-            /** Category */
-            category: string;
-            /**
-             * Expense Date
-             * Format: date
-             */
-            expense_date: string;
-            /** Amount */
-            amount: string;
-            /** Running Total */
-            running_total?: string | null;
-            /** Remarks */
-            remarks: string | null;
-            /** Status */
-            status: string;
-            /** Payment Status */
-            payment_status: string;
-            /** Paid At */
-            paid_at: string | null;
-            /** Paid By */
-            paid_by: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Created By */
-            created_by: string | null;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Updated By */
-            updated_by: string | null;
-        };
-        /** SalesCartLineResponse */
-        SalesCartLineResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Line No */
-            line_no: number;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Item Name */
-            item_name: string | null;
-            /** Uom */
-            uom: string;
-            /** Supply Type Snapshot */
-            supply_type_snapshot: string;
-            /** Unit Price */
-            unit_price: string;
-            /** Line Total */
-            line_total: string;
-            /** Ordered Qty */
-            ordered_qty: string;
-            /** Available Stock */
-            available_stock: string;
-            /** Available Facilities */
-            available_facilities: components["schemas"]["FacilityQtyResponse"][];
-            /** Shortage Qty */
-            shortage_qty: string;
-            /** Issued Qty */
-            issued_qty: string;
-            /** Issued Facilities */
-            issued_facilities: components["schemas"]["FacilityQtyResponse"][];
-            /** Pending Qty */
-            pending_qty: string;
-            /** Billed Qty */
-            billed_qty: string;
-            /** Billed Service Amount */
-            billed_service_amount: string;
-            /** Remaining Service Amount */
-            remaining_service_amount: string;
-        };
-        /** SalesCartResponse */
-        SalesCartResponse: {
-            /**
-             * Sales Order Id
-             * Format: uuid
-             */
-            sales_order_id: string;
-            /** Sales Order Number */
-            sales_order_number: string;
-            /** Status */
-            status: string;
-            summary: components["schemas"]["SalesCartSummaryResponse"];
-            /** Lines */
-            lines: components["schemas"]["SalesCartLineResponse"][];
-        };
-        /** SalesCartSummaryResponse */
-        SalesCartSummaryResponse: {
-            /** Sales Order Value */
-            sales_order_value: string;
-            /** Issued Value */
-            issued_value: string;
-            /** Final Order Value */
-            final_order_value: string;
-            /** Payment Received */
-            payment_received: string;
-            /** Final Order Outstanding */
-            final_order_outstanding: string;
-            /** Fulfilment Progress */
-            fulfilment_progress: string;
-            /** Billing Progress */
-            billing_progress: string;
-            /** Collection Progress */
-            collection_progress: string;
-        };
-        /** SalesOrderApprovalResponse */
-        SalesOrderApprovalResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Kind */
-            kind: string;
-            /** Status */
-            status: string;
-            /** Edit Policy */
-            edit_policy: string | null;
-            /** Reason */
-            reason: string | null;
-            /**
-             * Requested At
-             * Format: date-time
-             */
-            requested_at: string;
-            /**
-             * Requested By
-             * Format: uuid
-             */
-            requested_by: string;
-            /** Decided At */
-            decided_at: string | null;
-            /** Decided By */
-            decided_by: string | null;
-        };
-        /** SalesOrderCancelRequest */
-        SalesOrderCancelRequest: {
-            /** Reason */
-            reason: string;
-        };
-        /** SalesOrderCreateRequest */
-        SalesOrderCreateRequest: {
-            /** Reference Id */
-            reference_id?: string | null;
-            reference?: components["schemas"]["ReferenceInput"] | null;
-            /** Lines */
-            lines: components["schemas"]["SalesOrderLineCreateRequest"][];
-        };
-        /** SalesOrderDetailResponse */
-        SalesOrderDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Sales Order Number */
-            sales_order_number: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Quotation Id */
-            quotation_id: string | null;
-            /** Quotation Number */
-            quotation_number: string | null;
-            /** Enquiry Id */
-            enquiry_id?: string | null;
-            /** Enquiry Number */
-            enquiry_number?: string | null;
-            /**
-             * Order Date
-             * Format: date
-             */
-            order_date: string;
-            /** Status */
-            status: string;
-            /** Confirmed At */
-            confirmed_at: string | null;
-            /** Canceled At */
-            canceled_at: string | null;
-            /** Cancel Reason */
-            cancel_reason: string | null;
-            /** Is Approve Once */
-            is_approve_once: boolean;
-            /** Is Always Approve */
-            is_always_approve: boolean;
-            /** Ref Name */
-            ref_name: string;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Sales Executive Name */
-            sales_executive_name: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Backup Executive Names */
-            backup_executive_names: (string | null)[];
-            /** Customer Id */
-            customer_id: string | null;
-            /** Customer Name */
-            customer_name: string | null;
-            /** Lead Id */
-            lead_id: string | null;
-            /** Lead Name */
-            lead_name: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Referred By */
-            referred_by: string | null;
-            /** Is Pos Sale */
-            is_pos_sale: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            /** Lines */
-            lines: components["schemas"]["SalesOrderLineResponse"][];
-            /** Approvals */
-            approvals: components["schemas"]["SalesOrderApprovalResponse"][];
-        };
-        /** SalesOrderHeaderPatchRequest */
-        SalesOrderHeaderPatchRequest: {
-            /** Customer Id */
-            customer_id?: string | null;
-            /** Sales Executive */
-            sales_executive?: string | null;
-            /** Backup Executive */
-            backup_executive?: string[] | null;
-            /** Referred By */
-            referred_by?: string | null;
-            /** Mobile Number */
-            mobile_number?: string | null;
-            /** Is Pos Sale */
-            is_pos_sale?: boolean | null;
-        };
-        /** SalesOrderLineCreateRequest */
-        SalesOrderLineCreateRequest: {
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Ordered Qty */
-            ordered_qty: number | string;
-            /** Unit Price */
-            unit_price: number | string;
-        };
-        /** SalesOrderLinePatchRequest */
-        SalesOrderLinePatchRequest: {
-            /** Id */
-            id?: string | null;
-            /** Item Id */
-            item_id?: string | null;
-            /** Ordered Qty */
-            ordered_qty?: number | string | null;
-            /** Unit Price */
-            unit_price?: number | string | null;
-            /**
-             * Remove
-             * @default false
-             */
-            remove: boolean;
-        };
-        /** SalesOrderLineResponse */
-        SalesOrderLineResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Line No */
-            line_no: number;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Quotation Item Id */
-            quotation_item_id: string | null;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Item Name */
-            item_name: string | null;
-            /** Ordered Qty */
-            ordered_qty: string;
-            /** Issued Qty */
-            issued_qty: string;
-            /** Billed Qty */
-            billed_qty: string;
-            /** Billed Service Amount */
-            billed_service_amount: string;
-            /** Unit Price */
-            unit_price: string;
-            /** Line Total */
-            line_total: string;
-            /** Tax Rate */
-            tax_rate: string | null;
-            /** Supply Type Snapshot */
-            supply_type_snapshot: string;
-            /** Uom */
-            uom: string;
-        };
-        /** SalesOrderListResponse */
-        SalesOrderListResponse: {
-            /** Items */
-            items: components["schemas"]["SalesOrderResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** SalesOrderPatchRequest */
-        SalesOrderPatchRequest: {
-            header?: components["schemas"]["SalesOrderHeaderPatchRequest"] | null;
-            /** Lines */
-            lines?: components["schemas"]["SalesOrderLinePatchRequest"][] | null;
-        };
-        /** SalesOrderResponse */
-        SalesOrderResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Sales Order Number */
-            sales_order_number: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Quotation Id */
-            quotation_id: string | null;
-            /** Quotation Number */
-            quotation_number: string | null;
-            /** Enquiry Id */
-            enquiry_id?: string | null;
-            /** Enquiry Number */
-            enquiry_number?: string | null;
-            /**
-             * Order Date
-             * Format: date
-             */
-            order_date: string;
-            /** Status */
-            status: string;
-            /** Confirmed At */
-            confirmed_at: string | null;
-            /** Canceled At */
-            canceled_at: string | null;
-            /** Cancel Reason */
-            cancel_reason: string | null;
-            /** Is Approve Once */
-            is_approve_once: boolean;
-            /** Is Always Approve */
-            is_always_approve: boolean;
-            /** Ref Name */
-            ref_name: string;
-            /** Sales Executive */
-            sales_executive: string | null;
-            /** Sales Executive Name */
-            sales_executive_name: string | null;
-            /** Backup Executive */
-            backup_executive: string[] | null;
-            /** Backup Executive Names */
-            backup_executive_names: (string | null)[];
-            /** Customer Id */
-            customer_id: string | null;
-            /** Customer Name */
-            customer_name: string | null;
-            /** Lead Id */
-            lead_id: string | null;
-            /** Lead Name */
-            lead_name: string | null;
-            /** Mobile Number */
-            mobile_number: string | null;
-            /** Referred By */
-            referred_by: string | null;
-            /** Is Pos Sale */
-            is_pos_sale: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** ServiceChargeRequest */
-        ServiceChargeRequest: {
-            /**
-             * Sales Order Line Id
-             * Format: uuid
-             */
-            sales_order_line_id: string;
-            /** Amount */
-            amount: number | string;
-        };
-        /** SettingCreateRequest */
-        SettingCreateRequest: {
-            /** Type */
-            type: string;
-            /** Value */
-            value: string;
-            /**
-             * Status
-             * @default active
-             * @enum {string}
-             */
-            status: "active" | "disabled";
-        };
-        /** SettingListResponse */
-        SettingListResponse: {
-            /** Items */
-            items: components["schemas"]["SettingResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** SettingResponse */
-        SettingResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Value */
-            value: string;
-            /** Type */
-            type: string;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "active" | "disabled";
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** SettingUpdateRequest */
-        SettingUpdateRequest: {
-            /** Type */
-            type?: string | null;
-            /** Value */
-            value?: string | null;
-            /** Status */
-            status?: ("active" | "disabled") | null;
-        };
-        /** SlipAccessoryResponse */
-        SlipAccessoryResponse: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Facility Name */
-            facility_name: string;
-            /** Qty */
-            qty: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Name */
-            item_name: string;
-            /** Uom */
-            uom: string | null;
-            /** Returned Qty */
-            returned_qty: string;
-        };
-        /** SlipAllocationResponse */
-        SlipAllocationResponse: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Facility Name */
-            facility_name: string;
-            /** Qty */
-            qty: string;
-        };
-        /** SlipCreateRequest */
-        SlipCreateRequest: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "dc" | "sample";
-            /**
-             * Issue Date
-             * Format: date
-             */
-            issue_date: string;
-            /** Expected Return Date */
-            expected_return_date?: string | null;
-            /** Remarks */
-            remarks?: string | null;
-            /** Idempotency Key */
-            idempotency_key?: string | null;
-            /** Lines */
-            lines: components["schemas"]["SlipLineRequest"][];
-        };
-        /** SlipDetailResponse */
-        SlipDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Sales Order Id
-             * Format: uuid
-             */
-            sales_order_id: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Slip Number */
-            slip_number: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "dc" | "sample" | "regular";
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "issued" | "partially_returned" | "returned" | "billed";
-            /**
-             * Issue Date
-             * Format: date
-             */
-            issue_date: string;
-            /** Expected Return Date */
-            expected_return_date: string | null;
-            /** Services Billed */
-            services_billed: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Remarks */
-            remarks: string | null;
-            /** Follow Up Activity Id */
-            follow_up_activity_id: string | null;
-            /** Lines */
-            lines: components["schemas"]["SlipLineResponse"][];
-        };
-        /** SlipLineRequest */
-        SlipLineRequest: {
-            /**
-             * Sales Order Line Id
-             * Format: uuid
-             */
-            sales_order_line_id: string;
-            /** Qty */
-            qty: number | string;
-            /** Allocations */
-            allocations?: components["schemas"]["FacilityQuantityRequest"][];
-            /** Accessories */
-            accessories?: components["schemas"]["AccessoryQuantityRequest"][];
-            /**
-             * No Accessories Used
-             * @default false
-             */
-            no_accessories_used: boolean;
-        };
-        /** SlipLineResponse */
-        SlipLineResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Sales Order Line Id
-             * Format: uuid
-             */
-            sales_order_line_id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Name */
-            item_name: string;
-            /** Uom */
-            uom: string;
-            /**
-             * Line Kind
-             * @enum {string}
-             */
-            line_kind: "goods" | "service";
-            /** Qty */
-            qty: string;
-            /** Returned Qty */
-            returned_qty: string;
-            /** Billed Qty */
-            billed_qty: string;
-            /** Service Billed */
-            service_billed: boolean;
-            /** No Accessories Used */
-            no_accessories_used: boolean;
-            /** Allocations */
-            allocations: components["schemas"]["SlipAllocationResponse"][];
-            /** Accessories */
-            accessories: components["schemas"]["SlipAccessoryResponse"][];
-        };
-        /** SlipListResponse */
-        SlipListResponse: {
-            /** Items */
-            items: components["schemas"]["SlipDetailResponse"][];
-            /** Total */
-            total: number;
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-        };
-        /** SplitCreateRequest */
-        SplitCreateRequest: {
-            /** Split Key */
-            split_key: string;
-            /** Split Value */
-            split_value: number | string;
-        };
-        /** SplitEditRequest */
-        SplitEditRequest: {
-            /** Split Key */
-            split_key: string;
-            /** Split Value */
-            split_value: number | string;
-            /** Id */
-            id?: string | null;
-        };
-        /** SplitListResponse */
-        SplitListResponse: {
-            /** Items */
-            items: components["schemas"]["SplitResponse"][];
-        };
-        /** SplitResponse */
-        SplitResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Split Key */
-            split_key: string;
-            /** Split Value */
-            split_value: string;
-        };
-        /** StockAdjustmentCreateRequest */
-        StockAdjustmentCreateRequest: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty Delta */
-            qty_delta: number | string;
-            /** Reason */
-            reason: string;
-            /** Destination */
-            destination?: string | null;
-            /** Idempotency Key */
-            idempotency_key: string;
-        };
-        /** StockAdjustmentDetailResponse */
-        StockAdjustmentDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Adjustment Number */
-            adjustment_number: string;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty Delta */
-            qty_delta: string;
-            /** Reason */
-            reason: string;
-            /** Destination */
-            destination: string | null;
-            /** Idempotency Key */
-            idempotency_key: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Created By
-             * Format: uuid
-             */
-            created_by: string;
-            /** Item Name */
-            item_name: string | null;
-            /** Item Status */
-            item_status: string | null;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Uom */
-            uom: string | null;
-            /** Facility Name */
-            facility_name: string | null;
-            /** Created By Name */
-            created_by_name: string | null;
-        };
-        /** StockAdjustmentListResponse */
-        StockAdjustmentListResponse: {
-            /** Items */
-            items: components["schemas"]["StockAdjustmentDetailResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** StockAdjustmentResponse */
-        StockAdjustmentResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Adjustment Number */
-            adjustment_number: string;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty Delta */
-            qty_delta: string;
-            /** Reason */
-            reason: string;
-            /** Destination */
-            destination: string | null;
-            /** Idempotency Key */
-            idempotency_key: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Created By
-             * Format: uuid
-             */
-            created_by: string;
-        };
-        /** StockBalanceResponse */
-        StockBalanceResponse: {
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Facility Name */
-            facility_name: string;
-            /** On Hand */
-            on_hand: string;
-        };
-        /** StockMovementListResponse */
-        StockMovementListResponse: {
-            /** Items */
-            items: components["schemas"]["StockMovementResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** StockMovementResponse */
-        StockMovementResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty Delta */
-            qty_delta: string;
-            /** Movement Type */
-            movement_type: string;
-            /** Source Type */
-            source_type: string;
-            /**
-             * Source Id
-             * Format: uuid
-             */
-            source_id: string;
-            /** Revision No */
-            revision_no: number | null;
-            /**
-             * Occurred At
-             * Format: date-time
-             */
-            occurred_at: string;
-            /** Note */
-            note: string | null;
-        };
-        /** StockReturnAppendRequest */
-        StockReturnAppendRequest: {
-            /** Idempotency Key */
-            idempotency_key?: string | null;
-            /** Lines */
-            lines: components["schemas"]["AccessoryQuantityRequest"][];
-        };
-        /** StockReturnLineResponse */
-        StockReturnLineResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Item Name */
-            item_name: string;
-            /** Uom */
-            uom: string | null;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /** Facility Name */
-            facility_name: string;
-            /** Qty */
-            qty: string;
-            /**
-             * Source Type
-             * @enum {string}
-             */
-            source_type: "dc_line" | "sample_line" | "service_accessory" | "final_order_line";
-            /**
-             * Source Id
-             * Format: uuid
-             */
-            source_id: string;
-            /** Source Document Number */
-            source_document_number: string | null;
-        };
-        /** StockReturnListResponse */
-        StockReturnListResponse: {
-            /** Items */
-            items: components["schemas"]["StockReturnResponse"][];
-            /** Total */
-            total: number;
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-        };
-        /** StockReturnRequest */
-        StockReturnRequest: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "material_return" | "sales_return";
-            /**
-             * Return Date
-             * Format: date
-             */
-            return_date: string;
-            /** Final Order Id */
-            final_order_id?: string | null;
-            /** Remarks */
-            remarks?: string | null;
-            /** Idempotency Key */
-            idempotency_key?: string | null;
-            /** Lines */
-            lines: components["schemas"]["AccessoryQuantityRequest"][];
-        };
-        /** StockReturnResponse */
-        StockReturnResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Sales Order Id
-             * Format: uuid
-             */
-            sales_order_id: string;
-            /**
-             * Reference Id
-             * Format: uuid
-             */
-            reference_id: string;
-            /** Final Order Id */
-            final_order_id: string | null;
-            /** Return Number */
-            return_number: string;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "material_return" | "sales_return";
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "pending_approval" | "approved" | "rejected";
-            /**
-             * Return Date
-             * Format: date
-             */
-            return_date: string;
-            /** Remarks */
-            remarks: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /** Decided At */
-            decided_at: string | null;
-            /** Decided By */
-            decided_by: string | null;
-            /** Decision Reason */
-            decision_reason: string | null;
-            /** Approval Id */
-            approval_id: string | null;
-            /** Lines */
-            lines: components["schemas"]["StockReturnLineResponse"][];
-        };
-        /** StringListResponse */
-        StringListResponse: {
-            /** Items */
-            items: string[];
-        };
-        /** SupplierCreateRequest */
-        SupplierCreateRequest: {
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string;
-            /** Email */
-            email?: string | null;
-            /** Address */
-            address?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** State */
-            state?: string | null;
-            /** Pincode */
-            pincode?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Gst Type */
-            gst_type?: ("regular" | "unregistered") | null;
-            /** Pan */
-            pan?: string | null;
-        };
-        /** SupplierListResponse */
-        SupplierListResponse: {
-            /** Items */
-            items: components["schemas"]["SupplierResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** SupplierResponse */
-        SupplierResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string;
-            /** Email */
-            email: string | null;
-            /** Address */
-            address: string | null;
-            /** Gstin */
-            gstin: string | null;
-            /** State */
-            state: string | null;
-            /** Pincode */
-            pincode: string | null;
-            /** Country */
-            country: string | null;
-            /** Gst Type */
-            gst_type: string | null;
-            /** Pan */
-            pan: string | null;
-            /** Status */
-            status: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** SupplierUpdateRequest */
-        SupplierUpdateRequest: {
-            /** Name */
-            name?: string | null;
-            /** Phone */
-            phone?: string | null;
-            /** Email */
-            email?: string | null;
-            /** Address */
-            address?: string | null;
-            /** Gstin */
-            gstin?: string | null;
-            /** State */
-            state?: string | null;
-            /** Pincode */
-            pincode?: string | null;
-            /** Country */
-            country?: string | null;
-            /** Gst Type */
-            gst_type?: ("regular" | "unregistered") | null;
-            /** Pan */
-            pan?: string | null;
-            /** Status */
-            status?: ("active" | "disabled") | null;
-        };
-        /** TallyMappingRequest */
-        TallyMappingRequest: {
-            /** Tally Invoice No */
-            tally_invoice_no?: string | null;
-            /** Tally Invoice Date */
-            tally_invoice_date?: string | null;
-        };
-        /** TempItemCreateRequest */
-        TempItemCreateRequest: {
-            /** Description */
-            description?: string | null;
-            /** Image Url */
-            image_url?: string | null;
-            /** Sku Code */
-            sku_code?: string | null;
-            /** Sku Name */
-            sku_name: string;
-            /** Category */
-            category?: string | null;
-            /** Brand */
-            brand?: string | null;
-            /** Uom */
-            uom?: string | null;
-            /** Hsn */
-            hsn?: string | null;
-            /** Gst Rate */
-            gst_rate?: number | string | null;
-            /** Item Type */
-            item_type?: ("accessory" | "product") | null;
-            /** Dlp */
-            dlp?: number | string | null;
-            /** Gst Applicability */
-            gst_applicability?: string | null;
-            /** Taxability Type */
-            taxability_type?: string | null;
-            /** Type Of Supply */
-            type_of_supply?: ("goods" | "services") | null;
-            /**
-             * Is Stock Item
-             * @default true
-             */
-            is_stock_item: boolean;
-        };
-        /** TempItemListResponse */
-        TempItemListResponse: {
-            /** Items */
-            items: components["schemas"]["TempItemResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** TempItemResponse */
-        TempItemResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Sku Name */
-            sku_name: string;
-            /** Description */
-            description: string | null;
-            /** Image Url */
-            image_url: string | null;
-            /** Category */
-            category: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Uom */
-            uom: string | null;
-            /** Hsn */
-            hsn: string | null;
-            /** Gst Rate */
-            gst_rate: string | null;
-            /** Item Type */
-            item_type: string | null;
-            /** Dlp */
-            dlp: string | null;
-            /** Status */
-            status: string;
-            /** Gst Applicability */
-            gst_applicability: string | null;
-            /** Taxability Type */
-            taxability_type: string | null;
-            /** Type Of Supply */
-            type_of_supply: string | null;
-            /** Is Stock Item */
-            is_stock_item: boolean;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** TempItemUpdateRequest */
-        TempItemUpdateRequest: {
-            /** Description */
-            description?: string | null;
-            /** Image Url */
-            image_url?: string | null;
-            /** Sku Code */
-            sku_code?: string | null;
-            /** Sku Name */
-            sku_name?: string | null;
-            /** Category */
-            category?: string | null;
-            /** Brand */
-            brand?: string | null;
-            /** Uom */
-            uom?: string | null;
-            /** Hsn */
-            hsn?: string | null;
-            /** Gst Rate */
-            gst_rate?: number | string | null;
-            /** Item Type */
-            item_type?: ("accessory" | "product") | null;
-            /** Dlp */
-            dlp?: number | string | null;
-            /** Status */
-            status?: ("active" | "converted") | null;
-            /** Gst Applicability */
-            gst_applicability?: string | null;
-            /** Taxability Type */
-            taxability_type?: string | null;
-            /** Type Of Supply */
-            type_of_supply?: ("goods" | "services") | null;
-            /** Is Stock Item */
-            is_stock_item?: boolean | null;
-        };
-        /** TransferCreateRequest */
-        TransferCreateRequest: {
-            /**
-             * Source Facility Id
-             * Format: uuid
-             */
-            source_facility_id: string;
-            /**
-             * Destination Facility Id
-             * Format: uuid
-             */
-            destination_facility_id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty */
-            qty: number | string;
-            /** Reason */
-            reason: string;
-            /** Idempotency Key */
-            idempotency_key: string;
-        };
-        /** TransferDetailResponse */
-        TransferDetailResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Transfer Number */
-            transfer_number: string;
-            /**
-             * Source Facility Id
-             * Format: uuid
-             */
-            source_facility_id: string;
-            /**
-             * Destination Facility Id
-             * Format: uuid
-             */
-            destination_facility_id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty */
-            qty: string;
-            /** Reason */
-            reason: string;
-            /** Idempotency Key */
-            idempotency_key: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Created By
-             * Format: uuid
-             */
-            created_by: string;
-            /** Item Name */
-            item_name: string | null;
-            /** Item Status */
-            item_status: string | null;
-            /** Sku Code */
-            sku_code: string | null;
-            /** Brand */
-            brand: string | null;
-            /** Uom */
-            uom: string | null;
-            /** Source Facility Name */
-            source_facility_name: string | null;
-            /** Destination Facility Name */
-            destination_facility_name: string | null;
-            /** Created By Name */
-            created_by_name: string | null;
-        };
-        /** TransferListResponse */
-        TransferListResponse: {
-            /** Items */
-            items: components["schemas"]["TransferDetailResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** TransferResponse */
-        TransferResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Transfer Number */
-            transfer_number: string;
-            /**
-             * Source Facility Id
-             * Format: uuid
-             */
-            source_facility_id: string;
-            /**
-             * Destination Facility Id
-             * Format: uuid
-             */
-            destination_facility_id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty */
-            qty: string;
-            /** Reason */
-            reason: string;
-            /** Idempotency Key */
-            idempotency_key: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Created By
-             * Format: uuid
-             */
-            created_by: string;
-        };
-        /** UserListResponse */
-        UserListResponse: {
-            /** Items */
-            items: components["schemas"]["UserResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** UserPermissionsResponse */
-        UserPermissionsResponse: {
-            /**
-             * User Id
-             * Format: uuid
-             */
-            user_id: string;
-            /** Role */
-            role: string;
-            /** Grants */
-            grants: string[];
-            /** Revokes */
-            revokes: string[];
-            /** Effective */
-            effective: string[];
-        };
-        /** UserPermissionsUpdateRequest */
-        UserPermissionsUpdateRequest: {
-            /** Grants */
-            grants?: string[];
-            /** Revokes */
-            revokes?: string[];
-        };
-        /** UserResponse */
-        UserResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Company Id
-             * Format: uuid
-             */
-            company_id: string;
-            /** Login */
-            login: string;
-            /** Name */
-            name: string;
-            /** Phone */
-            phone: string | null;
-            /** Profile Url */
-            profile_url: string | null;
-            /** Role */
-            role: string;
-            /** Status */
-            status: string;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
-        /** ValidationError */
-        ValidationError: {
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-            /** Input */
-            input?: unknown;
-            /** Context */
-            ctx?: Record<string, never>;
-        };
-        /** WastageListResponse */
-        WastageListResponse: {
-            /** Items */
-            items: components["schemas"]["WastageResponse"][];
-            /** Limit */
-            limit: number;
-            /** Offset */
-            offset: number;
-            /** Total */
-            total: number;
-        };
-        /** WastageResponse */
-        WastageResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Item Id
-             * Format: uuid
-             */
-            item_id: string;
-            /** Qty */
-            qty: string;
-            /**
-             * Facility Id
-             * Format: uuid
-             */
-            facility_id: string;
-            /**
-             * Stock Adjustment Id
-             * Format: uuid
-             */
-            stock_adjustment_id: string;
-            /** Reason */
-            reason: string;
-            /** Dlp Snapshot */
-            dlp_snapshot: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-        };
+  schemas: {
+    /** AccessoryQuantityRequest */
+    AccessoryQuantityRequest: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Qty */
+      qty: number | string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /** ActivityCreateRequest */
+    ActivityCreateRequest: {
+      /** Via */
+      via: string;
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /**
+       * Time
+       * Format: time
+       */
+      time: string;
+      /** Remarks */
+      remarks?: string | null;
+      /** Type */
+      type: string;
+      /** Status */
+      status: string;
+      /** Document Number */
+      document_number?: string | null;
+      /**
+       * Reference Id
+       * Format: uuid
+       * @description Reference details ID in the signed-in user's company.
+       */
+      reference_id: string;
+      /** Reason */
+      reason?: string | null;
+    };
+    /** ActivityListResponse */
+    ActivityListResponse: {
+      /** Items */
+      items: components["schemas"]["ActivityResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** ActivityResponse */
+    ActivityResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Via */
+      via: string;
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /**
+       * Time
+       * Format: time
+       */
+      time: string;
+      /** Remarks */
+      remarks: string | null;
+      /** Type */
+      type: string;
+      /** Status */
+      status: string;
+      /** Document Number */
+      document_number: string | null;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ActivityUpdateRequest */
+    ActivityUpdateRequest: {
+      /** Via */
+      via?: string | null;
+      /** Date */
+      date?: string | null;
+      /** Time */
+      time?: string | null;
+      /** Remarks */
+      remarks?: string | null;
+      /** Type */
+      type?: string | null;
+      /** Status */
+      status?: string | null;
+      /** Document Number */
+      document_number?: string | null;
+      /** Reason */
+      reason?: string | null;
+    };
+    /** ApprovalApproveRequest */
+    ApprovalApproveRequest: {
+      /** Edit Policy */
+      edit_policy?: string | null;
+    };
+    /** ApprovalCreateRequest */
+    ApprovalCreateRequest: {
+      /**
+       * Sales Order Id
+       * Format: uuid
+       */
+      sales_order_id: string;
+      /** Reason */
+      reason: string;
+      /**
+       * Kind
+       * @default edit_access
+       */
+      kind: string;
+    };
+    /** ApprovalListResponse */
+    ApprovalListResponse: {
+      /** Items */
+      items: components["schemas"]["ApprovalResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** ApprovalRejectRequest */
+    ApprovalRejectRequest: {
+      /** Reason */
+      reason?: string | null;
+    };
+    /** ApprovalResponse */
+    ApprovalResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Sales Order Id */
+      sales_order_id: string | null;
+      /** Sales Order Number */
+      sales_order_number: string | null;
+      /** Financial Transaction Id */
+      financial_transaction_id?: string | null;
+      /** Financial Transaction Number */
+      financial_transaction_number?: string | null;
+      /** Financial Transaction Amount */
+      financial_transaction_amount?: string | null;
+      /**
+       * Target Type
+       * @default sales_order
+       * @enum {string}
+       */
+      target_type: "sales_order" | "financial_transaction" | "stock_return";
+      /** Stock Return Id */
+      stock_return_id?: string | null;
+      /** Stock Return Number */
+      stock_return_number?: string | null;
+      /** Kind */
+      kind: string;
+      /** Status */
+      status: string;
+      /** Edit Policy */
+      edit_policy: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Requested At
+       * Format: date-time
+       */
+      requested_at: string;
+      /**
+       * Requested By
+       * Format: uuid
+       */
+      requested_by: string;
+      /** Requested By Name */
+      requested_by_name: string;
+      /** Decided At */
+      decided_at: string | null;
+      /** Decided By */
+      decided_by: string | null;
+    };
+    /** BillingLedgerResponse */
+    BillingLedgerResponse: {
+      /** Items */
+      items: components["schemas"]["BillingLedgerRowResponse"][];
+      /** Net Balance */
+      net_balance: string;
+      /** Total */
+      total: number;
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+    };
+    /** BillingLedgerRowResponse */
+    BillingLedgerRowResponse: {
+      /**
+       * Entry Type
+       * @enum {string}
+       */
+      entry_type: "final_order" | "payment" | "refund" | "credit_note";
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      /** Document Number */
+      document_number: string;
+      /**
+       * Event Date
+       * Format: date
+       */
+      event_date: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Status */
+      status: string;
+      /** Particulars */
+      particulars: string;
+      /** Billed */
+      billed: string | null;
+      /** Money In */
+      money_in: string | null;
+      /** Money Out */
+      money_out: string | null;
+      /** Adjustment */
+      adjustment: string | null;
+      /** Balance */
+      balance: string | null;
+      /** Stock Return Id */
+      stock_return_id: string | null;
+      /** Tally Invoice No */
+      tally_invoice_no: string | null;
+    };
+    /** BillingLineResponse */
+    BillingLineResponse: {
+      /**
+       * Sales Order Line Id
+       * Format: uuid
+       */
+      sales_order_line_id: string;
+      /** Sales Slip Line Id */
+      sales_slip_line_id: string | null;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Name */
+      item_name: string | null;
+      /** Uom */
+      uom: string;
+      /** Source Kind */
+      source_kind: string;
+      /** Source Number */
+      source_number: string | null;
+      /** Qty */
+      qty: string;
+      /** Unit Price */
+      unit_price: string;
+      /** Tax Rate */
+      tax_rate: string | null;
+      /** Line Total */
+      line_total: string;
+      /** Remaining Service Amount */
+      remaining_service_amount: string | null;
+      /** Service Amount Locked */
+      service_amount_locked: boolean;
+    };
+    /** BillingPreviewResponse */
+    BillingPreviewResponse: {
+      /** Lines */
+      lines: components["schemas"]["BillingLineResponse"][];
+      /** Total Amount */
+      total_amount: string;
+      /** Closes Order */
+      closes_order: boolean;
+    };
+    /** Body_upload_item_image_api_v1_items__item_id__image_post */
+    Body_upload_item_image_api_v1_items__item_id__image_post: {
+      /** File */
+      file: string;
+    };
+    /** Body_upload_requirements_api_v1_upload_requirements_post */
+    Body_upload_requirements_api_v1_upload_requirements_post: {
+      /**
+       * Enquiry Id
+       * Format: uuid
+       */
+      enquiry_id: string;
+      /** File */
+      file: string[];
+    };
+    /** Body_upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post */
+    Body_upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post: {
+      /** File */
+      file: string;
+    };
+    /** ChangePasswordRequest */
+    ChangePasswordRequest: {
+      /** New Password */
+      new_password: string;
+    };
+    /** CompanyResponse */
+    CompanyResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /** Address */
+      address: string | null;
+      /** Gstin */
+      gstin: string | null;
+      /** Pan */
+      pan: string | null;
+      /** Logo Url */
+      logo_url: string | null;
+      /** Fy Start Month */
+      fy_start_month: number | null;
+      /** Timezone */
+      timezone: string;
+      /**
+       * Nightly Logout Time
+       * Format: time
+       */
+      nightly_logout_time: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Updated By */
+      updated_by: string | null;
+    };
+    /** CompanyUpdateRequest */
+    CompanyUpdateRequest: {
+      /** Name */
+      name?: string | null;
+      /** Address */
+      address?: string | null;
+      /** Gstin */
+      gstin?: string | null;
+      /** Pan */
+      pan?: string | null;
+      /** Logo Url */
+      logo_url?: string | null;
+      /** Fy Start Month */
+      fy_start_month?: number | null;
+      /** Timezone */
+      timezone?: string | null;
+      /** Nightly Logout Time */
+      nightly_logout_time?: string | null;
+    };
+    /** CustomerBalanceSummaryResponse */
+    CustomerBalanceSummaryResponse: {
+      /** Total Billed */
+      total_billed: string;
+      /** Payments Received */
+      payments_received: string;
+      /** Refunds */
+      refunds: string;
+      /** Applied Credit Notes */
+      applied_credit_notes: string;
+      /** Pending Count */
+      pending_count: number;
+      /** Net Balance */
+      net_balance: string;
+    };
+    /** CustomerCreateRequest */
+    CustomerCreateRequest: {
+      /** Lead Id */
+      lead_id?: string | null;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string;
+      /** Email */
+      email?: string | null;
+      /** Address */
+      address?: string | null;
+      /** Gstin */
+      gstin?: string | null;
+      /** State */
+      state?: string | null;
+      /** Pincode */
+      pincode?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Gst Type */
+      gst_type?: ("regular" | "unregistered") | null;
+      /** Pan */
+      pan?: string | null;
+    };
+    /** CustomerListResponse */
+    CustomerListResponse: {
+      /** Items */
+      items: components["schemas"]["CustomerResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** CustomerResponse */
+    CustomerResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Lead Id */
+      lead_id: string | null;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string;
+      /** Email */
+      email: string | null;
+      /** Address */
+      address: string | null;
+      /** Gstin */
+      gstin: string | null;
+      /** State */
+      state: string | null;
+      /** Pincode */
+      pincode: string | null;
+      /** Country */
+      country: string | null;
+      /** Gst Type */
+      gst_type: string | null;
+      /** Pan */
+      pan: string | null;
+      /** Status */
+      status: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** CustomerSearchItemResponse */
+    CustomerSearchItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Class
+       * @enum {string}
+       */
+      class: "customer" | "lead";
+    };
+    /** CustomerSearchResponse */
+    CustomerSearchResponse: {
+      /** Items */
+      items: components["schemas"]["CustomerSearchItemResponse"][];
+    };
+    /** CustomerUpdateRequest */
+    CustomerUpdateRequest: {
+      /** Name */
+      name?: string | null;
+      /** Phone */
+      phone?: string | null;
+      /** Email */
+      email?: string | null;
+      /** Address */
+      address?: string | null;
+      /** Gstin */
+      gstin?: string | null;
+      /** State */
+      state?: string | null;
+      /** Pincode */
+      pincode?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Gst Type */
+      gst_type?: ("regular" | "unregistered") | null;
+      /** Pan */
+      pan?: string | null;
+      /** Status */
+      status?: ("active" | "disabled") | null;
+    };
+    /** EnquiryCreateRequest */
+    EnquiryCreateRequest: {
+      /** Backup Executive */
+      backup_executive?: string[] | null;
+      /**
+       * Enquiry Date
+       * Format: date
+       */
+      enquiry_date: string;
+      /**
+       * Status
+       * @default draft
+       */
+      status: string;
+      /** Referred By */
+      referred_by?: string | null;
+      /** Reason */
+      reason?: string | null;
+      /** Sales Executive */
+      sales_executive?: string | null;
+      /** Lead Id */
+      lead_id?: string | null;
+      /** Customer Id */
+      customer_id?: string | null;
+      /** Mobile Number */
+      mobile_number?: string | null;
+      /**
+       * Is Pos Sale
+       * @default false
+       */
+      is_pos_sale: boolean;
+    };
+    /** EnquiryDetailResponse */
+    EnquiryDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Enquiry Number */
+      enquiry_number: string;
+      /**
+       * Enquiry Date
+       * Format: date
+       */
+      enquiry_date: string;
+      /** Status */
+      status: string;
+      /** Referred By */
+      referred_by: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Ref Name */
+      ref_name: string;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Lead Id */
+      lead_id: string | null;
+      /** Customer Id */
+      customer_id: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Is Pos Sale */
+      is_pos_sale: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Items */
+      items: components["schemas"]["EnquiryItemResponse"][];
+    };
+    /** EnquiryFinalItemRequest */
+    EnquiryFinalItemRequest: {
+      /** Id */
+      id?: string | null;
+      /** Matched Item Id */
+      matched_item_id?: string | null;
+      /** Matched Temp Item Id */
+      matched_temp_item_id?: string | null;
+      /** Qty */
+      qty?: number | string | null;
+    };
+    /** EnquiryGetItemResponse */
+    EnquiryGetItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Line Number */
+      line_number: number;
+      /** Extracted Item Name */
+      extracted_item_name: string | null;
+      /** Extracted Sku Code */
+      extracted_sku_code: string | null;
+      /** Extracted Qty */
+      extracted_qty: string | null;
+      /** Matched Item Id */
+      matched_item_id: string | null;
+      /** Matched Temp Item Id */
+      matched_temp_item_id: string | null;
+      /** Qty */
+      qty: string | null;
+      /** Matching Status */
+      matching_status: string;
+      /** Is Deleted */
+      is_deleted: boolean;
+      /** Brand */
+      brand: string | null;
+      /** Uom */
+      uom: string | null;
+      /** Item Type */
+      item_type: string | null;
+      /** Type Of Supply */
+      type_of_supply: string | null;
+    };
+    /** EnquiryGetResponse */
+    EnquiryGetResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Enquiry Number */
+      enquiry_number: string;
+      /**
+       * Enquiry Date
+       * Format: date
+       */
+      enquiry_date: string;
+      /** Status */
+      status: string;
+      /** Referred By */
+      referred_by: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Ref Name */
+      ref_name: string;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Lead Id */
+      lead_id: string | null;
+      /** Customer Id */
+      customer_id: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Is Pos Sale */
+      is_pos_sale: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Items */
+      items: components["schemas"]["EnquiryGetItemResponse"][];
+      /** Media Files */
+      media_files: components["schemas"]["MediaFileResponse"][];
+    };
+    /** EnquiryItemCreateRequest */
+    EnquiryItemCreateRequest: {
+      /** Matched Item Id */
+      matched_item_id?: string | null;
+      /** Matched Temp Item Id */
+      matched_temp_item_id?: string | null;
+      /** Qty */
+      qty: number | string;
+    };
+    /** EnquiryItemEditRequest */
+    EnquiryItemEditRequest: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Matched Item Id */
+      matched_item_id?: string | null;
+      /** Matched Temp Item Id */
+      matched_temp_item_id?: string | null;
+      /** Qty */
+      qty?: number | string | null;
+      /**
+       * Is Deleted
+       * @default false
+       */
+      is_deleted: boolean;
+    };
+    /** EnquiryItemResponse */
+    EnquiryItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Line Number */
+      line_number: number;
+      /** Extracted Item Name */
+      extracted_item_name: string | null;
+      /** Extracted Sku Code */
+      extracted_sku_code: string | null;
+      /** Extracted Qty */
+      extracted_qty: string | null;
+      /** Matched Item Id */
+      matched_item_id: string | null;
+      /** Matched Temp Item Id */
+      matched_temp_item_id: string | null;
+      /** Qty */
+      qty: string | null;
+      /** Matching Status */
+      matching_status: string;
+      /** Is Deleted */
+      is_deleted: boolean;
+    };
+    /** EnquiryItemsRequest */
+    EnquiryItemsRequest: {
+      /** Items */
+      items: components["schemas"]["EnquiryFinalItemRequest"][];
+    };
+    /** EnquiryListItemResponse */
+    EnquiryListItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Enquiry Number */
+      enquiry_number: string;
+      /**
+       * Enquiry Date
+       * Format: date
+       */
+      enquiry_date: string;
+      /** Status */
+      status: string;
+      /** Referred By */
+      referred_by: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Sales Executive Name */
+      sales_executive_name: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Backup Executive Names */
+      backup_executive_names: (string | null)[];
+      /** Lead Id */
+      lead_id: string | null;
+      /** Lead Name */
+      lead_name: string | null;
+      /** Customer Id */
+      customer_id: string | null;
+      /** Customer Name */
+      customer_name: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Is Pos Sale */
+      is_pos_sale: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** EnquiryListResponse */
+    EnquiryListResponse: {
+      /** Items */
+      items: components["schemas"]["EnquiryListItemResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** EnquiryLookupResponse */
+    EnquiryLookupResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Enquiry Number */
+      enquiry_number: string;
+      /** Quotation Id */
+      quotation_id: string | null;
+      /** Quotation Number */
+      quotation_number: string | null;
+    };
+    /** EnquiryResponse */
+    EnquiryResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Enquiry Number */
+      enquiry_number: string;
+      /**
+       * Enquiry Date
+       * Format: date
+       */
+      enquiry_date: string;
+      /** Status */
+      status: string;
+      /** Referred By */
+      referred_by: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Ref Name */
+      ref_name: string;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Lead Id */
+      lead_id: string | null;
+      /** Customer Id */
+      customer_id: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Is Pos Sale */
+      is_pos_sale: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** EnquirySubmitResponse */
+    EnquirySubmitResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Enquiry Number */
+      enquiry_number: string;
+      /**
+       * Enquiry Date
+       * Format: date
+       */
+      enquiry_date: string;
+      /** Status */
+      status: string;
+      /** Referred By */
+      referred_by: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Ref Name */
+      ref_name: string;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Lead Id */
+      lead_id: string | null;
+      /** Customer Id */
+      customer_id: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Is Pos Sale */
+      is_pos_sale: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Items */
+      items: components["schemas"]["EnquiryItemResponse"][];
+      /**
+       * Quotation Id
+       * Format: uuid
+       */
+      quotation_id: string;
+    };
+    /** EnquiryUpdateRequest */
+    EnquiryUpdateRequest: {
+      /** Backup Executive */
+      backup_executive?: string[] | null;
+      /** Items */
+      items?: components["schemas"]["EnquiryItemEditRequest"][];
+      /** Enquiry Date */
+      enquiry_date?: string | null;
+      /** Status */
+      status?: string | null;
+      /** Referred By */
+      referred_by?: string | null;
+      /** Reason */
+      reason?: string | null;
+      /** Sales Executive */
+      sales_executive?: string | null;
+      /** Lead Id */
+      lead_id?: string | null;
+      /** Customer Id */
+      customer_id?: string | null;
+      /** Mobile Number */
+      mobile_number?: string | null;
+      /** Is Pos Sale */
+      is_pos_sale?: boolean | null;
+    };
+    /** ExtraSlipAccessoryRequest */
+    ExtraSlipAccessoryRequest: {
+      /**
+       * Sales Slip Line Id
+       * Format: uuid
+       */
+      sales_slip_line_id: string;
+      /** Accessories */
+      accessories: components["schemas"]["AccessoryQuantityRequest"][];
+    };
+    /** FacilityCreateRequest */
+    FacilityCreateRequest: {
+      /** Name */
+      name: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "store" | "warehouse";
+      /** Address */
+      address?: string | null;
+      /** Phone */
+      phone?: string | null;
+    };
+    /** FacilityListResponse */
+    FacilityListResponse: {
+      /** Items */
+      items: components["schemas"]["FacilityResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** FacilityQtyResponse */
+    FacilityQtyResponse: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Facility Name */
+      facility_name: string;
+      /** Qty */
+      qty: string;
+    };
+    /** FacilityQuantityRequest */
+    FacilityQuantityRequest: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Qty */
+      qty: number | string;
+    };
+    /** FacilityResponse */
+    FacilityResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Name */
+      name: string;
+      /** Kind */
+      kind: string;
+      /** Address */
+      address: string | null;
+      /** Phone */
+      phone: string | null;
+      /** Status */
+      status: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** FacilityUpdateRequest */
+    FacilityUpdateRequest: {
+      /** Name */
+      name?: string | null;
+      /** Kind */
+      kind?: ("store" | "warehouse") | null;
+      /** Address */
+      address?: string | null;
+      /** Phone */
+      phone?: string | null;
+      /** Status */
+      status?: ("active" | "disabled") | null;
+    };
+    /** FinalOrderBillingRow */
+    FinalOrderBillingRow: {
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Name */
+      item_name: string;
+      /** Uom */
+      uom: string;
+      /** Qty */
+      qty: string;
+      /** Unit Price */
+      unit_price: string;
+      /** Line Total */
+      line_total: string;
+      /** Is Service */
+      is_service: boolean;
+      /** Source Line Ids */
+      source_line_ids: string[];
+    };
+    /** FinalOrderDetailResponse */
+    FinalOrderDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Final Order Number */
+      final_order_number: string;
+      /**
+       * Sales Order Id
+       * Format: uuid
+       */
+      sales_order_id: string;
+      /** Sales Order Number */
+      sales_order_number: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Customer Name */
+      customer_name: string | null;
+      /** Sales Executive Name */
+      sales_executive_name: string | null;
+      /**
+       * Billing Scope
+       * @enum {string}
+       */
+      billing_scope: "slip" | "sales_order";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "draft" | "submitted";
+      /**
+       * Bill Date
+       * Format: date
+       */
+      bill_date: string;
+      /** Total Amount */
+      total_amount: string;
+      /** Tally Invoice No */
+      tally_invoice_no: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Regular Slip Id */
+      regular_slip_id: string | null;
+      /** Tally Invoice Date */
+      tally_invoice_date: string | null;
+      /** Submitted At */
+      submitted_at: string | null;
+      /** Lines */
+      lines: components["schemas"]["FinalOrderLineResponse"][];
+      /** Billing Lines */
+      billing_lines: components["schemas"]["FinalOrderBillingRow"][];
+    };
+    /** FinalOrderLineResponse */
+    FinalOrderLineResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Sales Order Line Id
+       * Format: uuid
+       */
+      sales_order_line_id: string;
+      /** Sales Slip Line Id */
+      sales_slip_line_id: string | null;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Name */
+      item_name: string;
+      /** Uom */
+      uom: string;
+      /** Source Kind */
+      source_kind: string;
+      /** Source Number */
+      source_number: string | null;
+      /** Qty */
+      qty: string;
+      /** Unit Price */
+      unit_price: string;
+      /** Tax Rate */
+      tax_rate: string | null;
+      /** Line Total */
+      line_total: string;
+      /** Returned Qty */
+      returned_qty: string;
+    };
+    /** FinalOrderListResponse */
+    FinalOrderListResponse: {
+      /** Items */
+      items: components["schemas"]["FinalOrderResponse"][];
+      /** Total */
+      total: number;
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+    };
+    /** FinalOrderRequest */
+    FinalOrderRequest: {
+      /**
+       * Billing Scope
+       * @enum {string}
+       */
+      billing_scope: "slip" | "sales_order";
+      /**
+       * Bill Date
+       * Format: date
+       */
+      bill_date: string;
+      /** Slip Ids */
+      slip_ids?: string[];
+      /** Direct Lines */
+      direct_lines?: components["schemas"]["SlipLineRequest"][];
+      /** Service Charges */
+      service_charges?: components["schemas"]["ServiceChargeRequest"][];
+      /** Extra Slip Accessories */
+      extra_slip_accessories?: components["schemas"]["ExtraSlipAccessoryRequest"][];
+      /** Idempotency Key */
+      idempotency_key?: string | null;
+    };
+    /** FinalOrderResponse */
+    FinalOrderResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Final Order Number */
+      final_order_number: string;
+      /**
+       * Sales Order Id
+       * Format: uuid
+       */
+      sales_order_id: string;
+      /** Sales Order Number */
+      sales_order_number: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Customer Name */
+      customer_name: string | null;
+      /** Sales Executive Name */
+      sales_executive_name: string | null;
+      /**
+       * Billing Scope
+       * @enum {string}
+       */
+      billing_scope: "slip" | "sales_order";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "draft" | "submitted";
+      /**
+       * Bill Date
+       * Format: date
+       */
+      bill_date: string;
+      /** Total Amount */
+      total_amount: string;
+      /** Tally Invoice No */
+      tally_invoice_no: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** FinancialTransactionCreateRequest */
+    FinancialTransactionCreateRequest: {
+      /**
+       * Tx Type
+       * @enum {string}
+       */
+      tx_type: "payment" | "refund" | "credit_note";
+      /** Amount */
+      amount: number | string;
+      /** Tx Date */
+      tx_date?: string | null;
+      /** Mode */
+      mode?: string | null;
+      /** Proof Url */
+      proof_url?: string | null;
+      /** Reference Note */
+      reference_note?: string | null;
+      /** Remarks */
+      remarks?: string | null;
+      /** Sales Order Id */
+      sales_order_id?: string | null;
+      /** Final Order Id */
+      final_order_id?: string | null;
+      /** Stock Return Id */
+      stock_return_id?: string | null;
+      /** Pending Credit Note Id */
+      pending_credit_note_id?: string | null;
+    };
+    /** FinancialTransactionListResponse */
+    FinancialTransactionListResponse: {
+      /** Items */
+      items: components["schemas"]["FinancialTransactionResponse"][];
+      summary: components["schemas"]["CustomerBalanceSummaryResponse"];
+    };
+    /** FinancialTransactionResponse */
+    FinancialTransactionResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Tx Number */
+      tx_number: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Sales Order Id */
+      sales_order_id: string | null;
+      /** Final Order Id */
+      final_order_id: string | null;
+      /** Stock Return Id */
+      stock_return_id: string | null;
+      /** Tx Type */
+      tx_type: string;
+      /** Status */
+      status: string;
+      /** Amount */
+      amount: string | null;
+      /**
+       * Tx Date
+       * Format: date
+       */
+      tx_date: string;
+      /** Mode */
+      mode: string | null;
+      /** Proof Url */
+      proof_url: string | null;
+      /** Reference Note */
+      reference_note: string | null;
+      /** Remarks */
+      remarks: string | null;
+      /** Particulars */
+      particulars: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By */
+      created_by: string | null;
+      /** Finalized At */
+      finalized_at: string | null;
+      /** Finalized By */
+      finalized_by: string | null;
+      /** Decision Reason */
+      decision_reason: string | null;
+    };
+    /** FirstDailyLoginListResponse */
+    FirstDailyLoginListResponse: {
+      /**
+       * Date
+       * Format: date
+       */
+      date: string;
+      /** Items */
+      items: components["schemas"]["FirstDailyLoginResponse"][];
+    };
+    /** FirstDailyLoginResponse */
+    FirstDailyLoginResponse: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Login */
+      login: string;
+      /** Name */
+      name: string;
+      /** First Login At */
+      first_login_at: string | null;
+      /** Geo Place */
+      geo_place: string | null;
+    };
+    /** GrnAmendRequest */
+    GrnAmendRequest: {
+      /** Reason */
+      reason?: string | null;
+      /** Lines */
+      lines: components["schemas"]["GrnLineRequest"][];
+    };
+    /** GrnCreateRequest */
+    GrnCreateRequest: {
+      /** Supplier Id */
+      supplier_id?: string | null;
+      /** Invoice Number */
+      invoice_number?: string | null;
+      /** Invoice Date */
+      invoice_date?: string | null;
+      /** Lines */
+      lines?: components["schemas"]["GrnLineRequest"][];
+      /** Idempotency Key */
+      idempotency_key?: string | null;
+      /**
+       * Submit
+       * @default false
+       */
+      submit: boolean;
+    };
+    /** GrnDetailListResponse */
+    GrnDetailListResponse: {
+      /** Items */
+      items: components["schemas"]["GrnDetailResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** GrnDetailResponse */
+    GrnDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Grn Number */
+      grn_number: string;
+      /** Supplier Id */
+      supplier_id: string | null;
+      /** Invoice Number */
+      invoice_number: string | null;
+      /** Invoice Date */
+      invoice_date: string | null;
+      /** Status */
+      status: string;
+      /** Revision No */
+      revision_no: number;
+      /** Submitted At */
+      submitted_at: string | null;
+      /** Cancelled At */
+      cancelled_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Lines */
+      lines: components["schemas"]["GrnLineDetailResponse"][];
+      /** Revisions */
+      revisions: components["schemas"]["GrnRevisionDetailResponse"][];
+      /** Supplier Name */
+      supplier_name: string | null;
+      /** Created By Name */
+      created_by_name: string | null;
+    };
+    /** GrnLineDetailResponse */
+    GrnLineDetailResponse: {
+      /** Line No */
+      line_no: number;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty */
+      qty: string;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Revision No */
+      revision_no: number;
+      /** Item Name */
+      item_name: string | null;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Brand */
+      brand: string | null;
+      /** Uom */
+      uom: string | null;
+      /** Facility Name */
+      facility_name: string | null;
+    };
+    /** GrnLineRequest */
+    GrnLineRequest: {
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Qty */
+      qty: number | string;
+    };
+    /** GrnLineResponse */
+    GrnLineResponse: {
+      /** Line No */
+      line_no: number;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty */
+      qty: string;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Revision No */
+      revision_no: number;
+    };
+    /** GrnResponse */
+    GrnResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Grn Number */
+      grn_number: string;
+      /** Supplier Id */
+      supplier_id: string | null;
+      /** Invoice Number */
+      invoice_number: string | null;
+      /** Invoice Date */
+      invoice_date: string | null;
+      /** Status */
+      status: string;
+      /** Revision No */
+      revision_no: number;
+      /** Submitted At */
+      submitted_at: string | null;
+      /** Cancelled At */
+      cancelled_at: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Lines */
+      lines: components["schemas"]["GrnLineResponse"][];
+      /** Revisions */
+      revisions: components["schemas"]["GrnRevisionResponse"][];
+    };
+    /** GrnRevisionDetailResponse */
+    GrnRevisionDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Revision No */
+      revision_no: number;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By */
+      created_by: string | null;
+      /** Created By Name */
+      created_by_name: string | null;
+    };
+    /** GrnRevisionResponse */
+    GrnRevisionResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Revision No */
+      revision_no: number;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By */
+      created_by: string | null;
+    };
+    /** GrnSubmitRequest */
+    GrnSubmitRequest: {
+      /** Lines */
+      lines?: components["schemas"]["GrnLineRequest"][] | null;
+    };
+    /** GrnUpdateRequest */
+    GrnUpdateRequest: {
+      /** Supplier Id */
+      supplier_id?: string | null;
+      /** Invoice Number */
+      invoice_number?: string | null;
+      /** Invoice Date */
+      invoice_date?: string | null;
+      /** Lines */
+      lines?: components["schemas"]["GrnLineRequest"][] | null;
+    };
+    /** HTTPValidationError */
+    HTTPValidationError: {
+      /** Detail */
+      detail?: components["schemas"]["ValidationError"][];
+    };
+    /** HealthResponse */
+    HealthResponse: {
+      /**
+       * Status
+       * @constant
+       */
+      status: "ok";
+    };
+    /** InventoryFacilityResponse */
+    InventoryFacilityResponse: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Facility Name */
+      facility_name: string;
+      /** Facility Kind */
+      facility_kind: string;
+      /** On Hand */
+      on_hand: string;
+    };
+    /** InventoryItemResponse */
+    InventoryItemResponse: {
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Item Name */
+      item_name: string;
+      /** Brand */
+      brand: string | null;
+      /** Uom */
+      uom: string | null;
+      /** Status */
+      status: string;
+      /** Category */
+      category: string | null;
+      /** Facilities */
+      facilities: components["schemas"]["InventoryFacilityResponse"][];
+      /** Total */
+      total: string;
+    };
+    /** InventoryListResponse */
+    InventoryListResponse: {
+      /** Items */
+      items: components["schemas"]["InventoryItemResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** ItemCreateRequest */
+    ItemCreateRequest: {
+      /** Description */
+      description?: string | null;
+      /** Image Url */
+      image_url?: string | null;
+      /** Temp Item Id */
+      temp_item_id?: string | null;
+      /** Sku Code */
+      sku_code?: string | null;
+      /** Sku Name */
+      sku_name: string;
+      /** Category */
+      category?: string | null;
+      /** Brand */
+      brand?: string | null;
+      /** Uom */
+      uom?: string | null;
+      /** Hsn */
+      hsn?: string | null;
+      /** Gst Rate */
+      gst_rate?: number | string | null;
+      /** Item Type */
+      item_type?: ("accessory" | "product") | null;
+      /** Dlp */
+      dlp?: number | string | null;
+      /** Gst Applicability */
+      gst_applicability?: string | null;
+      /** Taxability Type */
+      taxability_type?: string | null;
+      /** Type Of Supply */
+      type_of_supply?: ("goods" | "services") | null;
+      /**
+       * Is Stock Item
+       * @default true
+       */
+      is_stock_item: boolean;
+    };
+    /** ItemListResponse */
+    ItemListResponse: {
+      /** Items */
+      items: components["schemas"]["ItemResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** ItemResponse */
+    ItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Temp Item Id */
+      temp_item_id: string | null;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Sku Name */
+      sku_name: string;
+      /** Description */
+      description: string | null;
+      /** Image Url */
+      image_url: string | null;
+      /** Category */
+      category: string | null;
+      /** Brand */
+      brand: string | null;
+      /** Uom */
+      uom: string | null;
+      /** Hsn */
+      hsn: string | null;
+      /** Gst Rate */
+      gst_rate: string | null;
+      /** Item Type */
+      item_type: string | null;
+      /** Dlp */
+      dlp: string | null;
+      /** Status */
+      status: string | null;
+      /** Gst Applicability */
+      gst_applicability: string | null;
+      /** Taxability Type */
+      taxability_type: string | null;
+      /** Type Of Supply */
+      type_of_supply: string | null;
+      /** Is Stock Item */
+      is_stock_item: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ItemSearchItemResponse */
+    ItemSearchItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Sku Name */
+      sku_name: string;
+      /** Type Of Supply */
+      type_of_supply: string | null;
+      /** Item Type */
+      item_type: string | null;
+      /** Uom */
+      uom: string | null;
+      /**
+       * Class
+       * @enum {string}
+       */
+      class: "item" | "temp";
+    };
+    /** ItemSearchResponse */
+    ItemSearchResponse: {
+      /** Items */
+      items: components["schemas"]["ItemSearchItemResponse"][];
+    };
+    /** ItemUpdateRequest */
+    ItemUpdateRequest: {
+      /** Description */
+      description?: string | null;
+      /** Image Url */
+      image_url?: string | null;
+      /** Sku Code */
+      sku_code?: string | null;
+      /** Sku Name */
+      sku_name?: string | null;
+      /** Category */
+      category?: string | null;
+      /** Brand */
+      brand?: string | null;
+      /** Uom */
+      uom?: string | null;
+      /** Hsn */
+      hsn?: string | null;
+      /** Gst Rate */
+      gst_rate?: number | string | null;
+      /** Item Type */
+      item_type?: ("accessory" | "product") | null;
+      /** Dlp */
+      dlp?: number | string | null;
+      /** Status */
+      status?: ("active" | "disabled") | null;
+      /** Gst Applicability */
+      gst_applicability?: string | null;
+      /** Taxability Type */
+      taxability_type?: string | null;
+      /** Type Of Supply */
+      type_of_supply?: ("goods" | "services") | null;
+      /** Is Stock Item */
+      is_stock_item?: boolean | null;
+    };
+    /** LeadCreateRequest */
+    LeadCreateRequest: {
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string;
+      /** Email */
+      email?: string | null;
+      /** Address */
+      address?: string | null;
+      /** Gstin */
+      gstin?: string | null;
+      /** State */
+      state?: string | null;
+      /** Pincode */
+      pincode?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Gst Type */
+      gst_type?: ("regular" | "unregistered") | null;
+      /** Pan */
+      pan?: string | null;
+    };
+    /** LeadListResponse */
+    LeadListResponse: {
+      /** Items */
+      items: components["schemas"]["LeadResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** LeadResponse */
+    LeadResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string;
+      /** Email */
+      email: string | null;
+      /** Address */
+      address: string | null;
+      /** Gstin */
+      gstin: string | null;
+      /** State */
+      state: string | null;
+      /** Pincode */
+      pincode: string | null;
+      /** Country */
+      country: string | null;
+      /** Gst Type */
+      gst_type: string | null;
+      /** Pan */
+      pan: string | null;
+      /** Status */
+      status: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** LeadUpdateRequest */
+    LeadUpdateRequest: {
+      /** Name */
+      name?: string | null;
+      /** Phone */
+      phone?: string | null;
+      /** Email */
+      email?: string | null;
+      /** Address */
+      address?: string | null;
+      /** Gstin */
+      gstin?: string | null;
+      /** State */
+      state?: string | null;
+      /** Pincode */
+      pincode?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Gst Type */
+      gst_type?: ("regular" | "unregistered") | null;
+      /** Pan */
+      pan?: string | null;
+      /** Status */
+      status?: ("active" | "converted") | null;
+    };
+    /** LinkedSalesOrderSummary */
+    LinkedSalesOrderSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Sales Order Number */
+      sales_order_number: string;
+      /** Customer Name */
+      customer_name?: string | null;
+      /** Sales Executive Name */
+      sales_executive_name?: string | null;
+    };
+    /** LoginLogListResponse */
+    LoginLogListResponse: {
+      /** Items */
+      items: components["schemas"]["LoginLogResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** LoginLogResponse */
+    LoginLogResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** User Id */
+      user_id: string | null;
+      /** Attempted Login */
+      attempted_login: string;
+      /** Result */
+      result: string;
+      /**
+       * Logged In At
+       * Format: date-time
+       */
+      logged_in_at: string;
+      /** Device Browser */
+      device_browser: string | null;
+      /** Ip Address */
+      ip_address: string | null;
+      /** Geo Lat */
+      geo_lat: string | null;
+      /** Geo Lng */
+      geo_lng: string | null;
+      /** Geo Accuracy M */
+      geo_accuracy_m: string | null;
+      /** Geo Place */
+      geo_place: string | null;
+      /** Geo Source */
+      geo_source: string | null;
+    };
+    /**
+     * LoginRequest
+     * @description Sign-in body, including the browser's geolocation when the person allows it.
+     *
+     *     The frontend calls `navigator.geolocation.getCurrentPosition`. On success it
+     *     sends `geo_lat`, `geo_lng`, and `geo_accuracy_m` from `coords.latitude`,
+     *     `coords.longitude`, and `coords.accuracy` (metres), with `geo_source` set to
+     *     `browser`. If the person denies the prompt, or the browser has no position,
+     *     it omits the coordinates and sends `geo_source` of `denied`. This API does
+     *     not look up the IP address. `geo_source` of `ip` is only for a client that
+     *     already resolved a position itself.
+     */
+    LoginRequest: {
+      /** Login */
+      login: string;
+      /** Password */
+      password: string;
+      /**
+       * Geo Lat
+       * @description WGS84 latitude from the browser Geolocation API. Send with geo_lng.
+       */
+      geo_lat?: number | string | null;
+      /**
+       * Geo Lng
+       * @description WGS84 longitude from the browser Geolocation API. Send with geo_lat.
+       */
+      geo_lng?: number | string | null;
+      /**
+       * Geo Accuracy M
+       * @description coords.accuracy in metres. Only with both coordinates.
+       */
+      geo_accuracy_m?: number | string | null;
+      /** Geo Place */
+      geo_place?: string | null;
+      /**
+       * Geo Source
+       * @description browser with a fix, denied without one, or ip if the client resolved it.
+       */
+      geo_source?: ("browser" | "ip" | "denied") | null;
+    };
+    /** MeResponse */
+    MeResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Login */
+      login: string;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string | null;
+      /** Profile Url */
+      profile_url: string | null;
+      /** Role */
+      role: string;
+      /** Status */
+      status: string;
+      /** Permissions */
+      permissions: string[];
+    };
+    /** MediaFileResponse */
+    MediaFileResponse: {
+      /** Url */
+      url: string;
+      /** Type */
+      type: string;
+      /** Filename */
+      filename: string | null;
+    };
+    /** PermissionListResponse */
+    PermissionListResponse: {
+      /** Items */
+      items: components["schemas"]["PermissionResponse"][];
+    };
+    /** PermissionResponse */
+    PermissionResponse: {
+      /** Key */
+      key: string;
+      /** Description */
+      description: string;
+      /** Is Visible */
+      is_visible: boolean;
+    };
+    /** PurchaseListItemCreateRequest */
+    PurchaseListItemCreateRequest: {
+      /**
+       * Source Type
+       * @default Manual
+       * @constant
+       */
+      source_type: "Manual";
+      /** Item Id */
+      item_id?: string | null;
+      /**
+       * Requested Qty
+       * @default 0
+       */
+      requested_qty: number | string;
+      /**
+       * Plant
+       * @default
+       */
+      plant: string;
+    };
+    /** PurchaseListItemPatchRequest */
+    PurchaseListItemPatchRequest: {
+      /** Item Id */
+      item_id?: string | null;
+      /** Requested Qty */
+      requested_qty?: number | string | null;
+      /** Plant */
+      plant?: string | null;
+    };
+    /** PurchaseListItemResponse */
+    PurchaseListItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Item Id */
+      item_id: string | null;
+      /** Item Code */
+      item_code: string | null;
+      /** Item Name */
+      item_name: string | null;
+      /** Uom */
+      uom: string;
+      /** Source Type */
+      source_type: string;
+      /** State */
+      state: string;
+      /** Required Qty */
+      required_qty: string;
+      /** Requested Qty */
+      requested_qty: string;
+      /** Plant */
+      plant: string;
+      /** Outstanding So Qty */
+      outstanding_so_qty?: string | null;
+      /** Available Stock */
+      available_stock?: string | null;
+      /** Active Commitment Qty */
+      active_commitment_qty?: string | null;
+      /** Pending Qty */
+      pending_qty?: string | null;
+      /** Allocated Qty */
+      allocated_qty?: string | null;
+      /** Reserved Qty */
+      reserved_qty?: string | null;
+      /** Cancelled Qty */
+      cancelled_qty?: string | null;
+      /** Reconciled Qty */
+      reconciled_qty?: string | null;
+      /** Item Status */
+      item_status?: string | null;
+      /** Batch No */
+      batch_no?: string | null;
+      /** Submitted At */
+      submitted_at?: string | null;
+      /** Manually Edited */
+      manually_edited?: boolean | null;
+      /** Customer Name */
+      customer_name?: string | null;
+      /** Sales Executive Name */
+      sales_executive_name?: string | null;
+      /** Created By */
+      created_by?: string | null;
+      /** Created By Name */
+      created_by_name?: string | null;
+      /** Sales Orders */
+      sales_orders?: components["schemas"]["LinkedSalesOrderSummary"][];
+      /**
+       * Purchase Order Allocations
+       * @description Active POs. Empty for draft rows or without purchase_order.manage.
+       */
+      purchase_order_allocations: components["schemas"]["PurchaseOrderAllocationResponse"][];
+    };
+    /** PurchaseListItemsResponse */
+    PurchaseListItemsResponse: {
+      /** Items */
+      items: components["schemas"]["PurchaseListItemResponse"][];
+    };
+    /** PurchaseListSubmitRequest */
+    PurchaseListSubmitRequest: {
+      /** Purchase List Item Ids */
+      purchase_list_item_ids: string[];
+      /** Idempotency Key */
+      idempotency_key?: string | null;
+    };
+    /** PurchaseListSubmitResponse */
+    PurchaseListSubmitResponse: {
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Batch No */
+      batch_no: string;
+      /** Purchase List Item Ids */
+      purchase_list_item_ids: string[];
+    };
+    /** PurchaseOrderAllocationResponse */
+    PurchaseOrderAllocationResponse: {
+      /**
+       * Purchase Order Id
+       * Format: uuid
+       */
+      purchase_order_id: string;
+      /** Po No */
+      po_no: string;
+      /** Supplier Name */
+      supplier_name: string;
+      /**
+       * Allocated Qty
+       * @description Quantity reserved by a Draft PO or allocated by a Submitted PO.
+       */
+      allocated_qty: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "Draft" | "Submitted";
+    };
+    /** PurchaseOrderCreateRequest */
+    PurchaseOrderCreateRequest: {
+      /**
+       * Supplier Id
+       * Format: uuid
+       */
+      supplier_id: string;
+      /** Po Date */
+      po_date?: string | null;
+      /** Expected Delivery Date */
+      expected_delivery_date?: string | null;
+      /**
+       * Plant
+       * @default
+       */
+      plant: string;
+      /** Payment Terms */
+      payment_terms?: string | null;
+      /** Delivery Address */
+      delivery_address?: string | null;
+      /** Notes */
+      notes?: string | null;
+      /** Idempotency Key */
+      idempotency_key?: string | null;
+      /** Lines */
+      lines: components["schemas"]["PurchaseOrderLineRequest"][];
+    };
+    /** PurchaseOrderDetailResponse */
+    PurchaseOrderDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Po No */
+      po_no: string;
+      /**
+       * Supplier Id
+       * Format: uuid
+       */
+      supplier_id: string;
+      /** Supplier Name */
+      supplier_name: string | null;
+      /**
+       * Po Date
+       * Format: date
+       */
+      po_date: string;
+      /** Expected Delivery Date */
+      expected_delivery_date: string | null;
+      /** Plant */
+      plant: string;
+      /** Payment Terms */
+      payment_terms: string | null;
+      /** Delivery Address */
+      delivery_address: string | null;
+      /** Notes */
+      notes: string | null;
+      /** Status */
+      status: string;
+      /**
+       * Line Count
+       * @default 0
+       */
+      line_count: number;
+      /**
+       * Total Qty
+       * @default 0.00
+       */
+      total_qty: string;
+      /** Created By */
+      created_by?: string | null;
+      /** Created By Name */
+      created_by_name?: string | null;
+      /** Remarks */
+      remarks?: components["schemas"]["PurchaseOrderRemarkResponse"][];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Lines */
+      lines: components["schemas"]["PurchaseOrderLineResponse"][];
+    };
+    /** PurchaseOrderLinePatchRequest */
+    PurchaseOrderLinePatchRequest: {
+      /** Id */
+      id?: string | null;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id?: string;
+      /** Po Qty */
+      po_qty?: number | string;
+      /** Rate */
+      rate?: number | string;
+      /** Discount Pct */
+      discount_pct?: number | string;
+      /** Tax Pct */
+      tax_pct?: number | string;
+      /** Plant */
+      plant?: string;
+      /** Required Qty */
+      required_qty?: number | string;
+    };
+    /** PurchaseOrderLineRequest */
+    PurchaseOrderLineRequest: {
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Po Qty */
+      po_qty: number | string;
+      /**
+       * Rate
+       * @default 0
+       */
+      rate: number | string;
+      /**
+       * Discount Pct
+       * @default 0
+       */
+      discount_pct: number | string;
+      /**
+       * Tax Pct
+       * @default 0
+       */
+      tax_pct: number | string;
+      /**
+       * Plant
+       * @default
+       */
+      plant: string;
+      /**
+       * Required Qty
+       * @default 0
+       */
+      required_qty: number | string;
+    };
+    /** PurchaseOrderLineResponse */
+    PurchaseOrderLineResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Code */
+      item_code: string | null;
+      /** Item Name */
+      item_name: string;
+      /** Uom */
+      uom: string;
+      /** Required Qty */
+      required_qty: string;
+      /** Po Qty */
+      po_qty: string;
+      /** Rate */
+      rate: string;
+      /** Discount Pct */
+      discount_pct: string;
+      /** Tax Pct */
+      tax_pct: string;
+      /** Plant */
+      plant: string;
+    };
+    /** PurchaseOrderListResponse */
+    PurchaseOrderListResponse: {
+      /** Items */
+      items: components["schemas"]["PurchaseOrderResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** PurchaseOrderPatchRequest */
+    PurchaseOrderPatchRequest: {
+      /**
+       * Supplier Id
+       * Format: uuid
+       */
+      supplier_id?: string;
+      /**
+       * Po Date
+       * Format: date
+       */
+      po_date?: string;
+      /** Expected Delivery Date */
+      expected_delivery_date?: string | null;
+      /** Plant */
+      plant?: string;
+      /** Payment Terms */
+      payment_terms?: string | null;
+      /** Delivery Address */
+      delivery_address?: string | null;
+      /** Notes */
+      notes?: string | null;
+      /** Lines */
+      lines?: components["schemas"]["PurchaseOrderLinePatchRequest"][];
+    };
+    /** PurchaseOrderRemarkRequest */
+    PurchaseOrderRemarkRequest: {
+      /** Remarks */
+      remarks: string;
+    };
+    /** PurchaseOrderRemarkResponse */
+    PurchaseOrderRemarkResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Remarks */
+      remarks: string;
+      /** Created By */
+      created_by: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** PurchaseOrderResponse */
+    PurchaseOrderResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Po No */
+      po_no: string;
+      /**
+       * Supplier Id
+       * Format: uuid
+       */
+      supplier_id: string;
+      /** Supplier Name */
+      supplier_name: string | null;
+      /**
+       * Po Date
+       * Format: date
+       */
+      po_date: string;
+      /** Expected Delivery Date */
+      expected_delivery_date: string | null;
+      /** Plant */
+      plant: string;
+      /** Payment Terms */
+      payment_terms: string | null;
+      /** Delivery Address */
+      delivery_address: string | null;
+      /** Notes */
+      notes: string | null;
+      /** Status */
+      status: string;
+      /**
+       * Line Count
+       * @default 0
+       */
+      line_count: number;
+      /**
+       * Total Qty
+       * @default 0.00
+       */
+      total_qty: string;
+      /** Created By */
+      created_by?: string | null;
+      /** Created By Name */
+      created_by_name?: string | null;
+      /** Remarks */
+      remarks?: components["schemas"]["PurchaseOrderRemarkResponse"][];
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** PurchaseQueueCancelRequest */
+    PurchaseQueueCancelRequest: {
+      /** Queue Keys */
+      queue_keys: string[];
+    };
+    /** PurchaseQueueCancelResponse */
+    PurchaseQueueCancelResponse: {
+      /**
+       * Cancelled Count
+       * @description Number of purchase queue groups cancelled.
+       */
+      cancelled_count: number;
+    };
+    /** PurchaseQueueItemResponse */
+    PurchaseQueueItemResponse: {
+      /** Queue Key */
+      queue_key: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Code */
+      item_code: string | null;
+      /** Item Name */
+      item_name: string | null;
+      /** Uom */
+      uom: string;
+      /**
+       * Plant
+       * @description Send this exact value on the PO line, including an empty string.
+       */
+      plant: string;
+      /** Required Qty */
+      required_qty: string;
+      /** Requested Qty */
+      requested_qty: string;
+      /** Allocated Qty */
+      allocated_qty: string;
+      /** Reserved Qty */
+      reserved_qty: string;
+      /** Pending Qty */
+      pending_qty: string;
+      /** Purchase List Item Ids */
+      purchase_list_item_ids: string[];
+      /** Sales Orders */
+      sales_orders?: components["schemas"]["LinkedSalesOrderSummary"][];
+    };
+    /** PurchaseQueueResponse */
+    PurchaseQueueResponse: {
+      /** Items */
+      items: components["schemas"]["PurchaseQueueItemResponse"][];
+    };
+    /** QuantityLedgerFacilityResponse */
+    QuantityLedgerFacilityResponse: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Facility Name */
+      facility_name: string;
+      /** Issued */
+      issued: string;
+      /** Returned */
+      returned: string;
+    };
+    /** QuantityLedgerResponse */
+    QuantityLedgerResponse: {
+      /** Items */
+      items: components["schemas"]["QuantityLedgerRowResponse"][];
+      /** Total */
+      total: number;
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+    };
+    /** QuantityLedgerRowResponse */
+    QuantityLedgerRowResponse: {
+      /**
+       * Entry Type
+       * @enum {string}
+       */
+      entry_type:
+        "dc" | "sample" | "final_order" | "material_return" | "sales_return";
+      /**
+       * Document Id
+       * Format: uuid
+       */
+      document_id: string;
+      /** Document Number */
+      document_number: string;
+      /**
+       * Event Date
+       * Format: date
+       */
+      event_date: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Name */
+      item_name: string;
+      /** Uom */
+      uom: string | null;
+      /** Issued */
+      issued: string;
+      /** Returned */
+      returned: string;
+      /** Billed */
+      billed: string;
+      /** Net */
+      net: string;
+      /** Unbilled */
+      unbilled: string;
+      /** Facilities */
+      facilities: components["schemas"]["QuantityLedgerFacilityResponse"][];
+    };
+    /** QuickLinkItemResponse */
+    QuickLinkItemResponse: {
+      /** Document Type */
+      document_type: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Number */
+      number: string;
+      /** Status */
+      status: string;
+    };
+    /** QuickLinksResponse */
+    QuickLinksResponse: {
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Items */
+      items: components["schemas"]["QuickLinkItemResponse"][];
+    };
+    /** QuotationCreateRequest */
+    QuotationCreateRequest: {
+      /** Enquiry Id */
+      enquiry_id?: string | null;
+      /** Reference Id */
+      reference_id?: string | null;
+      /**
+       * Status
+       * @default draft
+       */
+      status: string;
+      /** Terms And Conditions */
+      terms_and_conditions?: string | null;
+      /** Reason */
+      reason?: string | null;
+      reference?: components["schemas"]["ReferenceInput"] | null;
+      /** Items */
+      items?: components["schemas"]["QuotationItemCreateRequest"][];
+    };
+    /** QuotationDetailResponse */
+    QuotationDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Quotation Number */
+      quotation_number: string;
+      /** Status */
+      status: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Enquiry Id */
+      enquiry_id: string | null;
+      /** Ref Name */
+      ref_name: string;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Lead Id */
+      lead_id: string | null;
+      /** Customer Id */
+      customer_id: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Referred By */
+      referred_by: string | null;
+      /** Is Credited */
+      is_credited: boolean | null;
+      /** Is Pos Sale */
+      is_pos_sale: boolean;
+      /** Terms And Conditions */
+      terms_and_conditions: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Items */
+      items: components["schemas"]["QuotationItemResponse"][];
+      /** Sales Order Id */
+      sales_order_id?: string | null;
+    };
+    /** QuotationItemCreateRequest */
+    QuotationItemCreateRequest: {
+      /** Item Id */
+      item_id?: string | null;
+      /** Temp Item Id */
+      temp_item_id?: string | null;
+      /** Qty */
+      qty: number | string;
+      /** Unit Price */
+      unit_price?: number | string | null;
+      /** Converted Qty */
+      converted_qty?: number | string | null;
+      /** Remarks */
+      remarks?: string | null;
+      /** Splits */
+      splits?: components["schemas"]["SplitCreateRequest"][];
+    };
+    /** QuotationItemEditRequest */
+    QuotationItemEditRequest: {
+      /** Id */
+      id?: string | null;
+      /** Item Id */
+      item_id?: string | null;
+      /** Temp Item Id */
+      temp_item_id?: string | null;
+      /** Qty */
+      qty: number | string;
+      /** Unit Price */
+      unit_price?: number | string | null;
+      /** Converted Qty */
+      converted_qty?: number | string | null;
+      /** Remarks */
+      remarks?: string | null;
+      /** Splits */
+      splits?: components["schemas"]["SplitEditRequest"][] | null;
+    };
+    /** QuotationItemResponse */
+    QuotationItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Line Number */
+      line_number: number;
+      /** Item Id */
+      item_id: string | null;
+      /** Temp Item Id */
+      temp_item_id: string | null;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Item Name */
+      item_name: string | null;
+      /** Brand */
+      brand: string | null;
+      /** Uom */
+      uom: string | null;
+      /** Item Type */
+      item_type: string | null;
+      /** Type Of Supply */
+      type_of_supply: string | null;
+      /** Qty */
+      qty: string;
+      /** Unit Price */
+      unit_price: string | null;
+      /** Line Total */
+      line_total: string | null;
+      /** Converted Qty */
+      converted_qty: string | null;
+      /** Remarks */
+      remarks: string | null;
+      /** No Of Sub Items */
+      no_of_sub_items: number;
+      /** Stock */
+      stock: components["schemas"]["StockBalanceResponse"][];
+    };
+    /** QuotationListItemResponse */
+    QuotationListItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Quotation Number */
+      quotation_number: string;
+      /** Status */
+      status: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Enquiry Id */
+      enquiry_id: string | null;
+      /** Enquiry Number */
+      enquiry_number: string | null;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Sales Executive Name */
+      sales_executive_name: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Backup Executive Names */
+      backup_executive_names: (string | null)[];
+      /** Lead Id */
+      lead_id: string | null;
+      /** Lead Name */
+      lead_name: string | null;
+      /** Customer Id */
+      customer_id: string | null;
+      /** Customer Name */
+      customer_name: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Referred By */
+      referred_by: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** QuotationListResponse */
+    QuotationListResponse: {
+      /** Items */
+      items: components["schemas"]["QuotationListItemResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** QuotationPatchRequest */
+    QuotationPatchRequest: {
+      /** Status */
+      status?: string | null;
+      /** Terms And Conditions */
+      terms_and_conditions?: string | null;
+      /** Reason */
+      reason?: string | null;
+      /** Lead Id */
+      lead_id?: string | null;
+      /** Customer Id */
+      customer_id?: string | null;
+      /** Mobile Number */
+      mobile_number?: string | null;
+      /** Referred By */
+      referred_by?: string | null;
+      /** Is Pos Sale */
+      is_pos_sale?: boolean | null;
+      /** Items */
+      items?: components["schemas"]["QuotationItemEditRequest"][] | null;
+    };
+    /** QuotationSubmitRequest */
+    QuotationSubmitRequest: {
+      /** Is Credited */
+      is_credited?: boolean | null;
+    };
+    /** ReferenceInput */
+    ReferenceInput: {
+      /** Sales Executive */
+      sales_executive?: string | null;
+      /** Backup Executive */
+      backup_executive?: string[] | null;
+      /** Lead Id */
+      lead_id?: string | null;
+      /** Customer Id */
+      customer_id?: string | null;
+      /** Mobile Number */
+      mobile_number?: string | null;
+      /** Referred By */
+      referred_by?: string | null;
+      /**
+       * Is Pos Sale
+       * @default false
+       */
+      is_pos_sale: boolean;
+    };
+    /** RequirementUploadResponse */
+    RequirementUploadResponse: {
+      /**
+       * Extraction Id
+       * Format: uuid
+       */
+      extraction_id: string;
+      /** Status */
+      status: string;
+      /** Timed Out */
+      timed_out: boolean;
+      /** Items */
+      items: components["schemas"]["EnquiryItemResponse"][];
+    };
+    /** ResetPasswordRequest */
+    ResetPasswordRequest: {
+      /** Temporary Password */
+      temporary_password: string;
+    };
+    /** RoleCreateRequest */
+    RoleCreateRequest: {
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
+      /** Permissions */
+      permissions?: string[];
+      /** Superior Roles */
+      superior_roles?: string[];
+      /**
+       * Status
+       * @default active
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+    };
+    /** RoleListResponse */
+    RoleListResponse: {
+      /** Items */
+      items: components["schemas"]["RoleResponse"][];
+    };
+    /** RoleResponse */
+    RoleResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Code */
+      code: string;
+      /** Name */
+      name: string;
+      /** Is System */
+      is_system: boolean;
+      /** Status */
+      status: string;
+      /** Permissions */
+      permissions: string[];
+      /** Superior Roles */
+      superior_roles: string[];
+    };
+    /** RoleUpdateRequest */
+    RoleUpdateRequest: {
+      /** Name */
+      name?: string | null;
+      /** Permissions */
+      permissions?: string[] | null;
+      /** Superior Roles */
+      superior_roles?: string[] | null;
+      /** Status */
+      status?: ("active" | "disabled") | null;
+    };
+    /** RtvListResponse */
+    RtvListResponse: {
+      /** Items */
+      items: components["schemas"]["RtvResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** RtvResponse */
+    RtvResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty */
+      qty: string;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /**
+       * Stock Adjustment Id
+       * Format: uuid
+       */
+      stock_adjustment_id: string;
+      /** Reason */
+      reason: string;
+      /** Status */
+      status: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+    /** SaleExpenseCreateRequest */
+    SaleExpenseCreateRequest: {
+      /** Category */
+      category: string;
+      /** Expense Date */
+      expense_date?: string | null;
+      /** Amount */
+      amount: number | string;
+      /** Remarks */
+      remarks?: string | null;
+      /** Sales Order Id */
+      sales_order_id?: string | null;
+    };
+    /** SaleExpenseLedgerResponse */
+    SaleExpenseLedgerResponse: {
+      /** Items */
+      items: components["schemas"]["SaleExpenseResponse"][];
+      /** Total Active */
+      total_active: string;
+      /** Total */
+      total: number;
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+    };
+    /** SaleExpenseListResponse */
+    SaleExpenseListResponse: {
+      /** Items */
+      items: components["schemas"]["SaleExpenseResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** SaleExpensePatchRequest */
+    SaleExpensePatchRequest: {
+      /** Amount */
+      amount?: number | string | null;
+      /** Remarks */
+      remarks?: string | null;
+      /** Category */
+      category?: string | null;
+    };
+    /** SaleExpenseReferenceListResponse */
+    SaleExpenseReferenceListResponse: {
+      /** Items */
+      items: components["schemas"]["SaleExpenseResponse"][];
+      /** Total Active */
+      total_active: string;
+    };
+    /** SaleExpenseResponse */
+    SaleExpenseResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Expense Number */
+      expense_number: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Sales Order Id */
+      sales_order_id: string | null;
+      /** Sales Order Number */
+      sales_order_number?: string | null;
+      /** Customer Name */
+      customer_name?: string | null;
+      /** Sales Executive Name */
+      sales_executive_name?: string | null;
+      /** Category */
+      category: string;
+      /**
+       * Expense Date
+       * Format: date
+       */
+      expense_date: string;
+      /** Amount */
+      amount: string;
+      /** Running Total */
+      running_total?: string | null;
+      /** Remarks */
+      remarks: string | null;
+      /** Status */
+      status: string;
+      /** Payment Status */
+      payment_status: string;
+      /** Paid At */
+      paid_at: string | null;
+      /** Paid By */
+      paid_by: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Created By */
+      created_by: string | null;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Updated By */
+      updated_by: string | null;
+    };
+    /** SalesCartLineResponse */
+    SalesCartLineResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Line No */
+      line_no: number;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Item Name */
+      item_name: string | null;
+      /** Uom */
+      uom: string;
+      /** Supply Type Snapshot */
+      supply_type_snapshot: string;
+      /** Unit Price */
+      unit_price: string;
+      /** Line Total */
+      line_total: string;
+      /** Ordered Qty */
+      ordered_qty: string;
+      /** Available Stock */
+      available_stock: string;
+      /** Available Facilities */
+      available_facilities: components["schemas"]["FacilityQtyResponse"][];
+      /** Shortage Qty */
+      shortage_qty: string;
+      /** Issued Qty */
+      issued_qty: string;
+      /** Issued Facilities */
+      issued_facilities: components["schemas"]["FacilityQtyResponse"][];
+      /** Pending Qty */
+      pending_qty: string;
+      /** Billed Qty */
+      billed_qty: string;
+      /** Billed Service Amount */
+      billed_service_amount: string;
+      /** Remaining Service Amount */
+      remaining_service_amount: string;
+    };
+    /** SalesCartResponse */
+    SalesCartResponse: {
+      /**
+       * Sales Order Id
+       * Format: uuid
+       */
+      sales_order_id: string;
+      /** Sales Order Number */
+      sales_order_number: string;
+      /** Status */
+      status: string;
+      summary: components["schemas"]["SalesCartSummaryResponse"];
+      /** Lines */
+      lines: components["schemas"]["SalesCartLineResponse"][];
+      /** Service Accessories */
+      service_accessories?: components["schemas"]["ServiceAccessoryQtyResponse"][];
+    };
+    /** SalesCartSummaryResponse */
+    SalesCartSummaryResponse: {
+      /** Sales Order Value */
+      sales_order_value: string;
+      /** Issued Value */
+      issued_value: string;
+      /** Final Order Value */
+      final_order_value: string;
+      /** Payment Received */
+      payment_received: string;
+      /** Final Order Outstanding */
+      final_order_outstanding: string;
+      /** Fulfilment Progress */
+      fulfilment_progress: string;
+      /** Billing Progress */
+      billing_progress: string;
+      /** Collection Progress */
+      collection_progress: string;
+    };
+    /** SalesOrderApprovalResponse */
+    SalesOrderApprovalResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Kind */
+      kind: string;
+      /** Status */
+      status: string;
+      /** Edit Policy */
+      edit_policy: string | null;
+      /** Reason */
+      reason: string | null;
+      /**
+       * Requested At
+       * Format: date-time
+       */
+      requested_at: string;
+      /**
+       * Requested By
+       * Format: uuid
+       */
+      requested_by: string;
+      /** Decided At */
+      decided_at: string | null;
+      /** Decided By */
+      decided_by: string | null;
+    };
+    /** SalesOrderCancelRequest */
+    SalesOrderCancelRequest: {
+      /** Reason */
+      reason: string;
+    };
+    /** SalesOrderCreateRequest */
+    SalesOrderCreateRequest: {
+      /** Reference Id */
+      reference_id?: string | null;
+      reference?: components["schemas"]["ReferenceInput"] | null;
+      /** Lines */
+      lines: components["schemas"]["SalesOrderLineCreateRequest"][];
+    };
+    /** SalesOrderDetailResponse */
+    SalesOrderDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Sales Order Number */
+      sales_order_number: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Quotation Id */
+      quotation_id: string | null;
+      /** Quotation Number */
+      quotation_number: string | null;
+      /** Enquiry Id */
+      enquiry_id?: string | null;
+      /** Enquiry Number */
+      enquiry_number?: string | null;
+      /**
+       * Order Date
+       * Format: date
+       */
+      order_date: string;
+      /** Status */
+      status: string;
+      /** Confirmed At */
+      confirmed_at: string | null;
+      /** Canceled At */
+      canceled_at: string | null;
+      /** Cancel Reason */
+      cancel_reason: string | null;
+      /** Is Approve Once */
+      is_approve_once: boolean;
+      /** Is Always Approve */
+      is_always_approve: boolean;
+      /** Ref Name */
+      ref_name: string;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Sales Executive Name */
+      sales_executive_name: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Backup Executive Names */
+      backup_executive_names: (string | null)[];
+      /** Customer Id */
+      customer_id: string | null;
+      /** Customer Name */
+      customer_name: string | null;
+      /** Lead Id */
+      lead_id: string | null;
+      /** Lead Name */
+      lead_name: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Referred By */
+      referred_by: string | null;
+      /** Is Pos Sale */
+      is_pos_sale: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Lines */
+      lines: components["schemas"]["SalesOrderLineResponse"][];
+      /** Approvals */
+      approvals: components["schemas"]["SalesOrderApprovalResponse"][];
+    };
+    /** SalesOrderHeaderPatchRequest */
+    SalesOrderHeaderPatchRequest: {
+      /** Customer Id */
+      customer_id?: string | null;
+      /** Sales Executive */
+      sales_executive?: string | null;
+      /** Backup Executive */
+      backup_executive?: string[] | null;
+      /** Referred By */
+      referred_by?: string | null;
+      /** Mobile Number */
+      mobile_number?: string | null;
+      /** Is Pos Sale */
+      is_pos_sale?: boolean | null;
+    };
+    /** SalesOrderLineCreateRequest */
+    SalesOrderLineCreateRequest: {
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Ordered Qty */
+      ordered_qty: number | string;
+      /** Unit Price */
+      unit_price: number | string;
+    };
+    /** SalesOrderLinePatchRequest */
+    SalesOrderLinePatchRequest: {
+      /** Id */
+      id?: string | null;
+      /** Item Id */
+      item_id?: string | null;
+      /** Ordered Qty */
+      ordered_qty?: number | string | null;
+      /** Unit Price */
+      unit_price?: number | string | null;
+      /**
+       * Remove
+       * @default false
+       */
+      remove: boolean;
+    };
+    /** SalesOrderLineResponse */
+    SalesOrderLineResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Line No */
+      line_no: number;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Quotation Item Id */
+      quotation_item_id: string | null;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Item Name */
+      item_name: string | null;
+      /** Ordered Qty */
+      ordered_qty: string;
+      /** Issued Qty */
+      issued_qty: string;
+      /** Billed Qty */
+      billed_qty: string;
+      /** Billed Service Amount */
+      billed_service_amount: string;
+      /** Unit Price */
+      unit_price: string;
+      /** Line Total */
+      line_total: string;
+      /** Tax Rate */
+      tax_rate: string | null;
+      /** Supply Type Snapshot */
+      supply_type_snapshot: string;
+      /** Uom */
+      uom: string;
+    };
+    /** SalesOrderListResponse */
+    SalesOrderListResponse: {
+      /** Items */
+      items: components["schemas"]["SalesOrderResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** SalesOrderPatchRequest */
+    SalesOrderPatchRequest: {
+      header?: components["schemas"]["SalesOrderHeaderPatchRequest"] | null;
+      /** Lines */
+      lines?: components["schemas"]["SalesOrderLinePatchRequest"][] | null;
+    };
+    /** SalesOrderResponse */
+    SalesOrderResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Sales Order Number */
+      sales_order_number: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Quotation Id */
+      quotation_id: string | null;
+      /** Quotation Number */
+      quotation_number: string | null;
+      /** Enquiry Id */
+      enquiry_id?: string | null;
+      /** Enquiry Number */
+      enquiry_number?: string | null;
+      /**
+       * Order Date
+       * Format: date
+       */
+      order_date: string;
+      /** Status */
+      status: string;
+      /** Confirmed At */
+      confirmed_at: string | null;
+      /** Canceled At */
+      canceled_at: string | null;
+      /** Cancel Reason */
+      cancel_reason: string | null;
+      /** Is Approve Once */
+      is_approve_once: boolean;
+      /** Is Always Approve */
+      is_always_approve: boolean;
+      /** Ref Name */
+      ref_name: string;
+      /** Sales Executive */
+      sales_executive: string | null;
+      /** Sales Executive Name */
+      sales_executive_name: string | null;
+      /** Backup Executive */
+      backup_executive: string[] | null;
+      /** Backup Executive Names */
+      backup_executive_names: (string | null)[];
+      /** Customer Id */
+      customer_id: string | null;
+      /** Customer Name */
+      customer_name: string | null;
+      /** Lead Id */
+      lead_id: string | null;
+      /** Lead Name */
+      lead_name: string | null;
+      /** Mobile Number */
+      mobile_number: string | null;
+      /** Referred By */
+      referred_by: string | null;
+      /** Is Pos Sale */
+      is_pos_sale: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ServiceAccessoryQtyResponse */
+    ServiceAccessoryQtyResponse: {
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Name */
+      item_name: string;
+      /** Qty */
+      qty: string;
+    };
+    /** ServiceChargeRequest */
+    ServiceChargeRequest: {
+      /**
+       * Sales Order Line Id
+       * Format: uuid
+       */
+      sales_order_line_id: string;
+      /** Amount */
+      amount: number | string;
+    };
+    /** SettingCreateRequest */
+    SettingCreateRequest: {
+      /** Type */
+      type: string;
+      /** Value */
+      value: string;
+      /**
+       * Status
+       * @default active
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+    };
+    /** SettingListResponse */
+    SettingListResponse: {
+      /** Items */
+      items: components["schemas"]["SettingResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** SettingResponse */
+    SettingResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Value */
+      value: string;
+      /** Type */
+      type: string;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "active" | "disabled";
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** SettingUpdateRequest */
+    SettingUpdateRequest: {
+      /** Type */
+      type?: string | null;
+      /** Value */
+      value?: string | null;
+      /** Status */
+      status?: ("active" | "disabled") | null;
+    };
+    /** SlipAccessoryResponse */
+    SlipAccessoryResponse: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Facility Name */
+      facility_name: string;
+      /** Qty */
+      qty: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Name */
+      item_name: string;
+      /** Uom */
+      uom: string | null;
+      /** Returned Qty */
+      returned_qty: string;
+    };
+    /** SlipAllocationResponse */
+    SlipAllocationResponse: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Facility Name */
+      facility_name: string;
+      /** Qty */
+      qty: string;
+    };
+    /** SlipCreateRequest */
+    SlipCreateRequest: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "dc" | "sample";
+      /**
+       * Issue Date
+       * Format: date
+       */
+      issue_date: string;
+      /** Expected Return Date */
+      expected_return_date?: string | null;
+      /** Remarks */
+      remarks?: string | null;
+      /** Idempotency Key */
+      idempotency_key?: string | null;
+      /** Lines */
+      lines: components["schemas"]["SlipLineRequest"][];
+    };
+    /** SlipDetailResponse */
+    SlipDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Sales Order Id
+       * Format: uuid
+       */
+      sales_order_id: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Slip Number */
+      slip_number: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "dc" | "sample" | "regular";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "issued" | "partially_returned" | "returned" | "billed";
+      /**
+       * Issue Date
+       * Format: date
+       */
+      issue_date: string;
+      /** Expected Return Date */
+      expected_return_date: string | null;
+      /** Services Billed */
+      services_billed: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Remarks */
+      remarks: string | null;
+      /** Follow Up Activity Id */
+      follow_up_activity_id: string | null;
+      /** Lines */
+      lines: components["schemas"]["SlipLineResponse"][];
+    };
+    /** SlipLineRequest */
+    SlipLineRequest: {
+      /**
+       * Sales Order Line Id
+       * Format: uuid
+       */
+      sales_order_line_id: string;
+      /** Qty */
+      qty: number | string;
+      /** Allocations */
+      allocations?: components["schemas"]["FacilityQuantityRequest"][];
+      /** Accessories */
+      accessories?: components["schemas"]["AccessoryQuantityRequest"][];
+      /**
+       * No Accessories Used
+       * @default false
+       */
+      no_accessories_used: boolean;
+    };
+    /** SlipLineResponse */
+    SlipLineResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Sales Order Line Id
+       * Format: uuid
+       */
+      sales_order_line_id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Name */
+      item_name: string;
+      /** Uom */
+      uom: string;
+      /**
+       * Line Kind
+       * @enum {string}
+       */
+      line_kind: "goods" | "service";
+      /** Qty */
+      qty: string;
+      /** Returned Qty */
+      returned_qty: string;
+      /** Billed Qty */
+      billed_qty: string;
+      /** Service Billed */
+      service_billed: boolean;
+      /** No Accessories Used */
+      no_accessories_used: boolean;
+      /** Allocations */
+      allocations: components["schemas"]["SlipAllocationResponse"][];
+      /** Accessories */
+      accessories: components["schemas"]["SlipAccessoryResponse"][];
+    };
+    /** SlipListResponse */
+    SlipListResponse: {
+      /** Items */
+      items: components["schemas"]["SlipDetailResponse"][];
+      /** Total */
+      total: number;
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+    };
+    /** SplitCreateRequest */
+    SplitCreateRequest: {
+      /** Split Key */
+      split_key: string;
+      /** Split Value */
+      split_value: number | string;
+    };
+    /** SplitEditRequest */
+    SplitEditRequest: {
+      /** Split Key */
+      split_key: string;
+      /** Split Value */
+      split_value: number | string;
+      /** Id */
+      id?: string | null;
+    };
+    /** SplitListResponse */
+    SplitListResponse: {
+      /** Items */
+      items: components["schemas"]["SplitResponse"][];
+    };
+    /** SplitResponse */
+    SplitResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Split Key */
+      split_key: string;
+      /** Split Value */
+      split_value: string;
+    };
+    /** StockAdjustmentCreateRequest */
+    StockAdjustmentCreateRequest: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty Delta */
+      qty_delta: number | string;
+      /** Reason */
+      reason: string;
+      /** Destination */
+      destination?: string | null;
+      /** Idempotency Key */
+      idempotency_key: string;
+    };
+    /** StockAdjustmentDetailResponse */
+    StockAdjustmentDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Adjustment Number */
+      adjustment_number: string;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty Delta */
+      qty_delta: string;
+      /** Reason */
+      reason: string;
+      /** Destination */
+      destination: string | null;
+      /** Idempotency Key */
+      idempotency_key: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      /** Item Name */
+      item_name: string | null;
+      /** Item Status */
+      item_status: string | null;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Brand */
+      brand: string | null;
+      /** Uom */
+      uom: string | null;
+      /** Facility Name */
+      facility_name: string | null;
+      /** Created By Name */
+      created_by_name: string | null;
+    };
+    /** StockAdjustmentListResponse */
+    StockAdjustmentListResponse: {
+      /** Items */
+      items: components["schemas"]["StockAdjustmentDetailResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** StockAdjustmentResponse */
+    StockAdjustmentResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Adjustment Number */
+      adjustment_number: string;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty Delta */
+      qty_delta: string;
+      /** Reason */
+      reason: string;
+      /** Destination */
+      destination: string | null;
+      /** Idempotency Key */
+      idempotency_key: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+    };
+    /** StockBalanceResponse */
+    StockBalanceResponse: {
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Facility Name */
+      facility_name: string;
+      /** On Hand */
+      on_hand: string;
+    };
+    /** StockMovementListResponse */
+    StockMovementListResponse: {
+      /** Items */
+      items: components["schemas"]["StockMovementResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** StockMovementResponse */
+    StockMovementResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty Delta */
+      qty_delta: string;
+      /** Movement Type */
+      movement_type: string;
+      /** Source Type */
+      source_type: string;
+      /**
+       * Source Id
+       * Format: uuid
+       */
+      source_id: string;
+      /** Revision No */
+      revision_no: number | null;
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /** Note */
+      note: string | null;
+    };
+    /** StockReturnAppendRequest */
+    StockReturnAppendRequest: {
+      /** Idempotency Key */
+      idempotency_key?: string | null;
+      /** Lines */
+      lines: components["schemas"]["AccessoryQuantityRequest"][];
+    };
+    /** StockReturnLineResponse */
+    StockReturnLineResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Item Name */
+      item_name: string;
+      /** Uom */
+      uom: string | null;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /** Facility Name */
+      facility_name: string;
+      /** Qty */
+      qty: string;
+      /**
+       * Source Type
+       * @enum {string}
+       */
+      source_type:
+        "dc_line" | "sample_line" | "service_accessory" | "final_order_line";
+      /**
+       * Source Id
+       * Format: uuid
+       */
+      source_id: string;
+      /** Source Document Number */
+      source_document_number: string | null;
+    };
+    /** StockReturnListResponse */
+    StockReturnListResponse: {
+      /** Items */
+      items: components["schemas"]["StockReturnResponse"][];
+      /** Total */
+      total: number;
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+    };
+    /** StockReturnRequest */
+    StockReturnRequest: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "material_return" | "sales_return";
+      /**
+       * Return Date
+       * Format: date
+       */
+      return_date: string;
+      /** Final Order Id */
+      final_order_id?: string | null;
+      /** Remarks */
+      remarks?: string | null;
+      /** Idempotency Key */
+      idempotency_key?: string | null;
+      /** Lines */
+      lines: components["schemas"]["AccessoryQuantityRequest"][];
+    };
+    /** StockReturnResponse */
+    StockReturnResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Sales Order Id
+       * Format: uuid
+       */
+      sales_order_id: string;
+      /**
+       * Reference Id
+       * Format: uuid
+       */
+      reference_id: string;
+      /** Final Order Id */
+      final_order_id: string | null;
+      /** Return Number */
+      return_number: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "material_return" | "sales_return";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "pending_approval" | "approved" | "rejected";
+      /**
+       * Return Date
+       * Format: date
+       */
+      return_date: string;
+      /** Remarks */
+      remarks: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Decided At */
+      decided_at: string | null;
+      /** Decided By */
+      decided_by: string | null;
+      /** Decision Reason */
+      decision_reason: string | null;
+      /** Approval Id */
+      approval_id: string | null;
+      /** Lines */
+      lines: components["schemas"]["StockReturnLineResponse"][];
+    };
+    /** StringListResponse */
+    StringListResponse: {
+      /** Items */
+      items: string[];
+    };
+    /** SupplierCreateRequest */
+    SupplierCreateRequest: {
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string;
+      /** Email */
+      email?: string | null;
+      /** Address */
+      address?: string | null;
+      /** Gstin */
+      gstin?: string | null;
+      /** State */
+      state?: string | null;
+      /** Pincode */
+      pincode?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Gst Type */
+      gst_type?: ("regular" | "unregistered") | null;
+      /** Pan */
+      pan?: string | null;
+    };
+    /** SupplierListResponse */
+    SupplierListResponse: {
+      /** Items */
+      items: components["schemas"]["SupplierResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** SupplierResponse */
+    SupplierResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string;
+      /** Email */
+      email: string | null;
+      /** Address */
+      address: string | null;
+      /** Gstin */
+      gstin: string | null;
+      /** State */
+      state: string | null;
+      /** Pincode */
+      pincode: string | null;
+      /** Country */
+      country: string | null;
+      /** Gst Type */
+      gst_type: string | null;
+      /** Pan */
+      pan: string | null;
+      /** Status */
+      status: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** SupplierUpdateRequest */
+    SupplierUpdateRequest: {
+      /** Name */
+      name?: string | null;
+      /** Phone */
+      phone?: string | null;
+      /** Email */
+      email?: string | null;
+      /** Address */
+      address?: string | null;
+      /** Gstin */
+      gstin?: string | null;
+      /** State */
+      state?: string | null;
+      /** Pincode */
+      pincode?: string | null;
+      /** Country */
+      country?: string | null;
+      /** Gst Type */
+      gst_type?: ("regular" | "unregistered") | null;
+      /** Pan */
+      pan?: string | null;
+      /** Status */
+      status?: ("active" | "disabled") | null;
+    };
+    /** TallyMappingRequest */
+    TallyMappingRequest: {
+      /** Tally Invoice No */
+      tally_invoice_no?: string | null;
+      /** Tally Invoice Date */
+      tally_invoice_date?: string | null;
+    };
+    /** TempItemCreateRequest */
+    TempItemCreateRequest: {
+      /** Description */
+      description?: string | null;
+      /** Image Url */
+      image_url?: string | null;
+      /** Sku Code */
+      sku_code?: string | null;
+      /** Sku Name */
+      sku_name: string;
+      /** Category */
+      category?: string | null;
+      /** Brand */
+      brand?: string | null;
+      /** Uom */
+      uom?: string | null;
+      /** Hsn */
+      hsn?: string | null;
+      /** Gst Rate */
+      gst_rate?: number | string | null;
+      /** Item Type */
+      item_type?: ("accessory" | "product") | null;
+      /** Dlp */
+      dlp?: number | string | null;
+      /** Gst Applicability */
+      gst_applicability?: string | null;
+      /** Taxability Type */
+      taxability_type?: string | null;
+      /** Type Of Supply */
+      type_of_supply?: ("goods" | "services") | null;
+      /**
+       * Is Stock Item
+       * @default true
+       */
+      is_stock_item: boolean;
+    };
+    /** TempItemListResponse */
+    TempItemListResponse: {
+      /** Items */
+      items: components["schemas"]["TempItemResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** TempItemResponse */
+    TempItemResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Sku Name */
+      sku_name: string;
+      /** Description */
+      description: string | null;
+      /** Image Url */
+      image_url: string | null;
+      /** Category */
+      category: string | null;
+      /** Brand */
+      brand: string | null;
+      /** Uom */
+      uom: string | null;
+      /** Hsn */
+      hsn: string | null;
+      /** Gst Rate */
+      gst_rate: string | null;
+      /** Item Type */
+      item_type: string | null;
+      /** Dlp */
+      dlp: string | null;
+      /** Status */
+      status: string;
+      /** Gst Applicability */
+      gst_applicability: string | null;
+      /** Taxability Type */
+      taxability_type: string | null;
+      /** Type Of Supply */
+      type_of_supply: string | null;
+      /** Is Stock Item */
+      is_stock_item: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** TempItemUpdateRequest */
+    TempItemUpdateRequest: {
+      /** Description */
+      description?: string | null;
+      /** Image Url */
+      image_url?: string | null;
+      /** Sku Code */
+      sku_code?: string | null;
+      /** Sku Name */
+      sku_name?: string | null;
+      /** Category */
+      category?: string | null;
+      /** Brand */
+      brand?: string | null;
+      /** Uom */
+      uom?: string | null;
+      /** Hsn */
+      hsn?: string | null;
+      /** Gst Rate */
+      gst_rate?: number | string | null;
+      /** Item Type */
+      item_type?: ("accessory" | "product") | null;
+      /** Dlp */
+      dlp?: number | string | null;
+      /** Status */
+      status?: ("active" | "converted") | null;
+      /** Gst Applicability */
+      gst_applicability?: string | null;
+      /** Taxability Type */
+      taxability_type?: string | null;
+      /** Type Of Supply */
+      type_of_supply?: ("goods" | "services") | null;
+      /** Is Stock Item */
+      is_stock_item?: boolean | null;
+    };
+    /** TransferCreateRequest */
+    TransferCreateRequest: {
+      /**
+       * Source Facility Id
+       * Format: uuid
+       */
+      source_facility_id: string;
+      /**
+       * Destination Facility Id
+       * Format: uuid
+       */
+      destination_facility_id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty */
+      qty: number | string;
+      /** Reason */
+      reason: string;
+      /** Idempotency Key */
+      idempotency_key: string;
+    };
+    /** TransferDetailResponse */
+    TransferDetailResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Transfer Number */
+      transfer_number: string;
+      /**
+       * Source Facility Id
+       * Format: uuid
+       */
+      source_facility_id: string;
+      /**
+       * Destination Facility Id
+       * Format: uuid
+       */
+      destination_facility_id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty */
+      qty: string;
+      /** Reason */
+      reason: string;
+      /** Idempotency Key */
+      idempotency_key: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+      /** Item Name */
+      item_name: string | null;
+      /** Item Status */
+      item_status: string | null;
+      /** Sku Code */
+      sku_code: string | null;
+      /** Brand */
+      brand: string | null;
+      /** Uom */
+      uom: string | null;
+      /** Source Facility Name */
+      source_facility_name: string | null;
+      /** Destination Facility Name */
+      destination_facility_name: string | null;
+      /** Created By Name */
+      created_by_name: string | null;
+    };
+    /** TransferListResponse */
+    TransferListResponse: {
+      /** Items */
+      items: components["schemas"]["TransferDetailResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** TransferResponse */
+    TransferResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Transfer Number */
+      transfer_number: string;
+      /**
+       * Source Facility Id
+       * Format: uuid
+       */
+      source_facility_id: string;
+      /**
+       * Destination Facility Id
+       * Format: uuid
+       */
+      destination_facility_id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty */
+      qty: string;
+      /** Reason */
+      reason: string;
+      /** Idempotency Key */
+      idempotency_key: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Created By
+       * Format: uuid
+       */
+      created_by: string;
+    };
+    /** UserListResponse */
+    UserListResponse: {
+      /** Items */
+      items: components["schemas"]["UserResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** UserPermissionsResponse */
+    UserPermissionsResponse: {
+      /**
+       * User Id
+       * Format: uuid
+       */
+      user_id: string;
+      /** Role */
+      role: string;
+      /** Grants */
+      grants: string[];
+      /** Revokes */
+      revokes: string[];
+      /** Effective */
+      effective: string[];
+    };
+    /** UserPermissionsUpdateRequest */
+    UserPermissionsUpdateRequest: {
+      /** Grants */
+      grants?: string[];
+      /** Revokes */
+      revokes?: string[];
+    };
+    /** UserResponse */
+    UserResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Company Id
+       * Format: uuid
+       */
+      company_id: string;
+      /** Login */
+      login: string;
+      /** Name */
+      name: string;
+      /** Phone */
+      phone: string | null;
+      /** Profile Url */
+      profile_url: string | null;
+      /** Role */
+      role: string;
+      /** Status */
+      status: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** ValidationError */
+    ValidationError: {
+      /** Location */
+      loc: (string | number)[];
+      /** Message */
+      msg: string;
+      /** Error Type */
+      type: string;
+      /** Input */
+      input?: unknown;
+      /** Context */
+      ctx?: Record<string, never>;
+    };
+    /** WastageListResponse */
+    WastageListResponse: {
+      /** Items */
+      items: components["schemas"]["WastageResponse"][];
+      /** Limit */
+      limit: number;
+      /** Offset */
+      offset: number;
+      /** Total */
+      total: number;
+    };
+    /** WastageResponse */
+    WastageResponse: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Item Id
+       * Format: uuid
+       */
+      item_id: string;
+      /** Qty */
+      qty: string;
+      /**
+       * Facility Id
+       * Format: uuid
+       */
+      facility_id: string;
+      /**
+       * Stock Adjustment Id
+       * Format: uuid
+       */
+      stock_adjustment_id: string;
+      /** Reason */
+      reason: string;
+      /** Dlp Snapshot */
+      dlp_snapshot: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-        };
-    };
-    ready_ready_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-        };
-    };
-    nightly_logout_internal_nightly_logout_post: {
-        parameters: {
-            query?: never;
-            header?: {
-                "x-nightly-logout-secret"?: string | null;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: number;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    login_api_v1_auth_login_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    refresh_api_v1_auth_refresh_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeResponse"];
-                };
-            };
-        };
-    };
-    logout_api_v1_auth_logout_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    me_api_v1_auth_me_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeResponse"];
-                };
-            };
-        };
-    };
-    change_password_api_v1_auth_change_password_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangePasswordRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    read_company_api_v1_company_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CompanyResponse"];
-                };
-            };
-        };
-    };
-    update_company_api_v1_company_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CompanyUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CompanyResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_users_api_v1_users_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-                status?: string | null;
-                role?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_user_api_v1_users_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-        };
-    };
-    get_user_api_v1_users__user_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_user_api_v1_users__user_id__delete: {
-        parameters: {
-            query?: {
-                soft?: boolean;
-            };
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_user_api_v1_users__user_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reset_password_api_v1_users__user_id__reset_password_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResetPasswordRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_user_permissions_api_v1_users__user_id__permissions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserPermissionsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_user_permissions_api_v1_users__user_id__permissions_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                user_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UserPermissionsUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserPermissionsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_roles_api_v1_roles_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleListResponse"];
-                };
-            };
-        };
-    };
-    create_role_api_v1_roles_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RoleCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    replace_role_api_v1_roles__role_id__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                role_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RoleUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_role_api_v1_roles__role_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                role_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RoleUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_permissions_api_v1_permissions_get: {
-        parameters: {
-            query?: {
-                is_visible?: boolean | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PermissionListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_settings_api_v1_settings_get: {
-        parameters: {
-            query?: {
-                type?: string | null;
-                status?: ("active" | "disabled") | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_setting_api_v1_settings_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SettingCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_setting_api_v1_settings__setting_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                setting_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_setting_api_v1_settings__setting_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                setting_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SettingUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SettingResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_logins_api_v1_logins_get: {
-        parameters: {
-            query?: {
-                user_id?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginLogListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_first_daily_logins_api_v1_logins_first_daily_get: {
-        parameters: {
-            query?: {
-                date?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FirstDailyLoginListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_activities_api_v1_activities_get: {
-        parameters: {
-            query?: {
-                type?: string | null;
-                reference_id?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_activity_api_v1_activities_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ActivityCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityResponse"];
-                };
-            };
-            /** @description Activity reference not found in the signed-in user's company. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_activity_api_v1_activities__activity_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                activity_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ActivityUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivityResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_approvals_api_v1_approvals_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_approval_api_v1_approvals_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ApprovalCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_approval_api_v1_approvals__approval_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                approval_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    approve_approval_api_v1_approvals__approval_id__approve_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                approval_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ApprovalApproveRequest"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reject_approval_api_v1_approvals__approval_id__reject_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                approval_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ApprovalRejectRequest"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApprovalResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_facilities_api_v1_facilities_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                kind?: string | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FacilityListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_facility_api_v1_facilities_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FacilityCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FacilityResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_facility_api_v1_facilities__facility_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                facility_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FacilityResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_facility_api_v1_facilities__facility_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                facility_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FacilityUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FacilityResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_suppliers_api_v1_suppliers_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_supplier_api_v1_suppliers_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplierCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_supplier_api_v1_suppliers__supplier_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                supplier_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_supplier_api_v1_suppliers__supplier_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                supplier_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SupplierUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SupplierResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_items_api_v1_items_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                brand?: string | null;
-                category?: string | null;
-                item_type?: string | null;
-                type_of_supply?: ("goods" | "services") | null;
-                is_stock_item?: boolean | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_item_api_v1_items_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ItemCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    search_items_api_v1_items_search_get: {
-        parameters: {
-            query?: {
-                search?: string | null;
-                q?: string | null;
-                include_temp?: boolean;
-                item_type?: ("accessory" | "product") | null;
-                class?: ("item" | "temp") | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemSearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_item_api_v1_items__item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_item_api_v1_items__item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ItemUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_item_image_api_v1_items__item_id__image_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_item_image_api_v1_items__item_id__image_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_temp_items_api_v1_temp_items_get: {
-        parameters: {
-            query?: {
-                converted?: boolean | null;
-                is_stock_item?: boolean | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TempItemListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_temp_item_api_v1_temp_items_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TempItemCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TempItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_temp_item_api_v1_temp_items__temp_item_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                temp_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TempItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_temp_item_api_v1_temp_items__temp_item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                temp_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TempItemUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TempItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                temp_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TempItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_brands_api_v1_brands_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StringListResponse"];
-                };
-            };
-        };
-    };
-    list_categories_api_v1_categories_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StringListResponse"];
-                };
-            };
-        };
-    };
-    list_customers_api_v1_customers_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_customer_api_v1_customers_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CustomerCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    search_customers_api_v1_customers_search_get: {
-        parameters: {
-            query?: {
-                search?: string | null;
-                q?: string | null;
-                include_temp?: boolean;
-                class?: ("customer" | "lead") | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerSearchResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_customer_api_v1_customers__customer_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                customer_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_customer_api_v1_customers__customer_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                customer_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CustomerUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CustomerResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_leads_api_v1_leads_get: {
-        parameters: {
-            query?: {
-                converted?: boolean | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LeadListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_lead_api_v1_leads_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LeadCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LeadResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_lead_api_v1_leads__lead_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                lead_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LeadResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_lead_api_v1_leads__lead_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                lead_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LeadUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LeadResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_grns_api_v1_grns_get: {
-        parameters: {
-            query?: {
-                status?: ("draft" | "submitted" | "amended" | "cancelled") | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GrnDetailListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_grn_api_v1_grns_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GrnCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GrnResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_grn_api_v1_grns__grn_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                grn_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GrnDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_grn_api_v1_grns__grn_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                grn_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GrnUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GrnResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_grn_api_v1_grns__grn_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                grn_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["GrnSubmitRequest"] | null;
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GrnResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    amend_grn_api_v1_grns__grn_id__amend_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                grn_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GrnAmendRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GrnResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_grn_api_v1_grns__grn_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                grn_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GrnResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_inventory_api_v1_inventory_get: {
-        parameters: {
-            query?: {
-                status?: ("active" | "disabled") | null;
-                q?: string | null;
-                brand?: string | null;
-                category?: string | null;
-                include_zero?: boolean;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InventoryListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    stream_inventory_api_v1_inventory_events_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description SSE ready and inventory.changed events with a string version. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example event: ready
-                     *     data: {"version":"0"}
-                     *
-                     *     event: inventory.changed
-                     *     data: {"version":"1"}
-                     */
-                    "text/event-stream": unknown;
-                };
-            };
-            /** @description Sign in required. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Live updates are at capacity. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Waiting for the first inventory version timed out. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    list_movements_api_v1_inventory__item_id__movements_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockMovementListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_adjustments_api_v1_stock_adjustments_get: {
-        parameters: {
-            query?: {
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockAdjustmentListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_adjustment_api_v1_stock_adjustments_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockAdjustmentCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockAdjustmentResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_transfers_api_v1_transfers_get: {
-        parameters: {
-            query?: {
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TransferListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_transfer_api_v1_transfers_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TransferCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TransferResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_wastage_api_v1_wastage_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WastageListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_rtv_api_v1_rtv_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RtvListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    send_rtv_api_v1_rtv__rtv_id__send_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                rtv_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RtvResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_enquiries_api_v1_enquiry_orders_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnquiryListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_enquiry_api_v1_enquiry_orders_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnquiryCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnquiryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_enquiry_api_v1_enquiry_orders__enquiry_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                enquiry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnquiryGetResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_enquiry_api_v1_enquiry_orders__enquiry_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                enquiry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnquiryUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnquiryDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_enquiry_item_api_v1_enquiry_orders__enquiry_id__items_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                enquiry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnquiryItemCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnquiryGetItemResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_enquiry_api_v1_enquiry_orders__enquiry_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                enquiry_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnquiryItemsRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnquirySubmitResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_quotations_api_v1_quotations_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuotationListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_quotation_api_v1_quotations_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["QuotationCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuotationDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_quotation_api_v1_quotations__quotation_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                quotation_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuotationDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_quotation_api_v1_quotations__quotation_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                quotation_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["QuotationPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuotationDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_quotation_item_api_v1_quotations__quotation_id__items__quotation_item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                quotation_id: string;
-                quotation_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_quotation_api_v1_quotations__quotation_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                quotation_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuotationDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_splits_api_v1_quotation_items__quotation_item_id__splits_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                quotation_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SplitListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_sales_orders_api_v1_sales_orders_get: {
-        parameters: {
-            query?: {
-                status?: string | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesOrderListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_sales_order_api_v1_sales_orders_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SalesOrderCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_sales_order_api_v1_sales_orders__sales_order_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_sales_order_api_v1_sales_orders__sales_order_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SalesOrderPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_sales_cart_api_v1_sales_orders__sales_order_id__cart_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesCartResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    confirm_sales_order_api_v1_sales_orders__sales_order_id__confirm_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_sales_order_api_v1_sales_orders__sales_order_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SalesOrderCancelRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SalesOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_quick_links_api_v1_references__reference_id__quick_links_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuickLinksResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_slips_api_v1_sales_orders__sales_order_id__slips_get: {
-        parameters: {
-            query?: {
-                kind?: ("dc" | "sample" | "regular") | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SlipListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_slip_api_v1_sales_orders__sales_order_id__slips_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SlipCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SlipDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_slip_api_v1_sales_slips__slip_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slip_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SlipDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    preview_final_order_api_v1_sales_orders__sales_order_id__final_orders_preview_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FinalOrderRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingPreviewResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_final_order_api_v1_sales_orders__sales_order_id__final_orders_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FinalOrderRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FinalOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_final_orders_api_v1_final_orders_get: {
-        parameters: {
-            query?: {
-                sales_order_id?: string | null;
-                reference_id?: string | null;
-                status?: ("draft" | "submitted") | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FinalOrderListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_final_order_api_v1_final_orders__final_order_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                final_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FinalOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_tally_api_v1_final_orders__final_order_id__tally_patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                final_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TallyMappingRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FinalOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_final_order_api_v1_final_orders__final_order_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                final_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FinalOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_returns_api_v1_sales_orders__sales_order_id__returns_get: {
-        parameters: {
-            query?: {
-                kind?: ("material_return" | "sales_return") | null;
-                status?: ("pending_approval" | "approved" | "rejected") | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockReturnListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_return_api_v1_sales_orders__sales_order_id__returns_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sales_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockReturnRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockReturnResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    append_return_lines_api_v1_stock_returns__stock_return_id__lines_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                stock_return_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StockReturnAppendRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockReturnResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_quantity_ledger_api_v1_references__reference_id__ledgers_quantity_get: {
-        parameters: {
-            query?: {
-                item_id?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QuantityLedgerResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_billing_ledger_api_v1_references__reference_id__ledgers_billing_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BillingLedgerResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_transactions_api_v1_references__reference_id__transactions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FinancialTransactionListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_transaction_api_v1_references__reference_id__transactions_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FinancialTransactionCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FinancialTransactionResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_reference_expenses_api_v1_references__reference_id__expenses_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaleExpenseReferenceListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_expense_api_v1_references__reference_id__expenses_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaleExpenseCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaleExpenseResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_expense_ledger_api_v1_references__reference_id__ledgers_expenses_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaleExpenseLedgerResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_sale_expenses_api_v1_sale_expenses_get: {
-        parameters: {
-            query?: {
-                status?: ("active" | "cancelled") | null;
-                payment_status?: ("unpaid" | "paid") | null;
-                q?: string | null;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaleExpenseListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_sale_expense_api_v1_sale_expenses__expense_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                expense_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaleExpensePatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaleExpenseResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_sale_expense_api_v1_sale_expenses__expense_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                expense_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaleExpenseResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mark_sale_expense_paid_api_v1_sale_expenses__expense_id__mark_paid_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                expense_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SaleExpenseResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_purchase_list_items_api_v1_purchase_list_items_get: {
-        parameters: {
-            query?: {
-                state?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseListItemsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_purchase_list_item_api_v1_purchase_list_items_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseListItemCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseListItemsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_purchase_list_item_api_v1_purchase_list_items__purchase_list_item_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                purchase_list_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseListItemsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_purchase_list_item_api_v1_purchase_list_items__purchase_list_item_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                purchase_list_item_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseListItemPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseListItemsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_purchase_list_api_v1_purchase_list_submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseListSubmitRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseListSubmitResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_purchase_queue_api_v1_purchase_queue_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseQueueResponse"];
-                };
-            };
-        };
-    };
-    cancel_purchase_queue_items_api_v1_purchase_queue_cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseQueueCancelRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseQueueCancelResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_purchase_orders_api_v1_purchase_orders_get: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseOrderListResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    create_purchase_order_api_v1_purchase_orders_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseOrderCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_purchase_order_api_v1_purchase_orders__purchase_order_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                purchase_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    patch_purchase_order_api_v1_purchase_orders__purchase_order_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                purchase_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseOrderPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    submit_purchase_order_api_v1_purchase_orders__purchase_order_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                purchase_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    cancel_purchase_order_api_v1_purchase_orders__purchase_order_id__cancel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                purchase_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_purchase_order_remark_api_v1_purchase_orders__purchase_order_id__remarks_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                purchase_order_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseOrderRemarkRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    enquiry_by_reference_api_v1_by_reference__reference_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                reference_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["EnquiryLookupResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    upload_requirements_api_v1_upload_requirements_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["Body_upload_requirements_api_v1_upload_requirements_post"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequirementUploadResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
+  health_health_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HealthResponse"];
+        };
+      };
+    };
+  };
+  ready_ready_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HealthResponse"];
+        };
+      };
+    };
+  };
+  nightly_logout_internal_nightly_logout_post: {
+    parameters: {
+      query?: never;
+      header?: {
+        "x-nightly-logout-secret"?: string | null;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            [key: string]: number;
+          };
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  login_api_v1_auth_login_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LoginRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  refresh_api_v1_auth_refresh_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+    };
+  };
+  logout_api_v1_auth_logout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  me_api_v1_auth_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+    };
+  };
+  change_password_api_v1_auth_change_password_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChangePasswordRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MeResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  read_company_api_v1_company_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompanyResponse"];
+        };
+      };
+    };
+  };
+  update_company_api_v1_company_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CompanyUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompanyResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_users_api_v1_users_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+        status?: string | null;
+        role?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_user_api_v1_users_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserResponse"];
+        };
+      };
+    };
+  };
+  get_user_api_v1_users__user_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_user_api_v1_users__user_id__delete: {
+    parameters: {
+      query?: {
+        soft?: boolean;
+      };
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_user_api_v1_users__user_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reset_password_api_v1_users__user_id__reset_password_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ResetPasswordRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_user_permissions_api_v1_users__user_id__permissions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserPermissionsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_user_permissions_api_v1_users__user_id__permissions_put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        user_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["UserPermissionsUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UserPermissionsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_roles_api_v1_roles_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleListResponse"];
+        };
+      };
+    };
+  };
+  create_role_api_v1_roles_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoleCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  replace_role_api_v1_roles__role_id__put: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        role_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoleUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_role_api_v1_roles__role_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        role_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RoleUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RoleResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_permissions_api_v1_permissions_get: {
+    parameters: {
+      query?: {
+        is_visible?: boolean | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PermissionListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_settings_api_v1_settings_get: {
+    parameters: {
+      query?: {
+        type?: string | null;
+        status?: ("active" | "disabled") | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SettingListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_setting_api_v1_settings_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SettingCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SettingResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_setting_api_v1_settings__setting_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        setting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SettingResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_setting_api_v1_settings__setting_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        setting_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SettingUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SettingResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_logins_api_v1_logins_get: {
+    parameters: {
+      query?: {
+        user_id?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LoginLogListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_first_daily_logins_api_v1_logins_first_daily_get: {
+    parameters: {
+      query?: {
+        date?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FirstDailyLoginListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_activities_api_v1_activities_get: {
+    parameters: {
+      query?: {
+        type?: string | null;
+        reference_id?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ActivityListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_activity_api_v1_activities_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ActivityCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ActivityResponse"];
+        };
+      };
+      /** @description Activity reference not found in the signed-in user's company. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_activity_api_v1_activities__activity_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        activity_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ActivityUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ActivityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_approvals_api_v1_approvals_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_approval_api_v1_approvals_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ApprovalCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_approval_api_v1_approvals__approval_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        approval_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  approve_approval_api_v1_approvals__approval_id__approve_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        approval_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json":
+          components["schemas"]["ApprovalApproveRequest"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  reject_approval_api_v1_approvals__approval_id__reject_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        approval_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json":
+          components["schemas"]["ApprovalRejectRequest"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ApprovalResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_facilities_api_v1_facilities_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+        kind?: string | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FacilityListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_facility_api_v1_facilities_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FacilityCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FacilityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_facility_api_v1_facilities__facility_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        facility_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FacilityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_facility_api_v1_facilities__facility_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        facility_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FacilityUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FacilityResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_suppliers_api_v1_suppliers_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_supplier_api_v1_suppliers_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SupplierCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_supplier_api_v1_suppliers__supplier_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplier_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_supplier_api_v1_suppliers__supplier_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        supplier_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SupplierUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SupplierResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_items_api_v1_items_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+        brand?: string | null;
+        category?: string | null;
+        item_type?: string | null;
+        type_of_supply?: ("goods" | "services") | null;
+        is_stock_item?: boolean | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_item_api_v1_items_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ItemCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  search_items_api_v1_items_search_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        q?: string | null;
+        include_temp?: boolean;
+        item_type?: ("accessory" | "product") | null;
+        class?: ("item" | "temp") | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemSearchResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_item_api_v1_items__item_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_item_api_v1_items__item_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ItemUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_item_image_api_v1_items__item_id__image_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_item_image_api_v1_items__item_id__image_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_temp_items_api_v1_temp_items_get: {
+    parameters: {
+      query?: {
+        converted?: boolean | null;
+        is_stock_item?: boolean | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TempItemListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_temp_item_api_v1_temp_items_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TempItemCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TempItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_temp_item_api_v1_temp_items__temp_item_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        temp_item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TempItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_temp_item_api_v1_temp_items__temp_item_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        temp_item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TempItemUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TempItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        temp_item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_temp_item_image_api_v1_temp_items__temp_item_id__image_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TempItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_brands_api_v1_brands_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StringListResponse"];
+        };
+      };
+    };
+  };
+  list_categories_api_v1_categories_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StringListResponse"];
+        };
+      };
+    };
+  };
+  list_customers_api_v1_customers_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_customer_api_v1_customers_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CustomerCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  search_customers_api_v1_customers_search_get: {
+    parameters: {
+      query?: {
+        search?: string | null;
+        q?: string | null;
+        include_temp?: boolean;
+        class?: ("customer" | "lead") | null;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerSearchResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_customer_api_v1_customers__customer_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        customer_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_customer_api_v1_customers__customer_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        customer_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CustomerUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CustomerResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_leads_api_v1_leads_get: {
+    parameters: {
+      query?: {
+        converted?: boolean | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeadListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_lead_api_v1_leads_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LeadCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeadResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_lead_api_v1_leads__lead_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lead_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeadResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_lead_api_v1_leads__lead_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        lead_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["LeadUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LeadResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_grns_api_v1_grns_get: {
+    parameters: {
+      query?: {
+        status?: ("draft" | "submitted" | "amended" | "cancelled") | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GrnDetailListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_grn_api_v1_grns_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GrnCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GrnResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_grn_api_v1_grns__grn_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grn_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GrnDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_grn_api_v1_grns__grn_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grn_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GrnUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GrnResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_grn_api_v1_grns__grn_id__submit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grn_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json": components["schemas"]["GrnSubmitRequest"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GrnResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  amend_grn_api_v1_grns__grn_id__amend_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grn_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["GrnAmendRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GrnResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_grn_api_v1_grns__grn_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        grn_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GrnResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_inventory_api_v1_inventory_get: {
+    parameters: {
+      query?: {
+        status?: ("active" | "disabled") | null;
+        q?: string | null;
+        brand?: string | null;
+        category?: string | null;
+        include_zero?: boolean;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InventoryListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  stream_inventory_api_v1_inventory_events_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description SSE ready and inventory.changed events with a string version. */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example event: ready
+           *     data: {"version":"0"}
+           *
+           *     event: inventory.changed
+           *     data: {"version":"1"}
+           */
+          "text/event-stream": unknown;
+        };
+      };
+      /** @description Sign in required. */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Live updates are at capacity. */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Waiting for the first inventory version timed out. */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  list_movements_api_v1_inventory__item_id__movements_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StockMovementListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_adjustments_api_v1_stock_adjustments_get: {
+    parameters: {
+      query?: {
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StockAdjustmentListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_adjustment_api_v1_stock_adjustments_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StockAdjustmentCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StockAdjustmentResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_transfers_api_v1_transfers_get: {
+    parameters: {
+      query?: {
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransferListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_transfer_api_v1_transfers_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TransferCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TransferResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_wastage_api_v1_wastage_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WastageListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_rtv_api_v1_rtv_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RtvListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  send_rtv_api_v1_rtv__rtv_id__send_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        rtv_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RtvResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_enquiries_api_v1_enquiry_orders_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnquiryListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_enquiry_api_v1_enquiry_orders_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnquiryCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnquiryResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_enquiry_api_v1_enquiry_orders__enquiry_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        enquiry_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnquiryGetResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_enquiry_api_v1_enquiry_orders__enquiry_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        enquiry_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnquiryUpdateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnquiryDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_enquiry_item_api_v1_enquiry_orders__enquiry_id__items_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        enquiry_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnquiryItemCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnquiryGetItemResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_enquiry_api_v1_enquiry_orders__enquiry_id__submit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        enquiry_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EnquiryItemsRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnquirySubmitResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_quotations_api_v1_quotations_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuotationListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_quotation_api_v1_quotations_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QuotationCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuotationDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_quotation_api_v1_quotations__quotation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        quotation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuotationDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_quotation_api_v1_quotations__quotation_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        quotation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["QuotationPatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuotationDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_quotation_item_api_v1_quotations__quotation_id__items__quotation_item_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        quotation_id: string;
+        quotation_item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_quotation_api_v1_quotations__quotation_id__submit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        quotation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        "application/json":
+          components["schemas"]["QuotationSubmitRequest"] | null;
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuotationDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_splits_api_v1_quotation_items__quotation_item_id__splits_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        quotation_item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SplitListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_sales_orders_api_v1_sales_orders_get: {
+    parameters: {
+      query?: {
+        status?: string | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesOrderListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_sales_order_api_v1_sales_orders_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SalesOrderCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_sales_order_api_v1_sales_orders__sales_order_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  patch_sales_order_api_v1_sales_orders__sales_order_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SalesOrderPatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_sales_cart_api_v1_sales_orders__sales_order_id__cart_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesCartResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  confirm_sales_order_api_v1_sales_orders__sales_order_id__confirm_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_sales_order_api_v1_sales_orders__sales_order_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SalesOrderCancelRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SalesOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_quick_links_api_v1_references__reference_id__quick_links_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuickLinksResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_slips_api_v1_sales_orders__sales_order_id__slips_get: {
+    parameters: {
+      query?: {
+        kind?: ("dc" | "sample" | "regular") | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SlipListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_slip_api_v1_sales_orders__sales_order_id__slips_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SlipCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SlipDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_slip_api_v1_sales_slips__slip_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slip_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SlipDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  preview_final_order_api_v1_sales_orders__sales_order_id__final_orders_preview_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinalOrderRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillingPreviewResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_final_order_api_v1_sales_orders__sales_order_id__final_orders_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinalOrderRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinalOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_final_orders_api_v1_final_orders_get: {
+    parameters: {
+      query?: {
+        sales_order_id?: string | null;
+        reference_id?: string | null;
+        status?: ("draft" | "submitted") | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinalOrderListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_final_order_api_v1_final_orders__final_order_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        final_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinalOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  update_tally_api_v1_final_orders__final_order_id__tally_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        final_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TallyMappingRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinalOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_final_order_api_v1_final_orders__final_order_id__submit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        final_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinalOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_returns_api_v1_sales_orders__sales_order_id__returns_get: {
+    parameters: {
+      query?: {
+        kind?: ("material_return" | "sales_return") | null;
+        status?: ("pending_approval" | "approved" | "rejected") | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StockReturnListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_return_api_v1_sales_orders__sales_order_id__returns_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sales_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StockReturnRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StockReturnResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  append_return_lines_api_v1_stock_returns__stock_return_id__lines_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        stock_return_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StockReturnAppendRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StockReturnResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_quantity_ledger_api_v1_references__reference_id__ledgers_quantity_get: {
+    parameters: {
+      query?: {
+        item_id?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["QuantityLedgerResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_billing_ledger_api_v1_references__reference_id__ledgers_billing_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BillingLedgerResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_transactions_api_v1_references__reference_id__transactions_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinancialTransactionListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_transaction_api_v1_references__reference_id__transactions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["FinancialTransactionCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["FinancialTransactionResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_reference_expenses_api_v1_references__reference_id__expenses_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaleExpenseReferenceListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_expense_api_v1_references__reference_id__expenses_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaleExpenseCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaleExpenseResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_expense_ledger_api_v1_references__reference_id__ledgers_expenses_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaleExpenseLedgerResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_sale_expenses_api_v1_sale_expenses_get: {
+    parameters: {
+      query?: {
+        status?: ("active" | "cancelled") | null;
+        payment_status?: ("unpaid" | "paid") | null;
+        q?: string | null;
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaleExpenseListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  patch_sale_expense_api_v1_sale_expenses__expense_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        expense_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaleExpensePatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaleExpenseResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_sale_expense_api_v1_sale_expenses__expense_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        expense_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaleExpenseResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  mark_sale_expense_paid_api_v1_sale_expenses__expense_id__mark_paid_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        expense_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaleExpenseResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_purchase_list_items_api_v1_purchase_list_items_get: {
+    parameters: {
+      query?: {
+        state?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseListItemsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_purchase_list_item_api_v1_purchase_list_items_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseListItemCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseListItemsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  delete_purchase_list_item_api_v1_purchase_list_items__purchase_list_item_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchase_list_item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseListItemsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  patch_purchase_list_item_api_v1_purchase_list_items__purchase_list_item_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchase_list_item_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseListItemPatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseListItemsResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_purchase_list_api_v1_purchase_list_submit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseListSubmitRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseListSubmitResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_purchase_queue_api_v1_purchase_queue_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseQueueResponse"];
+        };
+      };
+    };
+  };
+  cancel_purchase_queue_items_api_v1_purchase_queue_cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseQueueCancelRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseQueueCancelResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  list_purchase_orders_api_v1_purchase_orders_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        offset?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderListResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  create_purchase_order_api_v1_purchase_orders_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseOrderCreateRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  get_purchase_order_api_v1_purchase_orders__purchase_order_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchase_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  patch_purchase_order_api_v1_purchase_orders__purchase_order_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchase_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseOrderPatchRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  submit_purchase_order_api_v1_purchase_orders__purchase_order_id__submit_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchase_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  cancel_purchase_order_api_v1_purchase_orders__purchase_order_id__cancel_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchase_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  add_purchase_order_remark_api_v1_purchase_orders__purchase_order_id__remarks_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        purchase_order_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PurchaseOrderRemarkRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PurchaseOrderDetailResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  enquiry_by_reference_api_v1_by_reference__reference_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        reference_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EnquiryLookupResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
+  upload_requirements_api_v1_upload_requirements_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["Body_upload_requirements_api_v1_upload_requirements_post"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RequirementUploadResponse"];
+        };
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["HTTPValidationError"];
+        };
+      };
+    };
+  };
 }

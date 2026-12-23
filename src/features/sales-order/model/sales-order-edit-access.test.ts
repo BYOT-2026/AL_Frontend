@@ -125,4 +125,36 @@ describe("salesOrderEditAccessBadge", () => {
       salesOrderEditAccessBadge({ ...confirmed, isAlwaysApprove: true })
     ).toEqual({ status: "Approved always", tone: "info" });
   });
+
+  it("hides request and grant badges after the order is submitted", () => {
+    expect(
+      salesOrderEditAccessBadge({
+        ...confirmed,
+        status: "submitted",
+        isApproveOnce: true,
+      })
+    ).toBeNull();
+    expect(
+      salesOrderEditAccessBadge({
+        ...confirmed,
+        status: "submitted",
+        isAlwaysApprove: true,
+      })
+    ).toBeNull();
+    expect(
+      salesOrderEditAccessBadge({
+        ...confirmed,
+        status: "submitted",
+        approvals: [
+          {
+            id: "appr-1",
+            kind: "edit_access",
+            status: "pending",
+            editPolicy: null,
+            reason: "Need to correct quantity",
+          },
+        ],
+      })
+    ).toBeNull();
+  });
 });

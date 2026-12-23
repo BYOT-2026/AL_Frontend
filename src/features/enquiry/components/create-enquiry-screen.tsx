@@ -17,10 +17,8 @@ import {
   EnquiryLineItemSelect,
 } from "@/features/enquiry/components/enquiry-line-item-select";
 import { ContentArea, PageContainer } from "@/components/layouts/page";
-import {
-  DocumentQuickLinksRail,
-  type DocumentQuickLink,
-} from "@/components/shared/document-quick-links-rail";
+import { DocumentQuickLinksEdgePill } from "@/components/shared/document-quick-links-edge-pill";
+import type { DocumentQuickLink } from "@/components/shared/document-quick-links-rail";
 import { ReferencePosSaleField } from "@/components/shared/reference-pos-sale-field";
 import { RemarksText } from "@/components/shared/remarks-table-cell";
 import { Button } from "@/components/ui/button";
@@ -80,6 +78,10 @@ import {
   MOBILE_ERP_TABLE_SHELL_SCROLL_CLASS,
   erpFixedLineTableClass,
 } from "@/lib/mobile-layout";
+import {
+  filterDocumentLineItemGroups,
+  takenDocumentLineItemIds,
+} from "@/lib/document-line-uniqueness";
 import { cn } from "@/lib/utils";
 
 export const CREATE_ENQUIRY_FORM_ID = "create-enquiry-form";
@@ -104,10 +106,7 @@ const ENQUIRY_REQ_EXTRACTED_QTY_COL_CLASS =
   "w-[4.5rem] max-w-[4.5rem] whitespace-nowrap tabular-nums";
 
 const ENQUIRY_REQ_LINE_COL = {
-  extractedName: cn(
-    "max-w-[11rem] min-w-[9rem]",
-    MOBILE_ERP_LINE_COL_CLASS
-  ),
+  extractedName: cn("max-w-[11rem] min-w-[9rem]", MOBILE_ERP_LINE_COL_CLASS),
   extractedQty: cn(
     ENQUIRY_REQ_EXTRACTED_QTY_COL_CLASS,
     MOBILE_ERP_LINE_COL_CLASS
@@ -142,13 +141,6 @@ const ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS = cn(
   erpFixedLineTableClass(36)
 );
 
-/** Main fields and KPIs stop left of the quick-links column (`xl:w-44`). */
-const ENQUIRY_QUICK_LINKS_INSET_CLASS = "xl:pr-48";
-
-/** In-flow beside tabs + KPIs; rule stops above the requirements table (`bottom-3`). */
-const ENQUIRY_QUICK_LINKS_RAIL_CLASS =
-  "absolute top-0 right-0 bottom-3 z-10 hidden xl:flex xl:min-h-[6.5rem]";
-
 /** Page scroll; media stays pinned beside the table on lg+. */
 const ENQUIRY_REQ_WORKSPACE_CLASS =
   "grid w-full grid-cols-1 gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:items-start";
@@ -156,20 +148,7 @@ const ENQUIRY_REQ_WORKSPACE_CLASS =
 const ENQUIRY_MEDIA_PREVIEW_STICKY_CLASS =
   "lg:sticky lg:top-28 lg:z-10 lg:max-h-[calc(100dvh-7rem)] lg:min-h-0 lg:overflow-hidden";
 
-const ENQUIRY_REQ_TABLE_COLUMN_CLASS =
-  "flex min-w-0 w-full flex-col gap-3";
-
-function EnquiryQuickLinksAside({ links }: { links: DocumentQuickLink[] }) {
-  if (links.length === 0) {
-    return null;
-  }
-  return (
-    <DocumentQuickLinksRail
-      links={links}
-      className={ENQUIRY_QUICK_LINKS_RAIL_CLASS}
-    />
-  );
-}
+const ENQUIRY_REQ_TABLE_COLUMN_CLASS = "flex min-w-0 w-full flex-col gap-3";
 
 export type CreateEnquiryScreenProps = {
   className?: string;
@@ -305,10 +284,12 @@ export const CreateEnquiryScreen = React.forwardRef<
   );
 
   const watchedPartyValue = useWatch({ control, name: "partyValue" }) ?? "";
-  const watchedPartyTypeLabel = useWatch({ control, name: "partyTypeLabel" }) ?? "";
+  const watchedPartyTypeLabel =
+    useWatch({ control, name: "partyTypeLabel" }) ?? "";
   const watchedMobile = useWatch({ control, name: "mobile" }) ?? "";
   const watchedReferredBy = useWatch({ control, name: "referredBy" }) ?? "";
-  const watchedSalesExecutiveId = useWatch({ control, name: "salesExecutiveId" }) ?? "";
+  const watchedSalesExecutiveId =
+    useWatch({ control, name: "salesExecutiveId" }) ?? "";
   const watchedBackupExecutiveIds =
     useWatch({ control, name: "backupExecutiveIds" }) ?? [];
   const watchedIsPosSale = useWatch({ control, name: "isPosSale" }) ?? false;
@@ -321,11 +302,6 @@ export const CreateEnquiryScreen = React.forwardRef<
     () => summarizeEnquiryRequirementQty(watchedLines ?? []),
     [watchedLines]
   );
-  const showQuickLinksRail = quickLinks.length > 0;
-  const quickLinksInsetClass = showQuickLinksRail
-    ? ENQUIRY_QUICK_LINKS_INSET_CLASS
-    : undefined;
-
   return (
     <PageContainer className={cn("pb-10 md:pb-12", className)}>
       <ContentArea className="gap-6 pb-2">
@@ -338,15 +314,15 @@ export const CreateEnquiryScreen = React.forwardRef<
           onSubmit={(event) => event.preventDefault()}
           noValidate
         >
-            <Tabs
-              value={activeTab}
-              onValueChange={(value) => onTabChange?.(value as EnquiryDetailTab)}
-              className="min-w-0 w-full gap-4"
-            >
-            <div className="relative min-w-0 w-full pb-1">
-              <EnquiryQuickLinksAside links={quickLinks} />
-              <div className={quickLinksInsetClass}>
-                <div className="-mx-1 min-w-0 overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <Tabs
+            value={activeTab}
+            onValueChange={(value) => onTabChange?.(value as EnquiryDetailTab)}
+            className="w-full min-w-0 gap-4"
+          >
+            <DocumentQuickLinksEdgePill links={quickLinks} />
+            <div className="relative w-full min-w-0 pb-1">
+              <div>
+                <div className="-mx-1 min-w-0 [scrollbar-width:none] overflow-x-auto overscroll-x-contain px-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   <TabsList
                     variant="line"
                     className="w-max max-w-none gap-3 pr-2 sm:gap-4"
@@ -354,12 +330,17 @@ export const CreateEnquiryScreen = React.forwardRef<
                     <TabsTrigger value="details" className="flex-none px-0">
                       Details
                     </TabsTrigger>
-                    <TabsTrigger value="requirements" className="flex-none px-0">
+                    <TabsTrigger
+                      value="requirements"
+                      className="flex-none px-0"
+                    >
                       Requirements
                     </TabsTrigger>
                     <TabsTrigger value="activity" className="flex-none px-0">
                       <span className="sm:hidden">Activity</span>
-                      <span className="hidden sm:inline">Activity Timeline</span>
+                      <span className="hidden sm:inline">
+                        Activity Timeline
+                      </span>
                     </TabsTrigger>
                     <TabsTrigger value="ledgers" className="flex-none px-0">
                       Ledgers
@@ -379,173 +360,167 @@ export const CreateEnquiryScreen = React.forwardRef<
 
             <TabsContent value="details" className="relative min-w-0">
               {draftEditable ? (
-              <section
-                className={cn(
-                  "grid min-w-0 gap-4 sm:grid-cols-2",
-                  quickLinksInsetClass
-                )}
-              >
-                <FormField
-                  label="Party Name"
-                  htmlFor="enquiry-party"
-                  required
-                  error={errors.partyValue?.message}
-                >
-                  <Controller
-                    control={control}
-                    name="partyValue"
-                    render={({ field }) => (
-                      <EnquiryPartySelect
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        options={partyOptions}
-                        loading={partyOptionsLoading}
-                        disabled={!draftEditable}
-                        aria-invalid={Boolean(errors.partyValue)}
-                        onPartyChange={(party) => {
-                          setValue("mobile", party?.mobile ?? "", {
-                            shouldDirty: true,
-                          });
-                          setValue("partyTypeLabel", party?.typeLabel ?? "", {
-                            shouldDirty: true,
-                          });
-                        }}
-                        onEditParty={onEditParty}
-                        editDisabled={!draftEditable}
-                        onNewLead={draftEditable ? onNewLead : undefined}
-                      />
-                    )}
-                  />
-                </FormField>
-
-                <FormField label="Type" htmlFor="enquiry-type" required>
-                  <Input
-                    id="enquiry-type"
-                    readOnly
-                    className={cn(
-                      "h-8",
-                      readOnly ? "bg-transparent" : "bg-muted/40"
-                    )}
-                    placeholder="Auto-populated from Party"
-                    {...register("partyTypeLabel")}
-                  />
-                </FormField>
-
-                <FormField
-                  label="Mobile Number"
-                  htmlFor="enquiry-mobile"
-                  required
-                  error={errors.mobile?.message}
-                >
-                  <Input
-                    id="enquiry-mobile"
-                    inputMode="numeric"
-                    autoComplete="tel"
-                    className="h-8"
-                    placeholder="Auto-populated from party"
-                    disabled={!draftEditable}
-                    aria-invalid={Boolean(errors.mobile)}
-                    {...register("mobile", {
-                      onChange: (event) => {
-                        event.target.value = sanitizeMobileDigitsInput(
-                          event.target.value
-                        );
-                      },
-                    })}
-                  />
-                </FormField>
-
-                <FormField
-                  label="Referred by"
-                  htmlFor="enquiry-referred-by"
-                  error={errors.referredBy?.message}
-                >
-                  <Input
-                    id="enquiry-referred-by"
-                    className="h-8"
-                    placeholder="Name or source of referral"
-                    disabled={!draftEditable}
-                    aria-invalid={Boolean(errors.referredBy)}
-                    {...register("referredBy")}
-                  />
-                </FormField>
-
-                <FormField
-                  label="Sales Executive"
-                  htmlFor="enquiry-sales-exec"
-                  required
-                  error={errors.salesExecutiveId?.message}
-                >
-                  <Controller
-                    control={control}
-                    name="salesExecutiveId"
-                    render={({ field }) => (
-                      <SearchableSelect
-                        value={field.value}
-                        onValueChange={(next) => {
-                          field.onChange(next);
-                          const backups = getValues("backupExecutiveIds");
-                          if (next && backups.includes(next)) {
-                            setValue(
-                              "backupExecutiveIds",
-                              backups.filter((id) => id !== next),
-                              { shouldDirty: true }
-                            );
-                          }
-                        }}
-                        disabled={!draftEditable}
-                        placeholder={
-                          executivesLoading ? "Loading…" : "Select executive"
-                        }
-                        searchPlaceholder="Search users…"
-                        options={executiveOptions}
-                        aria-invalid={Boolean(errors.salesExecutiveId)}
-                      />
-                    )}
-                  />
-                </FormField>
-
-                <FormField
-                  label="Backup Executive"
-                  htmlFor="enquiry-backup-exec"
-                >
-                  <Controller
-                    control={control}
-                    name="backupExecutiveIds"
-                    render={({ field }) => (
-                      <SearchableMultiSelect
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        disabled={!draftEditable}
-                        placeholder={
-                          executivesLoading
-                            ? "Loading…"
-                            : "Select backup executives"
-                        }
-                        searchPlaceholder="Search users…"
-                        options={backupExecutiveOptions}
-                        aria-invalid={Boolean(errors.backupExecutiveIds)}
-                      />
-                    )}
-                  />
-                </FormField>
-
-                <Controller
-                  control={control}
-                  name="isPosSale"
-                  render={({ field }) => (
-                    <ReferencePosSaleField
-                      id="enquiry-is-pos-sale"
-                      checked={field.value ?? false}
-                      disabled={!draftEditable}
-                      onCheckedChange={field.onChange}
+                <section className="grid min-w-0 gap-4 sm:grid-cols-2">
+                  <FormField
+                    label="Party Name"
+                    htmlFor="enquiry-party"
+                    required
+                    error={errors.partyValue?.message}
+                  >
+                    <Controller
+                      control={control}
+                      name="partyValue"
+                      render={({ field }) => (
+                        <EnquiryPartySelect
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          options={partyOptions}
+                          loading={partyOptionsLoading}
+                          disabled={!draftEditable}
+                          aria-invalid={Boolean(errors.partyValue)}
+                          onPartyChange={(party) => {
+                            setValue("mobile", party?.mobile ?? "", {
+                              shouldDirty: true,
+                            });
+                            setValue("partyTypeLabel", party?.typeLabel ?? "", {
+                              shouldDirty: true,
+                            });
+                          }}
+                          onEditParty={onEditParty}
+                          editDisabled={!draftEditable}
+                          onNewLead={draftEditable ? onNewLead : undefined}
+                        />
+                      )}
                     />
-                  )}
-                />
-              </section>
+                  </FormField>
+
+                  <FormField label="Type" htmlFor="enquiry-type" required>
+                    <Input
+                      id="enquiry-type"
+                      readOnly
+                      className={cn(
+                        "h-8",
+                        readOnly ? "bg-transparent" : "bg-muted/40"
+                      )}
+                      placeholder="Auto-populated from Party"
+                      {...register("partyTypeLabel")}
+                    />
+                  </FormField>
+
+                  <FormField
+                    label="Mobile Number"
+                    htmlFor="enquiry-mobile"
+                    required
+                    error={errors.mobile?.message}
+                  >
+                    <Input
+                      id="enquiry-mobile"
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      className="h-8"
+                      placeholder="Auto-populated from party"
+                      disabled={!draftEditable}
+                      aria-invalid={Boolean(errors.mobile)}
+                      {...register("mobile", {
+                        onChange: (event) => {
+                          event.target.value = sanitizeMobileDigitsInput(
+                            event.target.value
+                          );
+                        },
+                      })}
+                    />
+                  </FormField>
+
+                  <FormField
+                    label="Referred by"
+                    htmlFor="enquiry-referred-by"
+                    error={errors.referredBy?.message}
+                  >
+                    <Input
+                      id="enquiry-referred-by"
+                      className="h-8"
+                      placeholder="Name or source of referral"
+                      disabled={!draftEditable}
+                      aria-invalid={Boolean(errors.referredBy)}
+                      {...register("referredBy")}
+                    />
+                  </FormField>
+
+                  <FormField
+                    label="Sales Executive"
+                    htmlFor="enquiry-sales-exec"
+                    required
+                    error={errors.salesExecutiveId?.message}
+                  >
+                    <Controller
+                      control={control}
+                      name="salesExecutiveId"
+                      render={({ field }) => (
+                        <SearchableSelect
+                          value={field.value}
+                          onValueChange={(next) => {
+                            field.onChange(next);
+                            const backups = getValues("backupExecutiveIds");
+                            if (next && backups.includes(next)) {
+                              setValue(
+                                "backupExecutiveIds",
+                                backups.filter((id) => id !== next),
+                                { shouldDirty: true }
+                              );
+                            }
+                          }}
+                          disabled={!draftEditable}
+                          placeholder={
+                            executivesLoading ? "Loading…" : "Select executive"
+                          }
+                          searchPlaceholder="Search users…"
+                          options={executiveOptions}
+                          aria-invalid={Boolean(errors.salesExecutiveId)}
+                        />
+                      )}
+                    />
+                  </FormField>
+
+                  <FormField
+                    label="Backup Executive"
+                    htmlFor="enquiry-backup-exec"
+                  >
+                    <Controller
+                      control={control}
+                      name="backupExecutiveIds"
+                      render={({ field }) => (
+                        <SearchableMultiSelect
+                          value={field.value}
+                          onValueChange={field.onChange}
+                          disabled={!draftEditable}
+                          placeholder={
+                            executivesLoading
+                              ? "Loading…"
+                              : "Select backup executives"
+                          }
+                          searchPlaceholder="Search users…"
+                          options={backupExecutiveOptions}
+                          aria-invalid={Boolean(errors.backupExecutiveIds)}
+                        />
+                      )}
+                    />
+                  </FormField>
+
+                  <Controller
+                    control={control}
+                    name="isPosSale"
+                    render={({ field }) => (
+                      <ReferencePosSaleField
+                        id="enquiry-is-pos-sale"
+                        checked={field.value ?? false}
+                        disabled={!draftEditable}
+                        onCheckedChange={field.onChange}
+                      />
+                    )}
+                  />
+                </section>
               ) : (
                 <EnquiryDetailsReadonlyFields
-                  className={quickLinksInsetClass}
                   enquiry={enquiryDetail}
                   partyOptions={partyOptions}
                   partyValue={watchedPartyValue}
@@ -562,14 +537,14 @@ export const CreateEnquiryScreen = React.forwardRef<
 
             <TabsContent
               value="requirements"
-              className="min-w-0 w-full pb-6 md:pb-8"
+              className="w-full min-w-0 pb-6 md:pb-8"
             >
               <section className="flex w-full flex-col gap-6">
                 <div className={ENQUIRY_REQ_WORKSPACE_CLASS}>
                   <EnquiryMediaPreview
                     layout="aside"
                     className={cn(
-                      "min-w-0 w-full self-start",
+                      "w-full min-w-0 self-start",
                       ENQUIRY_MEDIA_PREVIEW_STICKY_CLASS
                     )}
                     mediaFiles={requirementMediaFiles}
@@ -589,383 +564,402 @@ export const CreateEnquiryScreen = React.forwardRef<
                   />
 
                   <div className={ENQUIRY_REQ_TABLE_COLUMN_CLASS}>
-                  {errors.lines?.message ? (
-                    <p
-                      className="text-destructive text-sm"
-                      role="alert"
-                      data-form-error-for="lines"
-                    >
-                      {errors.lines.message}
-                    </p>
-                  ) : null}
-                  <div className={cn(ENQUIRY_REQ_TABLE_SHELL_CLASS, "w-full min-w-0")}>
-                    <Table
+                    {errors.lines?.message ? (
+                      <p
+                        className="text-destructive text-sm"
+                        role="alert"
+                        data-form-error-for="lines"
+                      >
+                        {errors.lines.message}
+                      </p>
+                    ) : null}
+                    <div
                       className={cn(
-                        ERP_DATA_TABLE_CLASS,
-                        ENQUIRY_REQ_TABLE_HEADER_ALIGN_CLASS,
-                        "max-w-none",
-                        showRequirementExtractColumns
-                          ? showRequirementRowActions
-                            ? ENQUIRY_REQ_TABLE_EXTRACT_EDIT_CLASS
-                            : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_WIDE_CLASS
-                          : showRequirementRowActions
-                            ? ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS
-                            : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_COMPACT_CLASS,
-                        "max-sm:[&_th]:text-xs max-sm:[&_th]:px-1 max-sm:[&_td]:px-1"
+                        ENQUIRY_REQ_TABLE_SHELL_CLASS,
+                        "w-full min-w-0"
                       )}
-                      aria-label="Enquiry requirement lines"
                     >
-                      {showRequirementExtractColumns ? (
-                        <colgroup className="max-md:hidden">
-                          <col className="w-12" />
-                          <col className="w-[20%]" />
-                          <col className="w-[4.5rem]" />
-                          <col className="w-[7.5rem]" />
-                          <col />
-                          <col className="w-[4.5rem]" />
-                          {showRequirementRowActions ? (
-                            <col className="w-[5.5rem]" />
-                          ) : null}
-                        </colgroup>
-                      ) : (
-                        <colgroup className="max-md:hidden">
-                          <col className="w-12" />
-                          <col />
-                          <col className="w-[4.5rem]" />
-                          {showRequirementRowActions ? (
-                            <col className="w-[5.5rem]" />
-                          ) : null}
-                        </colgroup>
-                      )}
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead
-                            className={cn(
-                              ENQUIRY_REQ_TABLE_HEAD_CLASS,
-                              ENQUIRY_REQ_LINE_COL.serial
-                            )}
-                            aria-label="Line number"
-                          />
-                          {showRequirementExtractColumns ? (
+                      <Table
+                        className={cn(
+                          ERP_DATA_TABLE_CLASS,
+                          ENQUIRY_REQ_TABLE_HEADER_ALIGN_CLASS,
+                          "max-w-none",
+                          showRequirementExtractColumns
+                            ? showRequirementRowActions
+                              ? ENQUIRY_REQ_TABLE_EXTRACT_EDIT_CLASS
+                              : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_WIDE_CLASS
+                            : showRequirementRowActions
+                              ? ENQUIRY_REQ_TABLE_MIN_WIDTH_MANUAL_CLASS
+                              : ENQUIRY_REQ_TABLE_EXTRACT_VIEW_COMPACT_CLASS,
+                          "max-sm:[&_td]:px-1 max-sm:[&_th]:px-1 max-sm:[&_th]:text-xs"
+                        )}
+                        aria-label="Enquiry requirement lines"
+                      >
+                        {showRequirementExtractColumns ? (
+                          <colgroup className="max-md:hidden">
+                            <col className="w-12" />
+                            <col className="w-[20%]" />
+                            <col className="w-[4.5rem]" />
+                            <col className="w-[7.5rem]" />
+                            <col />
+                            <col className="w-[4.5rem]" />
+                            {showRequirementRowActions ? (
+                              <col className="w-[5.5rem]" />
+                            ) : null}
+                          </colgroup>
+                        ) : (
+                          <colgroup className="max-md:hidden">
+                            <col className="w-12" />
+                            <col />
+                            <col className="w-[4.5rem]" />
+                            {showRequirementRowActions ? (
+                              <col className="w-[5.5rem]" />
+                            ) : null}
+                          </colgroup>
+                        )}
+                        <TableHeader>
+                          <TableRow>
                             <TableHead
                               className={cn(
                                 ENQUIRY_REQ_TABLE_HEAD_CLASS,
-                                ENQUIRY_REQ_LINE_COL.extractedName,
-                                "text-left"
+                                ENQUIRY_REQ_LINE_COL.serial
                               )}
-                            >
-                              Ext Item
-                            </TableHead>
-                          ) : null}
-                          {showRequirementExtractColumns ? (
-                            <TableHead
-                              className={cn(
-                                ENQUIRY_REQ_TABLE_HEAD_CLASS,
-                                ENQUIRY_REQ_LINE_COL.extractedQty
-                              )}
-                            >
-                              Ext Qty
-                            </TableHead>
-                          ) : null}
-                          {showRequirementExtractColumns ? (
-                            <TableHead
-                              className={cn(
-                                ENQUIRY_REQ_TABLE_HEAD_CLASS,
-                                ENQUIRY_REQ_LINE_COL.match
-                              )}
-                            >
-                              Status
-                            </TableHead>
-                          ) : null}
-                          <TableHead
-                            className={cn(
-                              ENQUIRY_REQ_TABLE_HEAD_CLASS,
-                              showRequirementRowActions
-                                ? ENQUIRY_REQ_LINE_COL.item
-                                : "min-w-0 text-left"
-                            )}
-                          >
-                            <EnquiryLineItemColumnHeader
-                              reserveEditSlot={
-                                showRequirementRowActions &&
-                                Boolean(onEditLineItem)
-                              }
+                              aria-label="Line number"
                             />
-                          </TableHead>
-                          <TableHead
-                            className={cn(
-                              ENQUIRY_REQ_TABLE_HEAD_CLASS,
-                              ENQUIRY_REQ_LINE_COL.qty
-                            )}
-                          >
-                            Qty
-                          </TableHead>
-                          {showRequirementRowActions ? (
-                            <TableHead
-                              className={cn(
-                                ENQUIRY_REQ_LINE_COL.actions,
-                                ENQUIRY_REQ_TABLE_HEAD_CLASS
-                              )}
-                              aria-label="Row actions"
-                            />
-                          ) : null}
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {fields.map((field, index) => {
-                          const lineValues = watchedLines?.[index];
-                          const {
-                            extractedName,
-                            extractedSku,
-                            extractedQty,
-                            lineMatchStatus,
-                            isUnmatched,
-                            catalogKey,
-                          } = viewEnquiryRequirementLine(lineValues);
-                          const mappedItemLabel = resolveEnquiryCatalogItemLabel(
-                            catalogKey,
-                            itemComboboxGroups
-                          );
-
-                          return (
-                            <TableRow key={field.id}>
-                              <TableCell
+                            {showRequirementExtractColumns ? (
+                              <TableHead
                                 className={cn(
-                                  ENQUIRY_REQ_LINE_CELL_CLASS,
-                                  ENQUIRY_REQ_LINE_COL.serial,
-                                  "text-muted-foreground text-xs tabular-nums"
+                                  ENQUIRY_REQ_TABLE_HEAD_CLASS,
+                                  ENQUIRY_REQ_LINE_COL.extractedName,
+                                  "text-left"
                                 )}
                               >
-                                {index + 1}
-                              </TableCell>
-                              {showRequirementExtractColumns ? (
+                                Ext Item
+                              </TableHead>
+                            ) : null}
+                            {showRequirementExtractColumns ? (
+                              <TableHead
+                                className={cn(
+                                  ENQUIRY_REQ_TABLE_HEAD_CLASS,
+                                  ENQUIRY_REQ_LINE_COL.extractedQty
+                                )}
+                              >
+                                Ext Qty
+                              </TableHead>
+                            ) : null}
+                            {showRequirementExtractColumns ? (
+                              <TableHead
+                                className={cn(
+                                  ENQUIRY_REQ_TABLE_HEAD_CLASS,
+                                  ENQUIRY_REQ_LINE_COL.match
+                                )}
+                              >
+                                Status
+                              </TableHead>
+                            ) : null}
+                            <TableHead
+                              className={cn(
+                                ENQUIRY_REQ_TABLE_HEAD_CLASS,
+                                showRequirementRowActions
+                                  ? ENQUIRY_REQ_LINE_COL.item
+                                  : "min-w-0 text-left"
+                              )}
+                            >
+                              <EnquiryLineItemColumnHeader
+                                reserveEditSlot={
+                                  showRequirementRowActions &&
+                                  Boolean(onEditLineItem)
+                                }
+                              />
+                            </TableHead>
+                            <TableHead
+                              className={cn(
+                                ENQUIRY_REQ_TABLE_HEAD_CLASS,
+                                ENQUIRY_REQ_LINE_COL.qty
+                              )}
+                            >
+                              Qty
+                            </TableHead>
+                            {showRequirementRowActions ? (
+                              <TableHead
+                                className={cn(
+                                  ENQUIRY_REQ_LINE_COL.actions,
+                                  ENQUIRY_REQ_TABLE_HEAD_CLASS
+                                )}
+                                aria-label="Row actions"
+                              />
+                            ) : null}
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {fields.map((field, index) => {
+                            const lineValues = watchedLines?.[index];
+                            const {
+                              extractedName,
+                              extractedSku,
+                              extractedQty,
+                              lineMatchStatus,
+                              isUnmatched,
+                              catalogKey,
+                            } = viewEnquiryRequirementLine(lineValues);
+                            const mappedItemLabel =
+                              resolveEnquiryCatalogItemLabel(
+                                catalogKey,
+                                itemComboboxGroups
+                              );
+
+                            return (
+                              <TableRow key={field.id}>
                                 <TableCell
                                   className={cn(
                                     ENQUIRY_REQ_LINE_CELL_CLASS,
-                                    ENQUIRY_REQ_LINE_COL.extractedName,
-                                    "text-left"
+                                    ENQUIRY_REQ_LINE_COL.serial,
+                                    "text-muted-foreground text-xs tabular-nums"
                                   )}
                                 >
-                                  {extractedName ? (
-                                    <div className="flex min-w-0 max-w-full flex-col items-start gap-0.5 text-left">
-                                      <RemarksText
-                                        remarks={extractedName}
-                                        className="text-sm text-left"
-                                        maxWidthClass="max-w-full"
-                                      />
-                                      {extractedSku ? (
+                                  {index + 1}
+                                </TableCell>
+                                {showRequirementExtractColumns ? (
+                                  <TableCell
+                                    className={cn(
+                                      ENQUIRY_REQ_LINE_CELL_CLASS,
+                                      ENQUIRY_REQ_LINE_COL.extractedName,
+                                      "text-left"
+                                    )}
+                                  >
+                                    {extractedName ? (
+                                      <div className="flex max-w-full min-w-0 flex-col items-start gap-0.5 text-left">
                                         <RemarksText
-                                          remarks={`SKU: ${extractedSku}`}
-                                          className="text-muted-foreground text-left text-xs"
+                                          remarks={extractedName}
+                                          className="text-left text-sm"
                                           maxWidthClass="max-w-full"
                                         />
-                                      ) : null}
-                                    </div>
-                                  ) : (
-                                    <span className="text-muted-foreground text-sm">
-                                      —
-                                    </span>
-                                  )}
-                                </TableCell>
-                              ) : null}
-                              {showRequirementExtractColumns ? (
+                                        {extractedSku ? (
+                                          <RemarksText
+                                            remarks={`SKU: ${extractedSku}`}
+                                            className="text-muted-foreground text-left text-xs"
+                                            maxWidthClass="max-w-full"
+                                          />
+                                        ) : null}
+                                      </div>
+                                    ) : (
+                                      <span className="text-muted-foreground text-sm">
+                                        —
+                                      </span>
+                                    )}
+                                  </TableCell>
+                                ) : null}
+                                {showRequirementExtractColumns ? (
+                                  <TableCell
+                                    className={cn(
+                                      ENQUIRY_REQ_LINE_CELL_CLASS,
+                                      ENQUIRY_REQ_LINE_COL.extractedQty
+                                    )}
+                                  >
+                                    {extractedQty ? (
+                                      <span className="text-sm font-medium tabular-nums">
+                                        {formatInventoryQtyForDisplay(
+                                          extractedQty
+                                        )}
+                                      </span>
+                                    ) : (
+                                      <span className="text-muted-foreground text-sm">
+                                        —
+                                      </span>
+                                    )}
+                                  </TableCell>
+                                ) : null}
+                                {showRequirementExtractColumns ? (
+                                  <TableCell
+                                    className={cn(
+                                      ENQUIRY_REQ_LINE_CELL_CLASS,
+                                      ENQUIRY_REQ_LINE_COL.match,
+                                      "overflow-hidden"
+                                    )}
+                                  >
+                                    {lineMatchStatus ? (
+                                      <div className="flex justify-center">
+                                        <StatusBadge
+                                          status={
+                                            lineMatchStatus === "manual"
+                                              ? "Manual Entry"
+                                              : lineMatchStatus === "matched"
+                                                ? "Matched"
+                                                : "Unmatched"
+                                          }
+                                          tone={
+                                            lineMatchStatus === "manual"
+                                              ? "info"
+                                              : lineMatchStatus === "matched"
+                                                ? "success"
+                                                : "warning"
+                                          }
+                                          compact
+                                        />
+                                      </div>
+                                    ) : (
+                                      <span className="text-muted-foreground text-sm">
+                                        —
+                                      </span>
+                                    )}
+                                  </TableCell>
+                                ) : null}
                                 <TableCell
                                   className={cn(
                                     ENQUIRY_REQ_LINE_CELL_CLASS,
-                                    ENQUIRY_REQ_LINE_COL.extractedQty
-                                  )}
-                                >
-                                  {extractedQty ? (
-                                    <span className="text-sm font-medium tabular-nums">
-                                      {formatInventoryQtyForDisplay(extractedQty)}
-                                    </span>
-                                  ) : (
-                                    <span className="text-muted-foreground text-sm">
-                                      —
-                                    </span>
-                                  )}
-                                </TableCell>
-                              ) : null}
-                              {showRequirementExtractColumns ? (
-                                <TableCell
-                                  className={cn(
-                                    ENQUIRY_REQ_LINE_CELL_CLASS,
-                                    ENQUIRY_REQ_LINE_COL.match,
+                                    showRequirementRowActions
+                                      ? ENQUIRY_REQ_LINE_COL.item
+                                      : "min-w-0 text-left",
                                     "overflow-hidden"
                                   )}
                                 >
-                                  {lineMatchStatus ? (
-                                    <div className="flex justify-center">
-                                      <StatusBadge
-                                        status={
-                                          lineMatchStatus === "manual"
-                                            ? "Manual Entry"
-                                            : lineMatchStatus === "matched"
-                                              ? "Matched"
-                                              : "Unmatched"
-                                        }
-                                        tone={
-                                          lineMatchStatus === "manual"
-                                            ? "info"
-                                            : lineMatchStatus === "matched"
-                                              ? "success"
-                                              : "warning"
-                                        }
-                                        compact
-                                      />
-                                    </div>
-                                  ) : (
-                                    <span className="text-muted-foreground text-sm">
-                                      —
-                                    </span>
-                                  )}
-                                </TableCell>
-                              ) : null}
-                              <TableCell
-                                className={cn(
-                                  ENQUIRY_REQ_LINE_CELL_CLASS,
-                                  showRequirementRowActions
-                                    ? ENQUIRY_REQ_LINE_COL.item
-                                    : "min-w-0 text-left",
-                                  "overflow-hidden"
-                                )}
-                              >
-                                <div
-                                  className={cn(
-                                    "w-full min-w-0 max-w-full",
-                                    showRequirementRowActions && "mx-auto"
-                                  )}
-                                >
-                                  {showRequirementRowActions ? (
-                                    <Controller
-                                      control={control}
-                                      name={`lines.${index}.catalogItemKey`}
-                                      render={({ field: itemField }) => (
-                                        <EnquiryLineItemSelect
-                                          value={itemField.value ?? ""}
-                                          onValueChange={itemField.onChange}
-                                          groups={itemComboboxGroups}
-                                          loading={itemsCatalogLoading}
-                                          disabled={!draftEditable}
-                                          editDisabled={!draftEditable}
-                                          placeholderWhenUnmatched={
-                                            isUnmatched
-                                              ? "Map to item master…"
-                                              : undefined
-                                          }
-                                          onCreateMock={
-                                            onCreateMock
-                                              ? () => onCreateMock(index)
-                                              : undefined
-                                          }
-                                          onEditLineItem={
-                                            onEditLineItem
-                                              ? () => onEditLineItem(index)
-                                              : undefined
-                                          }
-                                        />
-                                      )}
-                                    />
-                                  ) : mappedItemLabel ? (
-                                    <RemarksText
-                                      remarks={mappedItemLabel}
-                                      className="text-sm"
-                                      maxWidthClass="max-w-full"
-                                    />
-                                  ) : (
-                                    <span className="text-muted-foreground text-sm">
-                                      {isUnmatched ? "Not mapped" : "—"}
-                                    </span>
-                                  )}
-                                </div>
-                              </TableCell>
-                              <TableCell
-                                className={cn(
-                                  ENQUIRY_REQ_LINE_CELL_CLASS,
-                                  ENQUIRY_REQ_LINE_COL.qty
-                                )}
-                              >
-                                {showRequirementRowActions ? (
-                                  <Input
-                                    inputMode="decimal"
-                                    autoComplete="off"
-                                    className="mx-auto h-8 w-full max-w-[4.5rem] min-w-0 text-center tabular-nums"
-                                    aria-label="Quantity"
-                                    aria-invalid={Boolean(
-                                      errors.lines?.[index]?.qty
+                                  <div
+                                    className={cn(
+                                      "w-full max-w-full min-w-0",
+                                      showRequirementRowActions && "mx-auto"
                                     )}
-                                    {...register(`lines.${index}.qty`, {
-                                      onChange: (event) => {
-                                        event.target.value =
-                                          sanitizeEnquiryLineQtyInput(
-                                            event.target.value
-                                          );
-                                      },
-                                      onBlur: (event) => {
-                                        event.target.value =
-                                          formatInventoryQtyForFormInput(
-                                            event.target.value
-                                          );
-                                      },
-                                    })}
-                                  />
-                                ) : (
-                                  <span className="text-sm font-medium tabular-nums">
-                                    {lineValues?.qty?.trim()
-                                      ? formatInventoryQtyForDisplay(
-                                          lineValues.qty
-                                        )
-                                      : "—"}
-                                  </span>
-                                )}
-                              </TableCell>
-                              {showRequirementRowActions ? (
+                                  >
+                                    {showRequirementRowActions ? (
+                                      <Controller
+                                        control={control}
+                                        name={`lines.${index}.catalogItemKey`}
+                                        render={({ field: itemField }) => (
+                                          <EnquiryLineItemSelect
+                                            value={itemField.value ?? ""}
+                                            onValueChange={itemField.onChange}
+                                            groups={filterDocumentLineItemGroups(
+                                              itemComboboxGroups,
+                                              takenDocumentLineItemIds(
+                                                [],
+                                                (watchedLines ?? []).map(
+                                                  (line) =>
+                                                    line.catalogItemKey ?? ""
+                                                ),
+                                                itemField.value ?? ""
+                                              ),
+                                              itemField.value ?? ""
+                                            )}
+                                            loading={itemsCatalogLoading}
+                                            disabled={!draftEditable}
+                                            editDisabled={!draftEditable}
+                                            placeholderWhenUnmatched={
+                                              isUnmatched
+                                                ? "Map to item master…"
+                                                : undefined
+                                            }
+                                            onCreateMock={
+                                              onCreateMock
+                                                ? () => onCreateMock(index)
+                                                : undefined
+                                            }
+                                            onEditLineItem={
+                                              onEditLineItem
+                                                ? () => onEditLineItem(index)
+                                                : undefined
+                                            }
+                                          />
+                                        )}
+                                      />
+                                    ) : mappedItemLabel ? (
+                                      <RemarksText
+                                        remarks={mappedItemLabel}
+                                        className="text-sm"
+                                        maxWidthClass="max-w-full"
+                                      />
+                                    ) : (
+                                      <span className="text-muted-foreground text-sm">
+                                        {isUnmatched ? "Not mapped" : "—"}
+                                      </span>
+                                    )}
+                                  </div>
+                                </TableCell>
                                 <TableCell
                                   className={cn(
                                     ENQUIRY_REQ_LINE_CELL_CLASS,
-                                    ENQUIRY_REQ_LINE_COL.actions
+                                    ENQUIRY_REQ_LINE_COL.qty
                                   )}
                                 >
-                                  <div className="flex justify-center gap-0.5">
-                                    <Button
-                                      type="button"
-                                      variant="ghost"
-                                      size="icon-sm"
-                                      aria-label="Remove line"
-                                      disabled={fields.length <= 1}
-                                      onClick={() => remove(index)}
-                                    >
-                                      <X className="size-4" />
-                                    </Button>
-                                    {index === fields.length - 1 ? (
+                                  {showRequirementRowActions ? (
+                                    <Input
+                                      inputMode="decimal"
+                                      autoComplete="off"
+                                      className="mx-auto h-8 w-full max-w-[4.5rem] min-w-0 text-center tabular-nums"
+                                      aria-label="Quantity"
+                                      aria-invalid={Boolean(
+                                        errors.lines?.[index]?.qty
+                                      )}
+                                      {...register(`lines.${index}.qty`, {
+                                        onChange: (event) => {
+                                          event.target.value =
+                                            sanitizeEnquiryLineQtyInput(
+                                              event.target.value
+                                            );
+                                        },
+                                        onBlur: (event) => {
+                                          event.target.value =
+                                            formatInventoryQtyForFormInput(
+                                              event.target.value
+                                            );
+                                        },
+                                      })}
+                                    />
+                                  ) : (
+                                    <span className="text-sm font-medium tabular-nums">
+                                      {lineValues?.qty?.trim()
+                                        ? formatInventoryQtyForDisplay(
+                                            lineValues.qty
+                                          )
+                                        : "—"}
+                                    </span>
+                                  )}
+                                </TableCell>
+                                {showRequirementRowActions ? (
+                                  <TableCell
+                                    className={cn(
+                                      ENQUIRY_REQ_LINE_CELL_CLASS,
+                                      ENQUIRY_REQ_LINE_COL.actions
+                                    )}
+                                  >
+                                    <div className="flex justify-center gap-0.5">
                                       <Button
                                         type="button"
                                         variant="ghost"
                                         size="icon-sm"
-                                        aria-label="Add line"
-                                        onClick={() =>
-                                          append(createEmptyEnquiryLine())
-                                        }
+                                        aria-label="Remove line"
+                                        disabled={fields.length <= 1}
+                                        onClick={() => remove(index)}
                                       >
-                                        <Plus className="size-4" />
+                                        <X className="size-4" />
                                       </Button>
-                                    ) : null}
-                                  </div>
-                                </TableCell>
-                              ) : null}
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
+                                      {index === fields.length - 1 ? (
+                                        <Button
+                                          type="button"
+                                          variant="ghost"
+                                          size="icon-sm"
+                                          aria-label="Add line"
+                                          onClick={() =>
+                                            append(createEmptyEnquiryLine())
+                                          }
+                                        >
+                                          <Plus className="size-4" />
+                                        </Button>
+                                      ) : null}
+                                    </div>
+                                  </TableCell>
+                                ) : null}
+                              </TableRow>
+                            );
+                          })}
+                        </TableBody>
+                      </Table>
+                    </div>
                   </div>
-                </div>
                 </div>
               </section>
             </TabsContent>
 
             <TabsContent value="activity" className="relative min-w-0">
-              <section className={cn("min-w-0", quickLinksInsetClass)}>
+              <section className="min-w-0">
                 <DocumentActivityTimelineTab
                   referenceId={activityReferenceId}
                   documentNumber={activityDocumentNumber}
@@ -979,7 +973,7 @@ export const CreateEnquiryScreen = React.forwardRef<
             </TabsContent>
 
             <TabsContent value="ledgers" className="relative min-w-0">
-              <section className={cn("min-w-0", quickLinksInsetClass)}>
+              <section className="min-w-0">
                 <EmptyState
                   title="No ledger entries"
                   description="Ledger links for this enquiry are not available in Phase 1."

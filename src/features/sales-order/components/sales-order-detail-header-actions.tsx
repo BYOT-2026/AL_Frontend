@@ -19,6 +19,7 @@ export type SalesOrderDetailHeaderActionsProps = {
   saveDisabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  onBack: () => void;
   onRequestEditAccess: () => void;
   onSave?: () => void;
   onExpressBill?: () => void;
@@ -36,6 +37,7 @@ export function SalesOrderDetailHeaderActions({
   saveDisabled = false,
   onConfirm,
   onCancel,
+  onBack,
   onRequestEditAccess,
   onSave,
   onExpressBill,
@@ -46,6 +48,15 @@ export function SalesOrderDetailHeaderActions({
 }: SalesOrderDetailHeaderActionsProps) {
   return (
     <div className="flex flex-wrap gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={busy}
+        onClick={onBack}
+      >
+        Back
+      </Button>
       {(showRequestEditAccess ||
         onRecordPayment ||
         onRecordReturn ||
@@ -104,12 +115,12 @@ export function SalesOrderDetailHeaderActions({
       {showSave ? (
         <Button
           type="button"
-          variant="saveSubmit"
+          variant="outline"
           size="sm"
           disabled={busy || saveDisabled}
           onClick={onSave}
         >
-          Save
+          Save as draft
         </Button>
       ) : null}
       {status === "draft" ? (
@@ -120,7 +131,7 @@ export function SalesOrderDetailHeaderActions({
           disabled={busy}
           onClick={onConfirm}
         >
-          Confirm
+          Confirm SO
         </Button>
       ) : null}
       {onExpressBill && (

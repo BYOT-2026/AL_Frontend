@@ -23,3 +23,12 @@ export function formatSalesOrderStatusLabel(status: string): string {
 export function isSalesOrderDraftStatus(status: string): boolean {
   return status.trim().toLowerCase() === "draft";
 }
+
+export function salesOrderListActionLabel(
+  status: string
+): "Edit" | "Open" | "View" {
+  const token = status.trim().toLowerCase();
+  if (token === "draft") return "Edit";
+  if (token === "confirmed") return "Open";
+  return "View";
+}

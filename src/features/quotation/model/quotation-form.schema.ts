@@ -1,12 +1,17 @@
 import { z } from "zod";
 
+import { duplicateDocumentLineItemMessage } from "@/lib/document-line-uniqueness";
 import {
   inventoryQtyDelta,
+  isNegativeInventoryQty,
   isPositiveInventoryQty,
   isZeroInventoryQty,
   sanitizePositiveInventoryQtyInput,
   sumInventoryQtyStrings,
 } from "@/lib/inventory/inventory-qty-math";
+
+export const QUOTATION_DUPLICATE_ITEM_MESSAGE =
+  "Each item can appear only once on a quotation.";
 
 export const quotationSplitLineFormSchema = z.object({
   clientKey: z.string(),
@@ -132,6 +137,9 @@ function quotationLineIsCompleteForSave(
   return isPositiveInventoryQty(line.qty.trim());
 }
 
+export const QUOTATION_SPLIT_OVER_ALLOCATED_MESSAGE =
+  "Split quantities exceed the line quantity";
+
 export function quotationSaveValidationToastMessage(error: z.ZodError): string {
   const issues = error.issues;
   const fieldIssue = issues.find((issue) => issue.path.length > 1);
@@ -192,11 +200,26 @@ export const quotationSaveFormSchema = quotationFormSchema.superRefine(
         path: ["lines"],
       });
     }
+    const duplicateMessage = duplicateDocumentLineItemMessage(
+      data.lines.map((line) => line.catalogItemKey ?? ""),
+      QUOTATION_DUPLICATE_ITEM_MESSAGE
+    );
+    if (duplicateMessage) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: duplicateMessage,
+        path: ["lines"],
+      });
+    }
     if (!data.enableSplit) return;
     for (let i = 0; i < data.lines.length; i += 1) {
       const line = data.lines[i]!;
       const key = line.catalogItemKey?.trim() ?? "";
-      if (!key || line.maintainStock === false || !isPositiveInventoryQty(line.qty)) {
+      if (
+        !key ||
+        line.maintainStock === false ||
+        !isPositiveInventoryQty(line.qty)
+      ) {
         continue;
       }
       for (let j = 0; j < line.splits.length; j += 1) {
@@ -215,6 +238,14 @@ export const quotationSaveFormSchema = quotationFormSchema.superRefine(
             path: ["lines", i, "splits", j, "splitQty"],
           });
         }
+      }
+      const balance = quotationFormLineSplitBalanceWire(line);
+      if (balance !== null && isNegativeInventoryQty(balance)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: QUOTATION_SPLIT_OVER_ALLOCATED_MESSAGE,
+          path: ["lines", i, "splits"],
+        });
       }
     }
   }
@@ -239,10 +270,12 @@ function quotationFormSchemaWithSplitBalanceGate(zeroBalanceMessage: string) {
   });
 }
 
-export const quotationSubmitFormSchema = quotationFormSchemaWithSplitBalanceGate(
-  "Split balance must be zero before submitting"
-);
+export const quotationSubmitFormSchema =
+  quotationFormSchemaWithSplitBalanceGate(
+    "Split balance must be zero before submitting"
+  );
 
-export const quotationDownloadFormSchema = quotationFormSchemaWithSplitBalanceGate(
-  "Split balance must be zero before downloading"
-);
+export const quotationDownloadFormSchema =
+  quotationFormSchemaWithSplitBalanceGate(
+    "Split balance must be zero before downloading"
+  );

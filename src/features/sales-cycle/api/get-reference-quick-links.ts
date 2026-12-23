@@ -11,8 +11,9 @@ import { createAppApiClient } from "@/lib/api/client";
 import { createApiError, isApiError } from "@/lib/api/errors";
 
 export type ReferenceQuickLinksContext = {
-  currentStage: "enquiry" | "quotation" | "sales_order";
+  currentStage: "enquiry" | "quotation" | "sales_order" | "final_order";
   salesOrderId?: string | null;
+  finalOrderId?: string | null;
   enquiryId?: string | null;
   quotationId?: string | null;
   enquiryNumber?: string | null;
@@ -83,6 +84,9 @@ async function getReferenceQuickLinksFallback(
   if (context.currentStage === "sales_order") {
     return { previous: enquiryStage, next: quotationStage };
   }
+  if (context.currentStage === "final_order") {
+    return { previous: quotationStage, next: null };
+  }
   return { previous: enquiryStage, next: null };
 }
 
@@ -98,7 +102,9 @@ export async function getReferenceQuickLinks(
       ? context.enquiryId
       : context.currentStage === "quotation"
         ? context.quotationId
-        : context.salesOrderId;
+        : context.currentStage === "final_order"
+          ? context.finalOrderId
+          : context.salesOrderId;
   const fromApi = await getReferenceQuickLinksFromApi(trimmed, currentId);
   const model =
     fromApi ?? (await getReferenceQuickLinksFallback(trimmed, context));

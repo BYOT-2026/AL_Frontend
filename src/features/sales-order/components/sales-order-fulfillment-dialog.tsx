@@ -38,17 +38,23 @@ import {
 } from "@/features/sales-order/api/sales-fulfillment";
 import { SalesOrderIssueLines } from "@/features/sales-order/components/sales-order-issue-lines";
 import {
+  extraSlipAccessoriesFromDraft,
   issueDraftError,
   issueLinesFromDraft,
   type IssueDraft,
 } from "@/features/sales-order/model/sales-issue-draft";
 import {
   salesDateToday,
+  serviceChargeAmountReady,
   type BillingPreview,
   type FinalOrderRequest,
+  type SlipDetail,
 } from "@/features/sales-order/model/sales-fulfillment";
 import {
   allocationTotal,
+  expressBillLines,
+  expressSplitIncomplete,
+  issuedUnbilledServiceSources,
   slipCreateTotals,
   slipFacilityAvailableQty,
   slipFacilityColumns,
@@ -81,8 +87,9 @@ type Props = {
   items: Item[];
   cartLines?: readonly SalesCartLine[];
   facilities?: readonly SlipKnownFacility[];
+  issuedSlips?: readonly SlipDetail[];
   onClose: () => void;
-  onSaved: () => Promise<void>;
+  onSaved: (finalOrderId?: string) => Promise<void>;
 };
 
 const labels: Record<FulfillmentMode, string> = {
@@ -99,6 +106,14 @@ const CREATE_TITLES: Record<"dc" | "sample" | "regular", string> = {
   sample: "New SMP",
   regular: "New REG",
 };
+
+const PREVIEW_REFRESH_MS = 300;
+
+function serviceChargesReady(request: FinalOrderRequest): boolean {
+  return (request.service_charges ?? []).every((charge) =>
+    serviceChargeAmountReady(String(charge.amount))
+  );
+}
 
 function isoDate(value: Date | undefined): string {
   if (!value) return "";
@@ -131,11 +146,13 @@ function BillingReview({
   request,
   backToAllocation,
   onChangeAmount,
+  onAmountBlur,
 }: {
   preview: BillingPreview;
   request: FinalOrderRequest;
   backToAllocation: boolean;
   onChangeAmount: (lineId: string, amount: string) => void;
+  onAmountBlur: () => void;
 }) {
   return (
     <div className="space-y-3">
@@ -197,6 +214,7 @@ function BillingReview({
                               event.target.value
                             )
                           }
+                          onBlur={onAmountBlur}
                         />
                         <p className="text-muted-foreground mt-1 text-xs whitespace-normal">
                           Up to {formatSalesMoney(line.line_total)}
@@ -237,18 +255,24 @@ export function SalesOrderFulfillmentDialog({
   items,
   cartLines,
   facilities,
+  issuedSlips,
   onClose,
   onSaved,
 }: Props) {
   const createMode =
     mode === "dc" || mode === "sample" || mode === "regular"
       ? mode
-      : mode === "combine"
+      : mode === "combine" || mode === "express"
         ? "regular"
         : null;
+  const expressLines =
+    mode === "express" ? expressBillLines(order.lines, cartLines) : null;
   const [draft, setDraft] = React.useState<IssueDraft>(() =>
     Object.fromEntries(
-      (selectedLineIds ?? order.lines.map((line) => line.id))
+      (mode === "express"
+        ? expressBillLines(order.lines, cartLines).map((line) => line.id)
+        : (selectedLineIds ?? order.lines.map((line) => line.id))
+      )
         .filter(
           (id) =>
             mode !== "sample" ||
@@ -270,31 +294,71 @@ export function SalesOrderFulfillmentDialog({
   const [previewCurrent, setPreviewCurrent] = React.useState(false);
   const [error, setError] = React.useState("");
   const [idempotencyKey] = React.useState(() => crypto.randomUUID());
+  const previewTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const previewSeq = React.useRef(0);
+  const requestRef = React.useRef<FinalOrderRequest | null>(null);
   const isSlip = mode === "dc" || mode === "sample";
-  const lines = order.lines.filter(
-    (line) =>
-      (selectedLineIds === undefined ||
-        mode === "express" ||
-        selectedLineIds.includes(line.id)) &&
-      (mode !== "sample" || !salesOrderLineIsService(line))
-  );
+  const lines =
+    expressLines ??
+    order.lines.filter(
+      (line) =>
+        (selectedLineIds === undefined || selectedLineIds.includes(line.id)) &&
+        (mode !== "sample" || !salesOrderLineIsService(line))
+    );
   const visibleLines = lines.filter((line) => draft[line.id]);
   const cartById = new Map((cartLines ?? []).map((line) => [line.id, line]));
   const columns = slipFacilityColumns(cartLines, inventory, facilities);
   const totals = slipCreateTotals(visibleLines, draft, columns);
-  const directLines = issueLinesFromDraft(lines, draft);
+  const issuedServiceSources =
+    mode === "express"
+      ? issuedUnbilledServiceSources(issuedSlips ?? [])
+      : mode === "combine"
+        ? issuedUnbilledServiceSources(
+            (issuedSlips ?? []).filter((slip) => slipIds.includes(slip.id))
+          )
+        : new Map();
+  const issuedSlipLineIds = new Map(
+    [...issuedServiceSources].map(([lineId, source]) => [
+      lineId,
+      source.slipLineId,
+    ])
+  );
+  const directLines = issueLinesFromDraft(
+    lines,
+    draft,
+    new Set(issuedServiceSources.keys())
+  );
+  const extraSlipAccessories = extraSlipAccessoriesFromDraft(
+    lines,
+    draft,
+    issuedSlipLineIds
+  );
   const accessoriesRequired = mode !== "sample";
-  const backToAllocation = mode === "regular" || mode === "combine";
+  const backToAllocation =
+    mode === "regular" || mode === "combine" || mode === "express";
   const slipReview = mode === "review";
   const startedSlipReview = React.useRef(false);
   const hasAllocationError = visibleLines.some((line) => {
     const entry = draft[line.id];
     if (!entry) return false;
     if (salesOrderLineIsService(line)) {
+      const issued = issuedServiceSources.has(line.id);
       if (
         accessoriesRequired &&
+        !issued &&
         !entry.noAccessories &&
         Object.keys(entry.accessories).length === 0
+      ) {
+        return true;
+      }
+      if (
+        issued &&
+        Object.keys(entry.accessories).some(
+          (itemId) =>
+            !isPositiveInventoryQty(
+              allocationTotal(entry.accessories[itemId] ?? {})
+            )
+        )
       ) {
         return true;
       }
@@ -316,7 +380,11 @@ export function SalesOrderFulfillmentDialog({
     }
     const cartLine = cartById.get(line.id);
     const pending = slipLinePendingQty(line, cartLine);
-    if (slipPendingQtyError(allocationTotal(entry.allocations), pending)) {
+    const allocated = allocationTotal(entry.allocations);
+    if (slipPendingQtyError(allocated, pending)) {
+      return true;
+    }
+    if (mode === "express" && expressSplitIncomplete(allocated, pending)) {
       return true;
     }
     return columns.some((column) =>
@@ -335,9 +403,11 @@ export function SalesOrderFulfillmentDialog({
   });
   const canConfirmCreate =
     !busy &&
-    visibleLines.length > 0 &&
     !hasAllocationError &&
-    (isPositiveInventoryQty(totals.totalQty) ||
+    (mode !== "express" || issuedSlips !== undefined) &&
+    (mode === "express" || visibleLines.length > 0) &&
+    (mode === "express" ||
+      isPositiveInventoryQty(totals.totalQty) ||
       visibleLines.some(salesOrderLineIsService)) &&
     (mode !== "sample" || Boolean(returnDate));
 
@@ -353,20 +423,55 @@ export function SalesOrderFulfillmentDialog({
       setBusy(false);
     }
   };
-  const completed = async (message: string) => {
+  const completed = async (message: string, finalOrderId?: string) => {
     toast.success(message);
-    await onSaved();
+    await onSaved(finalOrderId);
     onClose();
   };
-  const review = async (body: FinalOrderRequest) => {
+  const clearPreviewTimer = () => {
+    if (previewTimer.current == null) return;
+    clearTimeout(previewTimer.current);
+    previewTimer.current = null;
+  };
+  const loadPreview = async (body: FinalOrderRequest) => {
+    const seq = ++previewSeq.current;
+    requestRef.current = body;
     setRequest(body);
     setPreviewCurrent(false);
-    await perform(async () => {
+    setBusy(true);
+    setError("");
+    try {
       const result = await previewSalesOrderBill(order.id, body);
+      if (seq !== previewSeq.current) return;
       setPreview(result);
       setPreviewCurrent(true);
-    });
+    } catch (failure) {
+      if (seq !== previewSeq.current) return;
+      setError(userFacingApiMessage(failure));
+    } finally {
+      if (seq === previewSeq.current) setBusy(false);
+    }
   };
+  const schedulePreview = (body: FinalOrderRequest) => {
+    clearPreviewTimer();
+    if (!serviceChargesReady(body)) return;
+    previewTimer.current = setTimeout(() => {
+      previewTimer.current = null;
+      void loadPreview(body);
+    }, PREVIEW_REFRESH_MS);
+  };
+  const flushPreview = () => {
+    if (previewTimer.current == null) return;
+    const body = requestRef.current;
+    if (!body || !serviceChargesReady(body)) return;
+    clearPreviewTimer();
+    void loadPreview(body);
+  };
+  const review = async (body: FinalOrderRequest) => {
+    clearPreviewTimer();
+    await loadPreview(body);
+  };
+  React.useEffect(() => () => clearPreviewTimer(), []);
   const submit = async () => {
     if (!date) {
       setError("Enter a date.");
@@ -401,9 +506,14 @@ export function SalesOrderFulfillmentDialog({
       });
       return;
     }
+    if (mode === "regular" && directLines.length === 0) {
+      setError("Select at least one line to bill.");
+      return;
+    }
     if (
-      (mode === "regular" || mode === "combine") &&
-      directLines.length === 0
+      mode === "combine" &&
+      directLines.length === 0 &&
+      slipIds.length === 0
     ) {
       setError("Select at least one line to bill.");
       return;
@@ -413,6 +523,10 @@ export function SalesOrderFulfillmentDialog({
       bill_date: date,
       slip_ids: mode === "regular" || mode === "express" ? [] : slipIds,
       direct_lines: directLines,
+      ...((mode === "express" || mode === "combine") &&
+      extraSlipAccessories.length > 0
+        ? { extra_slip_accessories: extraSlipAccessories }
+        : {}),
       idempotency_key: idempotencyKey,
     });
   };
@@ -427,20 +541,24 @@ export function SalesOrderFulfillmentDialog({
       direct_lines: [],
       idempotency_key: idempotencyKey,
     };
+    requestRef.current = body;
     setRequest(body);
     setPreviewCurrent(false);
     setBusy(true);
     setError("");
+    const seq = ++previewSeq.current;
     void previewSalesOrderBill(order.id, body)
       .then((result) => {
+        if (seq !== previewSeq.current) return;
         setPreview(result);
         setPreviewCurrent(true);
       })
       .catch((failure: unknown) => {
+        if (seq !== previewSeq.current) return;
         setError(userFacingApiMessage(failure));
       })
       .finally(() => {
-        setBusy(false);
+        if (seq === previewSeq.current) setBusy(false);
       });
   }, [date, idempotencyKey, order.id, slipIds, slipReview]);
 
@@ -488,6 +606,13 @@ export function SalesOrderFulfillmentDialog({
           deducting their stock again.
         </p>
       )}
+      {mode === "express" && (
+        <p className="text-muted-foreground text-xs">
+          Eligible issued slips are included automatically. Enter a quantity for
+          either facility. Express Bill fills the remaining quantity in the
+          other facility.
+        </p>
+      )}
       <SalesOrderIssueLines
         lines={lines}
         cartLines={cartLines}
@@ -497,6 +622,8 @@ export function SalesOrderFulfillmentDialog({
         draft={draft}
         accent={createMode === "regular" ? "regular" : "dc"}
         accessoriesRequired={accessoriesRequired}
+        express={mode === "express"}
+        issuedServiceSources={issuedServiceSources}
         onChange={setDraft}
       />
       {error && (
@@ -531,7 +658,9 @@ export function SalesOrderFulfillmentDialog({
           {hasAllocationError && (
             <span className="text-destructive flex items-center gap-1 text-xs">
               <AlertCircle className="h-3.5 w-3.5" />
-              Fix invalid allocations
+              {mode === "express"
+                ? "Allocate the full remaining quantity"
+                : "Fix invalid allocations"}
             </span>
           )}
           <Button
@@ -598,52 +727,12 @@ export function SalesOrderFulfillmentDialog({
             <DialogTitle className="sr-only">{labels[mode]}</DialogTitle>
             {createBody}
           </>
-        ) : mode === "express" && !preview ? (
-          <>
-            <DialogHeader>
-              <DialogTitle>{labels[mode]}</DialogTitle>
-              <DialogDescription>
-                Allocate any remaining direct quantities before reviewing
-                billing.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <p className="text-muted-foreground text-sm">
-                Eligible issued slips are included by the backend. Allocate any
-                remaining direct quantities below.
-              </p>
-              <SalesOrderIssueLines
-                lines={lines}
-                cartLines={cartLines}
-                inventory={inventory}
-                items={items}
-                columns={columns}
-                draft={draft}
-                accent="regular"
-                accessoriesRequired
-                onChange={setDraft}
-              />
-            </div>
-            {error && (
-              <p role="alert" className="text-destructive text-sm">
-                {error}
-              </p>
-            )}
-            <DialogFooter>
-              <Button variant="outline" disabled={busy} onClick={onClose}>
-                Cancel
-              </Button>
-              <Button disabled={busy} onClick={() => void submit()}>
-                {busy ? "Working…" : "Review Billing"}
-              </Button>
-            </DialogFooter>
-          </>
         ) : (
           <>
             <DialogHeader className="pr-8">
               <DialogTitle>Review Billing</DialogTitle>
               <DialogDescription>
-                One Draft Final Order will be created for the lines below.
+                One Billed Final Order will be created for the lines below.
                 {selectedSlipLabel
                   ? ` Selected slips: ${selectedSlipLabel}.`
                   : ""}
@@ -655,7 +744,7 @@ export function SalesOrderFulfillmentDialog({
                 request={request}
                 backToAllocation={backToAllocation}
                 onChangeAmount={(lineId, amount) => {
-                  setRequest({
+                  const next = {
                     ...request,
                     service_charges: [
                       ...(request.service_charges ?? []).filter(
@@ -663,9 +752,13 @@ export function SalesOrderFulfillmentDialog({
                       ),
                       { sales_order_line_id: lineId, amount },
                     ],
-                  });
+                  };
+                  requestRef.current = next;
+                  setRequest(next);
                   setPreviewCurrent(false);
+                  schedulePreview(next);
                 }}
+                onAmountBlur={flushPreview}
               />
             ) : busy ? (
               <LoadingState label="Loading billing preview…" />
@@ -696,37 +789,38 @@ export function SalesOrderFulfillmentDialog({
               <Button
                 variant="outline"
                 disabled={busy}
-                onClick={() =>
-                  preview && backToAllocation
-                    ? (setPreview(null), setPreviewCurrent(false))
-                    : onClose()
-                }
+                onClick={() => {
+                  if (preview && backToAllocation) {
+                    clearPreviewTimer();
+                    previewSeq.current += 1;
+                    setPreview(null);
+                    setPreviewCurrent(false);
+                    setBusy(false);
+                    return;
+                  }
+                  onClose();
+                }}
               >
                 {preview && backToAllocation ? "Back to New REG" : "Cancel"}
               </Button>
               {preview && request ? (
                 <Button
                   variant="saveSubmit"
-                  disabled={busy}
+                  disabled={busy || !previewCurrent}
                   onClick={() =>
-                    void (previewCurrent
-                      ? perform(async () => {
-                          const saved = await createSalesOrderBill(
-                            order.id,
-                            request
-                          );
-                          await completed(
-                            `Final Order ${saved.final_order_number} created`
-                          );
-                        })
-                      : review(request))
+                    void perform(async () => {
+                      const saved = await createSalesOrderBill(
+                        order.id,
+                        request
+                      );
+                      await completed(
+                        `Final Order ${saved.final_order_number} created`,
+                        saved.id
+                      );
+                    })
                   }
                 >
-                  {busy
-                    ? "Working…"
-                    : previewCurrent
-                      ? "Create Draft Final Order"
-                      : "Refresh Preview"}
+                  {busy ? "Working…" : "Create Billed Final Order"}
                 </Button>
               ) : null}
             </DialogFooter>

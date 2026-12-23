@@ -14,3 +14,4 @@ export type {
 } from "@/features/sales-order/model/sales-order.types";
 
 export { FinalOrderPageClient } from "@/features/sales-order/components/final-order-page-client";
+export { FinalOrdersPageClient } from "@/features/sales-order/components/final-orders-page-client";

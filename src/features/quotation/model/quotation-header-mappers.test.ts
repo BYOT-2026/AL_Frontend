@@ -84,7 +84,8 @@ describe("quotationHeaderAfterDraftPatchSave", () => {
 
     expect(result.partyValue).toBe(`customer:${customerId}`);
     expect(result.partyTypeLabel).toBe("Customer");
-    expect(result.mobile).toBe("9000000001");
+    expect(result.mobile).toBe("9848625353");
+    expect(result.referredBy).toBe("");
     expect(result.salesExecutiveId).toBe(headerSaved.salesExecutiveId);
   });
 });

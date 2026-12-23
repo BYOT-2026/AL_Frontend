@@ -39,6 +39,7 @@ export type MainModuleNavigationProps = {
   onNavigate?: (href: string) => void;
   trailing?: React.ReactNode;
   className?: string;
+  showTooltip?: boolean;
 };
 
 /**
@@ -52,6 +53,7 @@ export function MainModuleNavigation({
   onNavigate,
   trailing,
   className,
+  showTooltip = true,
 }: MainModuleNavigationProps) {
   const { hasPermission } = useAuth();
   const [openModuleId, setOpenModuleId] = React.useState<string | null>(null);
@@ -75,25 +77,30 @@ export function MainModuleNavigation({
           layout === "rail" && sidebarRailIconClass,
           layout === "rail" && isActive && sidebarRailIconActiveClass,
           layout === "bottom-tab" &&
-            "text-muted-foreground hover:bg-muted/60 hover:text-foreground flex h-auto min-h-11 min-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] font-medium leading-tight",
+            "text-muted-foreground hover:bg-muted/60 hover:text-foreground flex h-auto min-h-11 min-w-[4.5rem] flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] leading-tight font-medium",
           layout === "bottom-tab" &&
             isActive &&
             "bg-muted/80 text-foreground font-semibold"
         )}
       >
         <Icon
-          className={cn("shrink-0", layout === "bottom-tab" ? "size-5" : "h-5 w-5")}
+          className={cn(
+            "shrink-0",
+            layout === "bottom-tab" ? "size-5" : "h-5 w-5"
+          )}
           aria-hidden
         />
         {layout === "bottom-tab" ? (
-          <span className="max-w-[5rem] truncate text-center">{item.label}</span>
+          <span className="max-w-[5rem] truncate text-center">
+            {item.label}
+          </span>
         ) : null}
       </Button>
     );
 
     if (layout === "rail") {
       return (
-        <Tooltip key={item.id}>
+        <Tooltip key={item.id} disabled={!showTooltip}>
           <TooltipTrigger render={button} />
           <TooltipContent side="right">{item.label}</TooltipContent>
         </Tooltip>
@@ -129,7 +136,7 @@ export function MainModuleNavigation({
         onNavigate={onNavigate}
         menuSide={menuSide}
         menuAlign={menuAlign}
-        showTooltip={layout === "rail"}
+        showTooltip={layout === "rail" && showTooltip}
       />
     );
   };

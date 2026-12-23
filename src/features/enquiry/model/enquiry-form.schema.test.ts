@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   createEmptyEnquiryLine,
+  ENQUIRY_DUPLICATE_ITEM_MESSAGE,
+  enquiryFormSchema,
   enquirySubmitFormSchema,
   ENQUIRY_FORM_DEFAULTS,
   toCatalogItemKey,
@@ -37,5 +39,24 @@ describe("enquirySubmitFormSchema", () => {
   it("accepts positive quantity on submit", () => {
     const result = enquirySubmitFormSchema.safeParse(validBase);
     expect(result.success).toBe(true);
+  });
+
+  it("rejects the same catalog item on two lines", () => {
+    const duplicate = {
+      ...validBase,
+      lines: [
+        validBase.lines[0],
+        {
+          ...createEmptyEnquiryLine(),
+          catalogItemKey: validBase.lines[0]?.catalogItemKey,
+          qty: "1",
+        },
+      ],
+    };
+    const saved = enquiryFormSchema.safeParse(duplicate);
+    expect(saved.success).toBe(false);
+    if (saved.success) return;
+    expect(saved.error.issues[0]?.message).toBe(ENQUIRY_DUPLICATE_ITEM_MESSAGE);
+    expect(enquirySubmitFormSchema.safeParse(duplicate).success).toBe(false);
   });
 });

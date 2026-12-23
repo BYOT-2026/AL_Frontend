@@ -7,13 +7,19 @@ import {
   withKnownFacilities,
   type FacilityBreakdownDirectory,
 } from "@/lib/inventory/facility-breakdown";
-import { salesCartQuantityPreview } from "@/features/sales-order/model/sales-cart-quantity-preview";
+import {
+  draftCartStockPreview,
+  salesCartQuantityPreview,
+} from "@/features/sales-order/model/sales-cart-quantity-preview";
 import {
   SalesOrderDraftRowFields,
   createEmptySalesOrderCartRow,
   type SalesOrderCartDraftEditorProps,
 } from "./sales-order-cart-draft-editor";
 import { FacilityQuantityPopover } from "./facility-quantity-popover";
+import { IssuedBreakdownPopover } from "./issued-breakdown-popover";
+import { salesCartIssuedBreakdown } from "@/features/sales-order/model/sales-cart-issued-breakdown";
+import type { SalesOrderReturn } from "@/features/sales-order/model/sales-order-returns";
 import { isPositiveInventoryQty } from "@/lib/inventory/inventory-qty-math";
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
 import { ADD_ROW_ICON_BUTTON_CLASS, STATUS_TONE } from "@/lib/status-styles";
@@ -44,6 +50,10 @@ import {
   filterSalesOrderItemGroups,
   salesOrderTakenItemIds,
 } from "@/features/sales-order/model/sales-order-line-uniqueness";
+import {
+  salesOrderOrderedQtyBelowFloorMessage,
+  salesOrderOrderedQtyFloor,
+} from "@/features/sales-order/model/sales-order-ordered-qty";
 import { DOCUMENT_DETAILS_READONLY_INPUT_CLASS } from "@/lib/document-review-styles";
 import { cn } from "@/lib/utils";
 import {
@@ -51,6 +61,13 @@ import {
   ERP_DATA_TABLE_CLASS,
   GLASS_TABLE_SHELL_CLASS,
 } from "@/lib/status-styles";
+
+const SALES_ORDER_PRICE_INPUT_CLASS =
+  "ml-auto h-7 w-28 text-right text-xs tabular-nums md:text-xs";
+const SALES_ORDER_PRICE_READOUT_CLASS =
+  "ml-auto inline-flex h-7 w-28 items-center justify-end border border-transparent px-2.5 text-right text-xs tabular-nums";
+const SALES_ORDER_PRICE_HEAD_CLASS =
+  "ml-auto inline-flex w-28 justify-end border border-transparent px-2.5";
 
 export type SalesCartSelection = {
   enabled: boolean;
@@ -67,6 +84,9 @@ export type SalesOrderLinesTableProps = {
   lines: SalesOrderLine[];
   catalogHints?: QuotationCatalogHints;
   cartLines?: readonly SalesCartLine[];
+  returns?: readonly SalesOrderReturn[];
+  returnsReady?: boolean;
+  returnsFailed?: boolean;
   readOnly?: boolean;
   drafts?: Record<string, SalesOrderLineDraft>;
   removedIds?: readonly string[];
@@ -82,23 +102,37 @@ export function SalesOrderLinesTable({
   facilityDirectory,
   catalogHints,
   cartLines = [],
+  returns = [],
+  returnsReady = true,
+  returnsFailed = false,
   readOnly = true,
   drafts,
   onLineChange,
   removedIds = [],
   onToggleRemove,
 }: SalesOrderLinesTableProps) {
-  const breakdownDirectory = withKnownFacilities(
-    facilityDirectory,
-    cartLines.flatMap((line) =>
+  const breakdownDirectory = withKnownFacilities(facilityDirectory, [
+    ...cartLines.flatMap((line) =>
       [...line.available_facilities, ...line.issued_facilities].map(
         (facility) => ({
           id: facility.facility_id,
           name: facility.facility_name,
         })
       )
-    )
-  );
+    ),
+    ...returns.flatMap((entry) =>
+      entry.lines.map((line) => ({
+        id: line.facility_id,
+        name: line.facility_name,
+      }))
+    ),
+    ...[...(newRows?.inventoryByItemId?.values() ?? [])].flatMap((item) =>
+      item.facilities.map((facility) => ({
+        id: facility.facilityId,
+        name: facility.facilityName,
+      }))
+    ),
+  ]);
   const hasActions = Boolean(onToggleRemove || newRows);
   const addRow = () =>
     newRows?.onRowsChange([...newRows.rows, createEmptySalesOrderCartRow()]);
@@ -153,11 +187,13 @@ export function SalesOrderLinesTable({
             )}
             <TableHead>Item Name</TableHead>
             <TableHead className="text-center">Ordered</TableHead>
-            <TableHead className="text-right">Price</TableHead>
+            <TableHead className="text-right">
+              <span className={SALES_ORDER_PRICE_HEAD_CLASS}>Price</span>
+            </TableHead>
             <TableHead className="text-right">Amount</TableHead>
             <TableHead className="text-center">Available</TableHead>
             <TableHead className="text-center">Shortage</TableHead>
-            <TableHead className="text-center">Issued</TableHead>
+            <TableHead className="text-center">Net Issued</TableHead>
             <TableHead className="text-center">Pending</TableHead>
             <TableHead className="text-center">Billed</TableHead>
             {hasActions && (
@@ -192,6 +228,14 @@ export function SalesOrderLinesTable({
               const removed = removedIds.includes(line.id);
               const qtyEditable = !readOnly && !isService && !removed;
               const priceEditable = !readOnly && isService && !removed;
+              const qtyCommitment = {
+                issuedQty: cart?.issued_qty ?? line.issuedQty,
+                billedQty: cart?.billed_qty ?? line.billedQty,
+              };
+              const qtyFloorMessage = qtyEditable
+                ? salesOrderOrderedQtyBelowFloorMessage(qtyValue, qtyCommitment)
+                : null;
+              const qtyFloorMessageId = `sales-order-qty-floor-${line.id}`;
               return (
                 <TableRow
                   key={line.id}
@@ -230,20 +274,41 @@ export function SalesOrderLinesTable({
                   </TableCell>
                   <TableCell className="text-center tabular-nums">
                     {qtyEditable ? (
-                      <Input
-                        aria-label={`Quantity for ${line.itemName ?? line.skuCode ?? "line"}`}
-                        className="mx-auto h-7 w-16 text-center text-xs"
-                        type="text"
-                        inputMode="decimal"
-                        value={qtyValue}
-                        onChange={(event) =>
-                          onLineChange?.(line.id, {
-                            orderedQty: sanitizeSalesOrderLineQtyInput(
-                              event.target.value
-                            ),
-                          })
-                        }
-                      />
+                      <div className="flex flex-col items-center gap-1">
+                        <Input
+                          aria-label={`Quantity for ${line.itemName ?? line.skuCode ?? "line"}`}
+                          aria-describedby={
+                            qtyFloorMessage ? qtyFloorMessageId : undefined
+                          }
+                          aria-invalid={qtyFloorMessage ? true : undefined}
+                          className="mx-auto h-7 w-16 text-center text-xs"
+                          type="text"
+                          inputMode="decimal"
+                          value={qtyValue}
+                          onChange={(event) =>
+                            onLineChange?.(line.id, {
+                              orderedQty: sanitizeSalesOrderLineQtyInput(
+                                event.target.value
+                              ),
+                            })
+                          }
+                          onBlur={() => {
+                            if (!qtyFloorMessage) return;
+                            onLineChange?.(line.id, {
+                              orderedQty:
+                                salesOrderOrderedQtyFloor(qtyCommitment),
+                            });
+                          }}
+                        />
+                        {qtyFloorMessage ? (
+                          <p
+                            id={qtyFloorMessageId}
+                            className="text-destructive max-w-28 text-xs"
+                          >
+                            {qtyFloorMessage}
+                          </p>
+                        ) : null}
+                      </div>
                     ) : isService ? (
                       "—"
                     ) : (
@@ -255,7 +320,7 @@ export function SalesOrderLinesTable({
                       {priceEditable ? (
                         <Input
                           aria-label={`Unit price for ${line.itemName ?? line.skuCode ?? "line"}`}
-                          className="ml-auto h-7 w-28 pr-0 text-right text-xs tabular-nums md:text-xs"
+                          className={SALES_ORDER_PRICE_INPUT_CLASS}
                           type="text"
                           inputMode="decimal"
                           value={priceValue}
@@ -270,7 +335,7 @@ export function SalesOrderLinesTable({
                       ) : (
                         <span
                           className={cn(
-                            "text-xs tabular-nums",
+                            SALES_ORDER_PRICE_READOUT_CLASS,
                             readOnly && DOCUMENT_DETAILS_READONLY_INPUT_CLASS
                           )}
                         >
@@ -314,19 +379,27 @@ export function SalesOrderLinesTable({
                     )}
                   </TableCell>
                   <TableCell className="text-center tabular-nums">
-                    {isService ? (
-                      "—"
-                    ) : cart ? (
-                      <FacilityQuantityPopover
-                        label="Issued"
-                        value={cart.issued_qty}
-                        facilities={cart.issued_facilities}
-                        tone="info"
-                        directory={breakdownDirectory}
-                      />
-                    ) : (
-                      line.issuedQty
-                    )}
+                    {isService
+                      ? "—"
+                      : cart
+                        ? (() => {
+                            const breakdown = salesCartIssuedBreakdown({
+                              line: cart,
+                              locations: breakdownDirectory.locations,
+                              returns,
+                            });
+                            return (
+                              <IssuedBreakdownPopover
+                                value={
+                                  returnsReady ? breakdown.net : cart.issued_qty
+                                }
+                                breakdown={breakdown}
+                                returnsReady={returnsReady}
+                                returnsFailed={returnsFailed}
+                              />
+                            );
+                          })()
+                        : line.issuedQty}
                   </TableCell>
                   <TableCell className="text-center tabular-nums">
                     {isService
@@ -338,7 +411,9 @@ export function SalesOrderLinesTable({
                       ? (cart?.billed_service_amount ??
                         line.billedServiceAmount ??
                         "—")
-                      : (cart?.billed_qty ?? line.billedQty ?? "—")}
+                      : formatInventoryQtyForDisplay(
+                          cart?.billed_qty ?? line.billedQty
+                        )}
                   </TableCell>
                   {hasActions && (
                     <TableCell>
@@ -398,16 +473,66 @@ export function SalesOrderLinesTable({
                   )
                 }
               />
-              {["Available", "Shortage", "Issued", "Pending", "Billed"].map(
-                (column) => (
-                  <TableCell
-                    key={column}
-                    className="text-muted-foreground text-center"
-                  >
-                    —
-                  </TableCell>
-                )
-              )}
+              {(() => {
+                const item = newRows.itemsById.get(row.itemId);
+                const service = item?.typeOfSupply === "services";
+                const stock = row.itemId
+                  ? newRows.inventoryByItemId?.get(row.itemId)
+                  : undefined;
+                const quantities =
+                  !service && stock
+                    ? draftCartStockPreview(row.orderedQty, stock.total)
+                    : null;
+                return (
+                  <>
+                    <TableCell className="text-center tabular-nums">
+                      {!service && stock ? (
+                        <FacilityQuantityPopover
+                          label="Available"
+                          value={stock.total}
+                          facilities={stock.facilities.map((facility) => ({
+                            facility_id: facility.facilityId,
+                            facility_name: facility.facilityName,
+                            qty: facility.onHand,
+                          }))}
+                          tone="success"
+                          directory={breakdownDirectory}
+                        />
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {service || !quantities ? (
+                        "—"
+                      ) : (
+                        <span
+                          className={
+                            isPositiveInventoryQty(quantities.shortage)
+                              ? STATUS_TONE.warning
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {formatInventoryQtyForDisplay(quantities.shortage)}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {service || !row.itemId ? "—" : "0"}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {service
+                        ? "—"
+                        : quantities
+                          ? formatInventoryQtyForDisplay(quantities.pending)
+                          : "—"}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {service || !row.itemId ? "—" : "0"}
+                    </TableCell>
+                  </>
+                );
+              })()}
               <TableCell>
                 <div className="flex justify-end gap-1">
                   {index === newRows.rows.length - 1 && addButton}

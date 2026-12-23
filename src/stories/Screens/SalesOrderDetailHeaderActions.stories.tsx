@@ -13,6 +13,7 @@ const meta = {
     status: "confirmed",
     showRequestEditAccess: true,
     onConfirm,
+    onBack: fn(),
     onCancel,
     onRequestEditAccess,
   },

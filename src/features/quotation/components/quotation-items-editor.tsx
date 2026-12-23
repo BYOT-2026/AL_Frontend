@@ -66,6 +66,10 @@ import {
 } from "@/features/quotation/model/quotation-form.schema";
 import { resolveQuotationCatalogItemLabel } from "@/features/quotation/lib/quotation-item-combobox";
 import {
+  filterDocumentLineItemGroups,
+  takenDocumentLineItemIds,
+} from "@/lib/document-line-uniqueness";
+import {
   erpFixedLineTableClass,
   MOBILE_ERP_LINE_COL_CLASS,
   MOBILE_ERP_LIST_TABLE_CLASS,
@@ -176,6 +180,7 @@ export type QuotationItemsEditorProps = {
   catalogTempItems?: readonly TempItem[];
   readOnly?: boolean;
   highlightMockLineItemRowIds?: ReadonlySet<string>;
+  splitAllocationErrorByRowId?: Readonly<Record<string, string>>;
   onCreateMock?: (rowId: string) => void;
   onEditLineItem?: (rowId: string) => void;
 };
@@ -201,6 +206,7 @@ export function QuotationItemsEditor({
   catalogTempItems = [],
   readOnly = false,
   highlightMockLineItemRowIds,
+  splitAllocationErrorByRowId,
   onCreateMock,
   onEditLineItem,
 }: QuotationItemsEditorProps) {
@@ -641,7 +647,17 @@ export function QuotationItemsEditor({
                       value={row.catalogItemKey}
                       resolvedLabel={row.catalogItemLabel}
                       onValueChange={(key) => setRowCatalogKey(row.id, key)}
-                      groups={itemComboboxGroups}
+                      groups={filterDocumentLineItemGroups(
+                        itemComboboxGroups,
+                        takenDocumentLineItemIds(
+                          [],
+                          rows
+                            .filter((entry) => !entry.isSplitChild)
+                            .map((entry) => entry.catalogItemKey),
+                          row.catalogItemKey
+                        ),
+                        row.catalogItemKey
+                      )}
                       loading={catalogLoading}
                       disabled={readOnly}
                       comboboxClassName={QUOTATION_LINE_COMBOBOX_CLASS}
@@ -817,7 +833,7 @@ export function QuotationItemsEditor({
                         )}
                       >
                         {rows[index + 1]?.isSplitChild ? (
-                          <div className="flex w-full justify-center">
+                          <div className="flex w-full flex-col items-center gap-1">
                             <QuotationSplitBalanceHint
                               className={QUOTATION_SPLIT_QTY_FIELD_CLASS}
                               balance={quotationLineSplitBalanceForDisplay(
@@ -825,6 +841,14 @@ export function QuotationItemsEditor({
                                 index
                               )}
                             />
+                            {splitAllocationErrorByRowId?.[row.id] ? (
+                              <span
+                                className="text-destructive text-xs"
+                                role="alert"
+                              >
+                                {splitAllocationErrorByRowId[row.id]}
+                              </span>
+                            ) : null}
                           </div>
                         ) : null}
                       </TableCell>

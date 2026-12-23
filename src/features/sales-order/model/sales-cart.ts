@@ -43,12 +43,18 @@ const line = z.object({
   billed_service_amount: z.string(),
   remaining_service_amount: z.string(),
 });
+const serviceAccessory = z.object({
+  item_id: z.string(),
+  item_name: z.string(),
+  qty: z.string(),
+});
 export const salesCartSchema = z.object({
   sales_order_id: z.string(),
   sales_order_number: z.string(),
   status: z.string(),
   summary,
   lines: z.array(line),
+  service_accessories: z.array(serviceAccessory).optional(),
 }) satisfies z.ZodType<SalesCart>;
 
 export type IssueStock = {

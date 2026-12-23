@@ -1,5 +1,9 @@
 export { createSetting } from "@/features/settings/api/create-setting";
-export { listActiveSettingValues, listSettings } from "@/features/settings/api/list-settings";
+export { ensureDefaultExpenseCategories } from "@/features/settings/api/ensure-default-expense-categories";
+export {
+  listActiveSettingValues,
+  listSettings,
+} from "@/features/settings/api/list-settings";
 export { updateSettingById } from "@/features/settings/api/update-setting";
 export {
   settingDropdownQueryKey,
@@ -9,4 +13,7 @@ export {
   settingsListQueryKey,
   useSettingsList,
 } from "@/features/settings/hooks/use-settings-list";
-export type { Setting, SettingStatus } from "@/features/settings/model/setting.types";
+export type {
+  Setting,
+  SettingStatus,
+} from "@/features/settings/model/setting.types";

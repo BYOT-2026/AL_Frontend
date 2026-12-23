@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
 import { RemarksTableCell } from "@/components/shared/remarks-table-cell";
+import { TableActionsHead } from "@/components/shared/table-serial-column";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
@@ -17,6 +18,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ApprovalApproveButton } from "@/features/approval/components/approval-approve-button";
+import { canDecideApprovalRequest } from "@/features/approval/model/approval-decision";
 import type { Approval } from "@/features/approval/model/approval.types";
 import {
   formatApprovalDate,
@@ -37,6 +39,7 @@ export type ApprovalsScreenProps = {
   isError?: boolean;
   errorMessage?: string;
   busyId?: string | null;
+  currentUserId?: string | null;
   onRetry?: () => void;
   onApprove: (approval: Approval, editPolicy: "once" | "always") => void;
   onReject: (approval: Approval) => void;
@@ -66,6 +69,7 @@ export function ApprovalsScreen({
   isError = false,
   errorMessage,
   busyId = null,
+  currentUserId = null,
   onRetry,
   onApprove,
   onReject,
@@ -92,7 +96,7 @@ export function ApprovalsScreen({
                   <TableHead>Requested</TableHead>
                   <TableHead>Reason</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableActionsHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -117,6 +121,10 @@ export function ApprovalsScreen({
                 ) : (
                   items.map((row) => {
                     const pending = row.status === "pending";
+                    const canDecide = canDecideApprovalRequest(
+                      row,
+                      currentUserId
+                    );
                     const busy = busyId === row.id;
                     return (
                       <TableRow key={row.id}>
@@ -142,7 +150,7 @@ export function ApprovalsScreen({
                           />
                         </TableCell>
                         <TableCell>
-                          {pending ? (
+                          {pending && canDecide ? (
                             <div className="flex flex-wrap items-center gap-2">
                               <ApprovalApproveButton
                                 disabled={busy}
@@ -160,6 +168,10 @@ export function ApprovalsScreen({
                                 Reject
                               </Button>
                             </div>
+                          ) : pending ? (
+                            <span className="text-muted-foreground text-sm">
+                              Waiting for a superior
+                            </span>
                           ) : (
                             "—"
                           )}

@@ -163,7 +163,15 @@ export function goodsAllocationLine(
 }
 
 export function slipIsUnbilled(slip: SlipDetail): boolean {
+  return slip.status !== "billed";
+}
+
+export function slipCanBill(slip: SlipDetail): boolean {
   return slip.status === "issued" || slip.status === "partially_returned";
+}
+
+export function serviceChargeAmountReady(amount: string): boolean {
+  return /^\d+(\.\d{1,2})?$/.test(amount.trim());
 }
 
 export function salesDateToday(): string {

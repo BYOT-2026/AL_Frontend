@@ -76,11 +76,31 @@ export async function createSalesOrderBill(
   return parseResponse(finalOrderDetailSchema, data);
 }
 
+export async function listFinalOrders(
+  query: {
+    limit?: number;
+    offset?: number;
+    status?: "draft" | "submitted";
+  } = {}
+) {
+  const { data } = await createAppApiClient().get<unknown>(
+    SALES_ORDER_API.finalOrders,
+    {
+      query: {
+        ...(query.status ? { status: query.status } : {}),
+        ...(query.limit !== undefined ? { limit: query.limit } : {}),
+        ...(query.offset !== undefined ? { offset: query.offset } : {}),
+      },
+    }
+  );
+  return parseResponse(finalOrderListSchema, data);
+}
+
 export async function listSalesOrderFinalOrders(id: string, offset = 0) {
   const { data } = await createAppApiClient().get<unknown>(
     SALES_ORDER_API.finalOrders,
     {
-      query: { sales_order_id: id, limit: 20, offset },
+      query: { sales_order_id: id, limit: 100, offset },
     }
   );
   return parseResponse(finalOrderListSchema, data);

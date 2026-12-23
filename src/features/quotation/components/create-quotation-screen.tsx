@@ -11,12 +11,13 @@ import {
   type Control,
 } from "react-hook-form";
 
-import { ItemCombobox, type ItemComboboxGroup } from "@/components/erp/item-combobox";
-import { ContentArea, PageContainer } from "@/components/layouts/page";
 import {
-  DocumentQuickLinksRail,
-  type DocumentQuickLink,
-} from "@/components/shared/document-quick-links-rail";
+  ItemCombobox,
+  type ItemComboboxGroup,
+} from "@/components/erp/item-combobox";
+import { ContentArea, PageContainer } from "@/components/layouts/page";
+import { DocumentQuickLinksEdgePill } from "@/components/shared/document-quick-links-edge-pill";
+import type { DocumentQuickLink } from "@/components/shared/document-quick-links-rail";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FormField } from "@/components/ui/form-field";
@@ -80,9 +81,6 @@ export type CreateQuotationScreenHandle = {
   resetForm: (values: QuotationFormValues) => void;
 };
 
-const QUICK_LINKS_RAIL_CLASS =
-  "absolute top-0 right-0 bottom-3 z-10 hidden xl:flex xl:min-h-[6.5rem]";
-const QUICK_LINKS_INSET_CLASS = "xl:pr-48";
 const QUOTATION_LINE_TABLE_CLASS = cn(
   ERP_DATA_TABLE_CLASS,
   erpFixedLineTableClass(52)
@@ -192,11 +190,9 @@ export const CreateQuotationScreen = React.forwardRef<
       }
 
       const stock = quotationStockOnHandForCatalogKey(catalogKey, catalogHints);
-      setValue(
-        `lines.${lineIndex}.stockOnHand`,
-        stock ?? "",
-        { shouldDirty: true }
-      );
+      setValue(`lines.${lineIndex}.stockOnHand`, stock ?? "", {
+        shouldDirty: true,
+      });
     },
     [catalogHints, getValues, itemComboboxGroups, setValue]
   );
@@ -217,25 +213,20 @@ export const CreateQuotationScreen = React.forwardRef<
   return (
     <PageContainer className={cn("pb-10 md:pb-12", className)}>
       <ContentArea className="relative gap-6 pb-2">
-        {quickLinks.length > 0 ? (
-          <DocumentQuickLinksRail
-            className={QUICK_LINKS_RAIL_CLASS}
-            links={quickLinks}
-          />
-        ) : null}
+        <DocumentQuickLinksEdgePill links={quickLinks} />
 
         <form
           id={CREATE_QUOTATION_FORM_ID}
-          className={cn(
-            "flex min-w-0 flex-col gap-6",
-            quickLinks.length > 0 ? QUICK_LINKS_INSET_CLASS : undefined
-          )}
+          className="flex min-w-0 flex-col gap-6"
           onSubmit={(event) => event.preventDefault()}
           noValidate
         >
           <fieldset
             disabled={readOnly}
-            className={cn("flex flex-col gap-4", DOCUMENT_REVIEW_FIELDSET_CLASS)}
+            className={cn(
+              "flex flex-col gap-4",
+              DOCUMENT_REVIEW_FIELDSET_CLASS
+            )}
           >
             <div className="flex flex-wrap items-center gap-3">
               <Controller
@@ -258,7 +249,9 @@ export const CreateQuotationScreen = React.forwardRef<
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => linesFieldArray.append(createEmptyQuotationLine())}
+                onClick={() =>
+                  linesFieldArray.append(createEmptyQuotationLine())
+                }
               >
                 <Plus className="size-3.5" aria-hidden />
                 Add line
@@ -359,13 +352,7 @@ function QuotationSplitPreviewGrid({
       (key) => resolveQuotationCatalogItemLabel(key, itemComboboxGroups),
       (key) => resolveQuotationCatalogItemUom(key, itemComboboxGroups)
     );
-  }, [
-    enableSplit,
-    itemComboboxGroups,
-    lines,
-    reason,
-    termsAndConditions,
-  ]);
+  }, [enableSplit, itemComboboxGroups, lines, reason, termsAndConditions]);
 
   if (!enableSplit || previews.bySplit.length === 0) {
     return null;
@@ -483,7 +470,9 @@ const QuotationLineRows = React.memo(function QuotationLineRows({
                 className="text-right tabular-nums"
                 value={field.value}
                 onChange={(event) =>
-                  field.onChange(sanitizeQuotationLineQtyInput(event.target.value))
+                  field.onChange(
+                    sanitizeQuotationLineQtyInput(event.target.value)
+                  )
                 }
               />
             )}
@@ -515,8 +504,10 @@ const QuotationLineRows = React.memo(function QuotationLineRows({
             )}
           />
         </TableCell>
-        <TableCell className="text-right tabular-nums">{amountDisplay}</TableCell>
-        <TableCell className="text-right tabular-nums text-emerald-600 dark:text-emerald-400">
+        <TableCell className="text-right tabular-nums">
+          {amountDisplay}
+        </TableCell>
+        <TableCell className="text-right text-emerald-600 tabular-nums dark:text-emerald-400">
           {available}
         </TableCell>
         {enableSplit ? (
@@ -555,11 +546,14 @@ const QuotationLineRows = React.memo(function QuotationLineRows({
       {enableSplit
         ? splits.map((splitField, splitIndex) => (
             <TableRow key={splitField.clientKey} className="bg-muted/20">
-              <TableCell colSpan={6} className="text-muted-foreground text-left">
+              <TableCell
+                colSpan={6}
+                className="text-muted-foreground text-left"
+              >
                 <CornerDownRight className="size-3.5 shrink-0" aria-hidden />
                 <span className="sr-only">Split line</span>
               </TableCell>
-              <TableCell className="min-w-[10rem] w-full">
+              <TableCell className="w-full min-w-[10rem]">
                 <Controller
                   control={control}
                   name={`lines.${lineIndex}.splits.${splitIndex}.splitKey`}

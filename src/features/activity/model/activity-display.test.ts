@@ -92,9 +92,9 @@ describe("system log activities", () => {
     expect(isSystemLogActivity({ type: "system_log", via: "System" })).toBe(
       true
     );
-    expect(
-      isSystemLogActivity({ type: "interaction", via: "system" })
-    ).toBe(true);
+    expect(isSystemLogActivity({ type: "interaction", via: "system" })).toBe(
+      true
+    );
     expect(isSystemLogActivity({ type: "follow_up", via: "Call" })).toBe(false);
     expect(isSystemLogActivity({ type: "onboarded", via: "Call" })).toBe(true);
   });
@@ -105,7 +105,7 @@ describe("system log activities", () => {
         remarks: "Customer onboarded by Sales Executive",
         reason: "Enquiry",
       })
-    ).toBe("Customer onboarded by Sales Executive");
+    ).toBe("Customer was onboarded by Sales Executive.");
 
     const onboarded = activityToChainItemView(
       sample({
@@ -117,7 +117,9 @@ describe("system log activities", () => {
       }),
       { imageUrl: null, initials: "AB", displayName: "User", username: "user" }
     );
-    expect(onboarded.kindLabel).toBe("Customer onboarded by Sales Executive");
+    expect(onboarded.kindLabel).toBe(
+      "Customer was onboarded by Sales Executive."
+    );
     expect(onboarded.remarks).toBeNull();
     expect(onboarded.actor?.initials).toBe("SY");
   });
@@ -130,7 +132,7 @@ describe("system log activities", () => {
         type: "interaction",
         status: "success",
       })
-    ).toBe("Customer onboarded by Sales Executive");
+    ).toBe("Customer was onboarded by Sales Executive.");
   });
 
   it("maps legacy onboarded remarks token when reason is only the stage", () => {
@@ -141,7 +143,7 @@ describe("system log activities", () => {
         type: "interaction",
         status: "success",
       })
-    ).toBe("Customer onboarded by Sales Executive");
+    ).toBe("Customer was onboarded by Sales Executive.");
 
     const view = activityToChainItemView(
       sample({
@@ -153,7 +155,7 @@ describe("system log activities", () => {
       }),
       { imageUrl: null, initials: "AB", displayName: "User", username: "user" }
     );
-    expect(view.kindLabel).toBe("Customer onboarded by Sales Executive");
+    expect(view.kindLabel).toBe("Customer was onboarded by Sales Executive.");
   });
 
   it("renders draft and submit titles for the timeline", () => {
@@ -163,7 +165,7 @@ describe("system log activities", () => {
         status: "success",
         reason: null,
       })
-    ).toBe("Enquiry ENQ-12 saved as draft");
+    ).toBe("Enquiry ENQ-12 was saved as a draft.");
     expect(
       formatActivitySystemLogTitle({
         remarks: null,
@@ -205,20 +207,41 @@ describe("system log activities", () => {
       }),
       { imageUrl: null, initials: "AB", displayName: "User", username: "user" }
     );
-    expect(viaSystem.kindLabel).toBe("Customer onboarded by Sales Executive");
+    expect(viaSystem.kindLabel).toBe(
+      "Customer was onboarded by Sales Executive."
+    );
     expect(viaSystem.actor?.initials).toBe("SY");
     expect(viaSystem.icon).toBe(ACTIVITY_CHAIN_KIND_ICON.systemLog);
   });
 });
 
+describe("pretty sales-order system remarks", () => {
+  it("shows plain English on the timeline title", () => {
+    const view = activityToChainItemView(
+      sample({
+        type: "interaction",
+        via: "system",
+        status: "closed",
+        remarks: "Payment pay-26-27-001 recorded (10000.00)",
+        reason: null,
+        documentNumber: "pay-26-27-001",
+      })
+    );
+    expect(view.kindLabel).toBe(
+      "A payment of ₹10,000.00 was received (PAY-26-27-001)."
+    );
+    expect(view.remarks).toBeNull();
+  });
+});
+
 describe("formatActivityKindLabel", () => {
   it("labels follow-ups and interactions for the timeline header", () => {
-    expect(
-      formatActivityKindLabel({ type: "follow_up", via: "Call" })
-    ).toBe("Follow-up via Call");
-    expect(
-      formatActivityKindLabel({ type: "interaction", via: "Chat" })
-    ).toBe("Interaction via Chat");
+    expect(formatActivityKindLabel({ type: "follow_up", via: "Call" })).toBe(
+      "Follow-up via Call"
+    );
+    expect(formatActivityKindLabel({ type: "interaction", via: "Chat" })).toBe(
+      "Interaction via Chat"
+    );
   });
 });
 

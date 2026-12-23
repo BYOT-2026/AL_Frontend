@@ -137,6 +137,29 @@ describe("Sales Order patch", () => {
     });
   });
 
+  it("refuses an ordered quantity below issued quantity", () => {
+    const issued = {
+      ...order,
+      lines: order.lines.map((line) =>
+        line.id === "line-1"
+          ? { ...line, issuedQty: "2.000", orderedQty: "3.000" }
+          : line
+      ),
+    };
+    expect(
+      buildSalesOrderPatch(
+        issued,
+        salesOrderHeaderFromDetail(issued),
+        { "line-1": { orderedQty: "1", unitPrice: "100.00" } },
+        [],
+        []
+      )
+    ).toEqual({
+      ok: false,
+      message: "Below issued qty",
+    });
+  });
+
   it("allows a customer change for a draft", () => {
     const draft = { ...order, status: "draft" };
     expect(

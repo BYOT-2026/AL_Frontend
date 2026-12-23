@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  extraSlipAccessoriesFromDraft,
   issueDraftError,
   issueLinesFromDraft,
 } from "@/features/sales-order/model/sales-issue-draft";
@@ -70,6 +71,39 @@ describe("sales order issue payload", () => {
         accessories: [{ item_id: "accessory", facility_id: "store", qty: "2" }],
       },
     ]);
+  });
+
+  it("sends extra accessories for an issued service without billing the service again", () => {
+    const empty = { allocations: {}, accessories: {}, noAccessories: false };
+    expect(
+      extraSlipAccessoriesFromDraft(
+        [service],
+        {
+          service: {
+            ...empty,
+            accessories: { accessory: { store: "3" } },
+          },
+        },
+        new Map([["service", "slip-line-1"]])
+      )
+    ).toEqual([
+      {
+        sales_slip_line_id: "slip-line-1",
+        accessories: [{ item_id: "accessory", facility_id: "store", qty: "3" }],
+      },
+    ]);
+    expect(
+      issueLinesFromDraft(
+        [service],
+        {
+          service: {
+            ...empty,
+            accessories: { accessory: { store: "3" } },
+          },
+        },
+        new Set(["service"])
+      )
+    ).toEqual([]);
   });
 
   it("reports invalid entered quantities instead of silently omitting allocations", () => {

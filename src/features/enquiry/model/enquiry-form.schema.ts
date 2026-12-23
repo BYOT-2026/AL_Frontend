@@ -1,9 +1,13 @@
 import { z } from "zod";
 
+import { duplicateDocumentLineItemMessage } from "@/lib/document-line-uniqueness";
 import {
   isPositiveInventoryQty,
   sanitizePositiveInventoryQtyInput,
 } from "@/lib/inventory/inventory-qty-math";
+
+export const ENQUIRY_DUPLICATE_ITEM_MESSAGE =
+  "Each item can appear only once on an enquiry.";
 
 export function isValidEnquiryPartyValue(value: string): boolean {
   return parseEnquiryPartyValue(value) !== null;
@@ -34,17 +38,30 @@ export const enquiryLineFormSchema = z.object({
   matchingStatus: z.string().optional(),
 });
 
-export const enquiryFormSchema = z.object({
-  partyValue: z.string(),
-  mobile: z.string(),
-  partyTypeLabel: z.string(),
-  salesExecutiveId: z.string().min(1, "Sales executive is required"),
-  backupExecutiveIds: z.array(z.string().uuid()),
-  referredBy: z.string().max(200, "Referred by is too long").optional(),
-  isPosSale: z.boolean().optional(),
-  reason: z.string().max(2000).optional(),
-  lines: z.array(enquiryLineFormSchema).min(1, "Add at least one item"),
-});
+export const enquiryFormSchema = z
+  .object({
+    partyValue: z.string(),
+    mobile: z.string(),
+    partyTypeLabel: z.string(),
+    salesExecutiveId: z.string().min(1, "Sales executive is required"),
+    backupExecutiveIds: z.array(z.string().uuid()),
+    referredBy: z.string().max(200, "Referred by is too long").optional(),
+    isPosSale: z.boolean().optional(),
+    reason: z.string().max(2000).optional(),
+    lines: z.array(enquiryLineFormSchema).min(1, "Add at least one item"),
+  })
+  .superRefine((data, ctx) => {
+    const duplicateMessage = duplicateDocumentLineItemMessage(
+      data.lines.map((line) => line.catalogItemKey ?? ""),
+      ENQUIRY_DUPLICATE_ITEM_MESSAGE
+    );
+    if (!duplicateMessage) return;
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: duplicateMessage,
+      path: ["lines"],
+    });
+  });
 
 export const enquirySubmitFormSchema = enquiryFormSchema.superRefine(
   (data, ctx) => {
@@ -62,17 +79,17 @@ export const enquirySubmitFormSchema = enquiryFormSchema.superRefine(
         path: ["mobile"],
       });
     }
-  const salesId = data.salesExecutiveId.trim();
-  if (
-    salesId &&
-    data.backupExecutiveIds.some((backupId) => backupId === salesId)
-  ) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: "Backup executives cannot include the sales executive",
-      path: ["backupExecutiveIds"],
-    });
-  }
+    const salesId = data.salesExecutiveId.trim();
+    if (
+      salesId &&
+      data.backupExecutiveIds.some((backupId) => backupId === salesId)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Backup executives cannot include the sales executive",
+        path: ["backupExecutiveIds"],
+      });
+    }
     const hasCompleteLine = data.lines.some((line) => {
       const key = line.catalogItemKey?.trim() ?? "";
       return key !== "" && isPositiveInventoryQty(line.qty);
@@ -140,9 +157,6 @@ export function parseCatalogItemKey(key: string | undefined): {
   return { kind: null, id: null };
 }
 
-export function toCatalogItemKey(
-  kind: "item" | "temp",
-  id: string
-): string {
+export function toCatalogItemKey(kind: "item" | "temp", id: string): string {
   return `${kind}:${id}`;
 }

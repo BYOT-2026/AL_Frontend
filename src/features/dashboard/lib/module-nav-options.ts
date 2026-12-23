@@ -10,6 +10,7 @@ import {
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
   SELLING_SALES_ORDERS_ROUTE,
+  SELLING_FINAL_ORDERS_ROUTE,
   STOCK_FACILITIES_ROUTE,
   STOCK_INVENTORY_ROUTE,
   STOCK_ITEMS_ROUTE,
@@ -24,86 +25,92 @@ export type ModuleNavOption = {
 };
 
 /** Flyout entries — `*.manage` where the API requires it; otherwise any signed-in user. */
-export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> = {
-  crm: [
-    {
-      id: "crm-mocks",
-      label: "Mocks",
-      href: CRM_MOCKS_ROUTE,
-    },
-    {
-      id: "crm-leads",
-      label: "Leads",
-      href: CRM_LEADS_ROUTE,
-    },
-    {
-      id: "crm-enquiries",
-      label: "Enquiry",
-      href: CRM_ENQUIRIES_ROUTE,
-    },
-  ],
-  buying: [
-    {
-      id: "buying-grns",
-      label: "GRN",
-      href: BUYING_GRNS_ROUTE,
-      permission: "grn.manage",
-    },
-    {
-      id: "buying-purchase-list",
-      label: "Purchase List",
-      href: BUYING_PURCHASE_LIST_ROUTE,
-      permission: "purchase_list.manage",
-    },
-    {
-      id: "buying-purchase-orders",
-      label: "Purchase Order",
-      href: BUYING_PURCHASE_ORDERS_ROUTE,
-      permission: "purchase_order.manage",
-    },
-    {
-      id: "buying-suppliers",
-      label: "Suppliers",
-      href: BUYING_SUPPLIERS_ROUTE,
-      permission: "suppliers.manage",
-    },
-  ],
-  selling: [
-    {
-      id: "selling-customers",
-      label: "Customers",
-      href: SELLING_CUSTOMERS_ROUTE,
-    },
-    {
-      id: "selling-quotations",
-      label: "Sales Quotation",
-      href: SELLING_QUOTATIONS_ROUTE,
-    },
-    {
-      id: "selling-sales-orders",
-      label: "Sales Order",
-      href: SELLING_SALES_ORDERS_ROUTE,
-    },
-  ],
-  stock: [
-    {
-      id: "stock-inventory",
-      label: "Inventory",
-      href: STOCK_INVENTORY_ROUTE,
-    },
-    {
-      id: "stock-items",
-      label: "Items",
-      href: STOCK_ITEMS_ROUTE,
-    },
-    {
-      id: "stock-facilities",
-      label: "Facilities",
-      href: STOCK_FACILITIES_ROUTE,
-      permission: "facilities.manage",
-    },
-  ],
-};
+export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> =
+  {
+    crm: [
+      {
+        id: "crm-mocks",
+        label: "Mocks",
+        href: CRM_MOCKS_ROUTE,
+      },
+      {
+        id: "crm-leads",
+        label: "Leads",
+        href: CRM_LEADS_ROUTE,
+      },
+      {
+        id: "crm-enquiries",
+        label: "Enquiry",
+        href: CRM_ENQUIRIES_ROUTE,
+      },
+    ],
+    buying: [
+      {
+        id: "buying-grns",
+        label: "GRN",
+        href: BUYING_GRNS_ROUTE,
+        permission: "grn.manage",
+      },
+      {
+        id: "buying-purchase-list",
+        label: "Purchase List",
+        href: BUYING_PURCHASE_LIST_ROUTE,
+        permission: "purchase_list.manage",
+      },
+      {
+        id: "buying-purchase-orders",
+        label: "Purchase Order",
+        href: BUYING_PURCHASE_ORDERS_ROUTE,
+        permission: "purchase_order.manage",
+      },
+      {
+        id: "buying-suppliers",
+        label: "Suppliers",
+        href: BUYING_SUPPLIERS_ROUTE,
+        permission: "suppliers.manage",
+      },
+    ],
+    selling: [
+      {
+        id: "selling-customers",
+        label: "Customers",
+        href: SELLING_CUSTOMERS_ROUTE,
+      },
+      {
+        id: "selling-quotations",
+        label: "Sales Quotation",
+        href: SELLING_QUOTATIONS_ROUTE,
+      },
+      {
+        id: "selling-sales-orders",
+        label: "Sales Order",
+        href: SELLING_SALES_ORDERS_ROUTE,
+      },
+      {
+        id: "selling-final-orders",
+        label: "Final Order",
+        href: SELLING_FINAL_ORDERS_ROUTE,
+      },
+    ],
+    stock: [
+      {
+        id: "stock-inventory",
+        label: "Inventory",
+        href: STOCK_INVENTORY_ROUTE,
+      },
+      {
+        id: "stock-items",
+        label: "Items",
+        href: STOCK_ITEMS_ROUTE,
+      },
+      {
+        id: "stock-facilities",
+        label: "Facilities",
+        href: STOCK_FACILITIES_ROUTE,
+        permission: "facilities.manage",
+      },
+    ],
+  };
 
 export function moduleNavOptionsFor(
   moduleId: MasterModuleNavId
@@ -111,8 +118,11 @@ export function moduleNavOptionsFor(
   return MODULE_NAV_OPTIONS[moduleId];
 }
 
-export function isMasterModuleNavId(
-  value: string
-): value is MasterModuleNavId {
-  return value === "crm" || value === "buying" || value === "selling" || value === "stock";
+export function isMasterModuleNavId(value: string): value is MasterModuleNavId {
+  return (
+    value === "crm" ||
+    value === "buying" ||
+    value === "selling" ||
+    value === "stock"
+  );
 }

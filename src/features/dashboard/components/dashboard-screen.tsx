@@ -119,6 +119,7 @@ export function DashboardScreen({
     avatarInitials ?? resolveAvatarInitials(username, firstName, lastName);
   const railFlyoutOpen =
     accountMenuOpen || configurationOpen || moduleFlyoutOpen;
+  const showRailTooltips = !railFlyoutOpen;
 
   const handleConfigurationOpenChange = (open: boolean) => {
     setConfigurationOpen(open);
@@ -163,11 +164,12 @@ export function DashboardScreen({
                 onOpenChange={setAccountMenuOpen}
                 onProfile={onProfile}
                 onSignOut={onSignOut}
+                showTooltip={showRailTooltips}
               />
             }
           >
             <SidebarCluster aria-label="Quick actions">
-              <Tooltip>
+              <Tooltip disabled={!showRailTooltips}>
                 <TooltipTrigger
                   render={
                     <Button
@@ -184,10 +186,12 @@ export function DashboardScreen({
                 />
                 <TooltipContent side="right">
                   Search pages
-                  <span className="text-muted-foreground ml-1.5 text-xs">⌘K</span>
+                  <span className="text-muted-foreground ml-1.5 text-xs">
+                    ⌘K
+                  </span>
                 </TooltipContent>
               </Tooltip>
-              <Tooltip>
+              <Tooltip disabled={!showRailTooltips}>
                 <TooltipTrigger
                   render={
                     <Button
@@ -214,6 +218,7 @@ export function DashboardScreen({
               activeId={activeNavId}
               onNavigate={onNavigate}
               onFlyoutOpenChange={setModuleFlyoutOpen}
+              showTooltip={showRailTooltips}
               trailing={
                 <ConfigurationMenu
                   active={activeNavId === "configuration" || configurationOpen}
@@ -221,6 +226,7 @@ export function DashboardScreen({
                   onSelectOption={handleConfigurationSelect}
                   menuSide={flyoutMenuSide}
                   menuAlign={flyoutMenuAlign}
+                  showTooltip={showRailTooltips}
                 />
               }
             />

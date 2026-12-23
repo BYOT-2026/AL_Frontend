@@ -1,5 +1,9 @@
 import { z } from "zod";
 import { isPositiveInventoryQty } from "@/lib/inventory/inventory-qty-math";
+import {
+  duplicateReturnLineMessage,
+  RETURN_DUPLICATE_ITEM_FACILITY_MESSAGE,
+} from "@/features/sales-order/model/sales-order-return-uniqueness";
 
 export type SalesOrderRecordAction = "payment" | "return" | "expense";
 
@@ -38,7 +42,14 @@ export const stockReturnFormSchema = z.object({
       })
     )
     .min(1)
-    .max(100),
+    .max(100)
+    .superRefine((lines, context) => {
+      if (duplicateReturnLineMessage(lines, "", ""))
+        context.addIssue({
+          code: "custom",
+          message: RETURN_DUPLICATE_ITEM_FACILITY_MESSAGE,
+        });
+    }),
 });
 
 export type SaleFinanceForm = z.infer<typeof saleFinanceFormSchema>;

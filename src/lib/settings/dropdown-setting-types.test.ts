@@ -19,6 +19,7 @@ describe("dropdownSettingTypeLabel", () => {
       "adjustment_tag",
       "quotation_split_name",
       "reason_code",
+      "ExpenseCategories",
     ]);
     expect(dropdownSettingTypeLabel("brand")).toBe("Brand");
     expect(dropdownSettingTypeLabel("country")).toBe("Country");
@@ -27,19 +28,21 @@ describe("dropdownSettingTypeLabel", () => {
     );
     expect(dropdownSettingTypeLabel("gst_rate")).toBe("GST rate");
     expect(dropdownSettingTypeLabel("state")).toBe("State");
-    expect(dropdownSettingTypeLabel("taxability_type")).toBe(
-      "Taxability type"
-    );
+    expect(dropdownSettingTypeLabel("taxability_type")).toBe("Taxability type");
     expect(dropdownSettingTypeLabel("units")).toBe("Units");
     expect(dropdownSettingTypeLabel("adjustment_tag")).toBe("Adjustment tag");
     expect(dropdownSettingTypeLabel("quotation_split_name")).toBe(
       "Quotation Split Name"
     );
     expect(dropdownSettingTypeLabel("reason_code")).toBe("Lost Reason code");
+    expect(dropdownSettingTypeLabel("ExpenseCategories")).toBe(
+      "Expense Categories"
+    );
   });
 
   it("narrows known type strings", () => {
     expect(isDropdownSettingType("units")).toBe(true);
+    expect(isDropdownSettingType("ExpenseCategories")).toBe(true);
     expect(isDropdownSettingType("unknown")).toBe(false);
   });
 });

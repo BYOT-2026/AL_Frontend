@@ -4,6 +4,7 @@ import {
   formatActivityKindLabel,
   formatActivityTimeLabel,
 } from "@/features/activity/model/activity-display";
+import { prettyActivityRemark } from "@/features/activity/model/activity-pretty-remark";
 import { activityCapturedStageLabel } from "@/features/activity/model/activity-stage-label";
 import type { Activity } from "@/features/activity/model/activity.types";
 
@@ -73,7 +74,9 @@ export function groupActivitiesForNotifications(
     const head = sorted[0]!;
     const documentNumber =
       head.documentNumber?.trim() ||
-      sorted.find((row) => row.documentNumber?.trim())?.documentNumber?.trim() ||
+      sorted
+        .find((row) => row.documentNumber?.trim())
+        ?.documentNumber?.trim() ||
       "—";
 
     const followUpCount = sorted.filter((row) =>
@@ -89,7 +92,9 @@ export function groupActivitiesForNotifications(
         id: activity.id,
         title: formatActivityNotificationTitle(activity),
         dateTimeLabel: formatActivityNotificationDateTime(activity),
-        remarks: activity.remarks?.trim() || null,
+        remarks: activity.remarks?.trim()
+          ? prettyActivityRemark(activity.remarks)
+          : null,
         showScheduledMarker: activityFollowUpAwaitingOutcome(activity),
       })),
       sortKey: activitySortMillis(head),

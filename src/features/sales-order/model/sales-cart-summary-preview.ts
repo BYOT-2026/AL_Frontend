@@ -51,7 +51,10 @@ export function salesOrderLineTotalWire(
 }
 
 /** Progress % with two decimal places, same shape as API summary fields. */
-function ratioPercentWire(numeratorWire: string, denominatorWire: string): string {
+function ratioPercentWire(
+  numeratorWire: string,
+  denominatorWire: string
+): string {
   const numerator = moneyWireToPaise(numeratorWire);
   const denominator = moneyWireToPaise(denominatorWire);
   if (
@@ -103,14 +106,31 @@ export function salesCartSummaryPreview(params: {
   return {
     ...base,
     sales_order_value,
-    fulfilment_progress: ratioPercentWire(
-      base.issued_value,
-      sales_order_value
-    ),
+    fulfilment_progress: ratioPercentWire(base.issued_value, sales_order_value),
     billing_progress: ratioPercentWire(
       base.final_order_value,
       sales_order_value
     ),
+  };
+}
+
+export function salesCartSummaryFromDraftRows(
+  rows: readonly SalesCartSummaryPreviewNewLine[]
+): SalesCartSummary {
+  const lineTotals: string[] = [];
+  for (const row of rows) {
+    const wire = salesOrderLineTotalWire(row.orderedQty, row.unitPrice);
+    if (wire !== null && row.itemId.trim() !== "") lineTotals.push(wire);
+  }
+  return {
+    sales_order_value: sumMoneyWire(lineTotals),
+    issued_value: "0.00",
+    final_order_value: "0.00",
+    payment_received: "0.00",
+    final_order_outstanding: "0.00",
+    fulfilment_progress: "0.00",
+    billing_progress: "0.00",
+    collection_progress: "0.00",
   };
 }
 

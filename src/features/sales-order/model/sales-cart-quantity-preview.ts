@@ -36,3 +36,15 @@ export function salesCartQuantityPreview(
     shortage: gap === null ? null : isPositiveInventoryQty(gap) ? gap : "0",
   };
 }
+
+export function draftCartStockPreview(
+  orderedQty: string,
+  available: string
+): { pending: string; shortage: string } {
+  const pending = isPositiveInventoryQty(orderedQty) ? orderedQty.trim() : "0";
+  const gap = inventoryQtyDelta(pending, available);
+  return {
+    pending,
+    shortage: gap !== null && isPositiveInventoryQty(gap) ? gap : "0",
+  };
+}

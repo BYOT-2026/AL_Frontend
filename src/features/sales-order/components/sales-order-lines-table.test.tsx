@@ -6,6 +6,7 @@ import { SalesOrderLinesTable } from "./sales-order-lines-table";
 import type { SalesOrderCartDraftRow } from "./sales-order-cart-draft-editor";
 import type { SalesOrderLine } from "@/features/sales-order/model/sales-order.types";
 import type { SalesCartLine } from "@/features/sales-order/model/sales-cart";
+import type { Item } from "@/features/item/model/item.types";
 
 afterEach(() => {
   cleanup();
@@ -84,6 +85,9 @@ describe("Sales Cart line editing", () => {
       screen.queryByRole("columnheader", { name: "Row number" })
     ).not.toBeInTheDocument();
     expect(screen.getByText("100")).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "Net Issued" })
+    ).toBeInTheDocument();
     const quantity = screen.getByRole("textbox", {
       name: "Quantity for Panel Light",
     });
@@ -123,6 +127,24 @@ describe("Sales Cart line editing", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows billed quantity without trailing decimals", () => {
+    render(
+      <SalesOrderLinesTable
+        lines={[line]}
+        cartLines={[{ ...cartLine, billed_qty: "0.000" }]}
+        readOnly
+      />
+    );
+    const row = screen.getByRole("row", { name: /Panel Light/ });
+    const headers = screen.getAllByRole("columnheader");
+    const cells = within(row).getAllByRole("cell");
+    expect(
+      cells[
+        headers.indexOf(screen.getByRole("columnheader", { name: "Billed" }))
+      ]
+    ).toHaveTextContent(/^0$/);
+  });
+
   it("hides an item that is already on the sales order from a new line", async () => {
     const user = userEvent.setup();
     render(<EditableCart />);
@@ -134,6 +156,176 @@ describe("Sales Cart line editing", () => {
     expect(
       screen.getByRole("option", { name: /COB Light/ })
     ).toBeInTheDocument();
+  });
+
+  it("restores ordered quantity to issued quantity when it is edited below issued", async () => {
+    const user = userEvent.setup();
+    const issuedLine = { ...line, orderedQty: "150", issuedQty: "100" };
+    function IssuedCart() {
+      const [quantity, setQuantity] = useState("150");
+      return (
+        <SalesOrderLinesTable
+          lines={[issuedLine]}
+          cartLines={[{ ...cartLine, ordered_qty: "150", issued_qty: "100" }]}
+          readOnly={false}
+          drafts={{
+            line: { orderedQty: quantity, unitPrice: issuedLine.unitPrice },
+          }}
+          onLineChange={(_, patch) => setQuantity(patch.orderedQty ?? quantity)}
+        />
+      );
+    }
+    render(<IssuedCart />);
+    const quantity = screen.getByRole("textbox", {
+      name: "Quantity for Panel Light",
+    });
+    await user.clear(quantity);
+    await user.type(quantity, "40");
+    await user.tab();
+    expect(quantity).toHaveValue("100");
+  });
+
+  it("shows returned quantity in the net issued breakdown", async () => {
+    const user = userEvent.setup();
+    render(
+      <SalesOrderLinesTable
+        lines={[{ ...line, issuedQty: "80" }]}
+        cartLines={[
+          {
+            ...cartLine,
+            issued_qty: "80",
+            issued_facilities: [
+              {
+                facility_id: "store",
+                facility_name: "Store 1",
+                qty: "100",
+              },
+            ],
+          },
+        ]}
+        returns={[
+          {
+            id: "ret-1",
+            sales_order_id: "so-1",
+            reference_id: "ref-1",
+            final_order_id: null,
+            return_number: "MR-1",
+            kind: "material_return",
+            status: "approved",
+            return_date: "2026-12-22",
+            remarks: null,
+            created_at: "2026-12-22T00:00:00Z",
+            decided_at: null,
+            decided_by: null,
+            decision_reason: null,
+            approval_id: null,
+            lines: [
+              {
+                id: "ret-line-1",
+                item_id: "item",
+                item_name: "Panel Light",
+                uom: "PCS",
+                facility_id: "store",
+                facility_name: "Store 1",
+                qty: "20",
+                source_type: "dc_line",
+                source_id: "slip-line-1",
+                source_document_number: "DC-1",
+              },
+            ],
+          },
+        ]}
+        facilityDirectory={{
+          status: "ready",
+          locations: [{ id: "store", name: "Store 1", kind: "store" }],
+        }}
+      />
+    );
+    expect(
+      screen.getByRole("columnheader", { name: "Net Issued" })
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Net Issued: 80/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Issued Breakdown")).toBeVisible();
+    expect(within(dialog).getByText("Ret")).toBeVisible();
+    expect(within(dialog).getByText("Store 1")).toHaveClass(
+      "whitespace-nowrap"
+    );
+    expect(within(dialog).getAllByText("20")).toHaveLength(2);
+    expect(within(dialog).getByText("Total")).toBeVisible();
+  });
+
+  it("shows available and shortage for an unsaved new row from inventory", () => {
+    render(
+      <SalesOrderLinesTable
+        lines={[]}
+        readOnly={false}
+        newRows={{
+          rows: [
+            {
+              key: "row-1",
+              itemId: "item-2",
+              orderedQty: "4",
+              unitPrice: "90.00",
+            },
+          ],
+          itemGroups: [
+            {
+              label: "Items",
+              items: [{ id: "item-2", itemName: "COB Light" }],
+            },
+          ],
+          itemsById: new Map([
+            [
+              "item-2",
+              {
+                id: "item-2",
+                skuName: "COB Light",
+                typeOfSupply: "goods",
+                dlp: "90.00",
+              } as Item,
+            ],
+          ]),
+          inventoryByItemId: new Map([
+            [
+              "item-2",
+              {
+                itemId: "item-2",
+                skuCode: null,
+                itemName: "COB Light",
+                brand: null,
+                uom: "Nos",
+                status: "active",
+                category: null,
+                total: "1.5",
+                facilities: [
+                  {
+                    facilityId: "store",
+                    facilityName: "Store 1",
+                    facilityKind: "store",
+                    onHand: "1.5",
+                  },
+                ],
+              },
+            ],
+          ]),
+          onRowsChange: vi.fn(),
+        }}
+      />
+    );
+    const row = screen.getByRole("row", { name: /COB Light|Search items/ });
+    const headers = screen.getAllByRole("columnheader");
+    const cells = within(row).getAllByRole("cell");
+    expect(
+      cells[
+        headers.indexOf(screen.getByRole("columnheader", { name: "Shortage" }))
+      ]
+    ).toHaveTextContent(/^2\.5$/);
+    expect(
+      cells[
+        headers.indexOf(screen.getByRole("columnheader", { name: "Available" }))
+      ]
+    ).toHaveTextContent(/1\.5/);
   });
 
   it("keeps an editable service price in the right-aligned Price column", () => {
@@ -171,6 +363,10 @@ describe("Sales Cart line editing", () => {
     expect(
       screen.getByRole("textbox", { name: "Unit price for ITC" })
     ).toHaveClass("text-right");
-    expect(within(goodsRow).getByText("₹1,000.00")).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", { name: "Unit price for ITC" })
+    ).not.toHaveClass("pr-0");
+    expect(within(goodsRow).getByText("₹1,000.00")).toHaveClass("px-2.5");
+    expect(within(goodsRow).getByText("₹1,000.00")).toHaveClass("w-28");
   });
 });

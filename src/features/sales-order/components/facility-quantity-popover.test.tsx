@@ -34,5 +34,8 @@ describe("facility quantity breakdown", () => {
     expect(
       within(dialog).getByText("Store 2").parentElement?.lastElementChild
     ).toBeEmptyDOMElement();
+    expect(
+      within(dialog).getByText("Total Available").parentElement
+    ).toHaveTextContent("Total Available20");
   });
 });

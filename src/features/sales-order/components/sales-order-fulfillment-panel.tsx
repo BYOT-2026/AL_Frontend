@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { FileText } from "lucide-react";
 import { SLIP_CREATE_BUTTON_CLASS } from "@/lib/status-styles";
 import {
@@ -27,12 +28,15 @@ import {
   useSalesFulfillment,
   useSalesSlipDetail,
 } from "@/features/sales-order/hooks/use-sales-fulfillment";
+import { useSalesOrderReturns } from "@/features/sales-order/hooks/use-sales-order-returns";
+import type { SalesOrderReturn } from "@/features/sales-order/model/sales-order-returns";
 import {
   SalesOrderFulfillmentDialog,
   type FulfillmentMode,
 } from "@/features/sales-order/components/sales-order-fulfillment-dialog";
 import { SalesOrderSlipViewDialog } from "@/features/sales-order/components/sales-order-slip-view-dialog";
 import {
+  slipCanBill,
   slipIsUnbilled,
   type SlipDetail,
 } from "@/features/sales-order/model/sales-fulfillment";
@@ -41,6 +45,7 @@ import {
   type SalesOrderDetail,
 } from "@/features/sales-order/model/sales-order.types";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { sellingFinalOrderDetailRoute } from "@/lib/routes/master-routes";
 
 function SlipCard({
   slip,
@@ -131,7 +136,10 @@ export function SalesOrderFulfillmentPanel({
   items: Item[];
   lines: (
     cart: SalesCart | undefined,
-    selection: SalesCartSelection
+    selection: SalesCartSelection,
+    returns: readonly SalesOrderReturn[],
+    returnsReady: boolean,
+    returnsFailed: boolean
   ) => React.ReactNode;
   hasUnsavedEdits: boolean;
   mode: FulfillmentMode | null;
@@ -144,6 +152,7 @@ export function SalesOrderFulfillmentPanel({
   cartSummaryOverride?: SalesCartSummary;
   facilityDirectory?: FacilityBreakdownDirectory;
 }) {
+  const router = useRouter();
   const [slipOffset, setSlipOffset] = React.useState(0);
   const [viewingSlipId, setViewingSlipId] = React.useState<string | null>(null);
   const slipDetail = useSalesSlipDetail(viewingSlipId);
@@ -153,6 +162,7 @@ export function SalesOrderFulfillmentPanel({
     true,
     true
   );
+  const returnsQuery = useSalesOrderReturns(order.id, true);
   const facilitiesQuery = useQuery({
     queryKey: createQueryKey("facilities", "list", "all"),
     queryFn: listAllFacilities,
@@ -171,10 +181,11 @@ export function SalesOrderFulfillmentPanel({
   ];
   const actionable = order.status === "confirmed" && !hasUnsavedEdits;
   const unbilled = slips.data?.items.filter(slipIsUnbilled) ?? [];
+  const billable = unbilled.filter(slipCanBill);
   const billed =
     slips.data?.items.filter((slip) => !slipIsUnbilled(slip)) ?? [];
   const checkedSlipIds = selected.filter((id) =>
-    unbilled.some((slip) => slip.id === id)
+    billable.some((slip) => slip.id === id)
   );
   const issueDisabled = !actionable || !cart.isSuccess;
   const selectableIds =
@@ -204,14 +215,17 @@ export function SalesOrderFulfillmentPanel({
     ...(inventory.data ?? []),
     ...(cart.data ? issueStockFromCart(cart.data) : []),
   ];
-  const onSaved = async () => {
+  const onSaved = async (finalOrderId?: string) => {
     setSelected([]);
     setSelectedLines([]);
     await refresh();
+    if (finalOrderId) {
+      router.push(sellingFinalOrderDetailRoute(finalOrderId));
+    }
   };
   return (
     <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-x-8">
-      <div className="min-w-0 lg:col-start-1">
+      <div className="min-w-0 lg:col-span-2">
         {cart.isLoading && (
           <p className="text-muted-foreground text-sm">Loading Sales Cart…</p>
         )}
@@ -230,6 +244,7 @@ export function SalesOrderFulfillmentPanel({
         {cart.data && (
           <SalesCartSummaryView
             summary={cartSummaryOverride ?? cart.data.summary}
+            accessories={cart.data.service_accessories ?? []}
           />
         )}
       </div>
@@ -298,9 +313,15 @@ export function SalesOrderFulfillmentPanel({
             </Button>
           </p>
         )}
-        {lines(cart.data, selection)}
+        {lines(
+          cart.data,
+          selection,
+          returnsQuery.data ?? [],
+          returnsQuery.isSuccess,
+          returnsQuery.isError
+        )}
         <p className="text-muted-foreground text-xs">
-          Click available or issued quantities for a detailed breakdown.
+          Click available or net issued quantities for a detailed breakdown.
         </p>
       </section>
       <section className="border-border/60 bg-background/35 min-w-0 space-y-3 rounded-lg border p-3 backdrop-blur-md lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:pt-6">
@@ -324,16 +345,16 @@ export function SalesOrderFulfillmentPanel({
           <h4 className="text-xs font-semibold">Slips</h4>
           <Checkbox
             aria-label="Select all unbilled slips"
-            disabled={!unbilled.length || !actionable}
+            disabled={!billable.length || !actionable}
             checked={
-              unbilled.length > 0 && checkedSlipIds.length === unbilled.length
+              billable.length > 0 && checkedSlipIds.length === billable.length
             }
             indeterminate={
               checkedSlipIds.length > 0 &&
-              checkedSlipIds.length < unbilled.length
+              checkedSlipIds.length < billable.length
             }
             onCheckedChange={(checked) =>
-              setSelected(checked ? unbilled.map((slip) => slip.id) : [])
+              setSelected(checked ? billable.map((slip) => slip.id) : [])
             }
           />
           {checkedSlipIds.length > 0 && (
@@ -368,12 +389,15 @@ export function SalesOrderFulfillmentPanel({
                 slip={slip}
                 selected={checkedSlipIds.includes(slip.id)}
                 onOpen={() => setViewingSlipId(slip.id)}
-                onSelect={(checked) =>
-                  setSelected((current) =>
-                    checked
-                      ? [...current, slip.id]
-                      : current.filter((id) => id !== slip.id)
-                  )
+                onSelect={
+                  slipCanBill(slip)
+                    ? (checked) =>
+                        setSelected((current) =>
+                          checked
+                            ? [...current, slip.id]
+                            : current.filter((id) => id !== slip.id)
+                        )
+                    : undefined
                 }
               />
             ))
@@ -387,7 +411,7 @@ export function SalesOrderFulfillmentPanel({
             <p>Loading slips…</p>
           ) : slips.isSuccess && billed.length === 0 ? (
             <p className="text-muted-foreground text-sm">
-              No billed or returned slips on this page.
+              No billed slips on this page.
             </p>
           ) : (
             billed.map((slip) => (
@@ -434,8 +458,9 @@ export function SalesOrderFulfillmentPanel({
           inventory={issueStock}
           cartLines={cart.data?.lines}
           facilities={knownFacilities}
+          issuedSlips={slips.isSuccess ? billable : undefined}
           slipIds={checkedSlipIds}
-          slipNumbers={unbilled
+          slipNumbers={billable
             .filter((slip) => checkedSlipIds.includes(slip.id))
             .map((slip) => slip.slip_number)}
           selectedLineIds={checkedLineIds}

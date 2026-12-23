@@ -11,6 +11,7 @@ import {
   type SalesOrderDetail,
 } from "@/features/sales-order/model/sales-order.types";
 import { salesOrderDuplicateItemMessage } from "@/features/sales-order/model/sales-order-line-uniqueness";
+import { salesOrderOrderedQtyBelowFloorMessage } from "@/features/sales-order/model/sales-order-ordered-qty";
 
 type Patch = components["schemas"]["SalesOrderPatchRequest"];
 type HeaderPatch = components["schemas"]["SalesOrderHeaderPatchRequest"];
@@ -107,6 +108,11 @@ export function buildSalesOrderPatch(
     ) {
       if (!isPositiveInventoryQty(draft.orderedQty))
         return { ok: false, message: "Enter a positive ordered quantity." };
+      const belowFloor = salesOrderOrderedQtyBelowFloorMessage(
+        draft.orderedQty,
+        line
+      );
+      if (belowFloor) return { ok: false, message: belowFloor };
       lines.push({
         id: line.id,
         ordered_qty: draft.orderedQty.trim(),

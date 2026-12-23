@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuthenticatedQueriesEnabled } from "@/features/auth/hooks/use-authenticated-queries-enabled";
 import { ensureDefaultCatalogTaxSettings } from "@/features/settings/api/ensure-default-catalog-tax-settings";
 import { ensureDefaultEnquiryCancelReasons } from "@/features/settings/api/ensure-default-enquiry-cancel-reasons";
+import { ensureDefaultExpenseCategories } from "@/features/settings/api/ensure-default-expense-categories";
 import { ensureDefaultPartyGeoSettings } from "@/features/settings/api/ensure-default-party-geo-settings";
 import { listActiveSettingValues } from "@/features/settings/api/list-settings";
 import type { DropdownSettingType } from "@/lib/settings/dropdown-setting-types";
@@ -46,6 +47,11 @@ export function useSettingDropdownOptions(
       }
       if (type === DROPDOWN_SETTING_TYPE.reasonCode) {
         await ensureDefaultEnquiryCancelReasons().catch(() => {
+          /* seed is best-effort */
+        });
+      }
+      if (type === DROPDOWN_SETTING_TYPE.expenseCategories) {
+        await ensureDefaultExpenseCategories().catch(() => {
           /* seed is best-effort */
         });
       }

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn } from "storybook/test";
 
@@ -93,6 +94,7 @@ export const EditableServicePrice: Story = {
   },
   play: async ({ canvas }) => {
     await expect(canvas.getByText("Panel Light")).toBeVisible();
+    await expect(canvas.getByText("₹1,000.00")).toBeVisible();
     await expect(
       canvas.getByRole("textbox", { name: "Unit price for ITC" })
     ).toBeVisible();
@@ -153,5 +155,55 @@ export const DuplicateItemHidden: Story = {
     await expect(
       canvas.queryByRole("option", { name: /Panel Light/ })
     ).not.toBeInTheDocument();
+  },
+};
+
+function IssuedQuantityFloorStory() {
+  const [quantity, setQuantity] = useState("150");
+  return (
+    <SalesOrderLinesTable
+      readOnly={false}
+      lines={[
+        {
+          id: "line-1",
+          lineNo: 1,
+          itemId: "item-1",
+          uom: "Nos",
+          orderedQty: "150",
+          issuedQty: "100",
+          billedQty: "0",
+          unitPrice: "1000.00",
+          lineTotal: "150000.00",
+          taxRate: null,
+          supplyTypeSnapshot: "goods",
+          itemName: "Panel Light",
+          skuCode: "ARK-PL",
+        },
+      ]}
+      drafts={{
+        "line-1": { orderedQty: quantity, unitPrice: "1000.00" },
+      }}
+      onLineChange={(_, patch) => {
+        if (patch.orderedQty !== undefined) setQuantity(patch.orderedQty);
+      }}
+    />
+  );
+}
+
+export const OrderedQtyIssuedFloor: Story = {
+  args: {
+    readOnly: false,
+    lines: [],
+  },
+  render: () => <IssuedQuantityFloorStory />,
+  play: async ({ canvas, userEvent }) => {
+    const quantity = canvas.getByRole("textbox", {
+      name: "Quantity for Panel Light",
+    });
+    await userEvent.clear(quantity);
+    await userEvent.type(quantity, "40");
+    await expect(canvas.getByText("Below issued qty")).toBeVisible();
+    await userEvent.tab();
+    await expect(quantity).toHaveValue("100");
   },
 };

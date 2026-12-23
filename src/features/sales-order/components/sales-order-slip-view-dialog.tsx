@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/table";
 import { formatSalesOrderNumberForDisplay } from "@/features/sales-order/model/format-sales-order-status";
 import {
-  slipIsUnbilled,
+  slipCanBill,
   type SlipDetail,
 } from "@/features/sales-order/model/sales-fulfillment";
 import {
@@ -103,7 +103,7 @@ export function SalesOrderSlipViewDialog({
   const showReview =
     slip !== null &&
     canReviewBilling &&
-    slipIsUnbilled(slip) &&
+    slipCanBill(slip) &&
     Boolean(onReviewBilling);
 
   return (

@@ -88,7 +88,10 @@ export function ModuleNavMenu({
       )}
     >
       <Icon
-        className={cn("shrink-0", layout === "bottom-tab" ? "size-5" : "h-5 w-5")}
+        className={cn(
+          "shrink-0",
+          layout === "bottom-tab" ? "size-5" : "h-5 w-5"
+        )}
         aria-hidden
       />
       {layout === "bottom-tab" ? (
@@ -114,14 +117,12 @@ export function ModuleNavMenu({
     );
   }
 
-  const trigger = (
-    <DropdownMenuTrigger render={triggerButton} />
-  );
+  const trigger = <DropdownMenuTrigger render={triggerButton} />;
 
   return (
     <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
-      {showTooltip && layout === "rail" ? (
-        <Tooltip disabled={menuOpen}>
+      {layout === "rail" ? (
+        <Tooltip disabled={menuOpen || !showTooltip}>
           <TooltipTrigger render={trigger} />
           <TooltipContent side="right">{label}</TooltipContent>
         </Tooltip>

@@ -81,4 +81,23 @@ describe("SalesOrderSlipViewDialog", () => {
     await user.click(screen.getAllByRole("button", { name: "Close" })[0]!);
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it("hides Review Billing on a fully returned slip", () => {
+    render(
+      <SalesOrderSlipViewDialog
+        slip={{
+          ...slip,
+          status: "returned",
+          lines: [{ ...slip.lines[0]!, returned_qty: "2.000" }],
+        }}
+        facilities={[{ id: "store-1", name: "Store 1", kind: "store" }]}
+        canReviewBilling
+        onReviewBilling={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+    expect(
+      screen.queryByRole("button", { name: "Review Billing" })
+    ).not.toBeInTheDocument();
+  });
 });

@@ -60,7 +60,9 @@ export function FacilityQuantityPopover({
         )}
         {rows.map((facility) => (
           <div key={facility.id} className="flex justify-between gap-3 text-xs">
-            <span>{facility.name}</span>
+            <span className="truncate whitespace-nowrap" title={facility.name}>
+              {facility.name}
+            </span>
             <span className="font-medium tabular-nums">
               {facility.quantity !== null
                 ? formatInventoryQtyForDisplay(facility.quantity)
@@ -68,6 +70,14 @@ export function FacilityQuantityPopover({
             </span>
           </div>
         ))}
+        {rows.length > 0 && (
+          <div className="flex justify-between gap-3 border-t pt-1.5 text-xs font-semibold">
+            <span>Total {label}</span>
+            <span className="tabular-nums">
+              {formatInventoryQtyForDisplay(value)}
+            </span>
+          </div>
+        )}
         {directory?.status === "loading" && (
           <p className="text-muted-foreground text-xs">Loading facilities…</p>
         )}

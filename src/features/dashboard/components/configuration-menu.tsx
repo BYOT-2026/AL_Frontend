@@ -88,7 +88,10 @@ export function ConfigurationMenu({
       )}
     >
       <Settings
-        className={cn("shrink-0", layout === "bottom-tab" ? "size-5" : "h-5 w-5")}
+        className={cn(
+          "shrink-0",
+          layout === "bottom-tab" ? "size-5" : "h-5 w-5"
+        )}
         aria-hidden
       />
       {layout === "bottom-tab" ? (
@@ -114,20 +117,14 @@ export function ConfigurationMenu({
     );
   }
 
-  const configTrigger = (
-    <DropdownMenuTrigger render={configTriggerButton} />
-  );
+  const configTrigger = <DropdownMenuTrigger render={configTriggerButton} />;
 
   return (
     <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
-      {showTooltip ? (
-        <Tooltip disabled={menuOpen}>
-          <TooltipTrigger render={configTrigger} />
-          <TooltipContent side="right">Configuration</TooltipContent>
-        </Tooltip>
-      ) : (
-        configTrigger
-      )}
+      <Tooltip disabled={menuOpen || !showTooltip}>
+        <TooltipTrigger render={configTrigger} />
+        <TooltipContent side="right">Configuration</TooltipContent>
+      </Tooltip>
       <DropdownMenuContent
         side={menuSide}
         align={menuAlign}

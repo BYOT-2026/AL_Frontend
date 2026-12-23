@@ -20,4 +20,10 @@ describe("activityTimelineUnsavedDescription", () => {
       "Save this sales order before logging an interaction or scheduling a follow-up."
     );
   });
+
+  it("uses final order copy for final orders", () => {
+    expect(activityTimelineUnsavedDescription("final-order")).toBe(
+      "Save this final order before logging an interaction or scheduling a follow-up."
+    );
+  });
 });

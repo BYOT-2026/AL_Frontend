@@ -20,6 +20,7 @@ import { SalesOrderStatusBadge } from "@/features/sales-order/components/sales-o
 import {
   formatSalesOrderDate,
   formatSalesOrderNumberForDisplay,
+  salesOrderListActionLabel,
 } from "@/features/sales-order/model/format-sales-order-status";
 import { formatQuotationNumberForDisplay } from "@/features/quotation/model/format-quotation-status";
 import {
@@ -42,7 +43,7 @@ import {
 import { ListBrowsePagination } from "@/components/shared/list-browse-pagination";
 import { cn } from "@/lib/utils";
 
-const TABLE_COLUMNS = 10;
+const TABLE_COLUMNS = 9;
 
 const ROW_ACTION_CLASS = cn(
   buttonVariants({ variant: "outline", size: "sm" }),
@@ -104,11 +105,12 @@ export function SalesOrdersScreen({
             ) : null}
           </ErrorState>
         ) : (
-          <div className={cn(GLASS_TABLE_SHELL_CLASS, "w-full overflow-x-auto")}>
+          <div
+            className={cn(GLASS_TABLE_SHELL_CLASS, "w-full overflow-x-auto")}
+          >
             <Table className={ERP_DATA_TABLE_CLASS}>
               <TableHeader>
                 <TableRow>
-                  <TableActionsHead />
                   <TableHead>ID</TableHead>
                   <TableHead>Party</TableHead>
                   <TableHead>Mobile number</TableHead>
@@ -117,7 +119,7 @@ export function SalesOrdersScreen({
                   <TableHead>From quotation</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableActionsHead className="text-right" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -140,76 +142,79 @@ export function SalesOrdersScreen({
                     </TableCell>
                   </TableRow>
                 ) : (
-                  items.map((row, index) => {
+                  items.map((row) => {
                     const backupExecutiveLabel =
                       salesOrderListBackupExecutivesLabel(row);
                     const backupExecutiveNames =
                       salesOrderListBackupExecutiveNames(row);
 
                     return (
-                    <TableRow key={row.id}>
-                      <TableCell className="text-muted-foreground tabular-nums">
-                        {offset + index + 1}
-                      </TableCell>
-                      <TableCell className="font-medium uppercase tabular-nums">
-                        {formatSalesOrderNumberForDisplay(row.salesOrderNumber)}
-                      </TableCell>
-                      <TableCell className="max-w-[14rem]">
-                        <TruncatedTextWithTooltip
-                          text={salesOrderListPartyName(row)}
-                        />
-                      </TableCell>
-                      <TableCell className="text-muted-foreground whitespace-nowrap">
-                        {row.mobileNumber?.trim() || "—"}
-                      </TableCell>
-                      <TableCell className="max-w-[10rem] truncate">
-                        {salesOrderListSalesExecutiveName(row)}
-                      </TableCell>
-                      <TableCell className="max-w-[12rem] text-center">
-                        <TruncatedTextWithTooltip
-                          text={
-                            backupExecutiveLabel === "—"
-                              ? ""
-                              : backupExecutiveLabel
-                          }
-                          emptyPlaceholder="—"
-                          maxWidthClass="max-w-[12rem]"
-                          className="mx-auto text-center"
-                          tooltipText={
-                            backupExecutiveNames.length > 0
-                              ? backupExecutiveNames.join("\n")
-                              : undefined
-                          }
-                        />
-                      </TableCell>
-                      <TableCell className="max-w-[12rem] font-medium uppercase">
-                        {row.quotationId?.trim() ?
+                      <TableRow key={row.id}>
+                        <TableCell className="font-medium uppercase tabular-nums">
+                          {formatSalesOrderNumberForDisplay(
+                            row.salesOrderNumber
+                          )}
+                        </TableCell>
+                        <TableCell className="max-w-[14rem]">
+                          <TruncatedTextWithTooltip
+                            text={salesOrderListPartyName(row)}
+                          />
+                        </TableCell>
+                        <TableCell className="text-muted-foreground whitespace-nowrap">
+                          {row.mobileNumber?.trim() || "—"}
+                        </TableCell>
+                        <TableCell className="max-w-[10rem] truncate">
+                          {salesOrderListSalesExecutiveName(row)}
+                        </TableCell>
+                        <TableCell className="max-w-[12rem] text-center">
+                          <TruncatedTextWithTooltip
+                            text={
+                              backupExecutiveLabel === "—"
+                                ? ""
+                                : backupExecutiveLabel
+                            }
+                            emptyPlaceholder="—"
+                            maxWidthClass="max-w-[12rem]"
+                            className="mx-auto text-center"
+                            tooltipText={
+                              backupExecutiveNames.length > 0
+                                ? backupExecutiveNames.join("\n")
+                                : undefined
+                            }
+                          />
+                        </TableCell>
+                        <TableCell className="max-w-[12rem] font-medium uppercase">
+                          {row.quotationId?.trim() ? (
+                            <Link
+                              href={sellingQuotationDetailRoute(
+                                row.quotationId
+                              )}
+                              className="uppercase hover:underline"
+                              title={salesOrderListQuotationNumberLabel(row)}
+                            >
+                              {formatQuotationNumberForDisplay(
+                                salesOrderListQuotationNumberLabel(row)
+                              )}
+                            </Link>
+                          ) : (
+                            "—"
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <SalesOrderStatusBadge status={row.status} />
+                        </TableCell>
+                        <TableCell className="text-muted-foreground whitespace-nowrap">
+                          {formatSalesOrderDate(row.orderDate)}
+                        </TableCell>
+                        <TableCell className="text-right">
                           <Link
-                            href={sellingQuotationDetailRoute(row.quotationId)}
-                            className="hover:underline uppercase"
-                            title={salesOrderListQuotationNumberLabel(row)}
+                            href={sellingSalesOrderDetailRoute(row.id)}
+                            className={ROW_ACTION_CLASS}
                           >
-                            {formatQuotationNumberForDisplay(
-                              salesOrderListQuotationNumberLabel(row)
-                            )}
+                            {salesOrderListActionLabel(row.status)}
                           </Link>
-                        : "—"}
-                      </TableCell>
-                      <TableCell>
-                        <SalesOrderStatusBadge status={row.status} />
-                      </TableCell>
-                      <TableCell className="text-muted-foreground whitespace-nowrap">
-                        {formatSalesOrderDate(row.orderDate)}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Link
-                          href={sellingSalesOrderDetailRoute(row.id)}
-                          className={ROW_ACTION_CLASS}
-                        >
-                          Open
-                        </Link>
-                      </TableCell>
-                    </TableRow>
+                        </TableCell>
+                      </TableRow>
                     );
                   })
                 )}

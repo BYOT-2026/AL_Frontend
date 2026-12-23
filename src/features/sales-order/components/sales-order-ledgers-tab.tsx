@@ -18,6 +18,7 @@ import {
   type FacilityBreakdownDirectory,
 } from "@/lib/inventory/facility-breakdown";
 import { FacilityQuantityPopover } from "./facility-quantity-popover";
+import { FinalOrderLedgerIdPopover } from "./final-order-ledger-id-popover";
 import { STATUS_TONE } from "@/lib/status-styles";
 import { cn } from "@/lib/utils";
 import {
@@ -31,9 +32,18 @@ import {
   listExpenseLedger,
   listQuantityLedger,
 } from "@/features/sales-order/api/list-sales-order-ledgers";
-import { SalesOrderFinalOrderDialog } from "@/features/sales-order/components/sales-order-final-order-dialog";
+import { SalesOrderFinancePanel } from "@/features/sales-order/components/sales-order-finance-panel";
+import { SalesOrderReturnPanel } from "@/features/sales-order/components/sales-order-return-panel";
+import type { SalesOrderRecordAction } from "@/features/sales-order/model/sales-order-record-actions";
+import type { SalesOrderDetail } from "@/features/sales-order/model/sales-order.types";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
+import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
+import { billingLedgerParticulars } from "@/features/sales-order/model/billing-ledger-particulars";
+import {
+  billingLedgerRowVisible,
+  billingLedgerTypeLabel,
+} from "@/features/sales-order/model/billing-ledger-display";
 
 const numericColumns = new Set([
   "Issued",
@@ -71,6 +81,7 @@ function LedgerTable({
   offset,
   total,
   setOffset,
+  align = "amounts-right",
 }: {
   columns: string[];
   rows: LedgerRow[];
@@ -80,7 +91,29 @@ function LedgerTable({
   offset: number;
   total: number;
   setOffset: (offset: number) => void;
+  align?: "amounts-right" | "quantity" | "billing" | "expenses";
 }) {
+  const columnAlign = (column: string) => {
+    if (align === "quantity") {
+      return column === "Date" || column === "Item Name"
+        ? "text-left"
+        : "text-center";
+    }
+    if (align === "billing") {
+      if (column === "Date" || column === "ID" || column === "Particulars") {
+        return "text-left";
+      }
+      return numericColumns.has(column) ? "text-right" : "text-center";
+    }
+    if (align === "expenses") {
+      if (column === "Date" || column === "ID" || column === "Particulars") {
+        return "text-left";
+      }
+      if (column === "Category" || column === "Status") return "text-center";
+      return numericColumns.has(column) ? "text-right" : undefined;
+    }
+    return numericColumns.has(column) ? "text-right" : undefined;
+  };
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-md border">
@@ -90,10 +123,7 @@ function LedgerTable({
               {columns.map((column) => (
                 <TableHead
                   key={column}
-                  className={cn(
-                    "bg-muted/30",
-                    numericColumns.has(column) && "text-right"
-                  )}
+                  className={cn("bg-muted/30", columnAlign(column))}
                 >
                   {column}
                 </TableHead>
@@ -127,16 +157,22 @@ function LedgerTable({
                   {row.cells.map((cell, index) =>
                     columns[index] === "Particulars" &&
                     row.remarks !== undefined ? (
-                      <RemarksTableCell key={index} remarks={row.remarks} />
+                      <RemarksTableCell
+                        key={index}
+                        remarks={row.remarks}
+                        cellClassName={columnAlign(columns[index])}
+                      />
                     ) : (
                       <TableCell
                         key={index}
                         className={cn(
-                          numericColumns.has(columns[index]) &&
-                            "text-right tabular-nums",
+                          columnAlign(columns[index]),
+                          numericColumns.has(columns[index]) && "tabular-nums",
                           emphasisColumns.has(columns[index]) &&
                             "font-semibold",
-                          columns[index] === "ID" && "font-mono"
+                          columns[index] === "ID" && "font-mono",
+                          columns[index] === "Particulars" &&
+                            "whitespace-normal"
                         )}
                       >
                         {cell ?? "—"}
@@ -181,18 +217,36 @@ export function SalesOrderLedgersTab({
   referenceId,
   partyName,
   facilityDirectory,
+  order,
+  recordAction,
+  onCloseRecord,
+  onRecorded,
 }: {
-  referenceId: string;
+  referenceId: string | null;
   partyName?: string | null;
   facilityDirectory?: FacilityBreakdownDirectory;
+  order?: SalesOrderDetail;
+  recordAction?: SalesOrderRecordAction | null;
+  onCloseRecord?: () => void;
+  onRecorded?: (message: string) => Promise<void>;
 }) {
-  const [tab, setTab] = React.useState("quantity");
+  const [tab, setTab] = React.useState(
+    recordAction === "payment"
+      ? "billing"
+      : recordAction === "expense"
+        ? "expenses"
+        : "quantity"
+  );
   const [offset, setOffset] = React.useState(0);
-  const [finalOrderId, setFinalOrderId] = React.useState<string | null>(null);
   const quantity = useQuery({
-    queryKey: createQueryKey("sales-ledgers", referenceId, "quantity", offset),
-    queryFn: () => listQuantityLedger(referenceId, offset),
-    enabled: tab === "quantity",
+    queryKey: createQueryKey(
+      "sales-ledgers",
+      referenceId ?? "unsaved",
+      "quantity",
+      offset
+    ),
+    queryFn: () => listQuantityLedger(referenceId ?? "", offset),
+    enabled: Boolean(referenceId) && tab === "quantity",
   });
   const breakdownDirectory = withKnownFacilities(
     facilityDirectory,
@@ -204,33 +258,47 @@ export function SalesOrderLedgersTab({
     )
   );
   const balance = useQuery({
-    queryKey: createQueryKey("sales-ledgers", referenceId, "billing", 0),
-    queryFn: () => listBillingLedger(referenceId, 0),
+    queryKey: createQueryKey(
+      "sales-ledgers",
+      referenceId ?? "unsaved",
+      "billing",
+      0
+    ),
+    queryFn: () => listBillingLedger(referenceId ?? "", 0),
+    enabled: Boolean(referenceId),
   });
   const billing = useQuery({
-    queryKey: createQueryKey("sales-ledgers", referenceId, "billing", offset),
-    queryFn: () => listBillingLedger(referenceId, offset),
-    enabled: tab === "billing",
+    queryKey: createQueryKey(
+      "sales-ledgers",
+      referenceId ?? "unsaved",
+      "billing",
+      offset
+    ),
+    queryFn: () => listBillingLedger(referenceId ?? "", offset),
+    enabled: Boolean(referenceId) && tab === "billing",
   });
   const expenses = useQuery({
-    queryKey: createQueryKey("sales-ledgers", referenceId, "expenses", offset),
-    queryFn: () => listExpenseLedger(referenceId, offset),
-    enabled: tab === "expenses",
+    queryKey: createQueryKey(
+      "sales-ledgers",
+      referenceId ?? "unsaved",
+      "expenses",
+      offset
+    ),
+    queryFn: () => listExpenseLedger(referenceId ?? "", offset),
+    enabled: Boolean(referenceId) && tab === "expenses",
   });
   const document = (entry: {
     entry_type: string;
     document_id: string;
     document_number: string;
+    tally_invoice_no?: string | null;
   }) =>
     entry.entry_type === "final_order" ? (
-      <Button
-        size="sm"
-        variant="link"
-        className="h-6 px-0 font-mono text-xs"
-        onClick={() => setFinalOrderId(entry.document_id)}
-      >
-        {entry.document_number.toUpperCase()}
-      </Button>
+      <FinalOrderLedgerIdPopover
+        finalOrderId={entry.document_id}
+        finalOrderNumber={entry.document_number}
+        tallyInvoiceNo={entry.tally_invoice_no}
+      />
     ) : (
       entry.document_number.toUpperCase()
     );
@@ -259,11 +327,13 @@ export function SalesOrderLedgersTab({
         </div>
         <span className="bg-muted rounded-md px-3 py-1.5 text-xs font-semibold tabular-nums">
           Net Balance:{" "}
-          {balance.data
-            ? formatSalesMoney(balance.data.net_balance)
-            : balance.isError
-              ? "Unavailable"
-              : "…"}
+          {!referenceId
+            ? formatSalesMoney("0.00")
+            : balance.data
+              ? formatSalesMoney(balance.data.net_balance)
+              : balance.isError
+                ? "Unavailable"
+                : "…"}
         </span>
       </div>
       <Tabs
@@ -278,9 +348,21 @@ export function SalesOrderLedgersTab({
           <TabsTrigger value="billing">Billing & Payments</TabsTrigger>
           <TabsTrigger value="expenses">Expenses</TabsTrigger>
         </TabsList>
-        <TabsContent value="quantity" className="mt-3">
+        <TabsContent value="quantity" className="mt-3 space-y-4">
+          {recordAction === "return" &&
+            order &&
+            onCloseRecord &&
+            onRecorded && (
+              <SalesOrderReturnPanel
+                order={order}
+                directory={breakdownDirectory}
+                onClose={onCloseRecord}
+                onSaved={onRecorded}
+              />
+            )}
           <LedgerTable
             {...props(quantity)}
+            align="quantity"
             columns={[
               "Date",
               "ID",
@@ -326,16 +408,28 @@ export function SalesOrderLedgersTab({
                   tone="warning"
                   directory={breakdownDirectory}
                 />,
-                row.billed,
-                row.net,
-                row.unbilled,
+                formatInventoryQtyForDisplay(row.billed),
+                formatInventoryQtyForDisplay(row.net),
+                formatInventoryQtyForDisplay(row.unbilled),
               ],
             }))}
           />
         </TabsContent>
         <TabsContent value="billing" className="space-y-3">
+          {recordAction === "payment" &&
+            order &&
+            onCloseRecord &&
+            onRecorded && (
+              <SalesOrderFinancePanel
+                action="payment"
+                order={order}
+                onClose={onCloseRecord}
+                onSaved={onRecorded}
+              />
+            )}
           <LedgerTable
             {...props(billing)}
+            align="billing"
             columns={[
               "Date",
               "ID",
@@ -347,42 +441,56 @@ export function SalesOrderLedgersTab({
               "Adjustments",
               "Balance",
             ]}
-            rows={(billing.data?.items ?? []).map((row) => ({
-              key: row.document_id,
-              cells: [
-                row.event_date,
-                document(row),
-                <div key="type" className="flex flex-wrap items-center gap-1">
-                  <span className={cn("capitalize", STATUS_TONE.muted)}>
-                    {docName(row.entry_type)}
-                  </span>
-                  <StatusBadge status={row.status} />
-                </div>,
-                row.particulars,
-                money(row.billed),
-                <span
-                  key="in"
-                  className="text-[var(--status-success-fg)] dark:text-[var(--status-success-fg-dark)]"
-                >
-                  {money(row.money_in)}
-                </span>,
-                <span key="out" className="text-destructive">
-                  {money(row.money_out)}
-                </span>,
-                <span
-                  key="adjust"
-                  className="text-[var(--status-warning-fg)] dark:text-[var(--status-warning-fg-dark)]"
-                >
-                  {money(row.adjustment)}
-                </span>,
-                row.balance == null ? "—" : formatSalesMoney(row.balance),
-              ],
-            }))}
+            rows={(billing.data?.items ?? [])
+              .filter(billingLedgerRowVisible)
+              .map((row) => ({
+                key: row.document_id,
+                cells: [
+                  row.event_date,
+                  document(row),
+                  <span
+                    key="type"
+                    className={cn("capitalize", STATUS_TONE.muted)}
+                  >
+                    {billingLedgerTypeLabel(row.entry_type)}
+                  </span>,
+                  billingLedgerParticulars(row),
+                  money(row.billed),
+                  <span
+                    key="in"
+                    className="text-[var(--status-success-fg)] dark:text-[var(--status-success-fg-dark)]"
+                  >
+                    {money(row.money_in)}
+                  </span>,
+                  <span key="out" className="text-destructive">
+                    {money(row.money_out)}
+                  </span>,
+                  <span
+                    key="adjust"
+                    className="text-[var(--status-warning-fg)] dark:text-[var(--status-warning-fg-dark)]"
+                  >
+                    {money(row.adjustment)}
+                  </span>,
+                  row.balance == null ? "—" : formatSalesMoney(row.balance),
+                ],
+              }))}
           />
         </TabsContent>
         <TabsContent value="expenses" className="space-y-3">
+          {recordAction === "expense" &&
+            order &&
+            onCloseRecord &&
+            onRecorded && (
+              <SalesOrderFinancePanel
+                action="expense"
+                order={order}
+                onClose={onCloseRecord}
+                onSaved={onRecorded}
+              />
+            )}
           <LedgerTable
             {...props(expenses)}
+            align="expenses"
             columns={[
               "Date",
               "ID",
@@ -390,6 +498,7 @@ export function SalesOrderLedgersTab({
               "Particulars",
               "Amount",
               "Total",
+              "Status",
             ]}
             rows={(expenses.data?.items ?? []).map((row) => ({
               key: row.id,
@@ -399,13 +508,14 @@ export function SalesOrderLedgersTab({
                 row.expense_number.toUpperCase(),
                 <div
                   key="category"
-                  className="flex flex-wrap items-center gap-1"
+                  className="flex flex-wrap items-center justify-center gap-1"
                 >
                   <span className={cn("capitalize", STATUS_TONE.muted)}>
                     {docName(row.category)}
                   </span>
-                  <StatusBadge status={row.status} />
-                  <StatusBadge status={row.payment_status} />
+                  {row.status === "cancelled" ? (
+                    <StatusBadge status="Cancelled" />
+                  ) : null}
                 </div>,
                 row.remarks,
                 <span key="amount" className="text-destructive">
@@ -414,22 +524,15 @@ export function SalesOrderLedgersTab({
                 row.running_total == null
                   ? "—"
                   : formatSalesMoney(row.running_total),
+                <StatusBadge
+                  key="payment"
+                  status={row.payment_status === "paid" ? "Paid" : "Unpaid"}
+                />,
               ],
             }))}
           />
         </TabsContent>
       </Tabs>
-      {finalOrderId && (
-        <SalesOrderFinalOrderDialog
-          id={finalOrderId}
-          onClose={() => setFinalOrderId(null)}
-          onSaved={async () => {
-            await balance.refetch();
-            await billing.refetch();
-            await quantity.refetch();
-          }}
-        />
-      )}
     </section>
   );
 }

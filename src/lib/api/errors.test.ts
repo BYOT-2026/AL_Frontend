@@ -57,6 +57,26 @@ describe("error classification", () => {
     expect(extractBackendErrorHints("Nope")).toEqual({ message: "Nope" });
   });
 
+  it("keeps domain error details from the API envelope", () => {
+    const error = normalizeHttpError({
+      status: 409,
+      body: {
+        error: {
+          code: "INVALID_STATE",
+          message: "The return quantity exceeds the eligible stock.",
+          details: [{ item_id: "item-1", unallocated_qty: "10.000" }],
+          request_id: "req-1",
+        },
+      },
+    });
+    expect(error.message).toBe(
+      "The return quantity exceeds the eligible stock."
+    );
+    expect(error.details).toEqual([
+      { item_id: "item-1", unallocated_qty: "10.000" },
+    ]);
+  });
+
   it("marks server errors retryable by default", () => {
     const error = normalizeHttpError({ status: 503, body: {} });
     expect(error.retryable).toBe(true);

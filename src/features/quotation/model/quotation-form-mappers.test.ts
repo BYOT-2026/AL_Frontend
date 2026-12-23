@@ -5,6 +5,7 @@ import {
   quotationFormToPatchRequest,
 } from "@/features/quotation/model/quotation-form-mappers";
 import { createEmptyQuotationLine } from "@/features/quotation/model/quotation-form.schema";
+import { QUOTATION_HEADER_DEFAULTS } from "@/features/quotation/model/quotation-header.schema";
 const itemId = "550e8400-e29b-41d4-a716-446655440000";
 
 describe("quotationFormToCreateRequest service lines", () => {
@@ -76,5 +77,30 @@ describe("quotationFormToPatchRequest", () => {
       items: [],
     });
     expect("reference" in body).toBe(false);
+  });
+
+  it("sends mobile and referred by on quotation patch", () => {
+    const body = quotationFormToPatchRequest(
+      {
+        enableSplit: false,
+        termsAndConditions: "",
+        reason: "",
+        lines: [],
+      },
+      {
+        header: {
+          ...QUOTATION_HEADER_DEFAULTS,
+          partyValue: "customer:550e8400-e29b-41d4-a716-446655440000",
+          mobile: "9876543210",
+          referredBy: "Showroom",
+          isPosSale: true,
+        },
+      }
+    );
+
+    expect(body.mobile_number).toBe("9876543210");
+    expect(body.referred_by).toBe("Showroom");
+    expect(body.is_pos_sale).toBe(true);
+    expect(body.customer_id).toBe("550e8400-e29b-41d4-a716-446655440000");
   });
 });

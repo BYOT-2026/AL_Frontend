@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  salesCartSummaryFromDraftRows,
   salesCartSummaryNeedsPreview,
   salesCartSummaryPreview,
 } from "@/features/sales-order/model/sales-cart-summary-preview";
@@ -73,5 +74,23 @@ describe("salesCartSummaryPreview", () => {
         []
       )
     ).toBe(true);
+  });
+
+  it("builds a zero-progress summary from unsaved draft rows", () => {
+    expect(
+      salesCartSummaryFromDraftRows([
+        { itemId: "item-1", orderedQty: "2", unitPrice: "90.00" },
+        { itemId: "", orderedQty: "1", unitPrice: "10.00" },
+      ])
+    ).toEqual({
+      sales_order_value: "180.00",
+      issued_value: "0.00",
+      final_order_value: "0.00",
+      payment_received: "0.00",
+      final_order_outstanding: "0.00",
+      fulfilment_progress: "0.00",
+      billing_progress: "0.00",
+      collection_progress: "0.00",
+    });
   });
 });
