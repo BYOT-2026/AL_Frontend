@@ -20,6 +20,7 @@ describe("dropdownSettingTypeLabel", () => {
       "quotation_split_name",
       "reason_code",
       "ExpenseCategories",
+      "GeneralExpenseCategories",
     ]);
     expect(dropdownSettingTypeLabel("brand")).toBe("Brand");
     expect(dropdownSettingTypeLabel("country")).toBe("Country");
@@ -36,13 +37,17 @@ describe("dropdownSettingTypeLabel", () => {
     );
     expect(dropdownSettingTypeLabel("reason_code")).toBe("Lost Reason code");
     expect(dropdownSettingTypeLabel("ExpenseCategories")).toBe(
-      "Expense Categories"
+      "Sale expense category"
+    );
+    expect(dropdownSettingTypeLabel("GeneralExpenseCategories")).toBe(
+      "General expense category"
     );
   });
 
   it("narrows known type strings", () => {
     expect(isDropdownSettingType("units")).toBe(true);
     expect(isDropdownSettingType("ExpenseCategories")).toBe(true);
+    expect(isDropdownSettingType("GeneralExpenseCategories")).toBe(true);
     expect(isDropdownSettingType("unknown")).toBe(false);
   });
 });

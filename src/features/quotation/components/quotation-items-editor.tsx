@@ -56,6 +56,7 @@ import {
   quotationUiRowIsLastTableRow,
   quotationUiRowIsServiceCatalogLine,
   quotationUiRowParentLineIndex,
+  quotationUiRowTakenSplitNames,
   quotationUiRowIsSplitContinuation,
   type QuotationLineSplitBalanceDisplay,
   type QuotationUiRow,
@@ -240,14 +241,20 @@ export function QuotationItemsEditor({
       resolveUom: (key) =>
         resolveQuotationCatalogItemUom(key, itemComboboxGroups),
       resolveAmount: (row, qty) =>
-        quotationLineAmountForDisplay(qty, row.unitPrice, row.lineTotal),
+        quotationLineAmountForDisplay(
+          qty,
+          row.unitPrice,
+          row.lineTotal,
+          quotationUiRowIsServiceCatalogLine(row, itemComboboxGroups)
+        ),
       formatPrice: (unitPrice) => formatCatalogMoneyForDisplay(unitPrice),
       resolveGstBreakdown: enableGstBreakdown
         ? (row, qty) => {
             const amount = quotationLineAmountForDisplay(
               qty,
               row.unitPrice,
-              row.lineTotal
+              row.lineTotal,
+              quotationUiRowIsServiceCatalogLine(row, itemComboboxGroups)
             );
             return quotationLineGstBreakdownForDisplay(
               amount,
@@ -524,6 +531,10 @@ export function QuotationItemsEditor({
                     >
                       <QuotationSplitNameSelect
                         value={row.splitName}
+                        excludedValues={quotationUiRowTakenSplitNames(
+                          rows,
+                          index
+                        )}
                         onValueChange={(value) =>
                           updateRow(row.id, { splitName: value })
                         }
@@ -618,7 +629,8 @@ export function QuotationItemsEditor({
               const amount = quotationLineAmountForDisplay(
                 row.qty,
                 row.unitPrice,
-                row.lineTotal
+                row.lineTotal,
+                isServiceLine
               );
               const gstBreakdown = enableGstBreakdown
                 ? quotationLineGstBreakdownForDisplay(

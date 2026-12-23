@@ -23,7 +23,6 @@ import { ReferencePosSaleField } from "@/components/shared/reference-pos-sale-fi
 import { RemarksText } from "@/components/shared/remarks-table-cell";
 import { Button } from "@/components/ui/button";
 import { DocumentActivityTimelineTab } from "@/features/activity/components/document-activity-timeline-tab";
-import { EmptyState } from "@/components/ui/empty-state";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -182,6 +181,7 @@ export type CreateEnquiryScreenProps = {
   onRequirementsFileSelected?: (file: File) => void | Promise<void>;
   onCreateMock?: (lineIndex: number) => void;
   onEditLineItem?: (lineIndex: number) => void;
+  ledgersContent?: React.ReactNode;
 };
 
 export type CreateEnquiryScreenHandle = {
@@ -225,6 +225,7 @@ export const CreateEnquiryScreen = React.forwardRef<
     activityQueriesEnabled = false,
     activityFocusId = null,
     onActivityFocusHandled,
+    ledgersContent = null,
   },
   ref
 ) {
@@ -973,12 +974,7 @@ export const CreateEnquiryScreen = React.forwardRef<
             </TabsContent>
 
             <TabsContent value="ledgers" className="relative min-w-0">
-              <section className="min-w-0">
-                <EmptyState
-                  title="No ledger entries"
-                  description="Ledger links for this enquiry are not available in Phase 1."
-                />
-              </section>
+              <section className="min-w-0">{ledgersContent}</section>
             </TabsContent>
           </Tabs>
           <div className="min-h-10 shrink-0 md:min-h-12" aria-hidden />

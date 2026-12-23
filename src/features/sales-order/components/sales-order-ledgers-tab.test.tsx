@@ -5,18 +5,29 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { SalesOrderLedgersTab } from "@/features/sales-order/components/sales-order-ledgers-tab";
 
-const { listQuantityLedger, listBillingLedger, listExpenseLedger } = vi.hoisted(
-  () => ({
-    listQuantityLedger: vi.fn(),
-    listBillingLedger: vi.fn(),
-    listExpenseLedger: vi.fn(),
-  })
-);
+const {
+  listQuantityLedger,
+  listBillingLedger,
+  listExpenseLedger,
+  useSettingDropdownOptions,
+} = vi.hoisted(() => ({
+  listQuantityLedger: vi.fn(),
+  listBillingLedger: vi.fn(),
+  listExpenseLedger: vi.fn(),
+  useSettingDropdownOptions: vi.fn(),
+}));
 
 vi.mock("@/features/sales-order/api/list-sales-order-ledgers", () => ({
   listQuantityLedger,
   listBillingLedger,
   listExpenseLedger,
+}));
+vi.mock("@/features/settings", () => ({
+  useSettingDropdownOptions,
+}));
+vi.mock("@/features/settings/hooks/use-setting-dropdown-options", () => ({
+  useSettingDropdownOptions,
+  settingDropdownQueryKey: (type: string) => ["settings", "dropdown", type],
 }));
 
 afterEach(() => {
@@ -571,3 +582,51 @@ function expenseRow(
     ...overrides,
   };
 }
+
+describe("reference ledgers without a sales order", () => {
+  it("opens record expense from a saved enquiry or quotation reference", async () => {
+    listQuantityLedger.mockResolvedValue({
+      total: 0,
+      limit: 20,
+      offset: 0,
+      items: [],
+    });
+    listBillingLedger.mockResolvedValue({
+      total: 0,
+      limit: 20,
+      offset: 0,
+      items: [],
+      net_balance: "0.00",
+    });
+    listExpenseLedger.mockResolvedValue({
+      total: 0,
+      limit: 20,
+      offset: 0,
+      items: [],
+      total_active: "0.00",
+    });
+    useSettingDropdownOptions.mockReturnValue({
+      data: ["Transport"],
+      isLoading: false,
+      isError: false,
+    });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SalesOrderLedgersTab
+          referenceId="ref-enquiry"
+          documentLabel="Enquiry"
+          recordAction="expense"
+          onCloseRecord={() => {}}
+          onRecorded={async () => {}}
+        />
+      </QueryClientProvider>
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Record Expenses" })
+    ).toBeVisible();
+    expect(screen.getByText("Enquiry")).toBeVisible();
+  });
+});

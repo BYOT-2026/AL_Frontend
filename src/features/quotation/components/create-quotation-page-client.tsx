@@ -16,7 +16,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -67,6 +66,8 @@ import { listQuotationItemSplits } from "@/features/quotation/api/list-quotation
 import { getQuotationById } from "@/features/quotation/api/get-quotation";
 import { saveQuotationDraftById } from "@/features/quotation/api/save-quotation-draft";
 import { submitQuotationById } from "@/features/quotation/api/submit-quotation";
+import { markQuotationCancelledById } from "@/features/quotation/api/mark-quotation-cancelled";
+import { QuotationCancelDialog } from "@/features/quotation/components/quotation-cancel-dialog";
 import {
   invalidateQuotationListAndDetail,
   quotationDetailQueryKey,
@@ -78,6 +79,10 @@ import {
 } from "@/features/quotation/components/quotation-items-editor";
 import { useEnquiry } from "@/features/enquiry/hooks/use-enquiry";
 import { useReferenceQuickLinks } from "@/features/sales-cycle/hooks/use-reference-quick-links";
+import {
+  SalesOrderLedgersTab,
+  type SalesOrderRecordAction,
+} from "@/features/sales-order";
 import { useQuotation } from "@/features/quotation/hooks/use-quotation";
 import { useUsersList } from "@/features/users/hooks/use-users-list";
 import {
@@ -167,6 +172,7 @@ import {
   quotationDetailToUiRows,
   quotationRowsAfterTempMockConvertedToItem,
   quotationUiRowsAfterSplitDisabled,
+  quotationUiRowIsServiceCatalogLine,
   quotationUiRowsToFormValues,
   quotationUiRowsWithDraftRemarks,
   type QuotationUiRow,
@@ -289,6 +295,12 @@ export function CreateQuotationPageClient({
     React.useState(false);
   const [convertSourceLineMock, setConvertSourceLineMock] =
     React.useState<TempItem | null>(null);
+  const [recordAction, setRecordAction] =
+    React.useState<SalesOrderRecordAction | null>(null);
+  const [cancelQuotationDialogOpen, setCancelQuotationDialogOpen] =
+    React.useState(false);
+  const [isCancellingQuotation, setIsCancellingQuotation] =
+    React.useState(false);
   const [createLeadOpen, setCreateLeadOpen] = React.useState(false);
   const [editCustomer, setEditCustomer] = React.useState<Customer | null>(null);
   const [editLead, setEditLead] = React.useState<Lead | null>(null);
@@ -803,6 +815,11 @@ export function CreateQuotationPageClient({
     ? "editable"
     : "readonly";
   const showQuotationExportActions = Boolean(activeQuotationId);
+  const showQuotationCancelAction =
+    Boolean(activeQuotationId) &&
+    detail != null &&
+    isQuotationDraftStatus(detail.status);
+  const quotationReferenceId = detail?.referenceId?.trim() || null;
   const headerPending = isSaving || isSubmitting || quotationQuery.isLoading;
 
   const formValuesFromUi = React.useCallback(
@@ -954,14 +971,20 @@ export function CreateQuotationPageClient({
                 exportCatalogTempItems
               ),
             resolveAmount: (row, qty) =>
-              quotationLineAmountForDisplay(qty, row.unitPrice, row.lineTotal),
+              quotationLineAmountForDisplay(
+                qty,
+                row.unitPrice,
+                row.lineTotal,
+                quotationUiRowIsServiceCatalogLine(row, itemGroups)
+              ),
             formatPrice: (unitPrice) => formatCatalogMoneyForDisplay(unitPrice),
             resolveGstBreakdown: enableGstBreakdown
               ? (row, qty) => {
                   const amount = quotationLineAmountForDisplay(
                     qty,
                     row.unitPrice,
-                    row.lineTotal
+                    row.lineTotal,
+                    quotationUiRowIsServiceCatalogLine(row, itemGroups)
                   );
                   return quotationLineGstBreakdownForDisplay(
                     amount,
@@ -1061,6 +1084,39 @@ export function CreateQuotationPageClient({
       });
     },
     [pathname, router]
+  );
+  const openQuotationFinance = (action: "payment" | "expense") => {
+    if (!quotationReferenceId) {
+      toast.error(
+        action === "payment"
+          ? "Save this quotation before recording a payment."
+          : "Save this quotation before recording an expense."
+      );
+      return;
+    }
+    setRecordAction(action);
+    setQuotationTab("ledgers");
+  };
+
+  const handleCancelQuotation = React.useCallback(
+    async (reasonCode: string) => {
+      if (!activeQuotationId) return;
+      setIsCancellingQuotation(true);
+      try {
+        await markQuotationCancelledById(activeQuotationId, reasonCode);
+        await invalidateQuotationListAndDetail(queryClient, activeQuotationId);
+        toast.success("Quotation cancelled");
+        setCancelQuotationDialogOpen(false);
+        router.push(SELLING_QUOTATIONS_ROUTE);
+      } catch (error) {
+        toast.error("Could not cancel quotation", {
+          description: userFacingApiMessage(error),
+        });
+      } finally {
+        setIsCancellingQuotation(false);
+      }
+    },
+    [activeQuotationId, queryClient, router]
   );
 
   React.useEffect(() => {
@@ -1344,40 +1400,57 @@ export function CreateQuotationPageClient({
 
   const headerActions = (
     <>
-      {showQuotationExportActions ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={headerPending || isExportingQuotation}
-                className="gap-1.5"
-              />
-            }
-          >
-            Actions
-            <ChevronDown className="size-4 opacity-50" aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuGroup>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={headerPending || isExportingQuotation}
+              className="gap-1.5"
+            />
+          }
+        >
+          Actions
+          <ChevronDown className="size-4 opacity-50" aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuGroup>
+            <DropdownMenuItem onClick={() => openQuotationFinance("payment")}>
+              Record Payment
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => openQuotationFinance("expense")}>
+              Record Expense
+            </DropdownMenuItem>
+            {showQuotationExportActions ? (
+              <>
+                <DropdownMenuItem
+                  disabled={isExportingQuotation}
+                  onClick={() => onRequestQuotationExportDownload("pdf")}
+                >
+                  Download as PDF
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  disabled={isExportingQuotation}
+                  onClick={() => onRequestQuotationExportDownload("excel")}
+                >
+                  Download as Excel
+                </DropdownMenuItem>
+              </>
+            ) : null}
+            {showQuotationCancelAction ? (
               <DropdownMenuItem
-                disabled={isExportingQuotation}
-                onClick={() => onRequestQuotationExportDownload("pdf")}
+                variant="destructive"
+                disabled={isCancellingQuotation}
+                onClick={() => setCancelQuotationDialogOpen(true)}
               >
-                Download as PDF
+                Cancel quotation
               </DropdownMenuItem>
-              <DropdownMenuItem
-                disabled={isExportingQuotation}
-                onClick={() => onRequestQuotationExportDownload("excel")}
-              >
-                Download as Excel
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : null}
+            ) : null}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <Button
         type="button"
         variant="outline"
@@ -1577,9 +1650,24 @@ export function CreateQuotationPageClient({
 
             <TabsContent value="ledgers" className="relative min-w-0">
               <section className="w-full min-w-0">
-                <EmptyState
-                  title="No ledger entries"
-                  description="Ledger links for this quotation are not available in Phase 1."
+                <SalesOrderLedgersTab
+                  key={recordAction ?? "ledgers"}
+                  referenceId={quotationReferenceId}
+                  partyName={detail?.customerName ?? detail?.leadName ?? null}
+                  documentLabel="Quotation"
+                  stageId={detail?.quotationNumber ?? null}
+                  recordAction={
+                    recordAction === "payment" || recordAction === "expense"
+                      ? recordAction
+                      : null
+                  }
+                  onCloseRecord={() => setRecordAction(null)}
+                  onRecorded={async (message) => {
+                    await queryClient.invalidateQueries({
+                      queryKey: createQueryKey("sales-ledgers"),
+                    });
+                    toast.success(message);
+                  }}
                 />
               </section>
             </TabsContent>
@@ -1914,6 +2002,17 @@ export function CreateQuotationPageClient({
         }}
       />
       {submitToSalesOrderConfirmation}
+      <QuotationCancelDialog
+        open={cancelQuotationDialogOpen}
+        onOpenChange={setCancelQuotationDialogOpen}
+        quotationLabel={
+          detail?.quotationNumber
+            ? formatQuotationNumberForDisplay(detail.quotationNumber)
+            : undefined
+        }
+        busy={isCancellingQuotation}
+        onConfirm={(reasonCode) => void handleCancelQuotation(reasonCode)}
+      />
     </>
   );
 }

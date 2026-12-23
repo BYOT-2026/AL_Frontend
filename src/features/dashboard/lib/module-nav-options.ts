@@ -4,9 +4,11 @@ import {
   BUYING_PURCHASE_LIST_ROUTE,
   BUYING_PURCHASE_ORDERS_ROUTE,
   BUYING_SUPPLIERS_ROUTE,
+  BUDGET_ALLOCATION_ROUTE,
   CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
+  CRM_WORKFLOW_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
   SELLING_SALES_ORDERS_ROUTE,
@@ -22,12 +24,31 @@ export type ModuleNavOption = {
   label: string;
   href: string;
   permission?: PermissionKey;
+  anyPermission?: readonly PermissionKey[];
 };
 
 /** Flyout entries — `*.manage` where the API requires it; otherwise any signed-in user. */
 export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> =
   {
+    overview: [
+      {
+        id: "overview-dashboard",
+        label: "Dashboard",
+        href: "/dashboard",
+      },
+      {
+        id: "overview-budget-allocation",
+        label: "Budget Allocation",
+        href: BUDGET_ALLOCATION_ROUTE,
+        anyPermission: ["budget.manage", "budget.log"],
+      },
+    ],
     crm: [
+      {
+        id: "crm-workflow",
+        label: "Workflow",
+        href: CRM_WORKFLOW_ROUTE,
+      },
       {
         id: "crm-mocks",
         label: "Mocks",
@@ -120,6 +141,7 @@ export function moduleNavOptionsFor(
 
 export function isMasterModuleNavId(value: string): value is MasterModuleNavId {
   return (
+    value === "overview" ||
     value === "crm" ||
     value === "buying" ||
     value === "selling" ||

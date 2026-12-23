@@ -24,9 +24,8 @@ function ServiceQuotationEditor() {
       ...createEmptyQuotationUiRow(),
       catalogItemKey: catalogKey,
       maintainStock: false,
-      qty: "1",
+      qty: "",
       unitPrice: "500",
-      lineTotal: "500.00",
     },
   ]);
 
@@ -49,8 +48,13 @@ describe("quotation service lines", () => {
   it("hides quantity for service lines and keeps unit price editable", () => {
     render(<ServiceQuotationEditor />);
 
-    expect(screen.queryByRole("textbox", { name: "Quantity" })).not.toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Unit price" })).toHaveValue("500");
+    expect(
+      screen.queryByRole("textbox", { name: "Quantity" })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Unit price" })).toHaveValue(
+      "500"
+    );
+    expect(screen.getByText("500")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /tag accessories/i })
     ).not.toBeInTheDocument();

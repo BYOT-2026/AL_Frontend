@@ -131,6 +131,28 @@ describe("quotationSaveFormSchema", () => {
 });
 
 describe("quotationSubmitFormSchema", () => {
+  it("rejects draft save when the same split name is used twice on one item", () => {
+    const line = createEmptyQuotationLine();
+    line.catalogItemKey = "item:00000000-0000-4000-8000-000000000011";
+    line.qty = "2";
+    line.unitPrice = "100";
+    const splitA = createEmptyQuotationSplitLine();
+    splitA.splitKey = "Kitchen";
+    splitA.splitQty = "1";
+    const splitB = createEmptyQuotationSplitLine();
+    splitB.splitKey = "Kitchen";
+    splitB.splitQty = "1";
+    line.splits = [splitA, splitB];
+    const parsed = quotationSaveFormSchema.safeParse(
+      minimalSaveForm([line], true)
+    );
+    expect(parsed.success).toBe(false);
+    if (parsed.success) return;
+    expect(quotationSaveValidationToastMessage(parsed.error)).toBe(
+      "Each split name can be used only once on an item"
+    );
+  });
+
   it("rejects draft save when one split exceeds the line quantity", () => {
     const line = createEmptyQuotationLine();
     line.catalogItemKey = "item:00000000-0000-4000-8000-000000000008";

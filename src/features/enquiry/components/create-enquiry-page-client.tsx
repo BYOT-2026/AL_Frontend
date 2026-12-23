@@ -47,6 +47,10 @@ import { markEnquiryCancelledById } from "@/features/enquiry/api/mark-enquiry-st
 import { EnquiryCancelDialog } from "@/features/enquiry/components/enquiry-cancel-dialog";
 import { submitEnquiryById } from "@/features/enquiry/api/submit-enquiry";
 import { quotationRouteAfterEnquirySubmit } from "@/features/quotation";
+import {
+  SalesOrderLedgersTab,
+  type SalesOrderRecordAction,
+} from "@/features/sales-order";
 import { useReferenceQuickLinks } from "@/features/sales-cycle/hooks/use-reference-quick-links";
 import { useQuotationForEnquiry } from "@/features/quotation/hooks/use-quotation-for-enquiry";
 import { updateEnquiryById } from "@/features/enquiry/api/update-enquiry";
@@ -212,6 +216,8 @@ export function CreateEnquiryPageClient({
   );
   const [cancelEnquiryDialogOpen, setCancelEnquiryDialogOpen] =
     React.useState(false);
+  const [recordAction, setRecordAction] =
+    React.useState<SalesOrderRecordAction | null>(null);
   const [submitConfirmOpen, setSubmitConfirmOpen] = React.useState(false);
   const [isMarkingEnquiryStatus, setIsMarkingEnquiryStatus] =
     React.useState(false);
@@ -847,6 +853,19 @@ export function CreateEnquiryPageClient({
   const showDraftActions =
     Boolean(enquiryIdFromRoute ?? pendingEnquiryId) &&
     (!enquiryDetail || isEnquiryDraftStatus(enquiryDetail.status));
+  const enquiryReferenceId = enquiryDetail?.referenceId?.trim() || null;
+  const openEnquiryFinance = (action: "payment" | "expense") => {
+    if (!enquiryReferenceId) {
+      toast.error(
+        action === "payment"
+          ? "Save this enquiry before recording a payment."
+          : "Save this enquiry before recording an expense."
+      );
+      return;
+    }
+    setRecordAction(action);
+    setEnquiryTab("ledgers");
+  };
 
   const handleMarkEnquiryCancelled = React.useCallback(
     async (reasonCode: string) => {
@@ -975,7 +994,7 @@ export function CreateEnquiryPageClient({
 
   const headerActions = (
     <>
-      {showDraftActions ? (
+      {showDraftActions || enquiryReferenceId ? (
         <DropdownMenu>
           <DropdownMenuTrigger
             render={
@@ -993,12 +1012,20 @@ export function CreateEnquiryPageClient({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuGroup>
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => setCancelEnquiryDialogOpen(true)}
-              >
-                Cancel enquiry
+              <DropdownMenuItem onClick={() => openEnquiryFinance("payment")}>
+                Record Payment
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => openEnquiryFinance("expense")}>
+                Record Expense
+              </DropdownMenuItem>
+              {showDraftActions ? (
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setCancelEnquiryDialogOpen(true)}
+                >
+                  Cancel enquiry
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -1142,6 +1169,29 @@ export function CreateEnquiryPageClient({
         activityQueriesEnabled={Boolean(enquiryDetail?.referenceId)}
         activityFocusId={activityFocusId}
         onActivityFocusHandled={clearActivityFocusFromUrl}
+        ledgersContent={
+          <SalesOrderLedgersTab
+            key={recordAction ?? "ledgers"}
+            referenceId={enquiryReferenceId}
+            partyName={
+              enquiryDetail?.customerName ?? enquiryDetail?.leadName ?? null
+            }
+            documentLabel="Enquiry"
+            stageId={enquiryDetail?.enquiryNumber ?? null}
+            recordAction={
+              recordAction === "payment" || recordAction === "expense"
+                ? recordAction
+                : null
+            }
+            onCloseRecord={() => setRecordAction(null)}
+            onRecorded={async (message) => {
+              await queryClient.invalidateQueries({
+                queryKey: createQueryKey("sales-ledgers"),
+              });
+              toast.success(message);
+            }}
+          />
+        }
       />
       <MockDialog
         open={mockCreateOpen}

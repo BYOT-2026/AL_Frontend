@@ -28,6 +28,9 @@ export async function invalidateQuotationListAndDetail(
     queryClient.invalidateQueries({
       queryKey: createQueryKey("references", "quick-links"),
     }),
+    queryClient.invalidateQueries({
+      queryKey: createQueryKey("kanban"),
+    }),
   ]);
   await queryClient.refetchQueries({
     queryKey: createQueryKey("quotations", "list"),

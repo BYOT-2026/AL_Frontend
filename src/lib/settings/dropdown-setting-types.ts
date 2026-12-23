@@ -14,6 +14,7 @@ export const DROPDOWN_SETTING_TYPES = [
   "quotation_split_name",
   "reason_code",
   "ExpenseCategories",
+  "GeneralExpenseCategories",
 ] as const;
 
 export type DropdownSettingType = (typeof DROPDOWN_SETTING_TYPES)[number];
@@ -30,6 +31,7 @@ export const DROPDOWN_SETTING_TYPE = {
   quotationSplitName: "quotation_split_name",
   reasonCode: "reason_code",
   expenseCategories: "ExpenseCategories",
+  generalExpenseCategories: "GeneralExpenseCategories",
 } as const satisfies Record<string, DropdownSettingType>;
 
 export function isDropdownSettingType(
@@ -61,7 +63,9 @@ export function dropdownSettingTypeLabel(type: DropdownSettingType): string {
     case "reason_code":
       return "Lost Reason code";
     case "ExpenseCategories":
-      return "Expense Categories";
+      return "Sale expense category";
+    case "GeneralExpenseCategories":
+      return "General expense category";
     default: {
       const _exhaustive: never = type;
       return _exhaustive;

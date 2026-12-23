@@ -14,15 +14,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState } from "@/components/ui/empty-state";
-import { getEnquiryByReferenceId } from "@/features/enquiry/api/get-enquiry-by-reference";
-import {
-  enquiryDetailTabQuery,
-} from "@/features/enquiry/model/enquiry-detail-tab";
+import { resolveActivityDocumentRoute } from "@/features/activity/api/resolve-activity-document-route";
 import { useActivityChainActor } from "@/features/activity/hooks/use-activity-chain-actor";
 import { useActivityNotificationsList } from "@/features/activity/hooks/use-activity-notifications-list";
-import {
-  activityChainActorAriaLabel,
-} from "@/features/activity/model/activity-display";
+import { activityChainActorAriaLabel } from "@/features/activity/model/activity-display";
 import {
   ACTIVITY_TIMELINE_LABELED_VALUE_LABEL_CLASS,
   ACTIVITY_TIMELINE_LABELED_VALUE_ROW_CLASS,
@@ -38,7 +33,6 @@ import {
   APP_TOP_CENTER_DIALOG_PLACEMENT_CLASS,
   GLASS_DIALOG_SHELL_CLASS,
 } from "@/lib/status-styles";
-import { crmEnquiryDetailRoute } from "@/lib/routes/master-routes";
 import { cn } from "@/lib/utils";
 
 export function ActivityNotificationsDialog({
@@ -61,16 +55,23 @@ export function ActivityNotificationsDialog({
 
   const [openingKey, setOpeningKey] = React.useState<string | null>(null);
 
-  const navigateToEnquiryActivity = React.useCallback(
-    async (referenceId: string, activityId: string) => {
-      const key = `${referenceId}:${activityId}`;
+  const activitiesById = React.useMemo(() => {
+    const map = new Map(
+      (query.data?.items ?? []).map((activity) => [activity.id, activity])
+    );
+    return map;
+  }, [query.data?.items]);
+
+  const navigateToActivityDocument = React.useCallback(
+    async (activityId: string) => {
+      const activity = activitiesById.get(activityId);
+      if (!activity) return;
+      const key = `${activity.referenceId}:${activityId}`;
       setOpeningKey(key);
       try {
-        const lookup = await getEnquiryByReferenceId(referenceId);
+        const href = await resolveActivityDocumentRoute(activity);
         onOpenChange(false);
-        router.push(
-          `${crmEnquiryDetailRoute(lookup.id)}${enquiryDetailTabQuery("activity", { activityId })}`
-        );
+        router.push(href);
       } catch (error) {
         toast.error("Could not open document", {
           description: userFacingApiMessage(error),
@@ -79,7 +80,7 @@ export function ActivityNotificationsDialog({
         setOpeningKey(null);
       }
     },
-    [onOpenChange, router]
+    [activitiesById, onOpenChange, router]
   );
 
   const handleDocumentOpen = React.useCallback(
@@ -88,9 +89,9 @@ export function ActivityNotificationsDialog({
         group.items.find((item) => item.showScheduledMarker)?.id ??
         group.items[0]?.id;
       if (!activityId) return;
-      void navigateToEnquiryActivity(group.referenceId, activityId);
+      void navigateToActivityDocument(activityId);
     },
-    [navigateToEnquiryActivity]
+    [navigateToActivityDocument]
   );
 
   return (
@@ -163,50 +164,55 @@ export function ActivityNotificationsDialog({
                     <li key={item.id}>
                       <button
                         type="button"
-                        className="hover:bg-muted/40 flex min-w-0 w-full items-start gap-2.5 rounded-md p-1 text-left transition-colors"
-                        disabled={openingKey === `${group.referenceId}:${item.id}`}
-                        onClick={() =>
-                          void navigateToEnquiryActivity(
-                            group.referenceId,
-                            item.id
-                          )
+                        className="hover:bg-muted/40 flex w-full min-w-0 items-start gap-2.5 rounded-md p-1 text-left transition-colors"
+                        disabled={
+                          openingKey === `${group.referenceId}:${item.id}`
                         }
+                        onClick={() => void navigateToActivityDocument(item.id)}
                       >
-                      <span
-                        className={cn(
-                          "mt-2 size-2 shrink-0 rounded-full",
-                          item.showScheduledMarker
-                            ? "bg-primary dark:bg-status-info"
-                            : "bg-transparent"
-                        )}
-                        aria-hidden
-                      />
-                      <TooltipAvatar actor={actor} />
-                      <div className="min-w-0 flex-1 space-y-0.5">
-                        <div className="flex min-w-0 items-start justify-between gap-2">
-                          <p className="text-foreground text-sm font-semibold leading-snug">
-                            {item.title}
-                          </p>
-                          <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-[11px] tabular-nums">
-                            <Clock className="size-3" aria-hidden />
-                            {item.dateTimeLabel}
-                          </span>
-                        </div>
-                        {item.remarks ? (
-                          <div className={ACTIVITY_TIMELINE_LABELED_VALUE_ROW_CLASS}>
-                            <span
-                              className={ACTIVITY_TIMELINE_LABELED_VALUE_LABEL_CLASS}
-                            >
-                              Remarks:
-                            </span>
-                            <span
-                              className={ACTIVITY_TIMELINE_LABELED_VALUE_TEXT_CLASS}
-                            >
-                              {item.remarks}
+                        <span
+                          className={cn(
+                            "mt-2 size-2 shrink-0 rounded-full",
+                            item.showScheduledMarker
+                              ? "bg-primary dark:bg-status-info"
+                              : "bg-transparent"
+                          )}
+                          aria-hidden
+                        />
+                        <TooltipAvatar actor={actor} />
+                        <div className="min-w-0 flex-1 space-y-0.5">
+                          <div className="flex min-w-0 items-start justify-between gap-2">
+                            <p className="text-foreground text-sm leading-snug font-semibold">
+                              {item.title}
+                            </p>
+                            <span className="text-muted-foreground flex shrink-0 items-center gap-1 text-[11px] tabular-nums">
+                              <Clock className="size-3" aria-hidden />
+                              {item.dateTimeLabel}
                             </span>
                           </div>
-                        ) : null}
-                      </div>
+                          {item.remarks ? (
+                            <div
+                              className={
+                                ACTIVITY_TIMELINE_LABELED_VALUE_ROW_CLASS
+                              }
+                            >
+                              <span
+                                className={
+                                  ACTIVITY_TIMELINE_LABELED_VALUE_LABEL_CLASS
+                                }
+                              >
+                                Remarks:
+                              </span>
+                              <span
+                                className={
+                                  ACTIVITY_TIMELINE_LABELED_VALUE_TEXT_CLASS
+                                }
+                              >
+                                {item.remarks}
+                              </span>
+                            </div>
+                          ) : null}
+                        </div>
                       </button>
                     </li>
                   ))}
@@ -227,10 +233,11 @@ function TooltipAvatar({
 }) {
   if (!actor) return null;
   return (
-    <Avatar className="size-8 shrink-0" title={activityChainActorAriaLabel(actor)}>
-      {actor.imageUrl ? (
-        <AvatarImage src={actor.imageUrl} alt="" />
-      ) : null}
+    <Avatar
+      className="size-8 shrink-0"
+      title={activityChainActorAriaLabel(actor)}
+    >
+      {actor.imageUrl ? <AvatarImage src={actor.imageUrl} alt="" /> : null}
       <AvatarFallback className="text-xs">{actor.initials}</AvatarFallback>
     </Avatar>
   );

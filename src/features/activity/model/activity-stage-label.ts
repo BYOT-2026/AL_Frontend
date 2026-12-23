@@ -1,7 +1,10 @@
 import type { Activity } from "@/features/activity/model/activity.types";
 
 function normalizeToken(value: string): string {
-  return value.trim().toLowerCase().replace(/[\s_-]+/g, "");
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "");
 }
 
 /** `reason` values that name a document stage, not follow-up outcome or system narrative. */
@@ -12,6 +15,7 @@ export function isActivityDocumentStageReason(text: string): boolean {
     token === "quotation" ||
     token === "salesquotation" ||
     token === "salesorder" ||
+    token === "finalorder" ||
     token === "grn"
   );
 }
@@ -22,6 +26,8 @@ export function inferActivityStageFromDocumentNumber(
   const token = (documentNumber ?? "").trim().toUpperCase();
   if (token.startsWith("ENQ")) return "Enquiry";
   if (token.startsWith("QTN")) return "Sales Quotation";
+  if (token.startsWith("SO")) return "Sales Order";
+  if (token.startsWith("FO")) return "Final Order";
   return null;
 }
 
@@ -36,6 +42,7 @@ export function formatActivityStageReasonLabel(
     return "Sales Quotation";
   }
   if (token === "salesorder") return "Sales Order";
+  if (token === "finalorder") return "Final Order";
   if (token === "grn") return "GRN";
   return trimmed;
 }
@@ -45,9 +52,7 @@ type ActivityStageSource = Pick<
   "type" | "status" | "reason" | "documentNumber"
 >;
 
-function stageFromActivityRecord(
-  activity: ActivityStageSource
-): string | null {
+function stageFromActivityRecord(activity: ActivityStageSource): string | null {
   const fromReason = formatActivityStageReasonLabel(activity.reason);
   if (fromReason) return fromReason;
   return inferActivityStageFromDocumentNumber(activity.documentNumber);

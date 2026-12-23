@@ -15,3 +15,5 @@ export type {
 
 export { FinalOrderPageClient } from "@/features/sales-order/components/final-order-page-client";
 export { FinalOrdersPageClient } from "@/features/sales-order/components/final-orders-page-client";
+export { SalesOrderLedgersTab } from "@/features/sales-order/components/sales-order-ledgers-tab";
+export type { SalesOrderRecordAction } from "@/features/sales-order/model/sales-order-record-actions";

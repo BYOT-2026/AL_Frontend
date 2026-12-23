@@ -61,6 +61,7 @@ export function useSalesFulfillment(
       client.invalidateQueries({
         queryKey: createQueryKey("references", "quick-links"),
       }),
+      client.invalidateQueries({ queryKey: createQueryKey("kanban") }),
     ]);
   };
   return { cart, slips, inventory, refresh };

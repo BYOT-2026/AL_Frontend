@@ -47,10 +47,7 @@ export function buildQuotationCatalogHints(
   const stockByItemId = new Map<string, QuotationStock>();
   for (const row of inventoryRows) {
     const itemId = row.itemId.trim().toLowerCase();
-    stockTotalByItemId.set(
-      itemId,
-      formatInventoryQtyForDisplay(row.total)
-    );
+    stockTotalByItemId.set(itemId, formatInventoryQtyForDisplay(row.total));
     stockByItemId.set(itemId, {
       facilities: row.facilities,
       total: row.total,
@@ -78,22 +75,28 @@ export function quotationResolvedGstRateForCatalogKey(
   if (parsed.kind === "item") {
     return hints.gstRateByItemId.get(parsed.id);
   }
-  const gstRate = tempItems.find((row) => row.id === parsed.id)?.gstRate?.trim();
+  const gstRate = tempItems
+    .find((row) => row.id === parsed.id)
+    ?.gstRate?.trim();
   return gstRate || undefined;
 }
 
 export function quotationLineAmountForDisplay(
   qty: string,
   unitPrice: string,
-  serverLineTotal?: string
+  serverLineTotal?: string,
+  serviceLine = false
 ): string {
   const server = serverLineTotal?.trim();
   if (server) {
     return formatCatalogMoneyForDisplay(server);
   }
-  if (!isPositiveInventoryQty(qty.trim())) return "—";
   const price = unitPrice.trim();
   if (!price || !/^-?\d+(\.\d+)?$/.test(price)) return "—";
+  if (serviceLine) {
+    return formatCatalogMoneyForDisplay(price);
+  }
+  if (!isPositiveInventoryQty(qty.trim())) return "—";
   const amount = Number(qty.trim()) * Number(price);
   if (!Number.isFinite(amount)) return "—";
   return formatCatalogMoneyForDisplay(amount.toFixed(2));
@@ -111,11 +114,13 @@ export function quotationStockOnHandForCatalogKey(
 export function quotationStockBreakdownForCatalogKey(
   catalogKey: string,
   hints: QuotationCatalogHints
-): {
-  facilities: readonly InventoryFacility[];
-  total: string;
-  uom: string | null;
-} | undefined {
+):
+  | {
+      facilities: readonly InventoryFacility[];
+      total: string;
+      uom: string | null;
+    }
+  | undefined {
   const parsed = parseCatalogItemKey(catalogKey);
   if (!parsed || parsed.kind !== "item") return undefined;
   return hints.stockByItemId.get(parsed.id);

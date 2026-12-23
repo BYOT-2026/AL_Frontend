@@ -59,10 +59,24 @@ describe("listActivitiesForNotifications", () => {
           createdAt: "",
           updatedAt: "",
         },
+        {
+          id: "4",
+          via: "system",
+          date: "2026-12-26",
+          time: "05:27:00",
+          remarks: "Sample Return Follow-up (smp-2)",
+          type: "follow_up",
+          status: "open",
+          documentNumber: "smp-2",
+          referenceId: "22222222-2222-4222-8222-222222222222",
+          reason: null,
+          createdAt: "",
+          updatedAt: "",
+        },
       ],
       limit: 100,
       offset: 0,
-      total: 3,
+      total: 4,
     });
 
     const result = await listActivitiesForNotifications();
@@ -73,6 +87,6 @@ describe("listActivitiesForNotifications", () => {
       limit: 100,
       offset: 0,
     });
-    expect(result.items.map((row) => row.id)).toEqual(["1"]);
+    expect(result.items.map((row) => row.id)).toEqual(["4", "1"]);
   });
 });

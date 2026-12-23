@@ -93,7 +93,7 @@ describe("sales order finance panel", () => {
       "Money In"
     );
     await user.type(screen.getByRole("textbox", { name: "Amount" }), "1250.50");
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(recordSalesPayment).toHaveBeenCalledWith(
       "reference-1",
       expect.objectContaining({
@@ -151,7 +151,7 @@ describe("sales order finance panel", () => {
       )
     ).toBeVisible();
     await user.type(screen.getByRole("textbox", { name: "Amount" }), "200.00");
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(recordSalesPayment).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Select the sales return for this credit note."
@@ -189,7 +189,7 @@ describe("sales order finance panel", () => {
       await screen.findByRole("combobox", { name: "Sales return" })
     ).toBeVisible();
     await user.type(screen.getByRole("textbox", { name: "Amount" }), "350.00");
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(recordSalesPayment).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent(
       "Select the sales return for this credit note."
@@ -201,7 +201,7 @@ describe("sales order finance panel", () => {
     await user.click(
       await screen.findByRole("option", { name: /SR-26-27-004/ })
     );
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(recordSalesPayment).toHaveBeenCalledWith(
       "reference-1",
       expect.objectContaining({
@@ -228,6 +228,7 @@ describe("sales order finance panel", () => {
         <SalesOrderFinancePanel
           action="expense"
           order={order}
+          stageId="so-26-27-001"
           onClose={vi.fn()}
           onSaved={vi.fn().mockResolvedValue(undefined)}
         />
@@ -240,13 +241,49 @@ describe("sales order finance panel", () => {
       await screen.findByRole("combobox", { name: "Transport" })
     ).toBeVisible();
     await user.type(screen.getByRole("textbox", { name: "Amount" }), "45.00");
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(recordSalesExpense).toHaveBeenCalledWith(
       "reference-1",
       expect.objectContaining({
         category: "Transport",
         amount: "45.00",
         sales_order_id: "so-1",
+        stage: "so-26-27-001",
+      })
+    );
+  });
+
+  it("records a payment against a reference without a sales order", async () => {
+    const user = userEvent.setup();
+    listSalesTransactions.mockResolvedValue([]);
+    recordSalesPayment.mockResolvedValue(undefined);
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SalesOrderFinancePanel
+          action="payment"
+          referenceId="reference-enquiry"
+          documentLabel="Enquiry"
+          onClose={vi.fn()}
+          onSaved={vi.fn().mockResolvedValue(undefined)}
+        />
+      </QueryClientProvider>
+    );
+    expect(screen.getByText("Enquiry")).toBeVisible();
+    await user.click(screen.getByRole("combobox", { name: "Flow" }));
+    expect(screen.queryByRole("option", { name: "Money Out" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "Adjustment" })).toBeNull();
+    await user.keyboard("{Escape}");
+    await user.type(screen.getByRole("textbox", { name: "Amount" }), "500.00");
+    await user.click(screen.getByRole("button", { name: "Record" }));
+    expect(recordSalesPayment).toHaveBeenCalledWith(
+      "reference-enquiry",
+      expect.objectContaining({
+        tx_type: "payment",
+        amount: "500.00",
+        sales_order_id: null,
       })
     );
   });
@@ -264,7 +301,7 @@ describe("sales order finance panel", () => {
     );
     renderPaymentPanel();
     await user.type(screen.getByRole("textbox", { name: "Amount" }), "1250.50");
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Amount must be greater than zero."
     );
@@ -303,7 +340,7 @@ describe("sales order finance panel", () => {
     ).toBeVisible();
     expect(screen.queryByRole("option", { name: "Transport" })).toBeNull();
     expect(
-      screen.getByRole("option", { name: "+ New Expense Category" })
+      screen.getByRole("option", { name: "+ New Sales Expense Category" })
     ).toBeVisible();
   });
 
@@ -326,10 +363,12 @@ describe("sales order finance panel", () => {
       await screen.findByRole("combobox", { name: "Transport" })
     );
     await user.click(
-      await screen.findByRole("option", { name: "+ New Expense Category" })
+      await screen.findByRole("option", {
+        name: "+ New Sales Expense Category",
+      })
     );
     expect(
-      await screen.findByRole("dialog", { name: "New expense category" })
+      await screen.findByRole("dialog", { name: "New sales expense category" })
     ).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Category*" })).toBeVisible();
   });

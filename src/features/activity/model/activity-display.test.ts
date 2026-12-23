@@ -59,7 +59,7 @@ describe("formatActivityChainDateLabel", () => {
 });
 
 describe("activityFollowUpAwaitingOutcome", () => {
-  it("is true only for scheduled follow-ups", () => {
+  it("is true for scheduled and open follow-ups", () => {
     expect(
       activityFollowUpAwaitingOutcome({
         type: "follow_up",
@@ -70,6 +70,12 @@ describe("activityFollowUpAwaitingOutcome", () => {
       activityFollowUpAwaitingOutcome({
         type: "follow_up",
         status: "pending",
+      })
+    ).toBe(true);
+    expect(
+      activityFollowUpAwaitingOutcome({
+        type: "follow_up",
+        status: "open",
       })
     ).toBe(true);
     expect(
@@ -305,6 +311,22 @@ describe("activityToChainItemView", () => {
     );
     expect(view.showStatus).toBe(false);
     expect(view.statusLabel).toBe("");
+  });
+
+  it("lets a sample return follow-up be closed from the Scheduled menu", () => {
+    const view = activityToChainItemView(
+      sample({
+        type: "follow_up",
+        via: "system",
+        status: "open",
+        remarks: "Sample Return Follow-up (smp-2)",
+        documentNumber: "smp-2",
+        reason: null,
+      })
+    );
+    expect(view.statusLabel).toBe("Scheduled");
+    expect(view.canLogOutcome).toBe(true);
+    expect(view.showBody).toBe(true);
   });
 
   it("shows failure modal text under Outcome, not in the body", () => {

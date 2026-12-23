@@ -13,6 +13,7 @@ import {
   parseSalesOrdersListUrl,
   salesOrdersListUrlPatch,
 } from "@/features/sales-order/model/sales-orders-list-url";
+import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { useConsolidatedBrowseListQuery } from "@/lib/hooks/use-consolidated-browse-list-query";
 import { ERP_LIST_PAGE_SIZE } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
@@ -40,10 +41,23 @@ export function SalesOrdersPageClient() {
     [pathname, router, urlState]
   );
 
+  const onSearchCommit = React.useCallback(
+    (q: string) => replaceListUrl({ page: 1, q }),
+    [replaceListUrl]
+  );
+
+  const { searchInput, setSearchInput } = useDebouncedListSearchQuery({
+    urlQ: urlState.q,
+    onCommit: onSearchCommit,
+  });
+
   const listQuery = useConsolidatedBrowseListQuery({
     queryKey: createQueryKey("sales-orders", "list"),
     page: urlState.page,
-    listQuery: { limit: PAGE_SIZE },
+    listQuery: {
+      limit: PAGE_SIZE,
+      q: urlState.q.trim() || undefined,
+    },
     enabled: queriesEnabled,
     fetchPage: listSalesOrders,
   });
@@ -81,6 +95,8 @@ export function SalesOrdersPageClient() {
             page: listQuery.pageFromNextOffset(nextOffset),
           })
         }
+        searchQuery={searchInput}
+        onSearchQueryChange={setSearchInput}
       />
     </>
   );

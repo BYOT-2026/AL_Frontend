@@ -14,38 +14,47 @@ describe("quotationLineAmountForDisplay", () => {
   it("prefers server line total when present", () => {
     expect(quotationLineAmountForDisplay("2", "100", "199.50")).toBe("199.5");
   });
+
+  it("uses the unit price as the amount for a service line with no quantity", () => {
+    expect(quotationLineAmountForDisplay("", "1000", undefined, true)).toBe(
+      "1000"
+    );
+  });
 });
 
 describe("buildQuotationCatalogHints", () => {
   const itemId = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee";
 
   it("maps inventory facilities from the API into stockByItemId", () => {
-    const hints = buildQuotationCatalogHints([], [
-      {
-        itemId,
-        skuCode: null,
-        itemName: "Lamp",
-        brand: null,
-        uom: "PCS",
-        status: "active",
-        category: null,
-        total: "10.000",
-        facilities: [
-          {
-            facilityId: "11111111-1111-1111-1111-111111111111",
-            facilityName: "Main Warehouse",
-            facilityKind: "warehouse",
-            onHand: "6.000",
-          },
-          {
-            facilityId: "22222222-2222-2222-2222-222222222222",
-            facilityName: "Store",
-            facilityKind: "store",
-            onHand: "4.000",
-          },
-        ],
-      },
-    ]);
+    const hints = buildQuotationCatalogHints(
+      [],
+      [
+        {
+          itemId,
+          skuCode: null,
+          itemName: "Lamp",
+          brand: null,
+          uom: "PCS",
+          status: "active",
+          category: null,
+          total: "10.000",
+          facilities: [
+            {
+              facilityId: "11111111-1111-1111-1111-111111111111",
+              facilityName: "Main Warehouse",
+              facilityKind: "warehouse",
+              onHand: "6.000",
+            },
+            {
+              facilityId: "22222222-2222-2222-2222-222222222222",
+              facilityName: "Store",
+              facilityKind: "store",
+              onHand: "4.000",
+            },
+          ],
+        },
+      ]
+    );
 
     const breakdown = quotationStockBreakdownForCatalogKey(
       `item:${itemId}`,

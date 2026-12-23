@@ -4,8 +4,7 @@ import {
   buildFacilityBreakdown,
   type FacilityBreakdownDirectory,
 } from "@/lib/inventory/facility-breakdown";
-import { ChevronDown, Store, Warehouse } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 
 import {
   Popover,
@@ -24,11 +23,6 @@ const QUOTATION_AVAILABLE_STOCK_PILL_CLASS = cn(
   statusBadgeClass("Saved", { tone: "success" }),
   "h-7 min-h-7 gap-1 px-3 py-1 text-sm font-semibold leading-none"
 );
-
-function facilityKindIcon(kind: string): LucideIcon {
-  if (kind === "store") return Store;
-  return Warehouse;
-}
 
 function StockFacilityRows({
   facilities,
@@ -55,32 +49,23 @@ function StockFacilityRows({
   return (
     <>
       <div className="text-muted-foreground mb-1.5 flex items-center justify-between text-[11px] font-medium tracking-wide uppercase">
-        <span>Location</span>
+        <span>Facility</span>
         <span>Available</span>
       </div>
       <div className="flex flex-col gap-2">
-        {rows.map((facility) => {
-          const Icon = facilityKindIcon(facility.kind ?? "warehouse");
-          return (
-            <div
-              key={facility.id}
-              className="flex items-center justify-between gap-2 text-xs"
-            >
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <Icon
-                  className="text-muted-foreground size-3.5 shrink-0"
-                  aria-hidden
-                />
-                <span className="truncate font-medium">{facility.name}</span>
-              </span>
-              <span className="shrink-0 font-medium tabular-nums">
-                {facility.quantity !== null
-                  ? formatQuotationStockQtyWithUom(facility.quantity, uom)
-                  : ""}
-              </span>
-            </div>
-          );
-        })}
+        {rows.map((facility) => (
+          <div
+            key={facility.id}
+            className="flex items-center justify-between gap-2 text-xs"
+          >
+            <span className="truncate font-medium">{facility.name}</span>
+            <span className="shrink-0 font-medium tabular-nums">
+              {facility.quantity !== null
+                ? formatQuotationStockQtyWithUom(facility.quantity, uom)
+                : ""}
+            </span>
+          </div>
+        ))}
         {rows.length === 0 && directory?.status !== "loading" ? (
           <p className="text-muted-foreground text-xs">No facility stock</p>
         ) : null}

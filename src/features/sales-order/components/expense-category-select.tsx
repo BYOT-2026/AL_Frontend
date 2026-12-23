@@ -12,14 +12,14 @@ const COPY: SettingDropdownSelectCopy = {
   loadingPlaceholder: "Loading categories…",
   searchPlaceholder: "Search categories…",
   emptyText: "No matching categories.",
-  noOptionsText: "No expense categories yet.",
-  createFooterLabel: "+ New Expense Category",
-  createDialogTitle: "New expense category",
+  noOptionsText: "No sale expense categories yet.",
+  createFooterLabel: "+ New Sales Expense Category",
+  createDialogTitle: "New sales expense category",
   createFieldLabel: "Category",
   createSubmitLabel: "Add category",
-  createErrorTitle: "Could not add expense category",
-  valueExistsMessage: "This expense category already exists",
-  valueRequiredMessage: "Enter an expense category",
+  createErrorTitle: "Could not add sales expense category",
+  valueExistsMessage: "This sales expense category already exists",
+  valueRequiredMessage: "Enter a sales expense category",
 };
 
 export function ExpenseCategorySelect({

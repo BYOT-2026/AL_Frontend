@@ -19,7 +19,7 @@ function sortActivitiesForNotifications(items: Activity[]): Activity[] {
   });
 }
 
-/** Pending (scheduled) follow-ups company-wide for the notifications bell. */
+/** Pending follow-ups company-wide for the notifications bell. */
 export async function listActivitiesForNotifications(
   params: Pick<ListActivitiesParams, "limit" | "offset"> = {}
 ): Promise<ActivityListResult> {

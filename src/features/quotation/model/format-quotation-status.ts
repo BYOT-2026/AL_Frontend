@@ -6,6 +6,7 @@ export function formatQuotationStatus(
   const key = raw.toLowerCase();
   if (key === "draft") return "Draft";
   if (key === "submitted" || key === "converted") return "Submitted";
+  if (key === "cancelled" || key === "canceled") return "Cancelled";
   return raw
     .split(/[\s_-]+/)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
@@ -23,6 +24,13 @@ export function isQuotationSubmittedStatus(
 ): boolean {
   const key = (status ?? "").trim().toLowerCase();
   return key === "submitted" || key === "converted";
+}
+
+export function isQuotationCancelledStatus(
+  status: string | null | undefined
+): boolean {
+  const key = (status ?? "").trim().toLowerCase();
+  return key === "cancelled" || key === "canceled";
 }
 
 /** List and header display for `quotation_number` (e.g. `QTN-26-27-001`). */

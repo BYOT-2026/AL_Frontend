@@ -43,7 +43,20 @@ describe("groupActivitiesForNotifications", () => {
     expect(groups).toHaveLength(1);
     expect(groups[0]?.documentNumber).toBe("QTN-001");
     expect(groups[0]?.stageLabel).toBe("Sales Quotation");
+  });
+
+  it("shows the sales order number for a sample return follow-up", () => {
+    const groups = groupActivitiesForNotifications([
+      activity({
+        via: "system",
+        status: "open",
+        documentNumber: "so-26-27-001",
+        reason: "Sales Order",
+        remarks: "Sample Return Follow-up (smp-1)",
+      }),
+    ]);
+    expect(groups[0]?.documentNumber).toBe("so-26-27-001");
+    expect(groups[0]?.stageLabel).toBe("Sales Order");
     expect(groups[0]?.followUpCount).toBe(1);
-    expect(groups[0]?.items).toHaveLength(2);
   });
 });

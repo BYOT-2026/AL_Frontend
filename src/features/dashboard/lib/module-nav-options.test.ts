@@ -12,7 +12,7 @@ import {
 describe("module-nav-options", () => {
   it("recognises master module ids", () => {
     expect(isMasterModuleNavId("crm")).toBe(true);
-    expect(isMasterModuleNavId("overview")).toBe(false);
+    expect(isMasterModuleNavId("overview")).toBe(true);
   });
 
   it("gates GRN and suppliers flyout on manage keys", () => {

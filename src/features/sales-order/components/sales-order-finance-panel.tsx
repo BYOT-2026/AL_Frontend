@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowDownLeft,
   ArrowUpRight,
-  Plus,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -79,18 +78,30 @@ function resolveExpenseCategory(
 export function SalesOrderFinancePanel({
   action,
   order,
+  referenceId,
+  salesOrderId,
+  documentLabel = "Sales Order",
+  stageId,
   onClose,
   onSaved,
 }: {
   action: "payment" | "expense";
-  order: SalesOrderDetail;
+  order?: Pick<SalesOrderDetail, "id" | "referenceId"> | null;
+  referenceId?: string | null;
+  salesOrderId?: string | null;
+  documentLabel?: string;
+  stageId?: string | null;
   onClose: () => void;
   onSaved: (message: string) => Promise<void>;
 }) {
   const payment = action === "payment";
+  const resolvedReferenceId = (referenceId ?? order?.referenceId ?? "").trim();
+  const resolvedSalesOrderId = (salesOrderId ?? order?.id ?? "").trim() || null;
+  const allowsSalesOrderFlows = Boolean(resolvedSalesOrderId);
   const [flow, setFlow] = useState<"money_in" | "money_out" | "adjustment">(
     "money_in"
   );
+  const effectiveFlow = allowsSalesOrderFlows ? flow : "money_in";
   const [categoryOverride, setCategoryOverride] = useState<string | null>(null);
   const [date, setDate] = useState(salesDateToday());
   const [amount, setAmount] = useState("");
@@ -104,20 +115,20 @@ export function SalesOrderFinancePanel({
     notes: string;
   } | null>(null);
   const typeLabel =
-    flow === "money_in"
+    effectiveFlow === "money_in"
       ? "Received"
-      : flow === "money_out"
+      : effectiveFlow === "money_out"
         ? "Refund"
         : "Credit Note";
-  const refundRequest = payment && flow === "money_out";
+  const refundRequest = payment && effectiveFlow === "money_out";
   const transactions = useQuery({
-    queryKey: createQueryKey("sales-transactions", order.referenceId),
-    queryFn: () => listSalesTransactions(order.referenceId),
-    enabled: payment,
+    queryKey: createQueryKey("sales-transactions", resolvedReferenceId),
+    queryFn: () => listSalesTransactions(resolvedReferenceId),
+    enabled: payment && allowsSalesOrderFlows,
   });
   const pendingNotes = pendingCreditNotesForOrder(
     transactions.data ?? [],
-    order.id
+    resolvedSalesOrderId ?? ""
   );
   const selectedPendingNote = pendingNotes.find(
     (note) => note.id === pendingCreditNoteId
@@ -144,19 +155,19 @@ export function SalesOrderFinancePanel({
     }
     if (!payment) {
       if (expenseCategoriesQuery.isLoading) {
-        setError("Wait for expense categories to load.");
+        setError("Wait for sale expense categories to load.");
         return;
       }
       if (expenseCategoriesQuery.isError) {
-        setError("Could not load expense categories.");
+        setError("Could not load sale expense categories.");
         return;
       }
       if (!category) {
-        setError("Select or add an expense category.");
+        setError("Select or add a sale expense category.");
         return;
       }
     }
-    if (payment && flow === "adjustment") {
+    if (payment && effectiveFlow === "adjustment") {
       if (transactions.isLoading) {
         setError("Wait for the sales returns to load.");
         return;
@@ -166,7 +177,7 @@ export function SalesOrderFinancePanel({
         return;
       }
     }
-    if (payment && flow === "money_out") {
+    if (payment && effectiveFlow === "money_out") {
       setRefundReview({
         amount: parsed.data.amount,
         date: parsed.data.date,
@@ -177,24 +188,27 @@ export function SalesOrderFinancePanel({
     setBusy(true);
     try {
       if (payment) {
-        await recordSalesPayment(order.referenceId, {
-          tx_type: flow === "adjustment" ? "credit_note" : "payment",
-          sales_order_id: order.id,
+        await recordSalesPayment(resolvedReferenceId, {
+          tx_type: effectiveFlow === "adjustment" ? "credit_note" : "payment",
+          sales_order_id: resolvedSalesOrderId,
           amount: parsed.data.amount,
           tx_date: parsed.data.date,
           mode: typeLabel,
           reference_note: parsed.data.reference || null,
           remarks: parsed.data.remarks || null,
           pending_credit_note_id:
-            flow === "adjustment" ? (selectedPendingNote?.id ?? null) : null,
+            effectiveFlow === "adjustment"
+              ? (selectedPendingNote?.id ?? null)
+              : null,
         });
       } else {
-        await recordSalesExpense(order.referenceId, {
-          sales_order_id: order.id,
+        await recordSalesExpense(resolvedReferenceId, {
+          sales_order_id: resolvedSalesOrderId,
           category: parsed.data.category,
           amount: parsed.data.amount,
           expense_date: parsed.data.date,
           remarks: parsed.data.remarks || null,
+          stage: stageId?.trim() ? stageId.trim() : null,
         });
       }
     } catch (failure) {
@@ -209,9 +223,9 @@ export function SalesOrderFinancePanel({
     setBusy(false);
     await onSaved(
       payment
-        ? flow === "money_in"
+        ? effectiveFlow === "money_in"
           ? "Payment recorded."
-          : flow === "money_out"
+          : effectiveFlow === "money_out"
             ? "Refund requested."
             : "Credit note recorded."
         : "Expense recorded."
@@ -226,9 +240,9 @@ export function SalesOrderFinancePanel({
     setBusy(true);
     setError("");
     try {
-      await recordSalesPayment(order.referenceId, {
+      await recordSalesPayment(resolvedReferenceId, {
         tx_type: "refund",
-        sales_order_id: order.id,
+        sales_order_id: resolvedSalesOrderId,
         amount: entry.amount,
         tx_date: entry.date,
         mode: "Refund",
@@ -257,7 +271,7 @@ export function SalesOrderFinancePanel({
             {payment ? "Record Payment" : "Record Expenses"}
           </h3>
           <Badge variant="outline" className="text-[10px]">
-            Sales Order
+            {documentLabel}
           </Badge>
         </div>
         <Button
@@ -281,7 +295,7 @@ export function SalesOrderFinancePanel({
           {error}
         </p>
       )}
-      {payment && flow === "adjustment" && (
+      {payment && effectiveFlow === "adjustment" && (
         <div className="space-y-2">
           <label htmlFor="pending-sales-return" className="text-sm font-medium">
             Sales Return
@@ -350,7 +364,7 @@ export function SalesOrderFinancePanel({
                 <>
                   <TableCell>
                     <Select
-                      value={flow}
+                      value={effectiveFlow}
                       onValueChange={(value) => {
                         if (
                           value === "money_in" ||
@@ -367,9 +381,9 @@ export function SalesOrderFinancePanel({
                         className={`${FIELD_CLASS} w-full`}
                       >
                         <SelectValue>
-                          {flow === "money_out"
+                          {effectiveFlow === "money_out"
                             ? "Money Out"
-                            : flow === "adjustment"
+                            : effectiveFlow === "adjustment"
                               ? "Adjustment"
                               : "Money In"}
                         </SelectValue>
@@ -381,18 +395,22 @@ export function SalesOrderFinancePanel({
                             Money In
                           </span>
                         </SelectItem>
-                        <SelectItem value="money_out">
-                          <span className="flex items-center gap-1.5">
-                            <ArrowUpRight className="text-destructive size-3.5" />
-                            Money Out
-                          </span>
-                        </SelectItem>
-                        <SelectItem value="adjustment">
-                          <span className="flex items-center gap-1.5">
-                            <SlidersHorizontal className="size-3.5 text-[var(--status-warning-fg)]" />
-                            Adjustment
-                          </span>
-                        </SelectItem>
+                        {allowsSalesOrderFlows ? (
+                          <SelectItem value="money_out">
+                            <span className="flex items-center gap-1.5">
+                              <ArrowUpRight className="text-destructive size-3.5" />
+                              Money Out
+                            </span>
+                          </SelectItem>
+                        ) : null}
+                        {allowsSalesOrderFlows ? (
+                          <SelectItem value="adjustment">
+                            <span className="flex items-center gap-1.5">
+                              <SlidersHorizontal className="size-3.5 text-[var(--status-warning-fg)]" />
+                              Adjustment
+                            </span>
+                          </SelectItem>
+                        ) : null}
                       </SelectContent>
                     </Select>
                   </TableCell>
@@ -471,14 +489,13 @@ export function SalesOrderFinancePanel({
                   onClick={() => void add()}
                   className="h-8 gap-1 px-2.5 text-xs"
                 >
-                  {refundRequest ? null : <Plus className="size-3.5" />}
                   {busy
                     ? refundRequest
                       ? "Requesting…"
                       : "Saving…"
                     : refundRequest
                       ? "Request"
-                      : "Add"}
+                      : "Record"}
                 </Button>
               </TableCell>
             </TableRow>

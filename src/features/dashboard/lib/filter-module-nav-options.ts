@@ -6,7 +6,10 @@ export function filterModuleNavOptionsForUser(
   options: readonly ModuleNavOption[],
   hasPermission: (key: PermissionKey) => boolean
 ): ModuleNavOption[] {
-  return options.filter(
-    (option) => !option.permission || hasPermission(option.permission)
-  );
+  return options.filter((option) => {
+    if (option.anyPermission?.length) {
+      return option.anyPermission.some((key) => hasPermission(key));
+    }
+    return !option.permission || hasPermission(option.permission);
+  });
 }

@@ -96,7 +96,7 @@ describe("ConfigurationSettingsScreen", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Units" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Expense Categories" })
+      screen.getByRole("button", { name: "Sale expense category" })
     ).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: /value/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();

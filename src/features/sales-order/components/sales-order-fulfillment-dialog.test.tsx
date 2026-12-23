@@ -840,4 +840,259 @@ describe("Sales Order fulfillment dialog", () => {
       )
     );
   });
+
+  it("disables Review Billing when Express Bill has nothing left to bill", () => {
+    render(
+      <SalesOrderFulfillmentDialog
+        mode="express"
+        order={{
+          ...order,
+          lines: [{ ...order.lines[0], orderedQty: "2", issuedQty: "2" }],
+        }}
+        inventory={inventory}
+        items={[]}
+        slipIds={[]}
+        issuedSlips={[]}
+        cartLines={[
+          {
+            id: "line-1",
+            pending_qty: "0",
+            remaining_service_amount: "0.00",
+            available_facilities: [
+              {
+                facility_id: "warehouse",
+                facility_name: "Warehouse",
+                qty: "4",
+              },
+              { facility_id: "store", facility_name: "Store", qty: "2" },
+            ],
+            issued_facilities: [],
+          } as never,
+        ]}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByRole("button", { name: "Review Billing" })
+    ).toBeDisabled();
+    expect(
+      screen.getByText(
+        "Nothing on this order can be billed. Issued quantities have been returned or already billed."
+      )
+    ).toBeVisible();
+  });
+
+  it("enables Review Billing for an eligible issued slip with no remaining direct quantity", async () => {
+    post.mockResolvedValue({
+      data: {
+        total_amount: "1000.00",
+        closes_order: true,
+        lines: [
+          {
+            sales_order_line_id: "line-1",
+            sales_slip_line_id: "slip-line-1",
+            item_id: "item-1",
+            item_name: "Pendant",
+            uom: "PCS",
+            source_kind: "dc",
+            source_number: "dc-1",
+            qty: "2.000",
+            unit_price: "500.00",
+            tax_rate: "18.00",
+            line_total: "1000.00",
+            remaining_service_amount: null,
+            service_amount_locked: false,
+          },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    render(
+      <SalesOrderFulfillmentDialog
+        mode="express"
+        order={{
+          ...order,
+          lines: [{ ...order.lines[0], orderedQty: "2", issuedQty: "2" }],
+        }}
+        inventory={inventory}
+        items={[]}
+        slipIds={[]}
+        issuedSlips={[
+          {
+            id: "slip-1",
+            sales_order_id: "so-1",
+            reference_id: "reference-1",
+            slip_number: "dc-1",
+            kind: "dc",
+            status: "issued",
+            issue_date: "2026-12-22",
+            expected_return_date: null,
+            services_billed: false,
+            created_at: "2026-12-22T00:00:00Z",
+            remarks: null,
+            follow_up_activity_id: null,
+            lines: [
+              {
+                id: "slip-line-1",
+                sales_order_line_id: "line-1",
+                item_id: "item-1",
+                item_name: "Pendant",
+                uom: "PCS",
+                line_kind: "goods",
+                qty: "2.000",
+                returned_qty: "0.000",
+                billed_qty: "0.000",
+                service_billed: false,
+                no_accessories_used: true,
+                allocations: [
+                  {
+                    facility_id: "warehouse",
+                    facility_name: "Warehouse",
+                    qty: "2.000",
+                  },
+                ],
+                accessories: [],
+              },
+            ],
+          },
+        ]}
+        cartLines={[
+          {
+            id: "line-1",
+            pending_qty: "0",
+            remaining_service_amount: "0.00",
+            available_facilities: [
+              {
+                facility_id: "warehouse",
+                facility_name: "Warehouse",
+                qty: "4",
+              },
+              { facility_id: "store", facility_name: "Store", qty: "2" },
+            ],
+            issued_facilities: [
+              {
+                facility_id: "warehouse",
+                facility_name: "Warehouse",
+                qty: "2.000",
+              },
+            ],
+          } as never,
+        ]}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByRole("button", { name: "Review Billing" })
+    ).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Review Billing" }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        "/api/v1/sales-orders/so-1/final-orders/preview",
+        expect.objectContaining({
+          billing_scope: "sales_order",
+        })
+      )
+    );
+  });
+
+  it("enables Review Billing when Express Bill combines an issued slip and a direct allocation", async () => {
+    post.mockResolvedValue({
+      data: {
+        total_amount: "2000.00",
+        closes_order: true,
+        lines: [],
+      },
+    });
+    const user = userEvent.setup();
+    render(
+      <SalesOrderFulfillmentDialog
+        mode="express"
+        order={order}
+        inventory={inventory}
+        items={[]}
+        slipIds={[]}
+        issuedSlips={[
+          {
+            id: "slip-1",
+            sales_order_id: "so-1",
+            reference_id: "reference-1",
+            slip_number: "dc-1",
+            kind: "dc",
+            status: "issued",
+            issue_date: "2026-12-22",
+            expected_return_date: null,
+            services_billed: false,
+            created_at: "2026-12-22T00:00:00Z",
+            remarks: null,
+            follow_up_activity_id: null,
+            lines: [
+              {
+                id: "slip-line-1",
+                sales_order_line_id: "line-1",
+                item_id: "item-1",
+                item_name: "Pendant",
+                uom: "PCS",
+                line_kind: "goods",
+                qty: "2.000",
+                returned_qty: "0.000",
+                billed_qty: "0.000",
+                service_billed: false,
+                no_accessories_used: true,
+                allocations: [
+                  {
+                    facility_id: "warehouse",
+                    facility_name: "Warehouse",
+                    qty: "2.000",
+                  },
+                ],
+                accessories: [],
+              },
+            ],
+          },
+        ]}
+        cartLines={[
+          {
+            id: "line-1",
+            pending_qty: "2",
+            remaining_service_amount: "0.00",
+            available_facilities: [
+              {
+                facility_id: "warehouse",
+                facility_name: "Warehouse",
+                qty: "4",
+              },
+              { facility_id: "store", facility_name: "Store", qty: "2" },
+            ],
+            issued_facilities: [
+              {
+                facility_id: "warehouse",
+                facility_name: "Warehouse",
+                qty: "2.000",
+              },
+            ],
+          } as never,
+        ]}
+        onClose={vi.fn()}
+        onSaved={vi.fn()}
+      />
+    );
+    await user.type(
+      screen.getByRole("textbox", { name: "Warehouse quantity for Pendant" }),
+      "1"
+    );
+    expect(
+      screen.getByRole("button", { name: "Review Billing" })
+    ).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Review Billing" }));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        "/api/v1/sales-orders/so-1/final-orders/preview",
+        expect.objectContaining({
+          billing_scope: "sales_order",
+        })
+      )
+    );
+  });
 });

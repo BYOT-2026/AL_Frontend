@@ -9,6 +9,7 @@ import {
   quotationUiRowsAfterSplitDisabled,
   quotationRowsAfterTempMockConvertedToItem,
   quotationUiRowIsLastInSplitGroup,
+  quotationUiRowTakenSplitNames,
   quotationUiRowIsLastParentLine,
   quotationUiRowIsLastTableRow,
   quotationUiRowsToFormValues,
@@ -42,7 +43,7 @@ describe("quotationUiRows mappers", () => {
         unitPrice: "100",
       },
     ];
-  const form = quotationUiRowsToFormValues({
+    const form = quotationUiRowsToFormValues({
       rows: ui,
       enableSplit: false,
       termsAndConditions: "Net 30",
@@ -105,7 +106,9 @@ describe("quotationUiRows mappers", () => {
       qty: "10",
       splitQty: "4",
     };
-    expect(quotationUiRowsAfterSplitDisabled([parent, child])).toEqual([parent]);
+    expect(quotationUiRowsAfterSplitDisabled([parent, child])).toEqual([
+      parent,
+    ]);
   });
 
   it("computes split balance as parent qty minus split totals", () => {
@@ -126,7 +129,46 @@ describe("quotationUiRows mappers", () => {
       isNegative: false,
     });
   });
+});
 
+describe("quotationUiRowTakenSplitNames", () => {
+  it("lists split names already used on the same item, except the current row", () => {
+    const rows = [
+      {
+        ...createEmptyQuotationUiRow(),
+        id: "parent",
+        catalogItemKey: "item:550e8400-e29b-41d4-a716-446655440001",
+        qty: "10",
+      },
+      {
+        ...createEmptyQuotationUiRow(),
+        id: "s1",
+        isSplitChild: true,
+        splitName: "Bedroom1",
+        splitQty: "1",
+      },
+      {
+        ...createEmptyQuotationUiRow(),
+        id: "s2",
+        isSplitChild: true,
+        splitName: "Dining",
+        splitQty: "1",
+      },
+      {
+        ...createEmptyQuotationUiRow(),
+        id: "s3",
+        isSplitChild: true,
+        splitName: "",
+        splitQty: "1",
+      },
+    ];
+
+    expect(quotationUiRowTakenSplitNames(rows, 3)).toEqual([
+      "Bedroom1",
+      "Dining",
+    ]);
+    expect(quotationUiRowTakenSplitNames(rows, 1)).toEqual(["Dining"]);
+  });
 });
 
 describe("quotationUiRowIsLastInSplitGroup", () => {

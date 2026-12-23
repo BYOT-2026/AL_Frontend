@@ -112,6 +112,7 @@ export function FinalOrderPageClient({
       client.invalidateQueries({
         queryKey: createQueryKey("references", "quick-links"),
       }),
+      client.invalidateQueries({ queryKey: createQueryKey("kanban") }),
     ]);
   };
 
@@ -327,6 +328,7 @@ export function FinalOrderPageClient({
                   referenceId={detail.reference_id}
                   partyName={detail.customer_name}
                   order={salesOrder}
+                  stageId={detail.sales_order_number}
                   recordAction={recordAction}
                   onCloseRecord={() => setRecordAction(null)}
                   onRecorded={async (message) => {

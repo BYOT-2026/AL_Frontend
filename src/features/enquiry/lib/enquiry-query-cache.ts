@@ -27,6 +27,9 @@ export async function invalidateEnquiryListAndDetail(
           queryKey: createQueryKey("activities", "list", referenceId),
         })
       : Promise.resolve(),
+    queryClient.invalidateQueries({
+      queryKey: createQueryKey("kanban"),
+    }),
   ]);
   await queryClient.refetchQueries({
     queryKey: createQueryKey("enquiry-orders", "list"),

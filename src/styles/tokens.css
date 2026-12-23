@@ -112,14 +112,14 @@
   --status-slip-sample-fg-dark: #22d3ee;
 
   /* Partial — Workflow orange override (Tailwind orange-200/950/500/300) */
-  --status-partial-bg: #ffedd5; /* orange-200 */
-  --status-partial-fg: #431407; /* orange-950 */
+  --status-partial-bg: var(--color-orange-200);
+  --status-partial-fg: var(--color-orange-950);
   --status-partial-bg-dark: color-mix(
     in oklab,
-    #f97316 20%,
+    var(--color-orange-500) 20%,
     transparent
-  ); /* orange-500/20 */
-  --status-partial-fg-dark: #fdba74; /* orange-300 */
+  );
+  --status-partial-fg-dark: var(--color-orange-300);
 
   /* Add-row action — exact V8 ADD_ROW_ICON_BUTTON_CLASS colours */
   --action-add-bg: #e0f2fe;

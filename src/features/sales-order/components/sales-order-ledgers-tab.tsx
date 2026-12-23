@@ -221,6 +221,8 @@ export function SalesOrderLedgersTab({
   recordAction,
   onCloseRecord,
   onRecorded,
+  documentLabel = "Sales Order",
+  stageId,
 }: {
   referenceId: string | null;
   partyName?: string | null;
@@ -229,6 +231,8 @@ export function SalesOrderLedgersTab({
   recordAction?: SalesOrderRecordAction | null;
   onCloseRecord?: () => void;
   onRecorded?: (message: string) => Promise<void>;
+  documentLabel?: string;
+  stageId?: string | null;
 }) {
   const [tab, setTab] = React.useState(
     recordAction === "payment"
@@ -417,12 +421,14 @@ export function SalesOrderLedgersTab({
         </TabsContent>
         <TabsContent value="billing" className="space-y-3">
           {recordAction === "payment" &&
-            order &&
+            referenceId &&
             onCloseRecord &&
             onRecorded && (
               <SalesOrderFinancePanel
                 action="payment"
-                order={order}
+                referenceId={referenceId}
+                salesOrderId={order?.id}
+                documentLabel={documentLabel}
                 onClose={onCloseRecord}
                 onSaved={onRecorded}
               />
@@ -478,12 +484,15 @@ export function SalesOrderLedgersTab({
         </TabsContent>
         <TabsContent value="expenses" className="space-y-3">
           {recordAction === "expense" &&
-            order &&
+            referenceId &&
             onCloseRecord &&
             onRecorded && (
               <SalesOrderFinancePanel
                 action="expense"
-                order={order}
+                referenceId={referenceId}
+                salesOrderId={order?.id}
+                documentLabel={documentLabel}
+                stageId={stageId}
                 onClose={onCloseRecord}
                 onSaved={onRecorded}
               />

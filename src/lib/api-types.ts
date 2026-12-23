@@ -4914,6 +4914,8 @@ export interface components {
       remarks?: string | null;
       /** Sales Order Id */
       sales_order_id?: string | null;
+      /** Stage */
+      stage?: string | null;
     };
     /** SaleExpenseLedgerResponse */
     SaleExpenseLedgerResponse: {
@@ -4947,6 +4949,8 @@ export interface components {
       remarks?: string | null;
       /** Category */
       category?: string | null;
+      /** Stage */
+      stage?: string | null;
     };
     /** SaleExpenseReferenceListResponse */
     SaleExpenseReferenceListResponse: {
@@ -4973,6 +4977,8 @@ export interface components {
       sales_order_id: string | null;
       /** Sales Order Number */
       sales_order_number?: string | null;
+      /** Stage */
+      stage?: string | null;
       /** Customer Name */
       customer_name?: string | null;
       /** Sales Executive Name */

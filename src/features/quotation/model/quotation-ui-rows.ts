@@ -82,7 +82,9 @@ export function quotationUiRowIsServiceCatalogLine(
   const key = row.catalogItemKey.trim();
   if (!key) return quotationUiRowIsServiceLine(row);
   const option = findQuotationCatalogComboboxOption(key, groups);
-  return option ? option.maintainStock === false : quotationUiRowIsServiceLine(row);
+  return option
+    ? option.maintainStock === false
+    : quotationUiRowIsServiceLine(row);
 }
 
 function quotationLineMaintainStockFromDetailItem(
@@ -121,11 +123,17 @@ export function applyQuotationCatalogKeyToUiRow(
     uom: resolveQuotationCatalogItemUom(catalogKey, groups) ?? undefined,
   };
 
-  const defaultPrice = quotationDefaultUnitPriceForCatalogKey(catalogKey, hints);
+  const defaultPrice = quotationDefaultUnitPriceForCatalogKey(
+    catalogKey,
+    hints
+  );
   if (defaultPrice && !next.unitPrice.trim()) {
     next.unitPrice = defaultPrice;
   }
-  const maintainStock = resolveQuotationCatalogMaintainStock(catalogKey, groups);
+  const maintainStock = resolveQuotationCatalogMaintainStock(
+    catalogKey,
+    groups
+  );
   next.maintainStock = maintainStock;
 
   if (!catalogKey.trim()) {
@@ -190,6 +198,30 @@ export function quotationUiRowParentLineIndex(
     if (!rows[i]?.isSplitChild) return i;
   }
   return null;
+}
+
+/** Split names already used on this item, excluding the current row. */
+export function quotationUiRowTakenSplitNames(
+  rows: readonly QuotationUiRow[],
+  rowIndex: number
+): string[] {
+  const parentIndex = rows[rowIndex]?.isSplitChild
+    ? quotationUiRowParentLineIndex(rows, rowIndex)
+    : rowIndex;
+  if (parentIndex == null) return [];
+
+  const taken: string[] = [];
+  const seen = new Set<string>();
+  for (let i = parentIndex + 1; i < rows.length; i += 1) {
+    const child = rows[i];
+    if (!child?.isSplitChild) break;
+    if (i === rowIndex) continue;
+    const name = child.splitName.trim();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    taken.push(name);
+  }
+  return taken;
 }
 
 /** Unallocated qty on the parent line (parent qty minus sum of split qtys). */
@@ -379,8 +411,13 @@ export function quotationUiRowsToFormValues(input: {
   reason?: string;
   catalogGroups?: readonly ItemComboboxGroup[];
 }): QuotationFormValues {
-  const { rows, enableSplit, termsAndConditions, reason = "", catalogGroups } =
-    input;
+  const {
+    rows,
+    enableSplit,
+    termsAndConditions,
+    reason = "",
+    catalogGroups,
+  } = input;
   const lines: QuotationFormValues["lines"] = [];
   const parentRows = rows.filter((row) => !row.isSplitChild);
   const lastParentRowId = parentRows.at(-1)?.id;
@@ -431,7 +468,7 @@ export function quotationUiRowsToFormValues(input: {
     const maintainStock =
       catalogGroups && catalogItemKey
         ? !quotationUiRowIsServiceCatalogLine(row, catalogGroups)
-        : row.maintainStock ?? true;
+        : (row.maintainStock ?? true);
     lines.push({
       clientKey: row.id,
       serverLineId: row.serverLineId,
@@ -551,7 +588,8 @@ export function quotationDetailToUiRows(
     enableSplit,
     termsAndConditions: detail.termsAndConditions ?? "",
     reason: detail.reason ?? "",
-    lines: linesForForm.length > 0 ? linesForForm : [createEmptyQuotationLine()],
+    lines:
+      linesForForm.length > 0 ? linesForForm : [createEmptyQuotationLine()],
   };
 
   const rows = quotationFormValuesToUiRows(formValues).map((row) => {

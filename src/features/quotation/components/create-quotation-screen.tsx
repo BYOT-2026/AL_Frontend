@@ -437,7 +437,8 @@ const QuotationLineRows = React.memo(function QuotationLineRows({
   const amountDisplay = quotationLineAmountForDisplay(
     line?.qty ?? "",
     line?.unitPrice ?? "",
-    line?.lineTotal
+    line?.lineTotal,
+    line?.maintainStock === false
   );
 
   return (
@@ -560,6 +561,9 @@ const QuotationLineRows = React.memo(function QuotationLineRows({
                   render={({ field }) => (
                     <QuotationSplitNameSelect
                       value={field.value}
+                      excludedValues={splits
+                        .filter((_, index) => index !== splitIndex)
+                        .map((split) => split.splitKey)}
                       onValueChange={field.onChange}
                     />
                   )}

@@ -151,20 +151,22 @@ export function formatActivitySystemLogTitle(
   return "System log";
 }
 
-/** Scheduled follow-ups can be marked Success / Failure from the timeline. */
+/** Open follow-ups can be marked Success / Failure from the timeline. */
 export function activityFollowUpAwaitingOutcome(
   activity: Pick<Activity, "type" | "status">
 ): boolean {
   if (!isFollowUpActivity(activity)) return false;
   const token = normalizeToken(activity.status);
-  return token === "scheduled" || token === "pending";
+  return token === "scheduled" || token === "pending" || token === "open";
 }
 
 export function formatActivityStatusLabel(status: string): string {
   const token = normalizeToken(status);
   if (token === "success") return "Success";
   if (token === "failure") return "Failure";
-  if (token === "scheduled" || token === "pending") return "Scheduled";
+  if (token === "scheduled" || token === "pending" || token === "open") {
+    return "Scheduled";
+  }
   return status.trim() || "—";
 }
 

@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { closeFullyReturnedSampleFollowUps } from "@/features/sales-order/api/close-sample-return-follow-ups";
 import { recordSalesReturn } from "@/features/sales-order/api/record-sales-order-action";
 import { SalesRequestReviewDialog } from "@/features/sales-order/components/sales-request-review-dialog";
 import {
@@ -37,6 +38,7 @@ import {
 import { salesDateToday } from "@/features/sales-order/model/sales-fulfillment";
 import { stockReturnFormSchema } from "@/features/sales-order/model/sales-order-record-actions";
 import { salesOrderReturnRefusalMessage } from "@/features/sales-order/model/sales-order-return-refusal";
+import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import {
   nextOpenReturnPair,
   openReturnFacilities,
@@ -260,6 +262,13 @@ export function SalesOrderReturnPanel({
       const result = await recordSalesReturn(order.id, payload);
       if (result.success && result.data.status === "pending_approval")
         message = "Sales return recorded and waiting for approval.";
+      else {
+        try {
+          await closeFullyReturnedSampleFollowUps(order.id);
+        } catch (failure) {
+          setError(userFacingApiMessage(failure));
+        }
+      }
     } catch (failure) {
       setError(
         salesOrderReturnRefusalMessage(failure, {
@@ -550,14 +559,13 @@ export function SalesOrderReturnPanel({
           onClick={() => void submit()}
           className="h-8 gap-1 px-2.5 text-xs"
         >
-          {salesReturnRequest ? null : <Plus className="size-3.5" />}
           {busy
             ? salesReturnRequest
               ? "Requesting…"
               : "Saving…"
             : salesReturnRequest
               ? "Request"
-              : "Add"}
+              : "Record"}
         </Button>
       </div>
       {directory.status === "unavailable" && facilities.length === 0 && (

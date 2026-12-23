@@ -31,11 +31,13 @@ describe("sales order recording APIs", () => {
       category: "Transport",
       amount: "45.00",
       sales_order_id: "so",
+      stage: "so-26-27-001",
     });
     expect(post).toHaveBeenCalledWith("/api/v1/references/ref/expenses", {
       category: "Transport",
       amount: "45.00",
       sales_order_id: "so",
+      stage: "so-26-27-001",
     });
   });
   it("passes the return facility and quantity to the backend and reads the approval status", async () => {

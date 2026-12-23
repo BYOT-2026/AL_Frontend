@@ -18,11 +18,13 @@ const {
   listSalesOrderSlips,
   listSalesOrderFinalOrders,
   getFinalOrder,
+  updateActivity,
 } = vi.hoisted(() => ({
   recordSalesReturn: vi.fn(),
   listSalesOrderSlips: vi.fn(),
   listSalesOrderFinalOrders: vi.fn(),
   getFinalOrder: vi.fn(),
+  updateActivity: vi.fn(),
 }));
 
 vi.mock("@/features/sales-order/api/record-sales-order-action", () => ({
@@ -32,6 +34,9 @@ vi.mock("@/features/sales-order/api/sales-fulfillment", () => ({
   listSalesOrderSlips,
   listSalesOrderFinalOrders,
   getFinalOrder,
+}));
+vi.mock("@/features/activity", () => ({
+  updateActivity,
 }));
 
 function mockSubmittedBilledQty(qty: string, returnedQty = "0") {
@@ -77,6 +82,7 @@ const order = {
 
 afterEach(() => {
   cleanup();
+  vi.clearAllMocks();
 });
 
 describe("sales order return panel", () => {
@@ -135,7 +141,7 @@ describe("sales order return panel", () => {
       await screen.findByRole("option", { name: "Warehouse 1" })
     );
     await user.type(screen.getByRole("textbox", { name: "Quantity" }), "2");
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(recordSalesReturn).toHaveBeenCalledWith(
       "so-1",
       expect.objectContaining({
@@ -285,7 +291,7 @@ describe("sales order return panel", () => {
       screen.getByRole("textbox", { name: "Quantity for line 2" }),
       "3"
     );
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(recordSalesReturn).toHaveBeenCalledWith(
       "so-1",
       expect.objectContaining({
@@ -425,7 +431,7 @@ describe("sales order return panel", () => {
       screen.getByRole("textbox", { name: "Quantity for line 2" }),
       "4"
     );
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.click(screen.getByRole("button", { name: "Record" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Cannot return Panel Light; 6 could not be allocated from eligible stock."
     );
@@ -433,5 +439,181 @@ describe("sales order return panel", () => {
     expect(
       screen.getByRole("textbox", { name: "Quantity for line 2" })
     ).toHaveValue("4");
+  });
+
+  it("closes the sample return follow-up after a full sample return", async () => {
+    const user = userEvent.setup();
+    const sampleSlip = {
+      id: "slip-sample",
+      sales_order_id: "so-1",
+      reference_id: "reference-1",
+      slip_number: "smp-1",
+      kind: "sample" as const,
+      status: "issued" as const,
+      issue_date: "2026-12-22",
+      expected_return_date: "2026-12-25",
+      services_billed: false,
+      created_at: "2026-12-22T00:00:00Z",
+      remarks: null,
+      follow_up_activity_id: "fu-1",
+      lines: [
+        {
+          id: "slip-line-1",
+          sales_order_line_id: "line-1",
+          item_id: "item-1",
+          item_name: "Panel Light",
+          uom: "PCS",
+          line_kind: "goods" as const,
+          qty: "2.000",
+          returned_qty: "0.000",
+          billed_qty: "0.000",
+          service_billed: false,
+          no_accessories_used: false,
+          allocations: [
+            {
+              facility_id: "store",
+              facility_name: "Store 1",
+              qty: "2.000",
+            },
+          ],
+          accessories: [],
+        },
+      ],
+    };
+    listSalesOrderSlips.mockImplementation(async () => ({
+      items: [
+        recordSalesReturn.mock.calls.length > 0
+          ? {
+              ...sampleSlip,
+              status: "returned",
+              lines: [{ ...sampleSlip.lines[0], returned_qty: "2.000" }],
+            }
+          : sampleSlip,
+      ],
+      total: 1,
+      limit: 20,
+      offset: 0,
+    }));
+    recordSalesReturn.mockResolvedValue({
+      success: true,
+      data: { status: "approved" },
+    });
+    updateActivity.mockResolvedValue({ id: "fu-1", status: "success" });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SalesOrderReturnPanel
+          order={{
+            ...order,
+            lines: [{ ...order.lines[0], orderedQty: "2", issuedQty: "2" }],
+          }}
+          directory={{
+            status: "ready",
+            locations: [{ id: "store", name: "Store 1" }],
+          }}
+          onClose={vi.fn()}
+          onSaved={vi.fn().mockResolvedValue(undefined)}
+        />
+      </QueryClientProvider>
+    );
+    await waitFor(() => {
+      expect(listSalesOrderSlips).toHaveBeenCalled();
+    });
+    await user.type(screen.getByRole("textbox", { name: "Quantity" }), "2");
+    await user.click(screen.getByRole("button", { name: "Record" }));
+    await waitFor(() => {
+      expect(updateActivity).toHaveBeenCalledWith("fu-1", {
+        status: "success",
+      });
+    });
+  });
+
+  it("keeps the sample return follow-up open after a partial sample return", async () => {
+    const user = userEvent.setup();
+    const sampleSlip = {
+      id: "slip-sample",
+      sales_order_id: "so-1",
+      reference_id: "reference-1",
+      slip_number: "smp-1",
+      kind: "sample" as const,
+      status: "issued" as const,
+      issue_date: "2026-12-22",
+      expected_return_date: "2026-12-25",
+      services_billed: false,
+      created_at: "2026-12-22T00:00:00Z",
+      remarks: null,
+      follow_up_activity_id: "fu-1",
+      lines: [
+        {
+          id: "slip-line-1",
+          sales_order_line_id: "line-1",
+          item_id: "item-1",
+          item_name: "Panel Light",
+          uom: "PCS",
+          line_kind: "goods" as const,
+          qty: "2.000",
+          returned_qty: "0.000",
+          billed_qty: "0.000",
+          service_billed: false,
+          no_accessories_used: false,
+          allocations: [
+            {
+              facility_id: "store",
+              facility_name: "Store 1",
+              qty: "2.000",
+            },
+          ],
+          accessories: [],
+        },
+      ],
+    };
+    listSalesOrderSlips.mockImplementation(async () => ({
+      items: [
+        recordSalesReturn.mock.calls.length > 0
+          ? {
+              ...sampleSlip,
+              status: "partially_returned",
+              lines: [{ ...sampleSlip.lines[0], returned_qty: "1.000" }],
+            }
+          : sampleSlip,
+      ],
+      total: 1,
+      limit: 20,
+      offset: 0,
+    }));
+    recordSalesReturn.mockResolvedValue({
+      success: true,
+      data: { status: "approved" },
+    });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SalesOrderReturnPanel
+          order={{
+            ...order,
+            lines: [{ ...order.lines[0], orderedQty: "2", issuedQty: "2" }],
+          }}
+          directory={{
+            status: "ready",
+            locations: [{ id: "store", name: "Store 1" }],
+          }}
+          onClose={vi.fn()}
+          onSaved={vi.fn().mockResolvedValue(undefined)}
+        />
+      </QueryClientProvider>
+    );
+    await waitFor(() => {
+      expect(listSalesOrderSlips).toHaveBeenCalled();
+    });
+    await user.type(screen.getByRole("textbox", { name: "Quantity" }), "1");
+    await user.click(screen.getByRole("button", { name: "Record" }));
+    await waitFor(() => {
+      expect(recordSalesReturn).toHaveBeenCalled();
+    });
+    expect(updateActivity).not.toHaveBeenCalled();
   });
 });

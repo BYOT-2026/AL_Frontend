@@ -70,7 +70,7 @@ export function QuotationSplitPreviewStack({
 
         {bySplit.length > 0 ? (
           <div
-            className="relative min-h-[12rem]"
+            className="relative"
             style={{
               marginBottom: `${Math.min(bySplit.length - 1, 3) * 10}px`,
             }}
@@ -104,8 +104,8 @@ export function QuotationSplitPreviewStack({
                     PREVIEW_CARD_SHELL_CLASS,
                     "transition-all duration-200",
                     isFront
-                      ? "relative bg-background shadow-lg"
-                      : "pointer-events-auto absolute inset-x-0 top-0 cursor-pointer bg-background shadow-md"
+                      ? "bg-background relative shadow-lg"
+                      : "bg-background pointer-events-auto absolute inset-0 cursor-pointer shadow-md"
                   )}
                 >
                   <SplitStackCardHeader
@@ -178,7 +178,7 @@ function SplitStackCardHeader({
             type="button"
             variant="secondary"
             size="icon"
-            className="size-7 border border-foreground/20 dark:border-white/15"
+            className="border-foreground/20 size-7 border dark:border-white/15"
             onClick={(event) => {
               event.stopPropagation();
               onPrevious();
@@ -191,7 +191,7 @@ function SplitStackCardHeader({
             type="button"
             variant="secondary"
             size="icon"
-            className="size-7 border border-foreground/20 dark:border-white/15"
+            className="border-foreground/20 size-7 border dark:border-white/15"
             onClick={(event) => {
               event.stopPropagation();
               onNext();
@@ -251,7 +251,7 @@ function SplitPreviewLinesTable({
   showGstBreakdown?: boolean;
 }) {
   return (
-    <Table className="table-fixed w-full">
+    <Table className="w-full table-fixed">
       <TableHeader>
         <TableRow className="border-border/60 hover:bg-transparent">
           <TableHead className="!text-left text-xs">Item</TableHead>
@@ -260,8 +260,12 @@ function SplitPreviewLinesTable({
           <TableHead className="w-24 text-right text-xs">Amount</TableHead>
           {showGstBreakdown ? (
             <>
-              <TableHead className="w-20 text-center text-xs">GST rate</TableHead>
-              <TableHead className="w-24 text-center text-xs">GST value</TableHead>
+              <TableHead className="w-20 text-center text-xs">
+                GST rate
+              </TableHead>
+              <TableHead className="w-24 text-center text-xs">
+                GST value
+              </TableHead>
             </>
           ) : null}
           {showRemarks ? (
@@ -279,7 +283,9 @@ function SplitPreviewLinesTable({
             <TableCell className="!text-left text-xs font-medium">
               {line.itemLabel}
             </TableCell>
-            <TableCell className="text-xs tabular-nums">{line.qtyDisplay}</TableCell>
+            <TableCell className="text-xs tabular-nums">
+              {line.qtyDisplay}
+            </TableCell>
             <TableCell className="text-right text-xs tabular-nums">
               {line.priceDisplay}
             </TableCell>

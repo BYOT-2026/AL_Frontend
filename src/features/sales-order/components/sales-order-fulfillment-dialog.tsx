@@ -401,14 +401,26 @@ export function SalesOrderFulfillmentDialog({
       )
     );
   });
+  const hasBillableIssuedSlips =
+    mode === "express" && (issuedSlips?.length ?? 0) > 0;
+  const hasDirectBillableQty =
+    visibleLines.length > 0 &&
+    (isPositiveInventoryQty(totals.totalQty) ||
+      visibleLines.some(salesOrderLineIsService));
+  const expressHasNothingToBill =
+    mode === "express" &&
+    issuedSlips !== undefined &&
+    !hasBillableIssuedSlips &&
+    visibleLines.length === 0;
   const canConfirmCreate =
     !busy &&
     !hasAllocationError &&
     (mode !== "express" || issuedSlips !== undefined) &&
-    (mode === "express" || visibleLines.length > 0) &&
-    (mode === "express" ||
-      isPositiveInventoryQty(totals.totalQty) ||
-      visibleLines.some(salesOrderLineIsService)) &&
+    (mode === "express"
+      ? hasBillableIssuedSlips || hasDirectBillableQty
+      : visibleLines.length > 0 &&
+        (isPositiveInventoryQty(totals.totalQty) ||
+          visibleLines.some(salesOrderLineIsService))) &&
     (mode !== "sample" || Boolean(returnDate));
 
   const perform = async (action: () => Promise<void>) => {
@@ -655,6 +667,12 @@ export function SalesOrderFulfillmentDialog({
           </span>
         </div>
         <div className="flex items-center gap-2">
+          {expressHasNothingToBill && (
+            <span className="text-muted-foreground text-xs">
+              Nothing on this order can be billed. Issued quantities have been
+              returned or already billed.
+            </span>
+          )}
           {hasAllocationError && (
             <span className="text-destructive flex items-center gap-1 text-xs">
               <AlertCircle className="h-3.5 w-3.5" />

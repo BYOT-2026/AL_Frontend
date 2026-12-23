@@ -371,12 +371,16 @@ export function SalesOrderDetailPageClient({
     await queryClient.invalidateQueries({
       queryKey: createQueryKey("sales-orders", "cart", salesOrderId),
     });
+    await queryClient.invalidateQueries({
+      queryKey: createQueryKey("sales-orders", salesOrderId, "returns"),
+    });
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: createQueryKey("references", "quick-links"),
       }),
       queryClient.invalidateQueries({ queryKey: createQueryKey("enquiries") }),
       queryClient.invalidateQueries({ queryKey: createQueryKey("quotations") }),
+      queryClient.invalidateQueries({ queryKey: createQueryKey("kanban") }),
     ]);
     await queryClient.invalidateQueries({
       queryKey: createQueryKey("purchase-list"),
@@ -706,6 +710,7 @@ export function SalesOrderDetailPageClient({
                         )
                       )}
                       order={detail}
+                      stageId={detail.salesOrderNumber}
                       recordAction={recordAction}
                       onCloseRecord={() => setRecordAction(null)}
                       onRecorded={async (message) => {

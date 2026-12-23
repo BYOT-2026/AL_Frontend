@@ -254,7 +254,12 @@ export function SalesOrderCreatePageClient() {
       } else {
         toast.success("Sales order saved as draft");
       }
-      router.push(sellingSalesOrderDetailRoute(created.id));
+      await queryClient.invalidateQueries({
+        queryKey: createQueryKey("kanban"),
+      });
+      router.push(
+        `${sellingSalesOrderDetailRoute(created.id)}${salesOrderDetailTabQuery(activeTab)}`
+      );
     } catch (error) {
       toast.error("Could not create sales order", {
         description: userFacingApiMessage(error),

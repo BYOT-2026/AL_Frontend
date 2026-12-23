@@ -2,6 +2,15 @@ import { z } from "zod";
 
 import { apiIdSchema } from "@/lib/api/id";
 
+export const activityDocumentTypeSchema = z.enum([
+  "enquiry",
+  "quotation",
+  "sales_order",
+  "final_order",
+]);
+
+export type ActivityDocumentType = z.infer<typeof activityDocumentTypeSchema>;
+
 export const activityResponseDtoSchema = z
   .object({
     id: apiIdSchema,
@@ -12,6 +21,8 @@ export const activityResponseDtoSchema = z
     type: z.string(),
     status: z.string(),
     document_number: z.string().nullable(),
+    document_type: activityDocumentTypeSchema.nullable().optional(),
+    document_id: apiIdSchema.nullable().optional(),
     reference_id: apiIdSchema,
     reason: z.string().nullable(),
     created_at: z.string(),
@@ -64,6 +75,8 @@ export type Activity = {
   type: string;
   status: string;
   documentNumber: string | null;
+  documentType?: ActivityDocumentType | null;
+  documentId?: string | null;
   referenceId: string;
   reason: string | null;
   createdAt: string;
@@ -77,7 +90,9 @@ export type ActivityListResult = {
   total: number;
 };
 
-export function normalizeActivity(dto: z.infer<typeof activityResponseDtoSchema>): Activity {
+export function normalizeActivity(
+  dto: z.infer<typeof activityResponseDtoSchema>
+): Activity {
   return {
     id: dto.id,
     via: dto.via,
@@ -87,6 +102,8 @@ export function normalizeActivity(dto: z.infer<typeof activityResponseDtoSchema>
     type: dto.type,
     status: dto.status,
     documentNumber: dto.document_number,
+    documentType: dto.document_type ?? null,
+    documentId: dto.document_id ?? null,
     referenceId: dto.reference_id,
     reason: dto.reason,
     createdAt: dto.created_at,

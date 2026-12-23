@@ -7,7 +7,7 @@ import {
 } from "@/features/activity/model/activity.types";
 
 /**
- * Property keys from `GET http://localhost:8080/openapi.json` (activities).
+ * Property keys from the backend OpenAPI `ActivityResponse` (activities).
  * `ActivityResponse.type` is an unconstrained string; the server also returns
  * `system_log` and related server rows (draft, submit, onboarded narrative in `remarks`).
  */
@@ -26,7 +26,9 @@ const OPENAPI_KEYS = {
   ActivityResponse: [
     "created_at",
     "date",
+    "document_id",
     "document_number",
+    "document_type",
     "id",
     "reason",
     "reference_id",

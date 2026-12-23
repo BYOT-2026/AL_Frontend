@@ -20,7 +20,7 @@ export const saleFinanceFormSchema = z.object({
   category: z
     .string()
     .trim()
-    .min(1, "Enter a payment mode or expense category.")
+    .min(1, "Enter a payment mode or sale expense category.")
     .max(120),
   reference: z.string().trim().max(500),
   remarks: z.string().trim().max(2000),

@@ -140,6 +140,9 @@ function quotationLineIsCompleteForSave(
 export const QUOTATION_SPLIT_OVER_ALLOCATED_MESSAGE =
   "Split quantities exceed the line quantity";
 
+export const QUOTATION_DUPLICATE_SPLIT_NAME_MESSAGE =
+  "Each split name can be used only once on an item";
+
 export function quotationSaveValidationToastMessage(error: z.ZodError): string {
   const issues = error.issues;
   const fieldIssue = issues.find((issue) => issue.path.length > 1);
@@ -222,14 +225,24 @@ export const quotationSaveFormSchema = quotationFormSchema.superRefine(
       ) {
         continue;
       }
+      const seenSplitKeys = new Set<string>();
       for (let j = 0; j < line.splits.length; j += 1) {
         const split = line.splits[j]!;
-        if (!split.splitKey.trim()) {
+        const splitKey = split.splitKey.trim();
+        if (!splitKey) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Select a split name",
             path: ["lines", i, "splits", j, "splitKey"],
           });
+        } else if (seenSplitKeys.has(splitKey)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: QUOTATION_DUPLICATE_SPLIT_NAME_MESSAGE,
+            path: ["lines", i, "splits", j, "splitKey"],
+          });
+        } else {
+          seenSplitKeys.add(splitKey);
         }
         if (!isPositiveInventoryQty(split.splitQty)) {
           ctx.addIssue({

@@ -20,6 +20,8 @@ export const PERMISSION_KEYS = [
   "facilities.manage",
   "suppliers.manage",
   "users.manage",
+  "budget.manage",
+  "budget.log",
 ] as const;
 
 export type PermissionKey = (typeof PERMISSION_KEYS)[number];
