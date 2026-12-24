@@ -9,8 +9,11 @@ export const STOCK_FACILITIES_ROUTE = "/stock-facilities";
 export const CRM_MOCKS_ROUTE = "/crm-mocks";
 export const CRM_LEADS_ROUTE = "/crm-leads";
 export const CRM_ENQUIRIES_ROUTE = "/crm-enquiries";
+export const OVERVIEW_DASHBOARD_ROUTE = "/overview-dashboard";
 export const CRM_WORKFLOW_ROUTE = "/crm-workflow";
-export const BUDGET_ALLOCATION_ROUTE = "/budget-allocation";
+export const BUDGET_ALLOCATION_ROUTE = "/overview-budget-allocation";
+/** Post-login landing. Workflow stays the homepage until that decision is revisited. */
+export const POST_LOGIN_ROUTE = CRM_WORKFLOW_ROUTE;
 export const CRM_ENQUIRIES_NEW_ROUTE = `${CRM_ENQUIRIES_ROUTE}/new`;
 
 /** Bumps when opening a blank enquiry so `/new` does not restore a cached draft form. */
@@ -81,6 +84,7 @@ export const MASTER_APP_ROUTES = [
   CRM_MOCKS_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_ENQUIRIES_ROUTE,
+  OVERVIEW_DASHBOARD_ROUTE,
   CRM_WORKFLOW_ROUTE,
   BUDGET_ALLOCATION_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
@@ -118,14 +122,16 @@ export function masterModuleNavIdForPath(
     return "stock";
   }
   if (
+    pathname === OVERVIEW_DASHBOARD_ROUTE ||
+    pathname.startsWith(`${OVERVIEW_DASHBOARD_ROUTE}/`) ||
     pathname === BUDGET_ALLOCATION_ROUTE ||
-    pathname.startsWith(`${BUDGET_ALLOCATION_ROUTE}/`)
+    pathname.startsWith(`${BUDGET_ALLOCATION_ROUTE}/`) ||
+    pathname === CRM_WORKFLOW_ROUTE ||
+    pathname.startsWith(`${CRM_WORKFLOW_ROUTE}/`)
   ) {
     return "overview";
   }
   if (
-    pathname === CRM_WORKFLOW_ROUTE ||
-    pathname.startsWith(`${CRM_WORKFLOW_ROUTE}/`) ||
     pathname === CRM_MOCKS_ROUTE ||
     pathname.startsWith(`${CRM_MOCKS_ROUTE}/`) ||
     pathname === CRM_LEADS_ROUTE ||

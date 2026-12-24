@@ -298,8 +298,7 @@ export function DashboardScreen({
                 onOpenChange={setAccountMenuOpen}
                 onProfile={onProfile}
                 onSignOut={onSignOut}
-                menuSide="top"
-                menuAlign="end"
+                layout="bottom-tab"
                 showTooltip={false}
               />
             </>

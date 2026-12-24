@@ -7,6 +7,7 @@
  */
 export const PERMISSION_KEYS = [
   "grn.manage",
+  "dashboard.view",
   "login.view",
   "master.edit",
   "master.view",

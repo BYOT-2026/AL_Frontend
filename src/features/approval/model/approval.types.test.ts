@@ -37,3 +37,23 @@ describe("normalizeApproval", () => {
     });
   });
 });
+
+it("retains refund details for a request without a sales order", () => {
+  const dto = approvalResponseSchema.parse({
+    id: "approval-1",
+    sales_order_id: null,
+    sales_order_number: null,
+    financial_transaction_number: "rf-1",
+    financial_transaction_amount: "1250.50",
+    kind: "refund",
+    status: "pending",
+    requested_at: "2026-12-21T10:00:00Z",
+    requested_by: "user-1",
+    requested_by_name: "Priya Shah",
+  });
+  expect(normalizeApproval(dto)).toMatchObject({
+    salesOrderId: null,
+    refundNumber: "rf-1",
+    refundAmount: "1250.50",
+  });
+});

@@ -9,7 +9,7 @@ describe("isAuthPublicRoute", () => {
   });
 
   it("treats app routes as protected", () => {
-    expect(isAuthPublicRoute("/dashboard")).toBe(false);
+    expect(isAuthPublicRoute("/overview-dashboard")).toBe(false);
     expect(isAuthPublicRoute("/profile")).toBe(false);
   });
 });

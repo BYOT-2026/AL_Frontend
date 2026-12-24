@@ -32,7 +32,7 @@ describe("sales return eligibility", () => {
         new Map()
       )
     ).toBe(
-      "Cannot return 50 Panel Light; only 0 billed units remain available for return."
+      "Cannot return 50 Panel Light. Only 0 units from submitted Final Orders are eligible for return. Draft Final Orders count as billed in the Quantity ledger and must be submitted before you can request a Sales Return."
     );
   });
 });

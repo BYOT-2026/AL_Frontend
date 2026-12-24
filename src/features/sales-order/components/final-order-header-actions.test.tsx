@@ -25,6 +25,9 @@ describe("Final Order header actions", () => {
     expect(screen.getByRole("button", { name: "Back" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "Back" }).parentElement?.className
+    ).toContain("w-full");
     await user.click(screen.getByRole("button", { name: "Actions" }));
     for (const label of ["Record Payment", "Record Return", "Record Expense"]) {
       expect(

@@ -64,9 +64,8 @@ export function PurchaseOrderDetailPageClient({
   const [followUpRemark, setFollowUpRemark] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [supplierCreateOpen, setSupplierCreateOpen] = React.useState(false);
-  const [editDraft, setEditDraft] = React.useState<PurchaseOrderEditDraft | null>(
-    null
-  );
+  const [editDraft, setEditDraft] =
+    React.useState<PurchaseOrderEditDraft | null>(null);
   const [baselineDraft, setBaselineDraft] =
     React.useState<PurchaseOrderEditDraft | null>(null);
   const [draftSeed, setDraftSeed] = React.useState<string | null>(null);
@@ -273,7 +272,7 @@ export function PurchaseOrderDetailPageClient({
               }
             />
           ) : detail ? (
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 md:w-auto md:shrink-0">
               <Button
                 type="button"
                 variant="outline"

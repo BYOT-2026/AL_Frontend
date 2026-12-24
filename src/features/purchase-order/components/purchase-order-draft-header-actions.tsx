@@ -25,7 +25,7 @@ export function PurchaseOrderDraftHeaderActions({
   onCancelPo,
 }: PurchaseOrderDraftHeaderActionsProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2 md:w-auto">
       <Button
         type="button"
         variant="outline"

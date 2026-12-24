@@ -19,7 +19,9 @@ describe("filterAppPagesForUser", () => {
     const visible = filterAppPagesForUser(APP_PAGE_REGISTRY, (key) =>
       key === "users.manage" ? true : false
     );
-    expect(visible.some((page) => page.id === "configuration-users")).toBe(true);
+    expect(visible.some((page) => page.id === "configuration-users")).toBe(
+      true
+    );
     expect(visible.some((page) => page.id === "configuration-roles")).toBe(
       false
     );
@@ -31,7 +33,12 @@ describe("groupAppPages", () => {
     const groups = groupAppPages(
       filterAppPagesForUser(APP_PAGE_REGISTRY, () => true)
     );
-    expect(groups[0]?.group).toBe("General");
+    expect(groups[0]?.group).toBe("Overview");
+    expect(groups[0]?.pages.map((page) => page.id)).toEqual([
+      "overview",
+      "budget-allocation",
+      "overview-workflow",
+    ]);
     expect(groups.map((g) => g.group)).toContain("Stock");
   });
 });

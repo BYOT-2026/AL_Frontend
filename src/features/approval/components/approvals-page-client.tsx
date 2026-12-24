@@ -17,7 +17,11 @@ import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
 
-export function ApprovalsPageClient() {
+export function ApprovalsPageClient({
+  embedded = false,
+}: {
+  embedded?: boolean;
+} = {}) {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
   const { isBootstrapping, user } = useAuth();
   const queryClient = useQueryClient();
@@ -27,18 +31,19 @@ export function ApprovalsPageClient() {
   );
   const [busyId, setBusyId] = React.useState<string | null>(null);
 
-  const refresh = async (salesOrderId: string) => {
+  const refresh = async (salesOrderId: string | null) => {
     await queryClient.invalidateQueries({
       queryKey: createQueryKey("approvals"),
     });
-    await queryClient.invalidateQueries({
-      queryKey: createQueryKey("sales-orders", "detail", salesOrderId),
-    });
+    if (salesOrderId)
+      await queryClient.invalidateQueries({
+        queryKey: createQueryKey("sales-orders", "detail", salesOrderId),
+      });
   };
 
   const onApprove = async (
     approval: Approval,
-    editPolicy: "once" | "always"
+    editPolicy?: "once" | "always"
   ) => {
     setBusyId(approval.id);
     try {
@@ -47,7 +52,9 @@ export function ApprovalsPageClient() {
       toast.success(
         editPolicy === "always"
           ? "Edit access approved for always"
-          : "Edit access approved for once"
+          : editPolicy === "once"
+            ? "Edit access approved for once"
+            : "Request approved"
       );
     } catch (error) {
       toast.error(userFacingApiMessage(error));
@@ -61,7 +68,11 @@ export function ApprovalsPageClient() {
     try {
       await rejectApproval(approval.id);
       await refresh(approval.salesOrderId);
-      toast.success("Edit access rejected");
+      toast.success(
+        approval.kind === "edit_access"
+          ? "Edit access rejected"
+          : "Request rejected"
+      );
     } catch (error) {
       toast.error(userFacingApiMessage(error));
     } finally {
@@ -73,24 +84,31 @@ export function ApprovalsPageClient() {
     return null;
   }
 
+  const screen = (
+    <ApprovalsScreen
+      items={listQuery.data?.items ?? []}
+      isLoading={listQuery.isLoading}
+      isError={listQuery.isError}
+      errorMessage={
+        listQuery.error ? userFacingApiMessage(listQuery.error) : undefined
+      }
+      busyId={busyId}
+      currentUserId={user?.id ?? null}
+      embedded={embedded}
+      onRetry={() => void listQuery.refetch()}
+      onApprove={(approval, editPolicy) => void onApprove(approval, editPolicy)}
+      onReject={(approval) => void onReject(approval)}
+    />
+  );
+
+  if (embedded) {
+    return screen;
+  }
+
   return (
     <>
       <DashboardChrome title="Overview" />
-      <ApprovalsScreen
-        items={listQuery.data?.items ?? []}
-        isLoading={listQuery.isLoading}
-        isError={listQuery.isError}
-        errorMessage={
-          listQuery.error ? userFacingApiMessage(listQuery.error) : undefined
-        }
-        busyId={busyId}
-        currentUserId={user?.id ?? null}
-        onRetry={() => void listQuery.refetch()}
-        onApprove={(approval, editPolicy) =>
-          void onApprove(approval, editPolicy)
-        }
-        onReject={(approval) => void onReject(approval)}
-      />
+      {screen}
     </>
   );
 }

@@ -41,3 +41,30 @@ export const LongTitle: Story = {
     </div>
   ),
 };
+
+export const NestedDocumentActions: Story = {
+  render: () => (
+    <div className="overflow-hidden rounded-xl border">
+      <AppHeader
+        brand={<AppWordmark>Arkah</AppWordmark>}
+        title="Selling / Final Order / FO-26-27-001"
+        actions={
+          <div className="flex w-full min-w-0 flex-wrap justify-end gap-2 md:w-auto">
+            <Button type="button" variant="outline" size="sm">
+              Back
+            </Button>
+            <Button type="button" variant="outline" size="sm">
+              Actions
+            </Button>
+            <Button type="button" variant="outline" size="sm">
+              Save
+            </Button>
+            <Button type="button" variant="saveSubmit" size="sm">
+              Submit
+            </Button>
+          </div>
+        }
+      />
+    </div>
+  ),
+};

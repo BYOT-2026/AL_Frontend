@@ -40,42 +40,42 @@ export function AppHeaderBreadcrumb({
   return (
     <span
       className={cn(
-        "flex min-w-0 max-w-full flex-row flex-wrap items-center gap-x-2 gap-y-1.5",
+        "flex max-w-full min-w-0 flex-col items-start gap-y-1.5 md:flex-row md:flex-wrap md:items-center md:gap-x-2",
         className
       )}
     >
-      <div className="max-w-full min-w-0 overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch]">
+      <div className="w-full max-w-full min-w-0 overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch] md:w-auto">
         <Breadcrumb className="min-w-0">
           <BreadcrumbList className="text-foreground w-max max-w-none flex-nowrap items-baseline gap-0 text-sm font-medium tracking-tight sm:text-base md:text-lg">
-          {segments.map((segment, index) => {
-            const isLast = index === lastIndex;
-            const href = segment.href;
+            {segments.map((segment, index) => {
+              const isLast = index === lastIndex;
+              const href = segment.href;
 
-            return (
-              <BreadcrumbItem
-                key={`${segment.label}-${index}`}
-                className="inline-flex min-w-0 shrink items-baseline"
-              >
-                {index > 0 ? (
-                  <span aria-hidden="true" className="whitespace-pre">
-                    {" / "}
-                  </span>
-                ) : null}
-                {!isLast && href ? (
-                  <BreadcrumbLink
-                    render={<Link href={href} />}
-                    className="text-foreground truncate font-medium hover:text-foreground"
-                  >
-                    {segment.label}
-                  </BreadcrumbLink>
-                ) : (
-                  <BreadcrumbPage className="text-foreground truncate font-medium">
-                    {segment.label}
-                  </BreadcrumbPage>
-                )}
-              </BreadcrumbItem>
-            );
-          })}
+              return (
+                <BreadcrumbItem
+                  key={`${segment.label}-${index}`}
+                  className="inline-flex min-w-0 shrink items-baseline"
+                >
+                  {index > 0 ? (
+                    <span aria-hidden="true" className="whitespace-pre">
+                      {" / "}
+                    </span>
+                  ) : null}
+                  {!isLast && href ? (
+                    <BreadcrumbLink
+                      render={<Link href={href} />}
+                      className="text-foreground hover:text-foreground truncate font-medium"
+                    >
+                      {segment.label}
+                    </BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage className="text-foreground truncate font-medium">
+                      {segment.label}
+                    </BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              );
+            })}
           </BreadcrumbList>
         </Breadcrumb>
       </div>

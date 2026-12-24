@@ -12,6 +12,7 @@ import {
   CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
+  OVERVIEW_DASHBOARD_ROUTE,
   CRM_WORKFLOW_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
@@ -52,17 +53,24 @@ export function headerTitleForPathname(pathname: string): string | null {
 export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
   {
     id: "overview",
-    label: "Overview",
-    href: "/dashboard",
-    group: "General",
-    keywords: ["dashboard", "home"],
+    label: "Dashboard",
+    href: OVERVIEW_DASHBOARD_ROUTE,
+    group: "Overview",
+    keywords: ["dashboard", "overview", "home"],
   },
   {
     id: "budget-allocation",
     label: "Budget Allocation",
     href: BUDGET_ALLOCATION_ROUTE,
-    group: "General",
+    group: "Overview",
     keywords: ["budget", "expense", "allocation"],
+  },
+  {
+    id: "overview-workflow",
+    label: "Workflow",
+    href: CRM_WORKFLOW_ROUTE,
+    group: "Overview",
+    keywords: ["kanban", "pipeline", "workflow"],
   },
   {
     id: "profile",
@@ -77,13 +85,6 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     href: CRM_MOCKS_ROUTE,
     group: "CRM",
     keywords: ["temp items", "catalog"],
-  },
-  {
-    id: "crm-workflow",
-    label: "Workflow",
-    href: CRM_WORKFLOW_ROUTE,
-    group: "CRM",
-    keywords: ["kanban", "pipeline", "workflow"],
   },
   {
     id: "crm-leads",

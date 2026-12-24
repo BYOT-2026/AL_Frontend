@@ -18,6 +18,8 @@ export type MobileNavMenuSheetItem = {
   label: string;
   onSelect: () => void;
   permission?: PermissionKey;
+  destructive?: boolean;
+  endAdornment?: React.ReactNode;
 };
 
 export type MobileNavMenuSheetProps = {
@@ -58,10 +60,15 @@ export function MobileNavMenuSheet({
                 <Button
                   type="button"
                   variant="ghost"
-                  className="h-11 w-full justify-start px-3 text-sm font-normal"
+                  className={
+                    item.destructive
+                      ? "text-destructive hover:text-destructive h-11 w-full justify-start px-3 text-sm font-normal"
+                      : "h-11 w-full justify-start px-3 text-sm font-normal"
+                  }
                   onClick={() => handleSelect(item)}
                 >
                   {item.label}
+                  {item.endAdornment}
                 </Button>
               </li>
             );

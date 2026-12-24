@@ -109,8 +109,23 @@ describe("WorkflowKanban", () => {
     const board = container.firstElementChild;
     expect(board).toHaveClass(
       "overflow-x-auto",
+      "w-full",
       "min-w-0",
       "min-h-0",
+      "flex-1"
+    );
+  });
+
+  it("lets each bucket grow to fill the board width", () => {
+    renderKanban([card]);
+
+    expect(screen.getByRole("region", { name: "Enquiry" })).toHaveClass(
+      "min-w-72",
+      "flex-1",
+      "basis-0"
+    );
+    expect(screen.getByRole("region", { name: "Lost" })).toHaveClass(
+      "min-w-72",
       "flex-1"
     );
   });

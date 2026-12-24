@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { headerBreadcrumbSegmentsForPathname } from "@/lib/navigation/header-breadcrumb-segments";
 import {
+  BUDGET_ALLOCATION_ROUTE,
+  OVERVIEW_DASHBOARD_ROUTE,
+  CRM_WORKFLOW_ROUTE,
   BUYING_GRNS_NEW_ROUTE,
   BUYING_GRNS_ROUTE,
   BUYING_PURCHASE_ORDERS_NEW_ROUTE,
@@ -22,6 +25,38 @@ import {
 } from "@/lib/routes/master-routes";
 
 describe("headerBreadcrumbSegmentsForPathname", () => {
+  it("shows Overview / Dashboard on the dashboard home", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(OVERVIEW_DASHBOARD_ROUTE)
+    ).toEqual([
+      { label: "Overview", href: OVERVIEW_DASHBOARD_ROUTE },
+      { label: "Dashboard" },
+    ]);
+  });
+
+  it("shows Overview / Budget Allocation on the budget page", () => {
+    expect(
+      headerBreadcrumbSegmentsForPathname(BUDGET_ALLOCATION_ROUTE)
+    ).toEqual([
+      { label: "Overview", href: OVERVIEW_DASHBOARD_ROUTE },
+      { label: "Budget Allocation" },
+    ]);
+  });
+
+  it("shows Overview / Workflow on the workflow page", () => {
+    expect(headerBreadcrumbSegmentsForPathname(CRM_WORKFLOW_ROUTE)).toEqual([
+      { label: "Overview", href: OVERVIEW_DASHBOARD_ROUTE },
+      { label: "Workflow" },
+    ]);
+  });
+
+  it("keeps Profile under General", () => {
+    expect(headerBreadcrumbSegmentsForPathname("/profile")).toEqual([
+      { label: "General", href: "/profile" },
+      { label: "Profile" },
+    ]);
+  });
+
   it("links module only on a registry list page", () => {
     expect(headerBreadcrumbSegmentsForPathname(STOCK_INVENTORY_ROUTE)).toEqual([
       { label: "Stock", href: STOCK_INVENTORY_ROUTE },
@@ -65,9 +100,9 @@ describe("headerBreadcrumbSegmentsForPathname", () => {
 
   it("appends purchase order create under Buying", () => {
     expect(
-      headerBreadcrumbSegmentsForPathname(BUYING_PURCHASE_ORDERS_NEW_ROUTE)?.map(
-        (row) => row.label
-      )
+      headerBreadcrumbSegmentsForPathname(
+        BUYING_PURCHASE_ORDERS_NEW_ROUTE
+      )?.map((row) => row.label)
     ).toEqual(["Buying", "Purchase Order", "New"]);
     expect(
       headerBreadcrumbSegmentsForPathname(BUYING_PURCHASE_ORDERS_NEW_ROUTE)?.[1]
@@ -195,9 +230,8 @@ describe("headerBreadcrumbSegmentsForPathname", () => {
       )?.map((row) => row.label)
     ).toEqual(["CRM", "Enquiry", "Details"]);
     expect(
-      headerBreadcrumbSegmentsForPathname(
-        crmEnquiryDetailRoute(enquiryId)
-      )?.[1]?.href
+      headerBreadcrumbSegmentsForPathname(crmEnquiryDetailRoute(enquiryId))?.[1]
+        ?.href
     ).toBe(CRM_ENQUIRIES_ROUTE);
   });
 

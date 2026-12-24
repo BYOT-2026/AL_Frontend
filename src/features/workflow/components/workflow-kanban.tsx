@@ -309,7 +309,7 @@ export function WorkflowKanban({
       onMouseLeave={() => {
         dragState.current.isDown = false;
       }}
-      className="flex min-h-0 min-w-0 flex-1 cursor-grab touch-pan-x [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain pb-4 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
+      className="flex h-full min-h-0 w-full min-w-0 flex-1 cursor-grab touch-pan-x [scrollbar-width:none] gap-4 overflow-x-auto overscroll-x-contain pb-4 select-none active:cursor-grabbing [&::-webkit-scrollbar]:hidden"
     >
       {KANBAN_BUCKETS.map((bucket) => {
         const bucketCards = cards.filter((card) => card.stage === bucket.id);
@@ -317,7 +317,7 @@ export function WorkflowKanban({
           <section
             key={bucket.id}
             aria-label={bucket.title}
-            className="border-border/60 bg-background/35 flex h-full min-h-0 w-72 shrink-0 flex-col rounded-lg border p-3 backdrop-blur-md"
+            className="border-border/60 bg-background/35 flex h-full min-h-0 min-w-72 flex-1 basis-0 flex-col rounded-lg border p-3 backdrop-blur-md"
           >
             <div className="border-border/50 mb-3 flex items-center justify-between border-b pb-2">
               <h2 className="text-foreground text-sm font-semibold tracking-tight">

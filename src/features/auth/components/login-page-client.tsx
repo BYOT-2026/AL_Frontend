@@ -16,8 +16,9 @@ import { isApiError } from "@/lib/api/errors";
 import { endSignOut } from "@/lib/auth/sign-out-state";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { clearAuthenticatedQueryCache } from "@/lib/query/query-client";
+import { POST_LOGIN_ROUTE } from "@/lib/routes/master-routes";
 
-/** Login — POST /api/v1/auth/login, then enter the dashboard shell. */
+/** Login — POST /api/v1/auth/login, then enter the signed-in shell. */
 export function LoginPageClient() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -39,7 +40,7 @@ export function LoginPageClient() {
     }
     if (redirectedRef.current) return;
     redirectedRef.current = true;
-    router.replace("/dashboard");
+    router.replace(POST_LOGIN_ROUTE);
   }, [isBootstrapping, router, user]);
 
   if (isBootstrapping || user) {
@@ -61,7 +62,7 @@ export function LoginPageClient() {
           await loginWithPassword(values, geo);
           endSignOut();
           clearAuthenticatedQueryCache(queryClient);
-          router.replace("/dashboard");
+          router.replace(POST_LOGIN_ROUTE);
         } catch (error) {
           setFormError(
             isApiError(error)

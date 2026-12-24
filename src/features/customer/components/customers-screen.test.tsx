@@ -24,12 +24,7 @@ describe("CustomersScreen", () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
     render(
-      <CustomersScreen
-        isError
-        customers={[]}
-        total={0}
-        onRetry={onRetry}
-      />
+      <CustomersScreen isError customers={[]} total={0} onRetry={onRetry} />
     );
     await user.click(screen.getByRole("button", { name: "Retry" }));
     expect(onRetry).toHaveBeenCalled();
@@ -39,5 +34,11 @@ describe("CustomersScreen", () => {
     render(<CustomersScreen customers={[sampleCustomer]} total={1} />);
     expect(screen.getByText("Acme Lighting")).toBeInTheDocument();
     expect(screen.getByText("Active")).toBeInTheDocument();
+  });
+
+  it("always shows Previous and Next on a single page", () => {
+    render(<CustomersScreen customers={[sampleCustomer]} total={1} />);
+    expect(screen.getByRole("button", { name: "Previous" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Next" })).toBeDisabled();
   });
 });

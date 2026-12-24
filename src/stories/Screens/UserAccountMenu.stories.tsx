@@ -138,3 +138,27 @@ export const SignOutAction: Story = {
     await expect(args.onSignOut).toHaveBeenCalled();
   },
 };
+
+export const MobileBottomTab: Story = {
+  args: {
+    layout: "bottom-tab",
+    showTooltip: false,
+  },
+  decorators: [
+    (Story) => (
+      <div className="flex min-h-40 items-end justify-end p-8">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, args }) => {
+    await userEvent.click(
+      canvas.getByRole("button", { name: /account menu for demo/i })
+    );
+    await expect(
+      await canvas.findByRole("heading", { name: "Account" })
+    ).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: /^profile$/i }));
+    await expect(args.onProfile).toHaveBeenCalled();
+  },
+};

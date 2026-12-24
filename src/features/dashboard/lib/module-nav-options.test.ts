@@ -31,6 +31,18 @@ describe("module-nav-options", () => {
     expect(facilities?.permission).toBe("facilities.manage");
   });
 
+  it("lists Workflow under Overview", () => {
+    const overview = moduleNavOptionsFor("overview");
+    const crm = moduleNavOptionsFor("crm");
+    expect(overview.map((item) => item.label)).toEqual([
+      "Dashboard",
+      "Budget Allocation",
+      "Workflow",
+    ]);
+    expect(overview.some((item) => item.id === "overview-workflow")).toBe(true);
+    expect(crm.some((item) => item.id === "overview-workflow")).toBe(false);
+  });
+
   it("shows inventory flyout without a permission key", () => {
     const stock = moduleNavOptionsFor("stock");
     const inventory = stock.find((item) => item.id === "stock-inventory");

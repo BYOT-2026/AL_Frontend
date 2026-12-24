@@ -132,8 +132,17 @@
   /* Brand decorative (LightRays default in V8 dark shell) */
   --brand-ray-color: #ffd39a;
 
-  /* Login hero “Work” underline — orange in light, gold ray in dark (see themes.css) */
+  /* Login hero underline — same colours as the reference entry screen */
   --work-hero-underline-color: #f97316;
+  --login-hero-underline-gold-0: #785828;
+  --login-hero-underline-gold-32: #c69d53;
+  --login-hero-underline-gold-50: #e4ca8d;
+  --login-hero-underline-gold-70: #b58b42;
+  --login-hero-underline-gold-100: #6b4e23;
+
+  /* Login split matching the reference entry screen */
+  --login-showcase-width: 58%;
+  --login-signin-width: 42%;
 
   /*
     Portal overlay surfaces — exact V8 hardcoded values used on Select,
@@ -161,4 +170,8 @@
   --type-weight-medium: 550;
   --type-weight-semibold: 600;
   --type-weight-bold: 700;
+  --type-weight-extrabold: 800;
+
+  /* Login hero line-height matching the reference entry screen */
+  --login-hero-leading: 1.08;
 }

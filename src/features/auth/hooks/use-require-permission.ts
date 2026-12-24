@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import type { PermissionKey } from "@/lib/permissions";
+import { OVERVIEW_DASHBOARD_ROUTE } from "@/lib/routes/master-routes";
 
 /**
  * Page-level gate (especially `*.manage` keys). Redirects to the dashboard when
@@ -20,7 +21,7 @@ export function useRequirePermission(permission: PermissionKey): boolean {
 
   React.useEffect(() => {
     if (isBootstrapping || allowed) return;
-    router.replace("/dashboard");
+    router.replace(OVERVIEW_DASHBOARD_ROUTE);
   }, [allowed, isBootstrapping, router]);
 
   return ready;

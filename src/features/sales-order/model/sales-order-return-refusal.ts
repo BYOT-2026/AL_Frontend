@@ -1,3 +1,4 @@
+import { salesReturnQuantityMessage } from "@/features/sales-order/model/sales-order-return-eligibility";
 import { isApiError } from "@/lib/api/errors";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
@@ -34,11 +35,6 @@ export function salesOrderReturnRefusalMessage(
     input.items.find((item) => item.value === detail.itemId)?.label ??
     detail.itemId;
   const matching = input.lines.filter((line) => line.itemId === detail.itemId);
-  const remainingKind =
-    input.kind === "sales_return"
-      ? "billed units remain available for return"
-      : "unbilled units remain";
-
   if (matching.length === 1) {
     const requested = matching[0]?.quantity ?? "";
     const remaining = inventoryQtyAfterDeduction(
@@ -46,7 +42,9 @@ export function salesOrderReturnRefusalMessage(
       detail.unallocatedQty
     );
     if (remaining !== null) {
-      return `Cannot return ${formatInventoryQtyForDisplay(requested)} ${itemName}; only ${formatInventoryQtyForDisplay(remaining)} ${remainingKind}.`;
+      return input.kind === "sales_return"
+        ? salesReturnQuantityMessage(itemName, requested, remaining)
+        : `Cannot return ${formatInventoryQtyForDisplay(requested)} ${itemName}; only ${formatInventoryQtyForDisplay(remaining)} unbilled units remain.`;
     }
   }
 

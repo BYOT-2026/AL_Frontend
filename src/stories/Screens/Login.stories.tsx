@@ -24,6 +24,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   play: async ({ canvas }) => {
+    await expect(canvas.getByText(/let there be light/i)).toBeInTheDocument();
     await expect(
       canvas.getByRole("heading", { name: /a brighter way to work/i })
     ).toBeInTheDocument();

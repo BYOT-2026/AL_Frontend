@@ -8,62 +8,66 @@ type WorkHeroUnderlineProps = {
   className?: string;
 };
 
-/** Tapered gold arc under the login hero word “Work” (brand reference). */
+/** Stroke underline under the login hero heading, matching the reference entry screen. */
 export function WorkHeroUnderline({ className }: WorkHeroUnderlineProps) {
   const uid = React.useId().replace(/:/g, "");
-  const gradientId = `work-hero-underline-${uid}`;
+  const gradientId = `login-hero-underline-${uid}`;
 
   return (
-    <svg
-      className={cn(
-        "pointer-events-none absolute -bottom-[0.06em] left-1/2 aspect-[100/5.5] h-auto w-[108%] max-w-none -translate-x-1/2 overflow-visible",
-        className
-      )}
-      viewBox="0 3.2 100 5.6"
-      preserveAspectRatio="xMidYMax meet"
-      fill="none"
-      aria-hidden
-    >
-      <defs>
-        <linearGradient
-          id={gradientId}
-          x1="0"
-          y1="0"
-          x2="100"
-          y2="0"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop
-            offset="0%"
-            stopColor="var(--work-hero-underline-color)"
-            stopOpacity="0"
-          />
-          <stop
-            offset="22%"
-            stopColor="var(--work-hero-underline-color)"
-            stopOpacity="0.55"
-          />
-          <stop
-            offset="50%"
-            stopColor="var(--work-hero-underline-color)"
-            stopOpacity="1"
-          />
-          <stop
-            offset="78%"
-            stopColor="var(--work-hero-underline-color)"
-            stopOpacity="0.55"
-          />
-          <stop
-            offset="100%"
-            stopColor="var(--work-hero-underline-color)"
-            stopOpacity="0"
-          />
-        </linearGradient>
-      </defs>
-      <path
-        fill={`url(#${gradientId})`}
-        d="M0 7.2Q50 3.4 100 7.2Q50 8.6 0 7.2Z"
-      />
-    </svg>
+    <>
+      <svg
+        viewBox="0 0 260 16"
+        fill="none"
+        className={cn(
+          "mt-1.5 h-3.5 w-56 text-amber-600/90 dark:hidden",
+          className
+        )}
+        aria-hidden="true"
+      >
+        <path
+          d="M3 12C68 3 175 2 257 9"
+          stroke="currentColor"
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+      </svg>
+      <svg
+        viewBox="0 0 260 16"
+        fill="none"
+        className={cn(
+          "mt-1.5 hidden h-3.5 w-56 opacity-85 dark:block",
+          className
+        )}
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="var(--login-hero-underline-gold-0)" />
+            <stop
+              offset="32%"
+              stopColor="var(--login-hero-underline-gold-32)"
+            />
+            <stop
+              offset="50%"
+              stopColor="var(--login-hero-underline-gold-50)"
+            />
+            <stop
+              offset="70%"
+              stopColor="var(--login-hero-underline-gold-70)"
+            />
+            <stop
+              offset="100%"
+              stopColor="var(--login-hero-underline-gold-100)"
+            />
+          </linearGradient>
+        </defs>
+        <path
+          d="M3 12C68 3 175 2 257 9"
+          stroke={`url(#${gradientId})`}
+          strokeWidth="5"
+          strokeLinecap="round"
+        />
+      </svg>
+    </>
   );
 }

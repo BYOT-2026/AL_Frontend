@@ -32,6 +32,14 @@ export function remainingSalesReturnQtyByItem(
   );
 }
 
+export function salesReturnQuantityMessage(
+  itemName: string,
+  requested: string,
+  remaining: string
+): string {
+  return `Cannot return ${formatInventoryQtyForDisplay(requested)} ${itemName}. Only ${formatInventoryQtyForDisplay(remaining)} units from submitted Final Orders are eligible for return. Draft Final Orders count as billed in the Quantity ledger and must be submitted before you can request a Sales Return.`;
+}
+
 export function salesReturnExceedsBilledMessage(
   lines: readonly { itemId: string; quantity: string }[],
   items: readonly { value: string; label: string }[],
@@ -51,7 +59,7 @@ export function salesReturnExceedsBilledMessage(
     if (left === null || !isNegativeInventoryQty(left)) continue;
     const itemName =
       items.find((item) => item.value === itemId)?.label ?? itemId;
-    return `Cannot return ${formatInventoryQtyForDisplay(total)} ${itemName}; only ${formatInventoryQtyForDisplay(remaining)} billed units remain available for return.`;
+    return salesReturnQuantityMessage(itemName, total, remaining);
   }
   return null;
 }

@@ -33,6 +33,26 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
+        source: "/dashboard",
+        destination: "/overview-dashboard",
+        permanent: false,
+      },
+      {
+        source: "/budget-allocation",
+        destination: "/overview-budget-allocation",
+        permanent: false,
+      },
+      {
+        source: "/budget-allocation/:path*",
+        destination: "/overview-budget-allocation/:path*",
+        permanent: false,
+      },
+      {
+        source: "/overview-workflow",
+        destination: "/crm-workflow",
+        permanent: false,
+      },
+      {
         source: "/users",
         destination: "/configuration-users",
         permanent: false,

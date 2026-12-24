@@ -2,7 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
+const APPROVE_CONTROL_WIDTH = "w-28";
 
 export type ApprovalApproveButtonProps = {
   disabled?: boolean;
@@ -21,12 +23,12 @@ export function ApprovalApproveButton({
   onApprove,
 }: ApprovalApproveButtonProps) {
   return (
-    <div className="flex">
+    <div className={`flex ${APPROVE_CONTROL_WIDTH}`}>
       <Button
         type="button"
         size="sm"
         disabled={disabled}
-        className="rounded-r-none"
+        className="flex-1 rounded-r-none"
         onClick={() => onApprove("once")}
       >
         Approve
@@ -45,10 +47,20 @@ export function ApprovalApproveButton({
         >
           <ChevronDown className="size-4" aria-hidden />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="min-w-max">
+        <DropdownMenuContent
+          align="end"
+          className={`${APPROVE_CONTROL_WIDTH} bg-primary! min-w-0 overflow-hidden rounded-[min(var(--radius-md),12px)] p-0 ring-0`}
+        >
           <DropdownMenuGroup>
-            <DropdownMenuItem onClick={() => onApprove("always")}>
-              Approve all
+            <DropdownMenuItem
+              className={buttonVariants({
+                size: "sm",
+                className:
+                  "focus:bg-primary focus:text-primary-foreground focus-visible:bg-primary/80 w-full cursor-pointer rounded-none border-0",
+              })}
+              onClick={() => onApprove("always")}
+            >
+              Approve always
             </DropdownMenuItem>
           </DropdownMenuGroup>
         </DropdownMenuContent>

@@ -15,6 +15,25 @@ describe("formatAppPagePath", () => {
     expect(settings).toBeDefined();
     expect(formatAppPagePath(settings!)).toBe("Configuration / Settings");
   });
+
+  it("joins Overview module pages as Dashboard and Budget Allocation", () => {
+    const dashboard = APP_PAGE_REGISTRY.find((page) => page.id === "overview");
+    const budget = APP_PAGE_REGISTRY.find(
+      (page) => page.id === "budget-allocation"
+    );
+    expect(dashboard).toBeDefined();
+    expect(budget).toBeDefined();
+    expect(formatAppPagePath(dashboard!)).toBe("Overview / Dashboard");
+    expect(formatAppPagePath(budget!)).toBe("Overview / Budget Allocation");
+  });
+
+  it("joins Workflow under Overview", () => {
+    const workflow = APP_PAGE_REGISTRY.find(
+      (page) => page.id === "overview-workflow"
+    );
+    expect(workflow).toBeDefined();
+    expect(formatAppPagePath(workflow!)).toBe("Overview / Workflow");
+  });
 });
 
 describe("headerTitleForPathname", () => {
@@ -54,5 +73,12 @@ describe("searchAppPages", () => {
       (row) => row.page.id
     );
     expect(ids[0]).toBe("configuration-roles");
+  });
+
+  it("matches Overview dashboard display path", () => {
+    const ids = searchAppPages(pages, "overview dashboard").map(
+      (row) => row.page.id
+    );
+    expect(ids[0]).toBe("overview");
   });
 });

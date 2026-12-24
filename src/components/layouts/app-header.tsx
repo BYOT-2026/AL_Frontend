@@ -23,9 +23,9 @@ export function AppHeader({
   return (
     <header
       className={cn(
-        "relative z-20 flex w-full shrink-0 flex-col gap-2 px-4",
+        "relative z-20 flex w-full shrink-0 flex-col gap-2 pr-6 pl-4",
         "md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4",
-        "md:pl-[calc(2rem-0.5ch)] md:pr-8",
+        "md:pr-8 md:pl-[calc(2rem-0.5ch)]",
         className
       )}
     >
@@ -39,7 +39,7 @@ export function AppHeader({
               className="bg-border/80 hidden h-5 w-px shrink-0 sm:block md:h-6 md:bg-white/30"
               aria-hidden="true"
             />
-            <div className="text-foreground flex min-w-0 w-full flex-1 flex-wrap items-center gap-2 text-sm font-medium tracking-tight md:text-lg">
+            <div className="text-foreground flex w-full min-w-0 flex-1 flex-wrap items-center gap-2 text-sm font-medium tracking-tight md:text-lg">
               {title}
             </div>
           </>
@@ -48,9 +48,11 @@ export function AppHeader({
       {actions ? (
         <div
           className={cn(
-            "flex w-full flex-row flex-wrap items-center justify-end gap-1.5 sm:gap-2",
+            "flex w-full min-w-0 flex-row flex-wrap items-center justify-end gap-1.5 sm:gap-2",
             "[&_button]:min-h-9 [&_button]:min-w-0 [&_button]:flex-1 [&_button]:px-1.5 [&_button]:text-xs",
-            "md:w-auto md:[&_button]:flex-none md:[&_button]:px-3 md:[&_button]:text-sm"
+            "[&>div]:flex [&>div]:w-full [&>div]:max-w-full [&>div]:min-w-0 [&>div]:flex-wrap [&>div]:items-center [&>div]:justify-end",
+            "md:w-auto md:[&_button]:flex-none md:[&_button]:px-3 md:[&_button]:text-sm",
+            "md:[&>div]:w-auto"
           )}
         >
           {actions}
@@ -70,7 +72,7 @@ export function AppWordmark({
   return (
     <span
       className={cn(
-        "text-foreground text-base font-bold leading-none tracking-normal drop-shadow-[0_2px_8px_rgba(99,102,241,0.12)]",
+        "text-foreground text-base leading-none font-bold tracking-normal drop-shadow-[0_2px_8px_rgba(99,102,241,0.12)]",
         "md:text-lg md:tracking-tight lg:text-2xl dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]",
         className
       )}

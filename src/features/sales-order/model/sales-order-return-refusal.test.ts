@@ -36,7 +36,7 @@ describe("salesOrderReturnRefusalMessage", () => {
         lines: [{ itemId: "item-1", quantity: "10" }],
       })
     ).toBe(
-      "Cannot return 10 Panel Light; only 6 billed units remain available for return."
+      "Cannot return 10 Panel Light. Only 6 units from submitted Final Orders are eligible for return. Draft Final Orders count as billed in the Quantity ledger and must be submitted before you can request a Sales Return."
     );
   });
 });

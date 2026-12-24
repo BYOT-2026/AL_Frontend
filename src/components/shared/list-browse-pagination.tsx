@@ -31,10 +31,6 @@ export function ListBrowsePagination({
   const canPrev = offset > 0;
   const canNext = hasNextListPage(offset, itemCount, total);
 
-  if (!canPrev && !canNext) {
-    return null;
-  }
-
   return (
     <div className="flex items-center justify-end gap-2">
       <Button

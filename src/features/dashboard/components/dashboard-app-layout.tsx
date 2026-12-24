@@ -30,7 +30,10 @@ import { isConfigurationAppRoute } from "@/lib/routes/configuration-routes";
 import { useInventoryEventsSubscription } from "@/features/inventory/hooks/use-inventory-events-subscription";
 import { useToggleSearchShortcut } from "@/lib/hooks/use-toggle-search-shortcut";
 import { resolveAppHeaderTitle } from "@/lib/navigation/resolve-app-header-title";
-import { masterModuleNavIdForPath } from "@/lib/routes/master-routes";
+import {
+  masterModuleNavIdForPath,
+  OVERVIEW_DASHBOARD_ROUTE,
+} from "@/lib/routes/master-routes";
 
 /**
  * Persistent post-login shell — keeps ThemeBackground / rail / header mounted
@@ -54,11 +57,7 @@ export function DashboardAppLayout({
   );
 }
 
-function DashboardAppLayoutInner({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function DashboardAppLayoutInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   useInventoryEventsSubscription();
@@ -94,7 +93,8 @@ function DashboardAppLayoutInner({
   const activeNavId = isConfigurationAppRoute(pathname)
     ? "configuration"
     : (masterModuleNavIdForPath(pathname) ??
-      (pathname === "/dashboard" || pathname.startsWith("/dashboard/")
+      (pathname === OVERVIEW_DASHBOARD_ROUTE ||
+      pathname.startsWith(`${OVERVIEW_DASHBOARD_ROUTE}/`)
         ? "overview"
         : undefined));
 
@@ -142,37 +142,35 @@ function DashboardAppLayoutInner({
         onOpenChange={setNotificationsOpen}
       />
       <DashboardScreen
-      headerTitle={headerTitle}
-      headerActions={chrome.actions}
-      activeNavId={activeNavId}
-      onSearch={() => setSearchOpen(true)}
-      onNotificationsOpen={() => setNotificationsOpen(true)}
-      pendingNotificationCount={pendingNotificationCount}
-      username={showAccountIdentity ? profile.username : ""}
-      firstName={showAccountIdentity ? profile.firstName : ""}
-      lastName={showAccountIdentity ? profile.lastName : ""}
-      avatarUrl={
-        showAccountIdentity
-          ? resolveProfileImageUrl(profile.avatarUrl)
-          : null
-      }
-      avatarInitials={avatarInitials}
-      onProfile={() => {
-        navigate("/profile");
-      }}
-      onConfigurationSelect={(optionId) => {
-        const href = hrefForConfigurationOption(optionId);
-        if (href) navigate(href);
-      }}
-      onNavigate={navigate}
-      onSignOut={() => {
-        void signOut(queryClient).then(() => {
-          window.location.assign("/login");
-        });
-      }}
-    >
-      <div className="flex min-h-0 flex-1 flex-col">{children}</div>
-    </DashboardScreen>
+        headerTitle={headerTitle}
+        headerActions={chrome.actions}
+        activeNavId={activeNavId}
+        onSearch={() => setSearchOpen(true)}
+        onNotificationsOpen={() => setNotificationsOpen(true)}
+        pendingNotificationCount={pendingNotificationCount}
+        username={showAccountIdentity ? profile.username : ""}
+        firstName={showAccountIdentity ? profile.firstName : ""}
+        lastName={showAccountIdentity ? profile.lastName : ""}
+        avatarUrl={
+          showAccountIdentity ? resolveProfileImageUrl(profile.avatarUrl) : null
+        }
+        avatarInitials={avatarInitials}
+        onProfile={() => {
+          navigate("/profile");
+        }}
+        onConfigurationSelect={(optionId) => {
+          const href = hrefForConfigurationOption(optionId);
+          if (href) navigate(href);
+        }}
+        onNavigate={navigate}
+        onSignOut={() => {
+          void signOut(queryClient).then(() => {
+            window.location.assign("/login");
+          });
+        }}
+      >
+        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+      </DashboardScreen>
     </>
   );
 }

@@ -9,6 +9,7 @@ import {
   SELLING_SALES_ORDERS_ROUTE,
   SELLING_FINAL_ORDERS_ROUTE,
   STOCK_INVENTORY_ROUTE,
+  OVERVIEW_DASHBOARD_ROUTE,
 } from "@/lib/routes/master-routes";
 import type { AppHeaderBreadcrumbSegment } from "@/components/shared/app-header-breadcrumb";
 import {
@@ -17,7 +18,8 @@ import {
 } from "@/lib/navigation/app-page-registry";
 
 const GROUP_LANDING_HREF: Record<string, string> = {
-  General: "/dashboard",
+  Overview: OVERVIEW_DASHBOARD_ROUTE,
+  General: "/profile",
   CRM: CRM_LEADS_ROUTE,
   Buying: BUYING_GRNS_ROUTE,
   Selling: SELLING_CUSTOMERS_ROUTE,

@@ -8,6 +8,7 @@ import {
   CRM_ENQUIRIES_ROUTE,
   CRM_LEADS_ROUTE,
   CRM_MOCKS_ROUTE,
+  OVERVIEW_DASHBOARD_ROUTE,
   CRM_WORKFLOW_ROUTE,
   SELLING_CUSTOMERS_ROUTE,
   SELLING_QUOTATIONS_ROUTE,
@@ -34,7 +35,7 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> =
       {
         id: "overview-dashboard",
         label: "Dashboard",
-        href: "/dashboard",
+        href: OVERVIEW_DASHBOARD_ROUTE,
       },
       {
         id: "overview-budget-allocation",
@@ -42,13 +43,13 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> =
         href: BUDGET_ALLOCATION_ROUTE,
         anyPermission: ["budget.manage", "budget.log"],
       },
-    ],
-    crm: [
       {
-        id: "crm-workflow",
+        id: "overview-workflow",
         label: "Workflow",
         href: CRM_WORKFLOW_ROUTE,
       },
+    ],
+    crm: [
       {
         id: "crm-mocks",
         label: "Mocks",

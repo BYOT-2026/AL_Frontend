@@ -441,7 +441,10 @@ export function SalesOrderReturnPanel({
                           {selectedItemLabel}
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent
+                        align="start"
+                        className="w-(--anchor-width) min-w-0"
+                      >
                         {items
                           .filter((item) => itemChoices.includes(item.value))
                           .map((item) => (
@@ -467,7 +470,10 @@ export function SalesOrderReturnPanel({
                           {selectedFacilityLabel}
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent
+                        align="start"
+                        className="w-(--anchor-width) min-w-0"
+                      >
                         {facilities
                           .filter((facility) =>
                             facilityChoices.includes(facility.id)
@@ -568,9 +574,10 @@ export function SalesOrderReturnPanel({
               : "Record"}
         </Button>
       </div>
-      {directory.status === "unavailable" && facilities.length === 0 && (
+      {directory.status === "unavailable" && (
         <p className="text-muted-foreground text-xs">
-          Full facility list unavailable.
+          Full facility list unavailable. Only facilities already known for this
+          order are shown.
         </p>
       )}
       <SalesRequestReviewDialog

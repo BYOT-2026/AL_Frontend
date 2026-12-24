@@ -38,11 +38,11 @@ export async function requestApproval(input: {
 
 export async function approveApproval(
   id: string,
-  editPolicy: "once" | "always"
+  editPolicy?: "once" | "always"
 ): Promise<Approval> {
   const api = createAppApiClient();
   const { data } = await api.post<unknown>(APPROVAL_API.approve(id), {
-    edit_policy: editPolicy,
+    ...(editPolicy ? { edit_policy: editPolicy } : {}),
   });
   return parseApproval(data, "Approval approve response was unexpected");
 }

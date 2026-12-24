@@ -18,6 +18,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { MobileNavMenuSheet } from "@/features/dashboard/components/mobile-nav-menu-sheet";
 import {
   glassMenuContentClass,
   glassMenuPillClass,
@@ -47,6 +48,8 @@ export type UserAccountMenuProps = {
   menuSide?: "right" | "top";
   menuAlign?: "center" | "end";
   showTooltip?: boolean;
+  /** Sidebar rail vs mobile bottom-nav avatar. */
+  layout?: "rail" | "bottom-tab";
 };
 
 /**
@@ -66,6 +69,7 @@ export function UserAccountMenu({
   menuSide = "right",
   menuAlign = "center",
   showTooltip = true,
+  layout = "rail",
 }: UserAccountMenuProps) {
   const { resolvedTheme, setTheme } = useTheme();
   const [themeMounted, setThemeMounted] = React.useState(false);
@@ -102,43 +106,76 @@ export function UserAccountMenu({
     onOpenChange?.(open);
   };
 
-  const accountTrigger = (
-    <DropdownMenuTrigger
-      render={
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label={
-            hoverLabel ? `Account menu for ${hoverLabel}` : "Account menu"
-          }
+  const accountTriggerButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-label={
+        hoverLabel ? `Account menu for ${hoverLabel}` : "Account menu"
+      }
+      className={cn(
+        "size-9 shrink-0 rounded-full p-0 hover:bg-transparent",
+        className
+      )}
+    >
+      <Avatar
+        className={cn(
+          "size-9 overflow-hidden after:border-white/40 dark:after:border-white/30",
+          !avatarUrl && avatarEmptyClassName
+        )}
+      >
+        {avatarUrl ? <AvatarImage src={avatarUrl} alt={hoverLabel} /> : null}
+        <AvatarFallback
           className={cn(
-            "size-9 shrink-0 rounded-full p-0 hover:bg-transparent",
-            className
+            "text-xs font-semibold tracking-wide",
+            avatarEmptyClassName
           )}
         >
-          <Avatar
-            className={cn(
-              "size-9 overflow-hidden after:border-white/40 dark:after:border-white/30",
-              !avatarUrl && avatarEmptyClassName
-            )}
-          >
-            {avatarUrl ? (
-              <AvatarImage src={avatarUrl} alt={hoverLabel} />
-            ) : null}
-            <AvatarFallback
-              className={cn(
-                "text-xs font-semibold tracking-wide",
-                avatarEmptyClassName
-              )}
-            >
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-        </Button>
-      }
-    />
+          {initials}
+        </AvatarFallback>
+      </Avatar>
+    </Button>
   );
+
+  const themeIcon =
+    themeMounted && !isDarkTheme ? (
+      <Sun className="size-3.5" aria-hidden data-theme-icon="light" />
+    ) : (
+      <Moon className="size-3.5" aria-hidden data-theme-icon="dark" />
+    );
+
+  if (layout === "bottom-tab") {
+    return (
+      <MobileNavMenuSheet
+        open={menuOpen}
+        onOpenChange={handleOpenChange}
+        title="Account"
+        trigger={accountTriggerButton}
+        items={[
+          {
+            id: "profile",
+            label: "Profile",
+            onSelect: () => onProfile?.(),
+          },
+          {
+            id: "theme",
+            label: "Theme",
+            endAdornment: themeIcon,
+            onSelect: applyThemeFromMenu,
+          },
+          {
+            id: "sign-out",
+            label: "Sign out",
+            destructive: true,
+            onSelect: () => onSignOut?.(),
+          },
+        ]}
+      />
+    );
+  }
+
+  const accountTrigger = <DropdownMenuTrigger render={accountTriggerButton} />;
 
   return (
     <DropdownMenu modal={false} onOpenChange={handleOpenChange}>
@@ -162,11 +199,7 @@ export function UserAccountMenu({
             className={glassMenuPillClass}
           >
             Theme
-            {themeMounted && !isDarkTheme ? (
-              <Sun className="size-3.5" aria-hidden data-theme-icon="light" />
-            ) : (
-              <Moon className="size-3.5" aria-hidden data-theme-icon="dark" />
-            )}
+            {themeIcon}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"

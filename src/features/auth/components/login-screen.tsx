@@ -8,15 +8,11 @@ import { z } from "zod";
 
 import { ThemeBackground } from "@/components/branding/theme-background";
 import { WorkHeroUnderline } from "@/components/branding/work-hero-underline";
-import {
-  AppWordmark,
-  BRAND_RAIL_ALIGN_CLASS,
-} from "@/components/layouts/app-header";
+import { AppHeader, AppWordmark } from "@/components/layouts/app-header";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { LoginGeolocationNotice } from "@/features/auth/components/login-geolocation-notice";
-import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 
 const loginSchema = z.object({
@@ -40,7 +36,7 @@ export type LoginScreenProps = {
 
 /**
  * Login presentation matching the approved Arkah Lighting dark entry screen.
- * Uses registry FormField, Input, Button, Separator.
+ * Uses registry FormField, Input, Button, and the signed-in AppHeader.
  */
 export function LoginScreen({
   className,
@@ -69,46 +65,42 @@ export function LoginScreen({
   return (
     <div
       className={cn(
-        "bg-background text-foreground relative flex min-h-dvh flex-col overflow-hidden",
+        "bg-background text-foreground relative flex h-dvh w-full flex-col overflow-hidden",
         "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]",
         className
       )}
     >
       <ThemeBackground />
 
-      <header
-        className={cn(
-          "relative z-20 flex shrink-0 items-center gap-4 pt-4 pr-3 sm:pt-5 sm:pr-4",
-          BRAND_RAIL_ALIGN_CLASS
-        )}
-      >
-        <AppWordmark className="leading-none" />
-        <Separator
-          orientation="vertical"
-          className="bg-foreground/40 hidden h-8 self-center sm:block"
-        />
-        <p className="text-foreground/90 hidden text-sm leading-none font-medium tracking-tight drop-shadow-[0_2px_8px_rgba(255,211,154,0.35)] sm:block dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
-          Let there be Light
-        </p>
-      </header>
+      <AppHeader
+        brand={
+          <AppWordmark>
+            <span className="md:hidden">Arkah</span>
+            <span className="hidden md:inline">Arkah Lighting</span>
+          </AppWordmark>
+        }
+        title="Let there be Light"
+        className="absolute inset-x-0 top-0 z-20 pt-4 sm:pt-5"
+      />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-4 py-6 sm:gap-12 sm:px-10 sm:py-10 lg:grid-cols-2 lg:gap-16">
-        <section className="max-w-xl space-y-4 max-md:hidden md:block">
-          <h1 className="text-foreground text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
-            A Brighter Way to{" "}
-            <span className="relative inline-block pb-[0.1em]">
-              Work
+      <div className="absolute inset-0 z-10 flex">
+        <section className="relative z-10 hidden flex-col items-start justify-center pr-12 pl-10 sm:pl-14 lg:flex lg:w-(--login-showcase-width)">
+          <div className="max-w-lg space-y-5">
+            <div className="inline-flex flex-col">
+              <h1 className="text-foreground text-5xl leading-(--login-hero-leading) font-extrabold tracking-tight xl:text-6xl">
+                A Brighter Way <br />
+                to Work.
+              </h1>
               <WorkHeroUnderline />
-            </span>
-            .
-          </h1>
-          <p className="text-muted-foreground max-w-md text-base sm:text-lg">
-            Connecting people, processes and possibilities.
-          </p>
+            </div>
+            <p className="text-foreground/80 max-w-md text-lg font-normal tracking-tight">
+              Connecting people, processes and possibilities.
+            </p>
+          </div>
         </section>
 
-        <section className="w-full max-w-md justify-self-center lg:justify-self-end">
-          <div className="space-y-6">
+        <section className="relative z-10 flex min-h-0 w-full flex-1 items-center justify-center px-6 py-16 lg:w-(--login-signin-width) lg:flex-none lg:px-10">
+          <div className="w-full max-w-sm space-y-6">
             <div className="space-y-1">
               <h2 className="text-foreground text-2xl font-semibold tracking-tight">
                 Sign in
@@ -128,10 +120,7 @@ export function LoginScreen({
               noValidate
             >
               {formError ? (
-                <p
-                  role="alert"
-                  className="text-destructive text-sm"
-                >
+                <p role="alert" className="text-destructive text-sm">
                   {formError}
                 </p>
               ) : null}

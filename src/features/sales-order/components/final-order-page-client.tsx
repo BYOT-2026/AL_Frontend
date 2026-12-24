@@ -23,6 +23,7 @@ import {
   mapFinalOrderTally,
   submitFinalOrder,
 } from "@/features/sales-order/api/sales-fulfillment";
+import { useFacilityBreakdownDirectory } from "@/features/facility";
 import { FinalOrderBillingTab } from "@/features/sales-order/components/final-order-billing-tab";
 import { FinalOrderDetailHeaderActions } from "@/features/sales-order/components/final-order-detail-header-actions";
 import { SalesOrderDetailsTab } from "@/features/sales-order/components/sales-order-details-tab";
@@ -59,6 +60,9 @@ export function FinalOrderPageClient({
   const searchParams = useSearchParams();
   const client = useQueryClient();
   const activeTab = parseFinalOrderDetailTab(searchParams.get("tab"));
+  const facilityDirectory = useFacilityBreakdownDirectory(
+    enabled && activeTab === "ledgers"
+  );
   const detailQuery = useQuery({
     queryKey: createQueryKey("final-orders", "detail", finalOrderId),
     queryFn: () => getFinalOrder(finalOrderId),
@@ -327,6 +331,7 @@ export function FinalOrderPageClient({
                   key={recordAction ?? "ledgers"}
                   referenceId={detail.reference_id}
                   partyName={detail.customer_name}
+                  facilityDirectory={facilityDirectory}
                   order={salesOrder}
                   stageId={detail.sales_order_number}
                   recordAction={recordAction}

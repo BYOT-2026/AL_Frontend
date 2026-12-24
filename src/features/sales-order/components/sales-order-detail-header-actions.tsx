@@ -47,7 +47,7 @@ export function SalesOrderDetailHeaderActions({
   onRecordExpense,
 }: SalesOrderDetailHeaderActionsProps) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex w-full min-w-0 flex-wrap justify-end gap-2 md:w-auto">
       <Button
         type="button"
         variant="outline"

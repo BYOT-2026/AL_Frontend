@@ -14,7 +14,7 @@ const { grantedPermissions, searchParams } = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  usePathname: () => "/budget-allocation",
+  usePathname: () => "/overview-budget-allocation",
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => searchParams.current,
 }));
