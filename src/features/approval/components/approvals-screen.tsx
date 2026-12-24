@@ -1,5 +1,6 @@
 "use client";
 
+import { ApprovalBreakdown } from "./approval-breakdown";
 import { useState } from "react";
 
 import { ContentArea, PageContainer } from "@/components/layouts/page";
@@ -237,6 +238,9 @@ export function ApprovalsScreen({
   if (embedded) {
     return (
       <>
+        {!isLoading && !isError && items.length > 0 && (
+          <ApprovalBreakdown items={items} />
+        )}
         {body}
         {details}
       </>

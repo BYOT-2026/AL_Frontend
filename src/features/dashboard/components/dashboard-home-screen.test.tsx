@@ -9,6 +9,26 @@ afterEach(() => {
 });
 
 describe("DashboardHomeScreen", () => {
+  it("follows available sections until a user selects a tab and falls back if it disappears", async () => {
+    const user = userEvent.setup();
+    const base = { approvals: <p>Requests</p>, showFirstLogins: false };
+    const operations = { ...base, currentOperations: <p>Orders</p> };
+    const full = { ...operations, overviewMetrics: <p>Summary</p> };
+    const { rerender } = render(<DashboardHomeScreen {...base} />);
+    const selected = () => screen.getByRole("tab", { selected: true });
+    expect(selected()).toHaveTextContent("Approvals");
+    rerender(<DashboardHomeScreen {...operations} />);
+    expect(selected()).toHaveTextContent("Operations");
+    rerender(<DashboardHomeScreen {...full} />);
+    expect(selected()).toHaveTextContent("Key metrics");
+    await user.click(screen.getByRole("tab", { name: "Operations" }));
+    rerender(<DashboardHomeScreen {...full} showFirstLogins />);
+    expect(selected()).toHaveTextContent("Operations");
+    rerender(<DashboardHomeScreen {...base} />);
+    expect(selected()).toHaveTextContent("Approvals");
+    expect(screen.getByText("Requests")).toBeVisible();
+  });
+
   it("groups dashboard cards across four tabs in order", async () => {
     const user = userEvent.setup();
     render(
@@ -30,18 +50,18 @@ describe("DashboardHomeScreen", () => {
         approvals={<p>Approval requests</p>}
         overviewMetrics={<p>Money snapshot</p>}
         currentOperations={<p>Overdue samples</p>}
-        salesRepPerformance={<p>Sales rep performance</p>}
+        salesRepPerformance={<p>Performance</p>}
       />
     );
 
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
-      "Overview",
+      "Key metrics",
       "Operations",
       "Approvals",
       "Team",
     ]);
     expect(
-      within(screen.getByRole("tabpanel", { name: "Overview" })).getByText(
+      within(screen.getByRole("tabpanel", { name: "Key metrics" })).getByText(
         "Money snapshot"
       )
     ).toBeVisible();
@@ -54,12 +74,12 @@ describe("DashboardHomeScreen", () => {
     await user.click(screen.getByRole("tab", { name: "Team" }));
     const team = within(screen.getByRole("tabpanel", { name: "Team" }));
     expect(team.getByText("Attendance")).toBeVisible();
-    expect(team.getByText("Sales rep performance")).toBeVisible();
+    expect(team.getByText("Performance")).toBeVisible();
     expect(
       screen.queryByText(/Earliest sign-in and place/)
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Attendance date" })
+      screen.getByRole("button", { name: /^Attendance date/ })
     ).toBeInTheDocument();
     expect(screen.getByText("Priya Shah")).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: "Approvals" }));

@@ -37,6 +37,24 @@ const pendingOwnRequest: Approval = {
 };
 
 describe("ApprovalsScreen", () => {
+  it("summarizes only the requests shown on the dashboard", () => {
+    render(
+      <ApprovalsScreen
+        embedded
+        items={[
+          pendingOwnRequest,
+          { ...pendingOwnRequest, id: "2", kind: "refund" },
+        ]}
+        onApprove={vi.fn()}
+        onReject={vi.fn()}
+      />
+    );
+    const chart = within(
+      screen.getByRole("figure", { name: "Requests shown by type" })
+    );
+    expect(chart.getByText("Refund")).toBeInTheDocument();
+    expect(chart.getAllByText("1")).toHaveLength(2);
+  });
   it("hides Approve and Reject for the user who requested the change", () => {
     render(
       <ApprovalsScreen
@@ -180,8 +198,12 @@ it("distinguishes request types and opens refund details without a linked sales 
   expect(
     screen.getByRole("columnheader", { name: "Type" })
   ).toBeInTheDocument();
-  expect(screen.getByText("Edit Access")).toBeInTheDocument();
-  expect(screen.getByText("Sales Return")).toBeInTheDocument();
+  expect(
+    within(screen.getByRole("table")).getByText("Edit Access")
+  ).toBeInTheDocument();
+  expect(
+    within(screen.getByRole("table")).getByText("Sales Return")
+  ).toBeInTheDocument();
   await user.click(
     screen.getByRole("button", { name: "Refund request details" })
   );

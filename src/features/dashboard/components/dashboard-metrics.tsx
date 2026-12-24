@@ -2,27 +2,26 @@
 
 import {
   DashboardConversionBar,
-  DashboardCountBars,
+  DashboardCategoryMix,
 } from "@/features/dashboard/components/dashboard-charts";
 import { useId, useState } from "react";
 import type { ComponentProps } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BillingTrend } from "./billing-trend";
+import { TeamTable } from "./team-table";
+import { DashboardMoney } from "./dashboard-money";
 import { Grid } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
-  Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  DashboardMetricCard,
-  DashboardValues,
-} from "@/features/dashboard/components/dashboard-metric-card";
+import { DashboardMetricCard } from "@/features/dashboard/components/dashboard-metric-card";
 import {
   DashboardInventoryPulse,
   DashboardOperationalMetrics,
@@ -53,14 +52,14 @@ function DashboardDatedMetricCard<Path extends DatedPath>(
   const filters = (
     <form
       aria-label={`${props.title} date range`}
-      className="flex flex-wrap items-end gap-3"
+      className="flex flex-wrap items-end gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         if (from && to && from <= to)
           setParams({ from_date: from, to_date: to });
       }}
     >
-      <div className="grid gap-1">
+      <div className="grid min-w-0 gap-1">
         <Label htmlFor={`${id}-from`}>From</Label>
         <Input
           id={`${id}-from`}
@@ -71,7 +70,7 @@ function DashboardDatedMetricCard<Path extends DatedPath>(
           onChange={(event) => setFrom(event.target.value)}
         />
       </div>
-      <div className="grid gap-1">
+      <div className="grid min-w-0 gap-1">
         <Label htmlFor={`${id}-to`}>To</Label>
         <Input
           id={`${id}-to`}
@@ -95,42 +94,36 @@ function DashboardDatedMetricCard<Path extends DatedPath>(
         props.description ? `${label} · ${props.description}` : label
       }
       filters={filters}
-    />
+    >
+      {(data) => (
+        <>
+          {props.children(data)}
+          {props.path === "/api/v1/dashboard/money-snapshot" &&
+            params.from_date !== params.to_date && (
+              <BillingTrend key={label} range={params} />
+            )}
+        </>
+      )}
+    </DashboardMetricCard>
   );
 }
 
 export function DashboardOverviewMetrics() {
   return (
-    <Grid>
+    <Grid className="sm:grid-cols-1 lg:grid-cols-2">
       <DashboardDatedMetricCard
+        className="col-span-full"
         title="Money snapshot"
         path="/api/v1/dashboard/money-snapshot"
       >
-        {(data) => (
-          <div className="space-y-3">
-            <dl className="rounded-xl bg-(--status-warning-bg) p-3 text-(--status-warning-fg) dark:bg-(--status-warning-bg-dark) dark:text-(--status-warning-fg-dark)">
-              <dt className="text-xs font-medium">Outstanding</dt>
-              <dd className="text-2xl font-semibold wrap-break-word tabular-nums">
-                ₹{data.outstanding}
-              </dd>
-            </dl>
-            <DashboardValues
-              values={[
-                ["Total billed", `₹${data.total_billed}`],
-                ["Collected", `₹${data.collected}`],
-                ["Applied credit notes", `₹${data.applied_credit_notes}`],
-                ["Pending refunds", `₹${data.pending_refunds}`],
-              ]}
-            />
-          </div>
-        )}
+        {(data) => <DashboardMoney data={data} />}
       </DashboardDatedMetricCard>
       <DashboardDatedMetricCard
         title="Returns & stock losses"
         path="/api/v1/dashboard/leakage"
       >
         {(data) => (
-          <DashboardCountBars
+          <DashboardCategoryMix
             label="Records by category"
             entries={[
               {
@@ -163,8 +156,8 @@ export function DashboardOverviewMetrics() {
 export function DashboardSalesRepPerformance() {
   return (
     <DashboardDatedMetricCard
-      title="Sales rep performance"
-      description="Primary sales executive"
+      title="Performance"
+      description="Primary sales executive · Orders and billed orders count distinct references. Orders include enquiries and quotations."
       path="/api/v1/dashboard/rep-performance"
       className="col-span-full"
     >
@@ -172,12 +165,12 @@ export function DashboardSalesRepPerformance() {
         data.items.length === 0 ? (
           <EmptyState title="No sales performance data for this period" />
         ) : (
-          <Table>
+          <TeamTable label="Performance table">
             <TableHeader>
               <TableRow>
                 <TableHead>Sales executive</TableHead>
-                <TableHead>References</TableHead>
-                <TableHead>Billed references</TableHead>
+                <TableHead>Orders</TableHead>
+                <TableHead>Billed orders</TableHead>
                 <TableHead>Conversion</TableHead>
                 <TableHead>Confirmed orders</TableHead>
                 <TableHead>Confirmed order value</TableHead>
@@ -192,6 +185,12 @@ export function DashboardSalesRepPerformance() {
                   key={rep.sales_executive_id ?? rep.sales_executive_name}
                 >
                   <TableCell className="font-medium">
+                    <span
+                      aria-hidden
+                      className="mr-2 inline-grid size-7 place-items-center rounded-full bg-(--status-purple-bg) text-xs text-(--status-purple-fg) dark:bg-(--status-purple-bg-dark) dark:text-(--status-purple-fg-dark)"
+                    >
+                      {rep.sales_executive_name.slice(0, 1).toUpperCase()}
+                    </span>
                     {rep.sales_executive_name}
                   </TableCell>
                   <TableCell>{rep.reference_count}</TableCell>
@@ -207,7 +206,7 @@ export function DashboardSalesRepPerformance() {
                 </TableRow>
               ))}
             </TableBody>
-          </Table>
+          </TeamTable>
         )
       }
     </DashboardDatedMetricCard>
@@ -216,11 +215,7 @@ export function DashboardSalesRepPerformance() {
 
 export function DashboardCurrentOperations() {
   return (
-    <section
-      className="col-span-full min-w-0 space-y-5"
-      aria-label="Current operations"
-    >
-      <h2 className="font-semibold">Current operations</h2>
+    <section className="col-span-full min-w-0" aria-label="Current operations">
       <Grid>
         <DashboardOperationalMetrics />
       </Grid>

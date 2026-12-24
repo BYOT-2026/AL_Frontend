@@ -46,6 +46,7 @@ export function DashboardInventoryPulse() {
       {(data) => (
         <>
           <DashboardValues
+            className="sm:grid-cols-3 max-sm:[&>div:first-child]:col-span-full"
             values={[
               [
                 "Pending purchase quantity",
@@ -119,14 +120,16 @@ function OverdueSamples() {
     >
       {(data) => (
         <>
-          <p className="text-muted-foreground mb-3 text-sm">
-            {data.overdue_sample_count.toLocaleString("en-IN")} overdue
-          </p>
+          {data.overdue_sample_count > 0 && (
+            <p className="mb-3 w-fit rounded-full bg-(--status-danger-bg) px-3 py-1 text-sm font-medium text-(--status-danger-fg) dark:bg-(--status-danger-bg-dark) dark:text-(--status-danger-fg-dark)">
+              {data.overdue_sample_count.toLocaleString("en-IN")} overdue
+            </p>
+          )}
           {data.items.length === 0 && offset === 0 ? (
             <EmptyState title="No overdue samples" />
           ) : (
             <>
-              <Table>
+              <Table className="bg-foreground/5 [&_thead]:bg-foreground/5">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Sample slip</TableHead>
@@ -202,27 +205,29 @@ function OverdueSamples() {
 export function DashboardOperationalMetrics() {
   return (
     <>
-      <div className="col-span-full grid min-w-0 gap-4 sm:grid-cols-2">
+      <div className="col-span-full grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <DashboardMetricCard
           title="Unmapped Tally invoices"
           description={formatAsOfToday()}
           path="/api/v1/dashboard/unmapped-tally"
-          className="[--card-spacing:--spacing(3)]"
         >
           {(data) => (
             <DashboardValues
+              tone="purple"
+              className="grid-cols-1 [&_dd]:text-3xl [&_dd]:text-(--status-purple-fg) dark:[&_dd]:text-(--status-purple-fg-dark)"
               values={[["Unmapped draft orders", data.unmapped_tally_count]]}
             />
           )}
         </DashboardMetricCard>
         <DashboardMetricCard
-          title="Stuck sales orders"
+          title="Pending sales orders"
           description={formatAsOfToday()}
           path="/api/v1/dashboard/stuck-sales-orders"
-          className="[--card-spacing:--spacing(3)]"
         >
           {(data) => (
             <DashboardValues
+              tone="warning"
+              className="grid-cols-[auto_1fr] [&_dd]:text-2xl [&_dd]:text-(--status-warning-fg) dark:[&_dd]:text-(--status-warning-fg-dark)"
               values={[
                 ["Sales orders", data.stuck_so_count],
                 ["Order value", `₹${data.stuck_so_value}`],
@@ -231,22 +236,22 @@ export function DashboardOperationalMetrics() {
           )}
         </DashboardMetricCard>
         <DashboardMetricCard
-          title="Delivery & payment status"
-          description={formatAsOfToday()}
+          title="Payment status"
+          description={`${formatAsOfToday()} · Orders with the same reference count once.`}
           path="/api/v1/dashboard/delivery-payment-status"
-          className="col-span-full"
+          className="col-span-full xl:col-span-1"
         >
           {(data) => (
             <DashboardCountDonut
-              label="Unpaid and partially paid references"
+              label="Unpaid and partially paid orders"
               entries={[
                 {
-                  label: "Unpaid references",
+                  label: "Unpaid orders",
                   count: data.unpaid_count,
                   color: "red",
                 },
                 {
-                  label: "Partially paid references",
+                  label: "Partially paid orders",
                   count: data.partial_count,
                   color: "amber",
                 },

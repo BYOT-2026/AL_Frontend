@@ -1,5 +1,6 @@
 "use client";
 
+import { History } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -74,11 +75,16 @@ export function AttendanceLoginHistory({
         render={
           <button
             type="button"
-            className="focus-visible:ring-ring block max-w-full cursor-pointer truncate rounded-sm text-left font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
+            title={name}
+            className="focus-visible:ring-ring flex min-h-6 max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-left font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
           />
         }
       >
-        {name}
+        <span className="min-w-0 wrap-anywhere md:truncate">{name}</span>
+        <History
+          aria-hidden
+          className="text-muted-foreground size-3.5 shrink-0"
+        />
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader className="pr-8">

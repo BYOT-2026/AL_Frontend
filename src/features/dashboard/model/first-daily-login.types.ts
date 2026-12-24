@@ -1,11 +1,13 @@
 import { z } from "zod";
 
+import type { components } from "@/lib/api-types";
 import { apiIdSchema } from "@/lib/api/id";
 
 export const firstDailyLoginResponseSchema = z.object({
   user_id: apiIdSchema,
   login: z.string(),
   name: z.string(),
+  profile_url: z.string().nullish(),
   first_login_at: z.string().nullable(),
   geo_place: z.string().nullable(),
 });
@@ -23,6 +25,7 @@ export type FirstDailyLogin = {
   userId: string;
   login: string;
   name: string;
+  profileUrl?: components["schemas"]["FirstDailyLoginResponse"]["profile_url"];
   presence: FirstDailyLoginPresence;
 };
 
@@ -39,6 +42,7 @@ export function normalizeFirstDailyLogin(
     userId: dto.user_id,
     login: dto.login,
     name: dto.name,
+    profileUrl: dto.profile_url?.trim() || null,
     presence:
       firstLoginAt === ""
         ? { kind: "not_signed_in" }

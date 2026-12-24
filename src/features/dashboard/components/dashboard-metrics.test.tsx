@@ -117,20 +117,26 @@ it("loads all eight widgets and applies period filters only to period metrics", 
     </QueryClientProvider>
   );
   expect(await screen.findByText("₹325.00")).toBeInTheDocument();
+  const snapshot = within(
+    screen.getByRole("figure", { name: "Amounts in rupees" })
+  );
+  expect(snapshot.getByText("Applied credit notes")).toBeInTheDocument();
+  expect(snapshot.getByText("₹175.00")).toBeInTheDocument();
   expect(await screen.findByText("50.00%")).toBeInTheDocument();
   const poChart = within(
     await screen.findByRole("figure", { name: "Purchase orders by status" })
   );
   expect(poChart.getByText("Draft purchase orders")).toBeInTheDocument();
   expect(poChart.getByText("2")).toBeInTheDocument();
+  expect(screen.getByText("Payment status")).toBeInTheDocument();
   const paymentChart = within(
-    screen.getByRole("figure", { name: "Unpaid and partially paid references" })
+    screen.getByRole("figure", { name: "Unpaid and partially paid orders" })
   );
-  expect(
-    paymentChart.getByText("Partially paid references")
-  ).toBeInTheDocument();
+  expect(paymentChart.getByText("Partially paid orders")).toBeInTheDocument();
   expect(await screen.findByText("No overdue samples")).toBeInTheDocument();
-  expect(get).toHaveBeenCalledTimes(8);
+  expect(
+    await screen.findByRole("figure", { name: "Billing and collections" })
+  ).toBeInTheDocument();
   expect(get).toHaveBeenCalledWith(
     "/api/v1/dashboard/money-snapshot",
     expect.objectContaining({
@@ -154,14 +160,27 @@ it("loads all eight widgets and applies period filters only to period metrics", 
     target: { value: "2026-12-24" },
   });
   await user.click(money.getByRole("button", { name: "Apply dates" }));
-  await waitFor(() => expect(get).toHaveBeenCalledTimes(9));
-  expect(get).toHaveBeenLastCalledWith(
+  const trend = within(
+    await screen.findByRole("figure", { name: "Billing and collections" })
+  );
+  await user.click(trend.getByRole("button", { name: "Columns" }));
+  expect(trend.getByRole("button", { name: "Columns" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  expect(get).toHaveBeenCalledWith(
+    "/api/v1/dashboard/money-snapshot",
+    expect.objectContaining({
+      query: { from_date: "2026-12-21", to_date: "2026-12-24" },
+    })
+  );
+  expect(get).toHaveBeenCalledWith(
     "/api/v1/dashboard/money-snapshot",
     expect.objectContaining({
       query: { from_date: "2026-12-01", to_date: "2026-12-24" },
     })
   );
-  for (const title of ["Returns & stock losses", "Sales rep performance"]) {
+  for (const title of ["Returns & stock losses", "Performance"]) {
     expect(
       within(
         screen.getByRole("form", { name: `${title} date range` })

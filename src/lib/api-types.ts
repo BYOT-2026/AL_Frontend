@@ -3207,6 +3207,8 @@ export interface components {
       login: string;
       /** Name */
       name: string;
+      /** Profile Url */
+      profile_url: string | null;
       /** First Login At */
       first_login_at: string | null;
       /** Geo Place */

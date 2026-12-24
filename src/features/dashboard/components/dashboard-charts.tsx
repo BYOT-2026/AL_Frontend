@@ -15,48 +15,103 @@ type ChartEntry = {
 
 const counts = new Intl.NumberFormat("en-IN");
 
-export function DashboardCountBars({
+export function DashboardCategoryMix({
   label,
   entries,
 }: {
   label: string;
   entries: readonly ChartEntry[];
 }) {
-  const max = Math.max(1, ...entries.map((entry) => entry.count));
   return (
-    <figure className="space-y-3">
-      <figcaption className="text-muted-foreground text-xs">{label}</figcaption>
-      <dl className="space-y-3">
-        {entries.map((entry) => (
-          <div key={entry.label} className="space-y-1">
-            <div className="flex items-baseline justify-between gap-2">
-              <dt className="text-xs font-medium">{entry.label}</dt>
-              <dd className="text-sm font-semibold tabular-nums">
+    <figure aria-label={label} className="@container">
+      <figcaption className="text-muted-foreground mb-4 text-xs">
+        {label}
+      </figcaption>
+      <div className="flex flex-col items-center gap-6 @md:flex-row">
+        <CountRing entries={entries} large />
+        <dl className="w-full min-w-0 flex-1 space-y-4">
+          {entries.map((entry) => (
+            <div
+              key={entry.label}
+              className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-b pb-3 last:border-0"
+            >
+              <dt className="flex items-center gap-2 text-sm font-medium">
+                <span
+                  aria-hidden
+                  className="size-2.5 rounded-full"
+                  style={{ backgroundColor: chartColors[entry.color] }}
+                />
+                {entry.label}
+              </dt>
+              <dd className="text-lg font-semibold tabular-nums">
                 {counts.format(entry.count)}
               </dd>
+              <dd className="text-muted-foreground col-span-full pl-4.5 text-xs">
+                {entry.detail}
+              </dd>
             </div>
-            <div
-              aria-hidden="true"
-              className="bg-muted h-2 overflow-hidden rounded-full"
-            >
-              <div
-                className="h-full rounded-full"
-                style={{
-                  width: `${(entry.count / max) * 100}%`,
-                  backgroundColor: chartColors[entry.color],
-                }}
-              />
-            </div>
-            {entry.detail && (
-              <p className="text-muted-foreground text-xs">{entry.detail}</p>
-            )}
-          </div>
-        ))}
-      </dl>
+          ))}
+        </dl>
+      </div>
     </figure>
   );
 }
-
+function CountRing({
+  entries,
+  large = false,
+}: {
+  entries: readonly ChartEntry[];
+  large?: boolean;
+}) {
+  const total = entries.reduce((sum, item) => sum + item.count, 0);
+  return (
+    <div
+      className={
+        large ? "relative size-40 shrink-0" : "relative size-24 shrink-0"
+      }
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 100 100"
+        className="size-full -rotate-90"
+        fill="none"
+        strokeWidth="11"
+      >
+        <circle cx="50" cy="50" r="43" className="stroke-foreground/10" />
+        {total > 0 &&
+          entries.map((item, i) => {
+            const start = entries
+              .slice(0, i)
+              .reduce((sum, row) => sum + row.count, 0);
+            return (
+              <circle
+                key={item.label}
+                cx="50"
+                cy="50"
+                r="43"
+                stroke={chartColors[item.color]}
+                pathLength="100"
+                strokeDasharray={`${(100 * item.count) / total} 100`}
+                strokeDashoffset={(-100 * start) / total}
+              />
+            );
+          })}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span
+          className={
+            large
+              ? "text-3xl font-semibold tabular-nums"
+              : "text-base font-semibold tabular-nums"
+          }
+        >
+          {counts.format(total)}
+        </span>
+        <span className="text-muted-foreground text-xs">Total</span>
+      </div>
+    </div>
+  );
+}
 export function DashboardCountDonut({
   label,
   entries,
@@ -64,29 +119,9 @@ export function DashboardCountDonut({
   label: string;
   entries: readonly [ChartEntry, ChartEntry];
 }) {
-  const [first, second] = entries;
-  const total = first.count + second.count;
-  const split = total > 0 ? (first.count / total) * 100 : 0;
   return (
     <figure aria-label={label} className="flex flex-wrap items-center gap-4">
-      <div
-        className="bg-muted grid size-24 shrink-0 place-items-center rounded-full"
-        aria-hidden="true"
-        style={
-          total > 0
-            ? {
-                backgroundImage: `conic-gradient(${chartColors[first.color]} 0 ${split}%, ${chartColors[second.color]} ${split}% 100%)`,
-              }
-            : undefined
-        }
-      >
-        <div className="bg-card flex size-18 flex-col items-center justify-center rounded-full">
-          <span className="text-base font-semibold tabular-nums">
-            {counts.format(total)}
-          </span>
-          <span className="text-muted-foreground text-xs">Total</span>
-        </div>
-      </div>
+      <CountRing entries={entries} />
       <dl className="min-w-0 flex-1 space-y-2">
         {entries.map((entry) => (
           <div
@@ -114,12 +149,12 @@ export function DashboardCountDonut({
 export function DashboardConversionBar({ value }: { value: string }) {
   const percent = Number(value);
   return (
-    <div className="flex items-center gap-2 tabular-nums">
-      <span>{value}%</span>
+    <div className="flex items-center justify-center gap-2 tabular-nums">
+      <span className="w-16 shrink-0 text-right">{value}%</span>
       {Number.isFinite(percent) && (
         <div
           aria-hidden="true"
-          className="bg-muted h-2 w-16 overflow-hidden rounded-full"
+          className="bg-muted h-2 w-16 shrink-0 overflow-hidden rounded-full"
         >
           <div
             className="h-full rounded-full"

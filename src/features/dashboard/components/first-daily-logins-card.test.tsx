@@ -65,11 +65,20 @@ describe("FirstDailyLoginsCard", () => {
     expect(screen.getByText("Priya Shah")).toBeInTheDocument();
     expect(screen.getByText("Hyderabad", { exact: false })).toBeInTheDocument();
     expect(screen.getByText("Alex Rep")).toBeInTheDocument();
+    const table = within(
+      screen.getByRole("table", { name: "Attendance roster" })
+    );
+    expect(table.getByText("Signed in")).toBeInTheDocument();
+    expect(table.getByText("Not signed in")).toBeInTheDocument();
+  });
+
+  it("shows the roster without search or sign-in filters", () => {
+    render(<FirstDailyLoginsCard items={[signedIn, absent]} />);
     expect(
-      screen.getByText("No sign-in recorded on this day")
-    ).toBeInTheDocument();
-    expect(screen.getByText("Signed in")).toBeInTheDocument();
-    expect(screen.getByText("Not signed in")).toBeInTheDocument();
+      screen.queryByRole("group", { name: "Filter attendance" })
+    ).toBeNull();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(screen.getAllByRole("row")).toHaveLength(3);
   });
 
   it("loads the chosen day when the date changes", async () => {
@@ -83,7 +92,7 @@ describe("FirstDailyLoginsCard", () => {
       />
     );
 
-    await user.click(screen.getByRole("button", { name: "Attendance date" }));
+    await user.click(screen.getByRole("button", { name: /^Attendance date/ }));
     const dialog = await screen.findByRole("dialog", {
       name: "Choose attendance date",
     });

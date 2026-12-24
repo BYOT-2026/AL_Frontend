@@ -20,6 +20,7 @@ describe("first daily login model", () => {
           user_id: "user-1",
           login: "priya",
           name: "Priya Shah",
+          profile_url: "https://example.test/priya.jpg",
           first_login_at: "2026-12-24T03:45:00Z",
           geo_place: "Hyderabad",
         },
@@ -37,6 +38,8 @@ describe("first daily login model", () => {
     const signedIn = day.items[0];
     const absent = day.items[1];
     expect(day.date).toBe("2026-12-24");
+    expect(signedIn?.profileUrl).toBe("https://example.test/priya.jpg");
+    expect(absent?.profileUrl).toBeNull();
     expect(signedIn?.presence).toEqual({
       kind: "signed_in",
       firstLoginAt: "2026-12-24T03:45:00Z",

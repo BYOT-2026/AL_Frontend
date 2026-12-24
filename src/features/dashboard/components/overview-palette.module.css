@@ -1,0 +1,59 @@
+:global(html:not(.dark)) .overview > [data-slot="tabs-content"] {
+  --status-info-border-dark: oklch(57% 0.17 271);
+  --status-success-border-dark: oklch(54% 0.107 183);
+  --status-warning-border-dark: oklch(61% 0.16 46);
+  --status-purple-border-dark: oklch(57% 0.17 310);
+  --status-danger-border-dark: oklch(58% 0.18 8);
+  --status-info-bg: oklch(92% 0.052 271);
+  --status-success-bg: oklch(93% 0.063 175);
+  --status-warning-bg: oklch(92% 0.065 56);
+  --status-purple-bg: oklch(92% 0.062 310);
+  --status-danger-bg: oklch(92% 0.057 2);
+  --status-warning-fg: oklch(40% 0.12 46);
+  --status-info-fg: var(--status-indigo-fg);
+  --status-success-fg: oklch(39% 0.08 183);
+  --muted-foreground: var(--status-muted-fg);
+
+  & [data-metric="outstanding"],
+  & [data-wash="warning"] {
+    --wash: var(--status-warning-bg);
+  }
+  & [data-metric="total_billed"],
+  & [data-wash="info"] {
+    --wash: var(--status-info-bg);
+  }
+  & [data-metric="collected"],
+  & [data-wash="success"] {
+    --wash: var(--status-success-bg);
+  }
+  & [data-metric="applied_credit_notes"],
+  & [data-wash="purple"] {
+    --wash: var(--status-purple-bg);
+  }
+  & [data-metric="pending_refunds"] {
+    --wash: var(--status-danger-bg);
+  }
+
+  & [data-slot="table"] {
+    background-color: color-mix(in oklab, white 48%, transparent);
+  }
+
+  & [data-slot="table-header"] {
+    background-color: color-mix(
+      in oklab,
+      var(--status-info-bg) 65%,
+      transparent
+    );
+  }
+
+  & [data-metric],
+  & [data-wash] {
+    background: linear-gradient(
+      120deg,
+      color-mix(in oklab, var(--wash) 90%, transparent),
+      color-mix(in oklab, var(--wash) 40%, white)
+    );
+    border-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+    --muted: color-mix(in oklab, white 75%, transparent);
+  }
+}

@@ -7,7 +7,7 @@ import {
   ClipboardList,
   Receipt,
   RotateCcw,
-  Truck,
+  CreditCard,
   Wallet,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -57,7 +57,7 @@ const metricAppearance = {
     surface: "bg-(--status-warning-bg) dark:bg-(--status-warning-bg-dark)",
   },
   "/api/v1/dashboard/delivery-payment-status": {
-    Icon: Truck,
+    Icon: CreditCard,
     tone: "text-(--status-info-fg) dark:text-(--status-info-fg-dark)",
     surface: "bg-(--status-info-bg) dark:bg-(--status-info-bg-dark)",
   },
@@ -97,17 +97,22 @@ export function DashboardMetricCard<Path extends DashboardPath>({
   const { Icon, tone, surface } = metricAppearance[path];
 
   return (
-    <Card className={cn("min-w-0 shadow-sm", className)}>
-      <CardHeader>
+    <Card
+      className={cn(
+        "surface-frost min-w-0 rounded-2xl ring-0 sm:[--card-spacing:--spacing(5)]",
+        className
+      )}
+    >
+      <CardHeader className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span
             className={cn(
-              "grid size-9 shrink-0 place-items-center rounded-lg",
+              "grid size-10 shrink-0 place-items-center rounded-xl",
               tone,
               surface
             )}
           >
-            <Icon aria-hidden="true" className="size-4" />
+            <Icon aria-hidden="true" className="size-5" />
           </span>
           <div className="min-w-0">
             <CardTitle className="font-semibold">{title}</CardTitle>
@@ -118,8 +123,8 @@ export function DashboardMetricCard<Path extends DashboardPath>({
             )}
           </div>
         </div>
+        {filters}
       </CardHeader>
-      {filters && <CardContent>{filters}</CardContent>}
       <CardContent>
         {query.isPending ? (
           <LoadingState label={`Loading ${title.toLowerCase()}…`} />
@@ -145,16 +150,21 @@ export function DashboardMetricCard<Path extends DashboardPath>({
 }
 
 export function DashboardValues({
+  tone,
   values,
+  className,
 }: {
+  className?: string;
+  tone?: "purple" | "warning";
   values: readonly (readonly [string, string | number])[];
 }) {
   return (
-    <dl className="grid grid-cols-2 gap-2">
+    <dl className={cn("grid grid-cols-2 gap-2", className)}>
       {values.map(([label, value]) => (
         <div
           key={label}
-          className="bg-background/45 border-border/50 min-w-0 space-y-1 rounded-lg border p-2.5"
+          data-wash={tone}
+          className="bg-foreground/5 border-border/60 min-w-0 space-y-1 rounded-lg border p-2.5"
         >
           <dt className="text-muted-foreground text-xs">{label}</dt>
           <dd className="text-lg font-semibold wrap-break-word tabular-nums">
