@@ -32,6 +32,12 @@ describe("viewEnquiryRequirementLine", () => {
     expect(view.isUnmatched).toBe(false);
   });
 
+  it("shows manual entry immediately on a newly added empty row", () => {
+    const view = viewEnquiryRequirementLine(createEmptyEnquiryLine());
+    expect(view.lineMatchStatus).toBe("manual");
+    expect(view.isUnmatched).toBe(false);
+  });
+
   it("shows matched when user maps an item despite stale matchingStatus", () => {
     const view = viewEnquiryRequirementLine({
       ...createEmptyEnquiryLine(),

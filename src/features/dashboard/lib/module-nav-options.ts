@@ -36,6 +36,7 @@ export const MODULE_NAV_OPTIONS: Record<MasterModuleNavId, ModuleNavOption[]> =
         id: "overview-dashboard",
         label: "Dashboard",
         href: OVERVIEW_DASHBOARD_ROUTE,
+        permission: "dashboard.view",
       },
       {
         id: "overview-budget-allocation",

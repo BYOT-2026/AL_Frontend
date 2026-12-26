@@ -15,6 +15,7 @@ export function EnquiryRequirementsAttachToolbar({
   attachedFileName,
   caption,
   pending = false,
+  onBeforeOpen,
   onFileSelected,
   inline = false,
   showCaption = true,
@@ -25,6 +26,7 @@ export function EnquiryRequirementsAttachToolbar({
   attachedFileName?: string | null;
   caption?: string;
   pending?: boolean;
+  onBeforeOpen?: () => boolean;
   onFileSelected?: (file: File) => void;
   /** Compact layout for the media preview header row. */
   inline?: boolean;
@@ -90,7 +92,10 @@ export function EnquiryRequirementsAttachToolbar({
         size="sm"
         disabled={busy}
         aria-busy={pending}
-        onClick={() => attachInputRef.current?.click()}
+        onClick={() => {
+          if (onBeforeOpen && !onBeforeOpen()) return;
+          attachInputRef.current?.click();
+        }}
       >
         {pending ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />

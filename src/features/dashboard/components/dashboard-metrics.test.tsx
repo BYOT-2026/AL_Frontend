@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
-  fireEvent,
   render,
   screen,
   waitFor,
@@ -123,12 +122,13 @@ it("loads all eight widgets and applies period filters only to period metrics", 
   expect(snapshot.getByText("Applied credit notes")).toBeInTheDocument();
   expect(snapshot.getByText("₹175.00")).toBeInTheDocument();
   expect(await screen.findByText("50.00%")).toBeInTheDocument();
+  expect(screen.getByText("PS")).toBeInTheDocument();
   const poChart = within(
     await screen.findByRole("figure", { name: "Purchase orders by status" })
   );
   expect(poChart.getByText("Draft purchase orders")).toBeInTheDocument();
   expect(poChart.getByText("2")).toBeInTheDocument();
-  expect(screen.getByText("Payment status")).toBeInTheDocument();
+  expect(screen.getByText("Payment Status")).toBeInTheDocument();
   const paymentChart = within(
     screen.getByRole("figure", { name: "Unpaid and partially paid orders" })
   );
@@ -151,14 +151,18 @@ it("loads all eight widgets and applies period filters only to period metrics", 
     expect.objectContaining({ query: undefined })
   );
   const money = within(
-    screen.getByRole("form", { name: "Money snapshot date range" })
+    screen.getByRole("form", { name: "Money Snapshot date range" })
   );
-  fireEvent.change(money.getByLabelText("From"), {
-    target: { value: "2026-12-01" },
+  await user.click(money.getByLabelText("From"));
+  const fromDialog = await screen.findByRole("dialog", {
+    name: "Money Snapshot from date",
   });
-  fireEvent.change(money.getByLabelText("To"), {
-    target: { value: "2026-12-24" },
+  await user.click(within(fromDialog).getByRole("button", { name: /April 15/i }));
+  await user.click(money.getByLabelText("To"));
+  const toDialog = await screen.findByRole("dialog", {
+    name: "Money Snapshot to date",
   });
+  await user.click(within(toDialog).getByRole("button", { name: /December 20/i }));
   await user.click(money.getByRole("button", { name: "Apply dates" }));
   const trend = within(
     await screen.findByRole("figure", { name: "Billing and collections" })
@@ -171,21 +175,15 @@ it("loads all eight widgets and applies period filters only to period metrics", 
   expect(get).toHaveBeenCalledWith(
     "/api/v1/dashboard/money-snapshot",
     expect.objectContaining({
-      query: { from_date: "2026-12-21", to_date: "2026-12-24" },
+      query: { from_date: "2026-04-15", to_date: "2026-12-20" },
     })
   );
-  expect(get).toHaveBeenCalledWith(
-    "/api/v1/dashboard/money-snapshot",
-    expect.objectContaining({
-      query: { from_date: "2026-12-01", to_date: "2026-12-24" },
-    })
-  );
-  for (const title of ["Returns & stock losses", "Performance"]) {
+  for (const title of ["Returns & Stock Losses", "Performance"]) {
     expect(
       within(
         screen.getByRole("form", { name: `${title} date range` })
       ).getByLabelText("From")
-    ).not.toHaveValue("2026-12-01");
+    ).not.toHaveTextContent("15");
   }
   await user.type(screen.getByLabelText("Low-stock threshold"), "5");
   await user.click(screen.getByRole("button", { name: "Apply" }));

@@ -50,9 +50,9 @@ describe("headerBreadcrumbSegmentsForPathname", () => {
     ]);
   });
 
-  it("keeps Profile under General", () => {
+  it("keeps Profile under Account", () => {
     expect(headerBreadcrumbSegmentsForPathname("/profile")).toEqual([
-      { label: "General", href: "/profile" },
+      { label: "Account", href: "/profile" },
       { label: "Profile" },
     ]);
   });

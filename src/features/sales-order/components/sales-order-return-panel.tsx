@@ -93,11 +93,13 @@ function lineFieldLabel(base: string, index: number): string {
 
 export function SalesOrderReturnPanel({
   order,
+  bypassApproval = false,
   directory,
   onClose,
   onSaved,
 }: {
   order: SalesOrderDetail;
+  bypassApproval?: boolean;
   directory: FacilityBreakdownDirectory;
   onClose: () => void;
   onSaved: (message: string) => Promise<void>;
@@ -166,7 +168,7 @@ export function SalesOrderReturnPanel({
   }, [order.lines, slips.data?.items]);
   const kindLabel =
     kind === "sales_return" ? "Sales Return" : "Material Return";
-  const salesReturnRequest = kind === "sales_return";
+  const salesReturnRequest = kind === "sales_return" && !bypassApproval;
   const facilities = directory.locations;
   const defaultItemId = items[0]?.value ?? "";
   const defaultFacilityId = facilities[0]?.id ?? "";
@@ -226,6 +228,10 @@ export function SalesOrderReturnPanel({
       );
       if (exceeds) {
         setError(exceeds);
+        return;
+      }
+      if (bypassApproval) {
+        await sendReturn(payload, "Sales return recorded.");
         return;
       }
       setReview({

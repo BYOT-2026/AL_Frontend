@@ -158,3 +158,11 @@ describe("salesOrderEditAccessBadge", () => {
     ).toBeNull();
   });
 });
+
+it("allows direct confirmed edits for the resolved bypass permission", () => {
+  expect(canEditSalesOrderLines(confirmed, true)).toBe(true);
+  expect(canRequestSalesOrderEditAccess(confirmed, true)).toBe(false);
+  expect(
+    canEditSalesOrderLines({ ...confirmed, status: "canceled" }, true)
+  ).toBe(false);
+});

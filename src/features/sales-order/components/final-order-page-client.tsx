@@ -45,6 +45,7 @@ import {
 import { salesOrderHeaderFromDetail } from "@/features/sales-order/model/sales-order-patch";
 import type { SalesOrderRecordAction } from "@/features/sales-order/model/sales-order-record-actions";
 import { useSalesOrder } from "@/features/sales-order/hooks/use-sales-order";
+import { useAuth } from "@/features/auth/providers/auth-provider";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { SELLING_FINAL_ORDERS_ROUTE } from "@/lib/routes/master-routes";
@@ -54,6 +55,7 @@ export function FinalOrderPageClient({
 }: {
   finalOrderId: string;
 }) {
+  const { hasPermission } = useAuth();
   const enabled = useAuthenticatedQueriesEnabled();
   const router = useRouter();
   const pathname = usePathname();
@@ -333,6 +335,10 @@ export function FinalOrderPageClient({
                   partyName={detail.customer_name}
                   facilityDirectory={facilityDirectory}
                   order={salesOrder}
+                  bypassSalesReturnApproval={hasPermission(
+                    "exclude.sales_return"
+                  )}
+                  bypassRefundApproval={hasPermission("exclude.refund")}
                   stageId={detail.sales_order_number}
                   recordAction={recordAction}
                   onCloseRecord={() => setRecordAction(null)}

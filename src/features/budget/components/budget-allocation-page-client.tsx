@@ -45,7 +45,7 @@ import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { useDebouncedListSearchQuery } from "@/lib/hooks/use-debounced-list-search-query";
 import { ERP_LIST_PAGE_SIZE, listOffsetFromPage } from "@/lib/list-pagination";
 import { createQueryKey } from "@/lib/query/query-keys";
-import { OVERVIEW_DASHBOARD_ROUTE } from "@/lib/routes/master-routes";
+import { POST_LOGIN_ROUTE } from "@/lib/routes/master-routes";
 const today = () =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(
     new Date()
@@ -157,7 +157,7 @@ export function BudgetAllocationPageClient() {
 
   React.useEffect(() => {
     if (isBootstrapping || allowed) return;
-    router.replace(OVERVIEW_DASHBOARD_ROUTE);
+    router.replace(POST_LOGIN_ROUTE);
   }, [allowed, isBootstrapping, router]);
 
   if (isBootstrapping || !allowed) return null;

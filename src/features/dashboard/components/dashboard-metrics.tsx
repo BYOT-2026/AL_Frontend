@@ -6,10 +6,10 @@ import {
 } from "@/features/dashboard/components/dashboard-charts";
 import { useId, useState } from "react";
 import type { ComponentProps } from "react";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { BillingTrend } from "./billing-trend";
-import { TeamTable } from "./team-table";
+import { TeamMemberAvatar, TeamTable } from "./team-table";
 import { DashboardMoney } from "./dashboard-money";
 import { Grid } from "@/components/layouts/page";
 import { Button } from "@/components/ui/button";
@@ -26,9 +26,16 @@ import {
   DashboardInventoryPulse,
   DashboardOperationalMetrics,
 } from "@/features/dashboard/components/dashboard-operational-metrics";
-import { formatFirstDailyLoginDate } from "@/features/dashboard/model/format-first-daily-login";
+import {
+  formatFirstDailyLoginDate,
+  isoDateFromLocalDate,
+  localDateFromIsoDate,
+} from "@/features/dashboard/model/format-first-daily-login";
 import { currentDashboardFinancialYear } from "@/features/dashboard/model/dashboard-period";
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
+import type { PermissionKey } from "@/lib/permissions";
+
+type MetricPermissionCheck = (key: PermissionKey) => boolean;
 
 type DatedPath =
   | "/api/v1/dashboard/money-snapshot"
@@ -61,24 +68,26 @@ function DashboardDatedMetricCard<Path extends DatedPath>(
     >
       <div className="grid min-w-0 gap-1">
         <Label htmlFor={`${id}-from`}>From</Label>
-        <Input
+        <DatePicker
           id={`${id}-from`}
-          type="date"
-          required
-          max={to || undefined}
-          value={from}
-          onChange={(event) => setFrom(event.target.value)}
+          date={from ? localDateFromIsoDate(from) : undefined}
+          onChange={(next) => {
+            if (next) setFrom(isoDateFromLocalDate(next));
+          }}
+          placeholder="From date"
+          calendarLabel={`${props.title} from date`}
         />
       </div>
       <div className="grid min-w-0 gap-1">
         <Label htmlFor={`${id}-to`}>To</Label>
-        <Input
+        <DatePicker
           id={`${id}-to`}
-          type="date"
-          required
-          min={from || undefined}
-          value={to}
-          onChange={(event) => setTo(event.target.value)}
+          date={to ? localDateFromIsoDate(to) : undefined}
+          onChange={(next) => {
+            if (next) setTo(isoDateFromLocalDate(next));
+          }}
+          placeholder="To date"
+          calendarLabel={`${props.title} to date`}
         />
       </div>
       <Button type="submit" variant="outline" size="sm">
@@ -108,47 +117,55 @@ function DashboardDatedMetricCard<Path extends DatedPath>(
   );
 }
 
-export function DashboardOverviewMetrics() {
+export function DashboardOverviewMetrics({
+  canView = () => true,
+}: {
+  canView?: MetricPermissionCheck;
+}) {
   return (
     <Grid className="sm:grid-cols-1 lg:grid-cols-2">
-      <DashboardDatedMetricCard
-        className="col-span-full"
-        title="Money snapshot"
-        path="/api/v1/dashboard/money-snapshot"
-      >
-        {(data) => <DashboardMoney data={data} />}
-      </DashboardDatedMetricCard>
-      <DashboardDatedMetricCard
-        title="Returns & stock losses"
-        path="/api/v1/dashboard/leakage"
-      >
-        {(data) => (
-          <DashboardCategoryMix
-            label="Records by category"
-            entries={[
-              {
-                label: "Sales returns",
-                count: data.sales_return_count,
-                color: "purple",
-                detail: `Quantity: ${formatInventoryQtyForDisplay(data.sales_return_qty)}`,
-              },
-              {
-                label: "Wastage",
-                count: data.wastage_count,
-                color: "red",
-                detail: `Quantity: ${formatInventoryQtyForDisplay(data.wastage_qty)}`,
-              },
-              {
-                label: "Returns to vendor",
-                count: data.rtv_count,
-                color: "amber",
-                detail: `Quantity: ${formatInventoryQtyForDisplay(data.rtv_qty)}`,
-              },
-            ]}
-          />
-        )}
-      </DashboardDatedMetricCard>
-      <DashboardInventoryPulse />
+      {canView("dashboard.money_snapshot.view") && (
+        <DashboardDatedMetricCard
+          className="col-span-full"
+          title="Money Snapshot"
+          path="/api/v1/dashboard/money-snapshot"
+        >
+          {(data) => <DashboardMoney data={data} />}
+        </DashboardDatedMetricCard>
+      )}
+      {canView("dashboard.leakage.view") && (
+        <DashboardDatedMetricCard
+          title="Returns & Stock Losses"
+          path="/api/v1/dashboard/leakage"
+        >
+          {(data) => (
+            <DashboardCategoryMix
+              label="Records by category"
+              entries={[
+                {
+                  label: "Sales returns",
+                  count: data.sales_return_count,
+                  color: "purple",
+                  detail: `Quantity: ${formatInventoryQtyForDisplay(data.sales_return_qty)}`,
+                },
+                {
+                  label: "Wastage",
+                  count: data.wastage_count,
+                  color: "red",
+                  detail: `Quantity: ${formatInventoryQtyForDisplay(data.wastage_qty)}`,
+                },
+                {
+                  label: "Returns to vendor",
+                  count: data.rtv_count,
+                  color: "amber",
+                  detail: `Quantity: ${formatInventoryQtyForDisplay(data.rtv_qty)}`,
+                },
+              ]}
+            />
+          )}
+        </DashboardDatedMetricCard>
+      )}
+      {canView("dashboard.inventory_pulse.view") && <DashboardInventoryPulse />}
     </Grid>
   );
 }
@@ -168,12 +185,14 @@ export function DashboardSalesRepPerformance() {
           <TeamTable label="Performance table">
             <TableHeader>
               <TableRow>
-                <TableHead>Sales executive</TableHead>
+                <TableHead className="text-left">Team member</TableHead>
                 <TableHead>Orders</TableHead>
                 <TableHead>Billed orders</TableHead>
                 <TableHead>Conversion</TableHead>
                 <TableHead>Confirmed orders</TableHead>
-                <TableHead>Confirmed order value</TableHead>
+                <TableHead className="text-right">
+                  Confirmed order value
+                </TableHead>
                 <TableHead>Lost enquiries</TableHead>
                 <TableHead>Sales returns</TableHead>
                 <TableHead>Overdue samples</TableHead>
@@ -184,14 +203,11 @@ export function DashboardSalesRepPerformance() {
                 <TableRow
                   key={rep.sales_executive_id ?? rep.sales_executive_name}
                 >
-                  <TableCell className="font-medium">
-                    <span
-                      aria-hidden
-                      className="mr-2 inline-grid size-7 place-items-center rounded-full bg-(--status-purple-bg) text-xs text-(--status-purple-fg) dark:bg-(--status-purple-bg-dark) dark:text-(--status-purple-fg-dark)"
-                    >
-                      {rep.sales_executive_name.slice(0, 1).toUpperCase()}
-                    </span>
-                    {rep.sales_executive_name}
+                  <TableCell className="text-left font-medium">
+                    <div className="inline-flex items-center gap-2 align-middle">
+                      <TeamMemberAvatar name={rep.sales_executive_name} />
+                      {rep.sales_executive_name}
+                    </div>
                   </TableCell>
                   <TableCell>{rep.reference_count}</TableCell>
                   <TableCell>{rep.billed_reference_count}</TableCell>
@@ -199,7 +215,9 @@ export function DashboardSalesRepPerformance() {
                     <DashboardConversionBar value={rep.conversion_rate} />
                   </TableCell>
                   <TableCell>{rep.confirmed_so_count}</TableCell>
-                  <TableCell>₹{rep.confirmed_so_value}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    ₹{rep.confirmed_so_value}
+                  </TableCell>
                   <TableCell>{rep.lost_enquiry_count}</TableCell>
                   <TableCell>{rep.sales_return_count}</TableCell>
                   <TableCell>{rep.overdue_sample_count}</TableCell>
@@ -213,11 +231,15 @@ export function DashboardSalesRepPerformance() {
   );
 }
 
-export function DashboardCurrentOperations() {
+export function DashboardCurrentOperations({
+  canView = () => true,
+}: {
+  canView?: MetricPermissionCheck;
+}) {
   return (
     <section className="col-span-full min-w-0" aria-label="Current operations">
       <Grid>
-        <DashboardOperationalMetrics />
+        <DashboardOperationalMetrics canView={canView} />
       </Grid>
     </section>
   );

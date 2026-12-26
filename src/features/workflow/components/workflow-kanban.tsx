@@ -160,7 +160,7 @@ function KanbanCardBody({ card }: { card: KanbanCard }) {
         width={288}
         height={120}
         className="w-full"
-        style={{}}
+        style={{ width: "100%" }}
       >
         {null}
       </ReflectiveCard>
@@ -195,7 +195,7 @@ function KanbanCardButton({
   return (
     <button
       type="button"
-      className="relative cursor-pointer text-left"
+      className="relative w-full cursor-pointer text-left"
       aria-label={`${card.partyName || card.refName} ${formatKanbanDocumentNumber(card.documentNumber)}`}
       onClick={() => {
         if (!hasDragged()) {
@@ -237,7 +237,7 @@ function LostKanbanCard({
         render={
           <button
             type="button"
-            className="relative cursor-pointer text-left"
+            className="relative w-full cursor-pointer text-left"
             aria-label={`${card.partyName || card.refName} ${formatKanbanDocumentNumber(card.documentNumber)}`}
             onClick={() => {
               if (!hasDragged()) {

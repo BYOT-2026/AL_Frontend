@@ -24,16 +24,14 @@ export function viewEnquiryRequirementLine(
   const extractedSku = line?.extractedSkuCode?.trim() ?? "";
   const extractedQty = line?.extractedQty?.trim() ?? "";
   const catalogKey = line?.catalogItemKey?.trim() ?? "";
-  const qty = line?.qty?.trim() ?? "";
   const hasExtractedText = enquiryLineHasExtractedRequirementText(line);
 
   if (!hasExtractedText) {
-    const isManualEntry = Boolean(catalogKey && qty);
     return {
       extractedName,
       extractedSku,
       extractedQty,
-      lineMatchStatus: isManualEntry ? ("manual" as const) : null,
+      lineMatchStatus: "manual" as const,
       isUnmatched: false,
       catalogKey,
     };

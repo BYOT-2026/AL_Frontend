@@ -19,7 +19,7 @@ import {
 
 const GROUP_LANDING_HREF: Record<string, string> = {
   Overview: OVERVIEW_DASHBOARD_ROUTE,
-  General: "/profile",
+  Account: "/profile",
   CRM: CRM_LEADS_ROUTE,
   Buying: BUYING_GRNS_ROUTE,
   Selling: SELLING_CUSTOMERS_ROUTE,

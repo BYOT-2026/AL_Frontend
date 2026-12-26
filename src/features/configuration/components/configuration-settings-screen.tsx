@@ -310,7 +310,7 @@ export function ConfigurationSettingsScreen() {
                 className={cn(
                   "border-border/60 grid grid-cols-1 rounded-lg border",
                   "max-md:overflow-visible",
-                  "md:max-h-[min(calc(100dvh-10rem),42rem)] md:min-h-72 md:grid-cols-[minmax(10rem,12rem)_1fr] md:overflow-hidden"
+                  "md:h-[min(calc(100dvh-10rem),42rem)] md:min-h-72 md:grid-cols-[minmax(10rem,12rem)_1fr] md:grid-rows-[minmax(0,1fr)] md:overflow-hidden"
                 )}
               >
                 <nav
@@ -318,7 +318,7 @@ export function ConfigurationSettingsScreen() {
                   className={cn(
                     "border-border/60 gap-1.5 p-2",
                     "flex snap-x snap-mandatory flex-row overflow-x-auto overscroll-x-contain [-webkit-overflow-scrolling:touch]",
-                    "border-b md:snap-none md:flex-col md:overflow-visible md:border-r md:border-b-0"
+                    "border-b md:min-h-0 md:snap-none md:flex-col md:overflow-y-auto md:overscroll-contain md:border-r md:border-b-0"
                   )}
                 >
                   {DROPDOWN_SETTING_TYPES.map((type) => (
@@ -583,7 +583,7 @@ function SettingValuesPills({
   return (
     <div
       className={cn(
-        "grid min-h-0 grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2",
+        "grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2 md:grid-rows-[minmax(0,1fr)]",
         className
       )}
     >

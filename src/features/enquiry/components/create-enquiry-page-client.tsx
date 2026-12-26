@@ -61,6 +61,12 @@ import {
 } from "@/features/enquiry/components/create-enquiry-screen";
 import type { EnquiryPartyOption } from "@/features/enquiry/components/enquiry-party-select";
 import { useEnquiry } from "@/features/enquiry/hooks/use-enquiry";
+import {
+  enquiryExtractionsQueryKey,
+  useEnquiryExtractions,
+  useRetryEnquiryExtraction,
+} from "@/features/enquiry/hooks/use-enquiry-extractions";
+import { isEnquiryExtractionPending } from "@/features/enquiry/model/enquiry-extraction.types";
 import { enquiryItemComboboxGroups } from "@/features/enquiry/lib/enquiry-item-combobox";
 import { enquiryDetailQueryKey } from "@/features/enquiry/lib/enquiry-query-cache";
 import {
@@ -444,16 +450,12 @@ export function CreateEnquiryPageClient({
     const status = enquiryDetail?.status;
     const isDraft =
       status == null || status === "" || isEnquiryDraftStatus(status);
-    const workflowLabel = status ? formatEnquiryStatus(status) : "Draft";
+    const workflowLabel = status ? formatEnquiryStatus(status) : null;
     const cancelReason = enquiryDetail?.reason ?? null;
     return (
       <DocumentHeaderStatusBadges>
-        {workflowLabel !== "—" ? (
-          status ? (
-            <EnquiryStatusBadge status={status} reason={cancelReason} />
-          ) : (
-            <StatusBadge status="Draft" compact />
-          )
+        {activeEnquiryId && status && workflowLabel && workflowLabel !== "—" ? (
+          <EnquiryStatusBadge status={status} reason={cancelReason} />
         ) : null}
         {isDraft ? (
           unsaved ? (
@@ -481,6 +483,38 @@ export function CreateEnquiryPageClient({
     },
     [queryClient]
   );
+
+  const extractionsQuery = useEnquiryExtractions({
+    enquiryId: activeEnquiryId ?? undefined,
+    enabled: queriesEnabled && Boolean(activeEnquiryId),
+  });
+  const retryExtractionMutation = useRetryEnquiryExtraction(
+    activeEnquiryId ?? undefined
+  );
+  const hadPendingExtractionRef = React.useRef(false);
+
+  React.useEffect(() => {
+    const items = extractionsQuery.data ?? [];
+    const hasPending = items.some((item) =>
+      isEnquiryExtractionPending(item.status)
+    );
+    if (hadPendingExtractionRef.current && !hasPending && activeEnquiryId) {
+      const hasCompleted = items.some((item) => item.status === "completed");
+      void (async () => {
+        await invalidateEnquiry(activeEnquiryId);
+        if (hasCompleted) {
+          const detail = await queryClient.fetchQuery({
+            queryKey: enquiryDetailQueryKey(activeEnquiryId),
+            queryFn: () => getEnquiryById(activeEnquiryId),
+          });
+          formRef.current?.resetForm(enquiryDetailToFormValues(detail));
+          setIsDirty(false);
+          toast.success("Requirements extracted");
+        }
+      })();
+    }
+    hadPendingExtractionRef.current = hasPending;
+  }, [activeEnquiryId, extractionsQuery.data, invalidateEnquiry, queryClient]);
 
   const invalidateCustomers = React.useCallback(async () => {
     await queryClient.invalidateQueries({
@@ -604,11 +638,16 @@ export function CreateEnquiryPageClient({
 
   const setEnquiryTab = React.useCallback(
     (tab: EnquiryDetailTab) => {
-      router.replace(`${pathname}${enquiryDetailTabQuery(tab)}`, {
-        scroll: false,
-      });
+      router.replace(
+        `${pathname}${enquiryDetailTabQuery(tab, {
+          draft: enquiryIdFromRoute ? null : newDraftSessionParam,
+        })}`,
+        {
+          scroll: false,
+        }
+      );
     },
-    [pathname, router]
+    [enquiryIdFromRoute, newDraftSessionParam, pathname, router]
   );
 
   React.useEffect(() => {
@@ -888,24 +927,23 @@ export function CreateEnquiryPageClient({
     [enquiryIdFromRoute, invalidateEnquiry, router]
   );
 
+  const onBeforeRequirementsUpload = React.useCallback(() => {
+    const uploadEnquiryId = enquiryIdFromRoute ?? pendingEnquiryId;
+    if (!uploadEnquiryId || isDirty) {
+      toast.error("Save as draft first", {
+        description:
+          "Save the enquiry as a draft before uploading a requirements file.",
+      });
+      return false;
+    }
+    return true;
+  }, [enquiryIdFromRoute, isDirty, pendingEnquiryId]);
+
   const onRequirementsFileSelected = React.useCallback(
     async (file: File) => {
-      const values = formRef.current?.getValues();
-      if (!values) return;
-
-      if (!isValidEnquiryPartyValue(values.partyValue)) {
-        toast.error("Select customer or lead first", {
-          description:
-            "Party and sales executive are required before attaching a requirements file.",
-        });
-        return;
-      }
-      if (!values.salesExecutiveId.trim()) {
-        toast.error("Sales executive is required", {
-          description: "Choose a sales executive before attaching a file.",
-        });
-        return;
-      }
+      if (!onBeforeRequirementsUpload()) return;
+      const uploadEnquiryId = enquiryIdFromRoute ?? pendingEnquiryId;
+      if (!uploadEnquiryId) return;
 
       const fileCheck = await validateEnquiryRequirementsFile(file);
       if (!fileCheck.ok) {
@@ -917,25 +955,17 @@ export function CreateEnquiryPageClient({
       setRequirementsUploadPending(true);
       const readingToastId = toast.loading("Reading requirements…");
       try {
-        let uploadEnquiryId = enquiryIdFromRoute ?? pendingEnquiryId;
-        if (!uploadEnquiryId) {
-          const { detail: saved } = await persistSave(values, {
-            navigateTab: "requirements",
-          });
-          uploadEnquiryId = saved.id;
-          setIsDirty(false);
-        }
-        if (!uploadEnquiryId) {
-          toast.dismiss(readingToastId);
-          return;
-        }
-
         if (activeTab !== "requirements") {
           setEnquiryTab("requirements");
         }
 
         const result = await uploadEnquiryRequirements(uploadEnquiryId, file);
-        await invalidateEnquiry(uploadEnquiryId);
+        await Promise.all([
+          invalidateEnquiry(uploadEnquiryId),
+          queryClient.invalidateQueries({
+            queryKey: enquiryExtractionsQueryKey(uploadEnquiryId),
+          }),
+        ]);
         const detail = await queryClient.fetchQuery({
           queryKey: enquiryDetailQueryKey(uploadEnquiryId),
           queryFn: () => getEnquiryById(uploadEnquiryId),
@@ -947,11 +977,18 @@ export function CreateEnquiryPageClient({
           setIsDirty(false);
           toast.warning("Extraction still running", {
             description:
-              "Refresh or save later when items appear. Your file was stored.",
+              "Items will appear automatically when extraction completes.",
+          });
+        } else if (result.items.length === 0) {
+          formRef.current?.resetForm(enquiryDetailToFormValues(detail));
+          setIsDirty(false);
+          toast.message("Requirements queued", {
+            description:
+              "Items will appear automatically when extraction completes.",
           });
         } else {
           const lines = enquiryItemsToFormLines(result.items);
-          formRef.current?.form.setValue("lines", lines, { shouldDirty: true });
+          formRef.current?.replaceLines(lines);
           setIsDirty(true);
           const activeCount = result.items.filter(
             (item) => !item.isDeleted
@@ -985,8 +1022,8 @@ export function CreateEnquiryPageClient({
       activeTab,
       enquiryIdFromRoute,
       invalidateEnquiry,
+      onBeforeRequirementsUpload,
       pendingEnquiryId,
-      persistSave,
       queryClient,
       setEnquiryTab,
     ]
@@ -1145,8 +1182,20 @@ export function CreateEnquiryPageClient({
         onEditParty={readOnly ? undefined : onEditParty}
         onNewLead={readOnly ? undefined : () => setCreateLeadOpen(true)}
         requirementMediaFiles={enquiryDetail?.mediaFiles ?? []}
+        extractions={extractionsQuery.data ?? []}
+        retryingExtractionId={
+          retryExtractionMutation.isPending
+            ? (retryExtractionMutation.variables ?? null)
+            : null
+        }
+        onRetryExtraction={(extractionId) => {
+          retryExtractionMutation.mutate(extractionId);
+        }}
         requirementsPendingPreviewName={requirementsFileName}
         requirementsUploadPending={requirementsUploadPending}
+        onBeforeRequirementsUpload={
+          readOnly ? undefined : onBeforeRequirementsUpload
+        }
         onRequirementsFileSelected={
           readOnly ? undefined : onRequirementsFileSelected
         }

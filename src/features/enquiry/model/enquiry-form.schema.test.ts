@@ -59,4 +59,23 @@ describe("enquirySubmitFormSchema", () => {
     expect(saved.error.issues[0]?.message).toBe(ENQUIRY_DUPLICATE_ITEM_MESSAGE);
     expect(enquirySubmitFormSchema.safeParse(duplicate).success).toBe(false);
   });
+
+  it("rejects the same mock item on two lines", () => {
+    const mockKey = toCatalogItemKey(
+      "temp",
+      "55555555-5555-4555-8555-555555555555"
+    );
+    const duplicate = {
+      ...validBase,
+      lines: [
+        { ...createEmptyEnquiryLine(), catalogItemKey: mockKey, qty: "2" },
+        { ...createEmptyEnquiryLine(), catalogItemKey: mockKey, qty: "1" },
+      ],
+    };
+    const saved = enquiryFormSchema.safeParse(duplicate);
+    expect(saved.success).toBe(false);
+    if (saved.success) return;
+    expect(saved.error.issues[0]?.message).toBe(ENQUIRY_DUPLICATE_ITEM_MESSAGE);
+    expect(enquirySubmitFormSchema.safeParse(duplicate).success).toBe(false);
+  });
 });

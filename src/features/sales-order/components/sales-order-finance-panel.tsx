@@ -82,6 +82,7 @@ export function SalesOrderFinancePanel({
   salesOrderId,
   documentLabel = "Sales Order",
   stageId,
+  bypassRefundApproval = false,
   onClose,
   onSaved,
 }: {
@@ -91,6 +92,7 @@ export function SalesOrderFinancePanel({
   salesOrderId?: string | null;
   documentLabel?: string;
   stageId?: string | null;
+  bypassRefundApproval?: boolean;
   onClose: () => void;
   onSaved: (message: string) => Promise<void>;
 }) {
@@ -120,7 +122,8 @@ export function SalesOrderFinancePanel({
       : effectiveFlow === "money_out"
         ? "Refund"
         : "Credit Note";
-  const refundRequest = payment && effectiveFlow === "money_out";
+  const refundRequest =
+    payment && effectiveFlow === "money_out" && !bypassRefundApproval;
   const transactions = useQuery({
     queryKey: createQueryKey("sales-transactions", resolvedReferenceId),
     queryFn: () => listSalesTransactions(resolvedReferenceId),
@@ -178,11 +181,13 @@ export function SalesOrderFinancePanel({
       }
     }
     if (payment && effectiveFlow === "money_out") {
-      setRefundReview({
+      const entry = {
         amount: parsed.data.amount,
         date: parsed.data.date,
-        notes: parsed.data.reference || "—",
-      });
+        notes: parsed.data.reference,
+      };
+      if (bypassRefundApproval) await confirmRefund(entry);
+      else setRefundReview(entry);
       return;
     }
     setBusy(true);
@@ -239,17 +244,19 @@ export function SalesOrderFinancePanel({
   }) => {
     setBusy(true);
     setError("");
+    let status: string | undefined;
     try {
-      await recordSalesPayment(resolvedReferenceId, {
+      const result = await recordSalesPayment(resolvedReferenceId, {
         tx_type: "refund",
         sales_order_id: resolvedSalesOrderId,
         amount: entry.amount,
         tx_date: entry.date,
         mode: "Refund",
-        reference_note: entry.notes === "—" ? null : entry.notes,
-        remarks: entry.notes === "—" ? null : entry.notes,
+        reference_note: entry.notes || null,
+        remarks: entry.notes || null,
         pending_credit_note_id: null,
       });
+      status = result?.status;
     } catch (failure) {
       setError(userFacingApiMessage(failure));
       setRefundReview(null);
@@ -260,7 +267,13 @@ export function SalesOrderFinancePanel({
     setNotes("");
     setRefundReview(null);
     setBusy(false);
-    await onSaved("Refund requested.");
+    await onSaved(
+      status === "finalized"
+        ? "Refund recorded."
+        : status === "pending"
+          ? "Refund requested."
+          : "Refund saved."
+    );
   };
 
   return (
@@ -517,7 +530,7 @@ export function SalesOrderFinancePanel({
                   value: formatSalesMoney(refundReview.amount),
                 },
                 { label: "Date", value: refundReview.date },
-                { label: "Reference", value: refundReview.notes },
+                { label: "Reference", value: refundReview.notes || "—" },
               ]
             : []
         }

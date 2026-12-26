@@ -9,18 +9,22 @@ export function pendingSalesOrderEditAccess(
 }
 
 export function canRequestSalesOrderEditAccess(
-  detail: SalesOrderDetail
+  detail: SalesOrderDetail,
+  bypassApproval = false
 ): boolean {
-  if (detail.status !== "confirmed") return false;
+  if (bypassApproval || detail.status !== "confirmed") return false;
   if (detail.isApproveOnce || detail.isAlwaysApprove) return false;
   return pendingSalesOrderEditAccess(detail) === undefined;
 }
 
 /** Drafts stay editable. Confirmed orders unlock only while a grant is active. */
-export function canEditSalesOrderLines(detail: SalesOrderDetail): boolean {
+export function canEditSalesOrderLines(
+  detail: SalesOrderDetail,
+  bypassApproval = false
+): boolean {
   if (detail.status === "draft") return true;
   if (detail.status !== "confirmed") return false;
-  return detail.isApproveOnce || detail.isAlwaysApprove;
+  return bypassApproval || detail.isApproveOnce || detail.isAlwaysApprove;
 }
 
 export type SalesOrderEditAccessBadge = {

@@ -223,6 +223,8 @@ export function SalesOrderLedgersTab({
   onRecorded,
   documentLabel = "Sales Order",
   stageId,
+  bypassSalesReturnApproval,
+  bypassRefundApproval,
 }: {
   referenceId: string | null;
   partyName?: string | null;
@@ -233,6 +235,8 @@ export function SalesOrderLedgersTab({
   onRecorded?: (message: string) => Promise<void>;
   documentLabel?: string;
   stageId?: string | null;
+  bypassSalesReturnApproval?: boolean;
+  bypassRefundApproval?: boolean;
 }) {
   const [tab, setTab] = React.useState(
     recordAction === "payment"
@@ -359,6 +363,7 @@ export function SalesOrderLedgersTab({
             onRecorded && (
               <SalesOrderReturnPanel
                 order={order}
+                bypassApproval={bypassSalesReturnApproval}
                 directory={breakdownDirectory}
                 onClose={onCloseRecord}
                 onSaved={onRecorded}
@@ -426,6 +431,7 @@ export function SalesOrderLedgersTab({
             onRecorded && (
               <SalesOrderFinancePanel
                 action="payment"
+                bypassRefundApproval={bypassRefundApproval}
                 referenceId={referenceId}
                 salesOrderId={order?.id}
                 documentLabel={documentLabel}

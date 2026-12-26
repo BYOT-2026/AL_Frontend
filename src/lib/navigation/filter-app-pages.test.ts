@@ -12,6 +12,15 @@ describe("filterAppPagesForUser", () => {
     expect(visible.some((page) => page.id === "configuration-users")).toBe(
       false
     );
+    expect(visible.some((page) => page.id === "overview")).toBe(false);
+    expect(visible.some((page) => page.id === "overview-workflow")).toBe(true);
+  });
+
+  it("shows dashboard in search when dashboard.view is granted", () => {
+    const visible = filterAppPagesForUser(
+      APP_PAGE_REGISTRY,
+      (key) => key === "dashboard.view"
+    );
     expect(visible.some((page) => page.id === "overview")).toBe(true);
   });
 

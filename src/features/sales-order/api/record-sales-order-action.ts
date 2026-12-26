@@ -8,10 +8,12 @@ export async function recordSalesPayment(
   referenceId: string,
   body: Schemas["FinancialTransactionCreateRequest"]
 ) {
-  await createAppApiClient().post<unknown>(
+  const { data } = await createAppApiClient().post<unknown>(
     `/api/v1/references/${encodeURIComponent(referenceId)}/transactions`,
     body
   );
+  const parsed = z.object({ status: z.string() }).safeParse(data);
+  return parsed.success ? parsed.data : undefined;
 }
 
 export async function recordSalesExpense(

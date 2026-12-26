@@ -95,6 +95,7 @@ import {
   salesOrderListPartyName,
   salesOrderListSalesExecutiveName,
 } from "@/features/sales-order/model/sales-order-list-display";
+import { hasPermissionKey } from "@/lib/permissions";
 import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
 import { SELLING_SALES_ORDERS_ROUTE } from "@/lib/routes/master-routes";
@@ -107,7 +108,12 @@ export function SalesOrderDetailPageClient({
   salesOrderId,
 }: SalesOrderDetailPageClientProps) {
   const queriesEnabled = useAuthenticatedQueriesEnabled();
-  const { isBootstrapping } = useAuth();
+  const { isBootstrapping, user } = useAuth();
+  const permissions = user?.permissions ?? [];
+  const bypassEditApproval = hasPermissionKey(
+    permissions,
+    "exclude.edit_sales_order"
+  );
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -176,10 +182,13 @@ export function SalesOrderDetailPageClient({
     setRemovedIds([]);
   }
   const showRequestEditAccess = detail
-    ? canRequestSalesOrderEditAccess(detail)
+    ? canRequestSalesOrderEditAccess(detail, bypassEditApproval)
     : false;
-  const canEditLines = detail ? canEditSalesOrderLines(detail) : false;
-  const editAccessBadge = detail ? salesOrderEditAccessBadge(detail) : null;
+  const canEditLines = detail
+    ? canEditSalesOrderLines(detail, bypassEditApproval)
+    : false;
+  const editAccessBadge =
+    detail && !bypassEditApproval ? salesOrderEditAccessBadge(detail) : null;
   const usersQuery = useUsersList({
     enabled: queriesEnabled && canEditLines,
     limit: 100,
@@ -299,7 +308,7 @@ export function SalesOrderDetailPageClient({
   );
   const quickLinks = referenceQuickLinksQuery.data ?? [];
 
-  const onEditParty = React.useCallback(() => {
+  const onEditParty = () => {
     const customerId = (
       detail?.status === "draft" && canEditLines
         ? headerDraft.partyValue.replace(/^customer:/, "")
@@ -318,13 +327,7 @@ export function SalesOrderDetailPageClient({
       return;
     }
     setEditCustomer(customer);
-  }, [
-    customersQuery.data?.items,
-    detail?.customerId,
-    detail?.status,
-    canEditLines,
-    headerDraft.partyValue,
-  ]);
+  };
 
   const setSalesOrderTab = React.useCallback(
     (tab: SalesOrderDetailTab) => {
@@ -710,6 +713,14 @@ export function SalesOrderDetailPageClient({
                         )
                       )}
                       order={detail}
+                      bypassSalesReturnApproval={hasPermissionKey(
+                        permissions,
+                        "exclude.sales_return"
+                      )}
+                      bypassRefundApproval={hasPermissionKey(
+                        permissions,
+                        "exclude.refund"
+                      )}
                       stageId={detail.salesOrderNumber}
                       recordAction={recordAction}
                       onCloseRecord={() => setRecordAction(null)}
@@ -800,7 +811,7 @@ export function SalesOrderDetailPageClient({
         onReasonChange={setEditReason}
         busy={busy}
         onRequest={() => {
-          if (!detail || !editReason.trim()) return;
+          if (!detail || !showRequestEditAccess || !editReason.trim()) return;
           void run(async () => {
             await requestApproval({
               salesOrderId: detail.id,

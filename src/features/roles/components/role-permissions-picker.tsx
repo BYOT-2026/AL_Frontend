@@ -11,6 +11,7 @@ import {
   filterPermissionModuleGroups,
   groupPermissionsByModule,
   moduleSelectionState,
+  permissionDisplayLabel,
   toggleModulePermissionKeys,
   togglePermissionKeys,
 } from "@/features/roles/model/group-permissions-by-module";
@@ -62,11 +63,6 @@ export function RolePermissionsPicker({
     [groups, deferredSearchQuery]
   );
 
-  const allPermissionKeys = React.useMemo(
-    () => permissions.map((item) => item.key),
-    [permissions]
-  );
-
   const activeGroup = React.useMemo(() => {
     if (activeModuleId === ALL_PERMISSIONS_MODULE_ID) {
       const byKey = new Map(permissions.map((item) => [item.key, item]));
@@ -76,7 +72,7 @@ export function RolePermissionsPicker({
         .filter((item) => {
           if (!deferredSearchQuery.trim()) return true;
           return haystackMatchesListSearch(
-            `${item.key} ${item.description}`,
+            `${permissionDisplayLabel(item.key)} ${item.key} ${item.description}`,
             deferredSearchQuery
           );
         })
@@ -93,7 +89,9 @@ export function RolePermissionsPicker({
       activeModuleId &&
       navGroups.some((group) => group.moduleId === activeModuleId)
     ) {
-      return navGroups.find((group) => group.moduleId === activeModuleId) ?? null;
+      return (
+        navGroups.find((group) => group.moduleId === activeModuleId) ?? null
+      );
     }
     return navGroups[0] ?? null;
   }, [activeModuleId, deferredSearchQuery, navGroups, permissions, value]);
@@ -113,8 +111,6 @@ export function RolePermissionsPicker({
     setActiveModuleId(navGroups[0]?.moduleId ?? null);
   }, [activeModuleId, navGroups]);
 
-  const allSelectionState = moduleSelectionState(value, allPermissionKeys);
-
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -129,7 +125,7 @@ export function RolePermissionsPicker({
       {toolbarTrailing ? (
         <div className="grid min-w-0 grid-cols-2 items-center gap-3 max-md:grid-cols-1">
           <ListSearchInput
-            className="max-w-none min-w-0 h-8 w-full"
+            className="h-8 w-full max-w-none min-w-0"
             placeholder="Search permissions…"
             aria-label="Search permissions"
             value={searchQuery}
@@ -158,7 +154,6 @@ export function RolePermissionsPicker({
             label="All"
             active={activeModuleId === ALL_PERMISSIONS_MODULE_ID}
             disabled={disabled}
-            selectionState={allSelectionState}
             countLabel={`${value.length}/${permissions.length}`}
             onClick={() => setActiveModuleId(ALL_PERMISSIONS_MODULE_ID)}
           />
@@ -169,7 +164,6 @@ export function RolePermissionsPicker({
           ) : (
             navGroups.map((group) => {
               const moduleKeys = group.items.map((item) => item.key);
-              const state = moduleSelectionState(value, moduleKeys);
               const selectedCount = moduleKeys.filter((key) =>
                 value.includes(key)
               ).length;
@@ -179,7 +173,6 @@ export function RolePermissionsPicker({
                   label={group.label}
                   active={activeGroup?.moduleId === group.moduleId}
                   disabled={disabled}
-                  selectionState={state}
                   countLabel={`${selectedCount}/${moduleKeys.length}`}
                   onClick={() => setActiveModuleId(group.moduleId)}
                 />
@@ -214,24 +207,15 @@ function ModuleNavItem({
   label,
   active,
   disabled,
-  selectionState,
   countLabel,
   onClick,
 }: {
   label: string;
   active: boolean;
   disabled?: boolean;
-  selectionState: "all" | "some" | "none";
   countLabel: string;
   onClick: () => void;
 }) {
-  const hint =
-    selectionState === "all"
-      ? "All"
-      : selectionState === "some"
-        ? "Partial"
-        : undefined;
-
   return (
     <Button
       type="button"
@@ -250,7 +234,6 @@ function ModuleNavItem({
     >
       <span className="min-w-0 flex-1 text-sm leading-snug">{label}</span>
       <span className="text-muted-foreground shrink-0 text-[0.65rem] tabular-nums">
-        {hint ? `${hint} · ` : ""}
         {countLabel}
       </span>
     </Button>
@@ -349,9 +332,11 @@ function PermissionsForModule({
                     }}
                   />
                   <span className="min-w-0 flex-1 font-mono text-xs leading-snug">
-                    <span className="block truncate">{item.key}</span>
+                    <span className="block truncate">
+                      {permissionDisplayLabel(item.key)}
+                    </span>
                     {item.description ? (
-                      <span className="text-muted-foreground mt-0.5 block text-[0.65rem] leading-snug font-sans">
+                      <span className="text-muted-foreground mt-0.5 block font-sans text-[0.65rem] leading-snug">
                         {item.description}
                       </span>
                     ) : null}

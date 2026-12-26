@@ -45,7 +45,9 @@ import { EnquiryDetailsReadonlyFields } from "@/features/enquiry/components/enqu
 import type { Enquiry } from "@/features/enquiry/model/enquiry.types";
 import { EnquiryMediaPreview } from "@/features/enquiry/components/enquiry-media-preview";
 import type { EnquiryMediaFile } from "@/features/enquiry/model/enquiry.types";
+import { EnquiryExtractionStatusBanner } from "@/features/enquiry/components/enquiry-extraction-status-banner";
 import { EnquiryRequirementsAttachToolbar } from "@/features/enquiry/components/enquiry-requirements-attach-toolbar";
+import type { EnquiryExtraction } from "@/features/enquiry/model/enquiry-extraction.types";
 import { EnquiryRequirementsKpiCards } from "@/features/enquiry/components/enquiry-requirements-kpi-cards";
 import {
   createEmptyEnquiryLine,
@@ -175,9 +177,13 @@ export type CreateEnquiryScreenProps = {
   activityFocusId?: string | null;
   onActivityFocusHandled?: () => void;
   requirementMediaFiles?: readonly EnquiryMediaFile[];
+  extractions?: readonly EnquiryExtraction[];
+  retryingExtractionId?: string | null;
+  onRetryExtraction?: (extractionId: string) => void;
   /** Shown when a file was attached but GET `media_files` is not loaded yet. */
   requirementsPendingPreviewName?: string | null;
   requirementsUploadPending?: boolean;
+  onBeforeRequirementsUpload?: () => boolean;
   onRequirementsFileSelected?: (file: File) => void | Promise<void>;
   onCreateMock?: (lineIndex: number) => void;
   onEditLineItem?: (lineIndex: number) => void;
@@ -187,6 +193,7 @@ export type CreateEnquiryScreenProps = {
 export type CreateEnquiryScreenHandle = {
   getValues: () => EnquiryFormValues;
   resetForm: (values: EnquiryFormValues) => void;
+  replaceLines: (lines: EnquiryFormValues["lines"]) => void;
   form: UseFormReturn<EnquiryFormValues>;
   selectLineCatalogItem: (lineIndex: number, catalogItemKey: string) => void;
 };
@@ -214,8 +221,12 @@ export const CreateEnquiryScreen = React.forwardRef<
     onNewLead,
     quickLinks = [],
     requirementMediaFiles = [],
+    extractions = [],
+    retryingExtractionId = null,
+    onRetryExtraction,
     requirementsPendingPreviewName = null,
     requirementsUploadPending = false,
+    onBeforeRequirementsUpload,
     onRequirementsFileSelected,
     onCreateMock,
     onEditLineItem,
@@ -244,7 +255,7 @@ export const CreateEnquiryScreen = React.forwardRef<
     formState: { errors, isDirty },
   } = form;
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control,
     name: "lines",
   });
@@ -261,6 +272,7 @@ export const CreateEnquiryScreen = React.forwardRef<
   React.useImperativeHandle(ref, () => ({
     getValues,
     resetForm: (values) => reset(values),
+    replaceLines: (lines) => replace(lines),
     form,
     selectLineCatalogItem,
   }));
@@ -558,6 +570,7 @@ export const CreateEnquiryScreen = React.forwardRef<
                           showAttachedFileName={false}
                           disabled={!draftEditable}
                           pending={requirementsUploadPending}
+                          onBeforeOpen={onBeforeRequirementsUpload}
                           onFileSelected={onRequirementsFileSelected}
                         />
                       ) : undefined
@@ -565,6 +578,11 @@ export const CreateEnquiryScreen = React.forwardRef<
                   />
 
                   <div className={ENQUIRY_REQ_TABLE_COLUMN_CLASS}>
+                    <EnquiryExtractionStatusBanner
+                      extractions={extractions}
+                      retryingId={retryingExtractionId}
+                      onRetry={draftEditable ? onRetryExtraction : undefined}
+                    />
                     {errors.lines?.message ? (
                       <p
                         className="text-destructive text-sm"

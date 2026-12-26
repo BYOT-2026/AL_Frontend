@@ -7,7 +7,33 @@ export type PermissionModuleGroup = {
   items: PermissionItem[];
 };
 
+const PERMISSION_MODULE_OVERRIDES: Readonly<Record<string, string>> = {
+  "login.view": "dashboard",
+  "exclude.edit_sales_order": "approval",
+  "exclude.sales_return": "approval",
+  "exclude.refund": "approval",
+};
+
+const PERMISSION_DISPLAY_LABELS: Readonly<Record<string, string>> = {
+  "dashboard.view": "dashboard.access",
+  "dashboard.delivery_payment_status.view": "dashboard.payment_status",
+  "dashboard.inventory_pulse.view": "dashboard.inventory_and_procurement",
+  "dashboard.leakage.view": "dashboard.returns_and_stock_losses",
+  "dashboard.money_snapshot.view": "dashboard.money_snapshot",
+  "dashboard.overdue_samples.view": "dashboard.overdue_samples",
+  "dashboard.rep_performance.view": "dashboard.performance",
+  "dashboard.stuck_sales_orders.view": "dashboard.pending_sales_order",
+  "dashboard.unmapped_tally.view": "dashboard.uninvoiced_orders",
+  "login.view": "dashboard.attendance",
+};
+
+export function permissionDisplayLabel(key: string): string {
+  return PERMISSION_DISPLAY_LABELS[key] ?? key;
+}
+
 export function permissionModuleId(key: string): string {
+  const override = PERMISSION_MODULE_OVERRIDES[key];
+  if (override) return override;
   const dot = key.indexOf(".");
   return dot === -1 ? key : key.slice(0, dot);
 }
@@ -42,7 +68,7 @@ export function groupPermissionsByModule(
 }
 
 function permissionMatchesSearch(item: PermissionItem, query: string): boolean {
-  const haystack = `${item.key} ${item.description}`;
+  const haystack = `${permissionDisplayLabel(item.key)} ${item.key} ${item.description}`;
   return haystackMatchesListSearch(haystack, query);
 }
 
@@ -93,7 +119,9 @@ export function moduleSelectionState(
   moduleKeys: string[]
 ): "none" | "some" | "all" {
   if (moduleKeys.length === 0) return "none";
-  const selectedCount = moduleKeys.filter((key) => selected.includes(key)).length;
+  const selectedCount = moduleKeys.filter((key) =>
+    selected.includes(key)
+  ).length;
   if (selectedCount === 0) return "none";
   if (selectedCount === moduleKeys.length) return "all";
   return "some";

@@ -41,6 +41,8 @@ describe("module-nav-options", () => {
     ]);
     expect(overview.some((item) => item.id === "overview-workflow")).toBe(true);
     expect(crm.some((item) => item.id === "overview-workflow")).toBe(false);
+    const dashboard = overview.find((item) => item.id === "overview-dashboard");
+    expect(dashboard?.permission).toBe("dashboard.view");
   });
 
   it("shows inventory flyout without a permission key", () => {

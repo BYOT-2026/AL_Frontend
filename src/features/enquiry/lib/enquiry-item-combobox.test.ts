@@ -4,7 +4,12 @@ import {
   enquiryItemComboboxGroups,
   resolveEnquiryCatalogItemLabel,
 } from "@/features/enquiry/lib/enquiry-item-combobox";
+import {
+  filterDocumentLineItemGroups,
+  takenDocumentLineItemIds,
+} from "@/lib/document-line-uniqueness";
 import type { Item } from "@/features/item/model/item.types";
+import type { TempItem } from "@/features/temp-item/model/temp-item.types";
 import { toCatalogItemKey } from "@/features/enquiry/model/enquiry-form.schema";
 
 describe("enquiryItemComboboxGroups", () => {
@@ -19,6 +24,31 @@ describe("enquiryItemComboboxGroups", () => {
     const groups = enquiryItemComboboxGroups([accessory], []);
     expect(groups[0]?.items.map((row) => row.id)).toEqual([
       toCatalogItemKey("item", "accessory-1"),
+    ]);
+  });
+
+  it("filters out already-selected mocks on other enquiry lines", () => {
+    const mock1 = {
+      id: "mock-1",
+      skuName: "Custom Spot",
+      status: "active",
+      isStockItem: true,
+    } as TempItem;
+    const mock2 = {
+      id: "mock-2",
+      skuName: "Custom Track",
+      status: "active",
+      isStockItem: true,
+    } as TempItem;
+    const groups = enquiryItemComboboxGroups([], [mock1, mock2]);
+    const mock1Key = toCatalogItemKey("temp", "mock-1");
+    const filtered = filterDocumentLineItemGroups(
+      groups,
+      takenDocumentLineItemIds([], [mock1Key, ""], ""),
+      ""
+    );
+    expect(filtered[0]?.items.map((row) => row.id)).toEqual([
+      toCatalogItemKey("temp", "mock-2"),
     ]);
   });
 });

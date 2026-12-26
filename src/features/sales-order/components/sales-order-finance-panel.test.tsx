@@ -64,7 +64,10 @@ afterEach(() => {
   useSettingDropdownOptions.mockReset();
 });
 
-function renderPaymentPanel() {
+function renderPaymentPanel(
+  bypassRefundApproval = false,
+  onSaved = vi.fn().mockResolvedValue(undefined)
+) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -72,9 +75,10 @@ function renderPaymentPanel() {
     <QueryClientProvider client={queryClient}>
       <SalesOrderFinancePanel
         action="payment"
+        bypassRefundApproval={bypassRefundApproval}
         order={order}
         onClose={vi.fn()}
-        onSaved={vi.fn().mockResolvedValue(undefined)}
+        onSaved={onSaved}
       />
     </QueryClientProvider>
   );
@@ -129,6 +133,24 @@ describe("sales order finance panel", () => {
         sales_order_id: "so-1",
         mode: "Refund",
       })
+    );
+  });
+
+  it("records a bypassed refund immediately and displays the backend's finalized outcome", async () => {
+    const user = userEvent.setup();
+    const onSaved = vi.fn().mockResolvedValue(undefined);
+    listSalesTransactions.mockResolvedValue([]);
+    recordSalesPayment.mockResolvedValue({ status: "finalized" });
+    renderPaymentPanel(true, onSaved);
+    await user.click(screen.getByRole("combobox", { name: "Flow" }));
+    await user.click(await screen.findByRole("option", { name: "Money Out" }));
+    await user.type(screen.getByRole("textbox", { name: "Amount" }), "80.00");
+    await user.click(screen.getByRole("button", { name: "Record" }));
+    expect(
+      screen.queryByRole("dialog", { name: "Review refund" })
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(onSaved).toHaveBeenCalledWith("Refund recorded.")
     );
   });
 

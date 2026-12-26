@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/features/auth/providers/auth-provider";
 import type { PermissionKey } from "@/lib/permissions";
-import { OVERVIEW_DASHBOARD_ROUTE } from "@/lib/routes/master-routes";
+import { POST_LOGIN_ROUTE } from "@/lib/routes/master-routes";
 
 /**
- * Page-level gate (especially `*.manage` keys). Redirects to the dashboard when
- * the permission is missing after auth bootstrap.
+ * Page-level gate (especially `*.manage` and `dashboard.view` keys). Redirects
+ * to the post-login landing route when the permission is missing after auth
+ * bootstrap.
  * Returns false while bootstrapping or when the user will be redirected — do not
  * render a dedicated “access denied” page.
  */
@@ -21,7 +22,7 @@ export function useRequirePermission(permission: PermissionKey): boolean {
 
   React.useEffect(() => {
     if (isBootstrapping || allowed) return;
-    router.replace(OVERVIEW_DASHBOARD_ROUTE);
+    router.replace(POST_LOGIN_ROUTE);
   }, [allowed, isBootstrapping, router]);
 
   return ready;

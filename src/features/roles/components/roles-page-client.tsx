@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/features/auth/providers/auth-provider";
 import { useRequirePermission } from "@/features/auth/hooks/use-require-permission";
 import { DashboardChrome } from "@/features/dashboard/providers/dashboard-chrome-provider";
 import { createRole } from "@/features/roles/api/create-role";
@@ -25,6 +26,7 @@ import { userFacingApiMessage } from "@/lib/api/user-facing-error";
 import { createQueryKey } from "@/lib/query/query-keys";
 
 export function RolesPageClient() {
+  const { user, reloadUser } = useAuth();
   const canManage = useRequirePermission("roles.manage");
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -44,8 +46,12 @@ export function RolesPageClient() {
   const rolesQuery = useRolesList({ enabled: canManage });
   const permissionsQuery = usePermissionsList({ enabled: canManage });
   const [dialogOpen, setDialogOpen] = React.useState(false);
-  const [dialogMode, setDialogMode] = React.useState<"create" | "edit">("create");
-  const [editingRole, setEditingRole] = React.useState<RoleApiItem | null>(null);
+  const [dialogMode, setDialogMode] = React.useState<"create" | "edit">(
+    "create"
+  );
+  const [editingRole, setEditingRole] = React.useState<RoleApiItem | null>(
+    null
+  );
   const roleCodes = React.useMemo(
     () => (rolesQuery.data ?? []).map((role) => role.code),
     [rolesQuery.data]
@@ -125,6 +131,18 @@ export function RolesPageClient() {
                   ? { status: values.status }
                   : {}),
               });
+              await queryClient.invalidateQueries({
+                queryKey: createQueryKey("users", "permissions"),
+              });
+              if (user?.role === editingRole.code) {
+                try {
+                  await reloadUser();
+                } catch {
+                  toast.warning(
+                    "Role saved. Sign in again to refresh your access."
+                  );
+                }
+              }
               toast.success("Role updated");
             }
             await queryClient.invalidateQueries({

@@ -18,5 +18,11 @@ describe("parseEnquiryDetailTab", () => {
     ).toBe(
       "?tab=activity&activityId=11111111-1111-4111-8111-111111111111"
     );
+    expect(enquiryDetailTabQuery("requirements", { draft: "abc-123" })).toBe(
+      "?tab=requirements&draft=abc-123"
+    );
+    expect(enquiryDetailTabQuery("details", { draft: "abc-123" })).toBe(
+      "?draft=abc-123"
+    );
   });
 });

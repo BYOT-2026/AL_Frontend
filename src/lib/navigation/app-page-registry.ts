@@ -57,6 +57,7 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     href: OVERVIEW_DASHBOARD_ROUTE,
     group: "Overview",
     keywords: ["dashboard", "overview", "home"],
+    permission: "dashboard.view",
   },
   {
     id: "budget-allocation",
@@ -76,7 +77,7 @@ export const APP_PAGE_REGISTRY: readonly AppPageRegistryEntry[] = [
     id: "profile",
     label: "Profile",
     href: "/profile",
-    group: "General",
+    group: "Account",
     keywords: ["account", "user"],
   },
   {

@@ -5,8 +5,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { TeamTable } from "./team-table";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { TeamMemberAvatar, TeamTable } from "./team-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 
 import type { FirstDailyLogin } from "../model/first-daily-login.types";
@@ -20,30 +19,11 @@ import { AttendanceLoginHistory } from "./attendance-login-history";
 function MemberRow({ member }: { member: FirstDailyLogin }) {
   const { presence, login, name, userId } = member;
   const signedIn = presence.kind === "signed_in";
-  const initials = name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
   return (
     <TableRow>
       <TableCell className="text-left font-medium">
         <div className="inline-flex items-center gap-2 align-middle">
-          <Avatar className="size-7" aria-hidden="true">
-            {member.profileUrl && (
-              <AvatarImage
-                src={member.profileUrl}
-                alt=""
-                loading="lazy"
-                referrerPolicy="no-referrer"
-              />
-            )}
-            <AvatarFallback className="bg-(--status-purple-bg) text-xs font-semibold text-(--status-purple-fg) dark:bg-(--status-purple-bg-dark) dark:text-(--status-purple-fg-dark)">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
+          <TeamMemberAvatar name={name} profileUrl={member.profileUrl} />
           <div className="max-w-64">
             <AttendanceLoginHistory name={name} userId={userId} />
           </div>

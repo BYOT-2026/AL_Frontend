@@ -62,6 +62,7 @@ export type EditUserDialogProps = {
   open: boolean;
   user: UserListItem | null;
   roles: RoleOption[];
+  permissionsAction?: React.ReactNode;
   /** Fired when the operator chooses + New role (open create-role dialog). */
   onNewRole?: () => void;
   /** Select this role wire code after roles list updates (e.g. new role created). */
@@ -74,6 +75,7 @@ export function EditUserDialog({
   open,
   user,
   roles,
+  permissionsAction,
   onNewRole,
   roleToSelect,
   onOpenChange,
@@ -108,8 +110,7 @@ export function EditUserDialog({
   } = form;
 
   const resetPasswordValue = watch("resetPassword") ?? "";
-  const resetPasswordStrength =
-    evaluatePasswordStrength(resetPasswordValue);
+  const resetPasswordStrength = evaluatePasswordStrength(resetPasswordValue);
   const resetPasswordBlocked =
     showResetPassword &&
     resetPasswordValue.length > 0 &&
@@ -155,7 +156,10 @@ export function EditUserDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className={glassIamDialogContentClassName()} showCloseButton>
+      <DialogContent
+        className={glassIamDialogContentClassName()}
+        showCloseButton
+      >
         <DialogHeader className="shrink-0">
           <DialogTitle>Edit user — {user.username}</DialogTitle>
         </DialogHeader>
@@ -179,175 +183,185 @@ export function EditUserDialog({
           noValidate
         >
           <GlassIamDialogScrollArea className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-3">
-            <FormField
-              label="First name"
-              htmlFor="edit-user-first"
-              required
-              error={errors.firstName?.message}
-              className="min-w-0"
-            >
-              <Input
-                id="edit-user-first"
-                disabled={isSubmitting}
-                name={firstNameField.name}
-                ref={firstNameField.ref}
-                onBlur={firstNameField.onBlur}
-                onChange={(e) => {
-                  e.target.value = sanitizePersonNameInput(e.target.value);
-                  firstNameField.onChange(e);
-                }}
-              />
-            </FormField>
-            <FormField
-              label="Last name"
-              htmlFor="edit-user-last"
-              error={errors.lastName?.message}
-              className="min-w-0"
-            >
-              <Input
-                id="edit-user-last"
-                disabled={isSubmitting}
-                name={lastNameField.name}
-                ref={lastNameField.ref}
-                onBlur={lastNameField.onBlur}
-                onChange={(e) => {
-                  e.target.value = sanitizePersonNameInput(e.target.value);
-                  lastNameField.onChange(e);
-                }}
-              />
-            </FormField>
-          </div>
-          <FormField label="Mobile" htmlFor="edit-user-mobile" error={errors.mobile?.message}>
-            <Input
-              id="edit-user-mobile"
-              disabled={isSubmitting}
-              name={mobileField.name}
-              ref={mobileField.ref}
-              onBlur={mobileField.onBlur}
-              onChange={(e) => {
-                e.target.value = sanitizeMobileDigitsInput(e.target.value);
-                mobileField.onChange(e);
-              }}
-            />
-          </FormField>
-
-          <div className="grid min-w-0 grid-cols-2 gap-3">
-            <FormField
-              label="Role"
-              htmlFor="edit-user-role"
-              required
-              error={errors.role?.message}
-              className="min-w-0"
-            >
-              <Controller
-                control={control}
-                name="role"
-                render={({ field }) => (
-                  <UserRoleSelect
-                    id="edit-user-role"
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    roles={roles}
-                    onNewRole={onNewRole}
-                    allowDeselect
-                    aria-invalid={Boolean(errors.role) || undefined}
-                  />
-                )}
-              />
-            </FormField>
-
-            <FormField
-              label="Status"
-              htmlFor="edit-user-status"
-              required
-              error={errors.status?.message}
-              className="min-w-0"
-            >
-              <Controller
-                control={control}
-                name="status"
-                render={({ field }) => (
-                  <UserStatusToggle
-                    id="edit-user-status"
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    disabled={isSubmitting}
-                    aria-invalid={Boolean(errors.status) || undefined}
-                  />
-                )}
-              />
-            </FormField>
-          </div>
-
-          <Separator className="bg-border/60" />
-
-          <Button
-            type="button"
-            variant="outline"
-            className="w-fit dark:border-transparent dark:bg-white dark:text-primary-foreground dark:hover:bg-white/90"
-            disabled={isSubmitting || showResetPassword}
-            aria-expanded={showResetPassword}
-            onClick={() => setShowResetPassword(true)}
-          >
-            Reset password
-          </Button>
-
-          {showResetPassword ? (
-            <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-2 gap-3">
               <FormField
-                label="New password"
-                htmlFor="edit-user-reset-password"
+                label="First name"
+                htmlFor="edit-user-first"
                 required
-                error={errors.resetPassword?.message}
-                description={PASSWORD_STRENGTH_HINT}
+                error={errors.firstName?.message}
+                className="min-w-0"
               >
-                <InputGroup
-                  className={cn(
-                    errors.resetPassword &&
-                      "border-destructive ring-destructive/20"
-                  )}
-                >
-                  <InputGroupInput
-                    id="edit-user-reset-password"
-                    type={showNewPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    disabled={isSubmitting}
-                    aria-invalid={Boolean(errors.resetPassword) || undefined}
-                    name={resetPasswordField.name}
-                    ref={resetPasswordField.ref}
-                    onBlur={resetPasswordField.onBlur}
-                    onChange={(event) => {
-                      resetPasswordField.onChange(event);
-                      clearErrors("resetPassword");
-                    }}
-                  />
-                  <InputGroupAddon align="inline-end">
-                    <InputGroupButton
-                      type="button"
-                      size="icon-xs"
-                      aria-label={
-                        showNewPassword ? "Hide password" : "Show password"
-                      }
-                      onClick={() => setShowNewPassword((visible) => !visible)}
-                      disabled={isSubmitting}
-                    >
-                      {showNewPassword ? (
-                        <EyeOffIcon aria-hidden />
-                      ) : (
-                        <EyeIcon aria-hidden />
-                      )}
-                    </InputGroupButton>
-                  </InputGroupAddon>
-                </InputGroup>
+                <Input
+                  id="edit-user-first"
+                  disabled={isSubmitting}
+                  name={firstNameField.name}
+                  ref={firstNameField.ref}
+                  onBlur={firstNameField.onBlur}
+                  onChange={(e) => {
+                    e.target.value = sanitizePersonNameInput(e.target.value);
+                    firstNameField.onChange(e);
+                  }}
+                />
               </FormField>
-              <PasswordStrengthMeter password={resetPasswordValue} />
+              <FormField
+                label="Last name"
+                htmlFor="edit-user-last"
+                error={errors.lastName?.message}
+                className="min-w-0"
+              >
+                <Input
+                  id="edit-user-last"
+                  disabled={isSubmitting}
+                  name={lastNameField.name}
+                  ref={lastNameField.ref}
+                  onBlur={lastNameField.onBlur}
+                  onChange={(e) => {
+                    e.target.value = sanitizePersonNameInput(e.target.value);
+                    lastNameField.onChange(e);
+                  }}
+                />
+              </FormField>
             </div>
-          ) : null}
+            <FormField
+              label="Mobile"
+              htmlFor="edit-user-mobile"
+              error={errors.mobile?.message}
+            >
+              <Input
+                id="edit-user-mobile"
+                disabled={isSubmitting}
+                name={mobileField.name}
+                ref={mobileField.ref}
+                onBlur={mobileField.onBlur}
+                onChange={(e) => {
+                  e.target.value = sanitizeMobileDigitsInput(e.target.value);
+                  mobileField.onChange(e);
+                }}
+              />
+            </FormField>
+
+            <div className="grid min-w-0 grid-cols-2 gap-3">
+              <FormField
+                label="Role"
+                htmlFor="edit-user-role"
+                required
+                error={errors.role?.message}
+                className="min-w-0"
+              >
+                <Controller
+                  control={control}
+                  name="role"
+                  render={({ field }) => (
+                    <UserRoleSelect
+                      id="edit-user-role"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      roles={roles}
+                      onNewRole={onNewRole}
+                      allowDeselect
+                      aria-invalid={Boolean(errors.role) || undefined}
+                    />
+                  )}
+                />
+              </FormField>
+
+              <FormField
+                label="Status"
+                htmlFor="edit-user-status"
+                required
+                error={errors.status?.message}
+                className="min-w-0"
+              >
+                <Controller
+                  control={control}
+                  name="status"
+                  render={({ field }) => (
+                    <UserStatusToggle
+                      id="edit-user-status"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={isSubmitting}
+                      aria-invalid={Boolean(errors.status) || undefined}
+                    />
+                  )}
+                />
+              </FormField>
+            </div>
+
+            <Separator className="bg-border/60" />
+
+            <Button
+              type="button"
+              variant="outline"
+              className="dark:text-primary-foreground w-fit dark:border-transparent dark:bg-white dark:hover:bg-white/90"
+              disabled={isSubmitting || showResetPassword}
+              aria-expanded={showResetPassword}
+              onClick={() => setShowResetPassword(true)}
+            >
+              Reset password
+            </Button>
+
+            {showResetPassword ? (
+              <div className="flex flex-col gap-3">
+                <FormField
+                  label="New password"
+                  htmlFor="edit-user-reset-password"
+                  required
+                  error={errors.resetPassword?.message}
+                  description={PASSWORD_STRENGTH_HINT}
+                >
+                  <InputGroup
+                    className={cn(
+                      errors.resetPassword &&
+                        "border-destructive ring-destructive/20"
+                    )}
+                  >
+                    <InputGroupInput
+                      id="edit-user-reset-password"
+                      type={showNewPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      disabled={isSubmitting}
+                      aria-invalid={Boolean(errors.resetPassword) || undefined}
+                      name={resetPasswordField.name}
+                      ref={resetPasswordField.ref}
+                      onBlur={resetPasswordField.onBlur}
+                      onChange={(event) => {
+                        resetPasswordField.onChange(event);
+                        clearErrors("resetPassword");
+                      }}
+                    />
+                    <InputGroupAddon align="inline-end">
+                      <InputGroupButton
+                        type="button"
+                        size="icon-xs"
+                        aria-label={
+                          showNewPassword ? "Hide password" : "Show password"
+                        }
+                        onClick={() =>
+                          setShowNewPassword((visible) => !visible)
+                        }
+                        disabled={isSubmitting}
+                      >
+                        {showNewPassword ? (
+                          <EyeOffIcon aria-hidden />
+                        ) : (
+                          <EyeIcon aria-hidden />
+                        )}
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  </InputGroup>
+                </FormField>
+                <PasswordStrengthMeter password={resetPasswordValue} />
+              </div>
+            ) : null}
           </GlassIamDialogScrollArea>
 
           <DialogFooter className={glassIamDialogFooterClassName("gap-2")}>
-            <DialogClose render={<Button type="button" variant="outline" />} disabled={isSubmitting}>
+            {permissionsAction}
+            <DialogClose
+              render={<Button type="button" variant="outline" />}
+              disabled={isSubmitting}
+            >
               Back
             </DialogClose>
             <Button

@@ -203,6 +203,48 @@ describe("sales order return panel", () => {
     );
   });
 
+  it("submits an eligible sales return directly for a user who can bypass approval", async () => {
+    const user = userEvent.setup();
+    const onSaved = vi.fn().mockResolvedValue(undefined);
+    listSalesOrderSlips.mockResolvedValue({
+      items: [],
+      total: 0,
+      limit: 50,
+      offset: 0,
+    });
+    mockSubmittedBilledQty("1");
+    recordSalesReturn.mockResolvedValue({
+      success: true,
+      data: { status: "approved" },
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <SalesOrderReturnPanel
+          order={order}
+          bypassApproval
+          directory={{
+            status: "ready",
+            locations: [{ id: "store", name: "Store 1" }],
+          }}
+          onClose={vi.fn()}
+          onSaved={onSaved}
+        />
+      </QueryClientProvider>
+    );
+    await user.click(screen.getByRole("combobox", { name: "Return type" }));
+    await user.click(
+      await screen.findByRole("option", { name: "Sales Return" })
+    );
+    await user.type(screen.getByRole("textbox", { name: "Quantity" }), "1");
+    await user.click(screen.getByRole("button", { name: "Record" }));
+    expect(
+      screen.queryByRole("dialog", { name: "Review sales return" })
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(onSaved).toHaveBeenCalledWith("Sales return recorded.")
+    );
+  });
+
   it("shows the billed-quantity refusal before the review opens", async () => {
     const user = userEvent.setup();
     listSalesOrderSlips.mockResolvedValue({

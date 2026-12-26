@@ -24,4 +24,25 @@ describe("filterModuleNavOptionsForUser", () => {
       false
     );
   });
+
+  it("hides Dashboard when dashboard.view is missing and shows it when granted", () => {
+    const withoutPermission = filterModuleNavOptionsForUser(
+      moduleNavOptionsFor("overview"),
+      (key: PermissionKey) => key !== "dashboard.view"
+    );
+    expect(
+      withoutPermission.some((option) => option.id === "overview-dashboard")
+    ).toBe(false);
+    expect(
+      withoutPermission.some((option) => option.id === "overview-workflow")
+    ).toBe(true);
+
+    const withPermission = filterModuleNavOptionsForUser(
+      moduleNavOptionsFor("overview"),
+      (key: PermissionKey) => key === "dashboard.view"
+    );
+    expect(
+      withPermission.some((option) => option.id === "overview-dashboard")
+    ).toBe(true);
+  });
 });

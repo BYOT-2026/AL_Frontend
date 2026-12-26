@@ -25,6 +25,7 @@ import {
   isoDateFromLocalDate,
 } from "@/features/dashboard/model/format-first-daily-login";
 import { formatInventoryQtyForDisplay } from "@/lib/inventory/format-inventory-qty";
+import type { PermissionKey } from "@/lib/permissions";
 import { sellingSalesOrderDetailRoute } from "@/lib/routes/master-routes";
 
 const samplePageSize = 10;
@@ -38,7 +39,7 @@ export function DashboardInventoryPulse() {
   const [threshold, setThreshold] = useState<string>();
   return (
     <DashboardMetricCard
-      title="Inventory & procurement"
+      title="Inventory & Procurement"
       description={formatAsOfToday()}
       path="/api/v1/dashboard/inventory-procurement-pulse"
       params={{ low_stock_threshold: threshold }}
@@ -112,7 +113,7 @@ function OverdueSamples() {
   const [offset, setOffset] = useState(0);
   return (
     <DashboardMetricCard
-      title="Overdue samples"
+      title="Overdue Samples"
       description={formatAsOfToday()}
       path="/api/v1/dashboard/overdue-samples"
       params={{ limit: samplePageSize, offset }}
@@ -202,42 +203,59 @@ function OverdueSamples() {
   );
 }
 
-export function DashboardOperationalMetrics() {
+export function DashboardOperationalMetrics({
+  canView = () => true,
+}: {
+  canView?: (key: PermissionKey) => boolean;
+}) {
+  const showUnmappedTally = canView("dashboard.unmapped_tally.view");
+  const showStuckOrders = canView("dashboard.stuck_sales_orders.view");
+  const showPaymentStatus = canView("dashboard.delivery_payment_status.view");
+  const showOverdueSamples = canView("dashboard.overdue_samples.view");
+  const showSummaryGrid =
+    showUnmappedTally || showStuckOrders || showPaymentStatus;
+
   return (
     <>
-      <div className="col-span-full grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <DashboardMetricCard
-          title="Unmapped Tally invoices"
-          description={formatAsOfToday()}
-          path="/api/v1/dashboard/unmapped-tally"
-        >
-          {(data) => (
-            <DashboardValues
-              tone="purple"
-              className="grid-cols-1 [&_dd]:text-3xl [&_dd]:text-(--status-purple-fg) dark:[&_dd]:text-(--status-purple-fg-dark)"
-              values={[["Unmapped draft orders", data.unmapped_tally_count]]}
-            />
+      {showSummaryGrid && (
+        <div className="col-span-full grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {showUnmappedTally && (
+            <DashboardMetricCard
+              title="Uninvoiced Orders"
+              description={formatAsOfToday()}
+              path="/api/v1/dashboard/unmapped-tally"
+            >
+              {(data) => (
+                <DashboardValues
+                  tone="purple"
+                  className="grid-cols-1 [&_dd]:text-3xl [&_dd]:text-(--status-purple-fg) dark:[&_dd]:text-(--status-purple-fg-dark)"
+                  values={[["Unmapped final orders", data.unmapped_tally_count]]}
+                />
+              )}
+            </DashboardMetricCard>
           )}
-        </DashboardMetricCard>
-        <DashboardMetricCard
-          title="Pending sales orders"
-          description={formatAsOfToday()}
-          path="/api/v1/dashboard/stuck-sales-orders"
-        >
-          {(data) => (
-            <DashboardValues
-              tone="warning"
-              className="grid-cols-[auto_1fr] [&_dd]:text-2xl [&_dd]:text-(--status-warning-fg) dark:[&_dd]:text-(--status-warning-fg-dark)"
-              values={[
-                ["Sales orders", data.stuck_so_count],
-                ["Order value", `₹${data.stuck_so_value}`],
-              ]}
-            />
+          {showStuckOrders && (
+            <DashboardMetricCard
+              title="Pending Sales Orders"
+              description={formatAsOfToday()}
+              path="/api/v1/dashboard/stuck-sales-orders"
+            >
+              {(data) => (
+                <DashboardValues
+                  tone="warning"
+                  className="grid-cols-[auto_1fr] [&_dd]:text-2xl [&_dd]:text-(--status-warning-fg) dark:[&_dd]:text-(--status-warning-fg-dark)"
+                  values={[
+                    ["Sales orders", data.stuck_so_count],
+                    ["Order value", `₹${data.stuck_so_value}`],
+                  ]}
+                />
+              )}
+            </DashboardMetricCard>
           )}
-        </DashboardMetricCard>
-        <DashboardMetricCard
-          title="Payment status"
-          description={`${formatAsOfToday()} · Orders with the same reference count once.`}
+          {showPaymentStatus && (
+            <DashboardMetricCard
+              title="Payment Status"
+              description={`${formatAsOfToday()} · Orders with the same reference count once.`}
           path="/api/v1/dashboard/delivery-payment-status"
           className="col-span-full xl:col-span-1"
         >
@@ -258,9 +276,11 @@ export function DashboardOperationalMetrics() {
               ]}
             />
           )}
-        </DashboardMetricCard>
-      </div>
-      <OverdueSamples />
+            </DashboardMetricCard>
+          )}
+        </div>
+      )}
+      {showOverdueSamples && <OverdueSamples />}
     </>
   );
 }

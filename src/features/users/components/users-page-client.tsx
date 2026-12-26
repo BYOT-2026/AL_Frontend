@@ -17,6 +17,7 @@ import { useRolesList } from "@/features/roles/hooks/use-roles-list";
 import { createUser } from "@/features/users/api/create-user";
 import { resetUserPassword } from "@/features/users/api/reset-user-password";
 import { updateUserById } from "@/features/users/api/update-user";
+import { UserAccessDialog } from "@/features/users/components/user-access-dialog";
 import { EditUserDialog } from "@/features/users/components/edit-user-dialog";
 import { NewUserDialog } from "@/features/users/components/new-user-dialog";
 import { UsersScreen } from "@/features/users/components/users-screen";
@@ -144,9 +145,7 @@ export function UsersPageClient() {
       try {
         await updateUserById(userId, { status });
         await invalidateUsers();
-        toast.success(
-          status === "active" ? "User activated" : "User disabled"
-        );
+        toast.success(status === "active" ? "User activated" : "User disabled");
       } catch (error) {
         toast.error("Could not update user", {
           description: userFacingApiMessage(error),
@@ -221,6 +220,16 @@ export function UsersPageClient() {
         <EditUserDialog
           open={editOpen}
           user={editUser}
+          permissionsAction={
+            <UserAccessDialog
+              user={editUser}
+              catalogue={permissionsQuery.data ?? []}
+              roles={rolesQuery.data ?? []}
+              onSaved={async () => {
+                if (editUser.id === auth.user?.id) await auth.reloadUser();
+              }}
+            />
+          }
           roles={roles}
           roleToSelect={roleToSelect}
           onNewRole={openCreateRole}
@@ -241,6 +250,22 @@ export function UsersPageClient() {
                 );
               }
               await invalidateUsers();
+              if (values.role !== editUser.role) {
+                await queryClient.invalidateQueries({
+                  queryKey: createQueryKey("users", "permissions", {
+                    userId: editUser.id,
+                  }),
+                });
+                if (editUser.id === auth.user?.id) {
+                  try {
+                    await auth.reloadUser();
+                  } catch {
+                    toast.warning(
+                      "User saved. Sign in again to refresh your access."
+                    );
+                  }
+                }
+              }
               toast.success("User updated");
             } catch (error) {
               await invalidateUsers();
