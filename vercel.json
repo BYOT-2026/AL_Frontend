@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/v1/:path*",
+      "destination": "https://arkah-api-zgte3kub7q-el.a.run.app/api/v1/:path*"
+    }
+  ]
+}
