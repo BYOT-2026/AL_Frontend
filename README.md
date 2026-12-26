@@ -6,7 +6,7 @@ Production frontend foundation for Arkah Lighting.
 
 | Scope                    | Stage | Status                 |
 | ------------------------ | ----- | ---------------------- |
-| Application Architecture | 01    | Completed and accepted |
+| Application Architecture | 01    | Completed and accepted |. 
 | Design System            | 02    | Completed and accepted |
 | Component Registry       | 03    | Completed and accepted |
 | Functional Foundation    | 04    | Completed and accepted |
